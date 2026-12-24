@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqPlanning::PlanningCapability",
+  "sources": [
+    "logical/requirements/planning.sysml",
+    "logical/structure/build-release.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqPlanning::PlanningCapability::PlanningLibrary",
+      "x": 297,
+      "y": 20,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqPlanning::PlanningCapability::StatusOfTheWorkOnAnElement",
+      "x": 20,
+      "y": 140,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqPlanning::PlanningCapability::AProposalEditsTheModelItself",
+      "x": 20,
+      "y": 20,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqPlanning::PlanningCapability::OpenWork",
+      "x": 465,
+      "y": 260,
+      "w": 243,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "BuildReleaseStructure::Workflows",
+      "x": 20,
+      "y": 260,
+      "w": 253,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::OpenWork",
+          "BuildReleaseStructure::Workflows"
+        ]
+      },
+      "source": "n6",
+      "target": "n5",
+      "points": [
+        {
+          "x": 273,
+          "y": 310
+        },
+        {
+          "x": 465,
+          "y": 310
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about library, status and proposals (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-01 Planning library: not satisfied by a part (proposed: add-sysml-planning).\nPLN-02 Status of the work on an element: not satisfied by a part (proposed: add-sysml-planning).\nPLN-03 A proposal edits the model itself: not satisfied by a part (proposed: add-sysml-planning).",
+    "title": "Planning: library, status and proposals"
+  }
+}

@@ -23,17 +23,25 @@
       "h": 100
     },
     {
-      "id": "n2",
-      "ref": "ReqAgentIntegration::AgentIntegrationCapability::ExtensionHostedMCPServer",
+      "id": "n12",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::ValidateModel",
       "x": 674,
       "y": 48,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::ExtensionHostedMCPServer",
+      "x": 32,
+      "y": 228,
       "w": 260,
       "h": 100
     },
     {
       "id": "n3",
       "ref": "ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure",
-      "x": 32,
+      "x": 356,
       "y": 228,
       "w": 256,
       "h": 100
@@ -41,7 +49,7 @@
     {
       "id": "n4",
       "ref": "ReqAgentIntegration::AgentIntegrationCapability::ListDiagrams",
-      "x": 352,
+      "x": 676,
       "y": 228,
       "w": 256,
       "h": 100
@@ -49,23 +57,23 @@
     {
       "id": "n5",
       "ref": "ReqAgentIntegration::AgentIntegrationCapability::EditDiagramContents",
-      "x": 672,
-      "y": 228,
+      "x": 32,
+      "y": 408,
       "w": 230,
       "h": 100
     },
     {
       "id": "n6",
       "ref": "ReqAgentIntegration::AgentIntegrationCapability::ReadWhatTheUserIsLookingAt",
-      "x": 966,
-      "y": 228,
+      "x": 326,
+      "y": 408,
       "w": 255,
       "h": 100
     },
     {
       "id": "n7",
       "ref": "ReqAgentIntegration::AgentIntegrationCapability::EditTheModel",
-      "x": 32,
+      "x": 645,
       "y": 408,
       "w": 258,
       "h": 100
@@ -73,16 +81,16 @@
     {
       "id": "n8",
       "ref": "ReqAgentIntegration::AgentIntegrationCapability::EditRequirements",
-      "x": 354,
-      "y": 408,
+      "x": 32,
+      "y": 588,
       "w": 252,
       "h": 100
     },
     {
       "id": "n9",
       "ref": "ReqAgentIntegration::AgentIntegrationCapability::UIControlGate",
-      "x": 670,
-      "y": 408,
+      "x": 348,
+      "y": 588,
       "w": 259,
       "h": 100
     }
@@ -113,6 +121,17 @@
     },
     {
       "id": "g3",
+      "title": "Validation and relationships",
+      "members": [
+        "n12"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g4",
       "title": "Editing elements",
       "members": [
         "n7"
@@ -123,7 +142,7 @@
       "hull": "dashed"
     },
     {
-      "id": "g4",
+      "id": "g5",
       "title": "Requirements, behaviour and use cases",
       "members": [
         "n8"
@@ -134,7 +153,7 @@
       "hull": "dashed"
     },
     {
-      "id": "g5",
+      "id": "g6",
       "title": "Reading and generating diagrams",
       "members": [
         "n4"
@@ -145,7 +164,7 @@
       "hull": "dashed"
     },
     {
-      "id": "g6",
+      "id": "g7",
       "title": "Editing diagrams",
       "members": [
         "n5"
@@ -156,7 +175,7 @@
       "hull": "dashed"
     },
     {
-      "id": "g7",
+      "id": "g8",
       "title": "What the user is looking at",
       "members": [
         "n6"
@@ -167,7 +186,7 @@
       "hull": "dashed"
     },
     {
-      "id": "g8",
+      "id": "g9",
       "title": "The gate and the allowed commands",
       "members": [
         "n9"
@@ -178,7 +197,7 @@
       "hull": "dashed"
     },
     {
-      "id": "g9",
+      "id": "g10",
       "title": "Actions in the pages and the tree",
       "members": [
         "n10"
@@ -189,7 +208,7 @@
       "hull": "dashed"
     },
     {
-      "id": "g10",
+      "id": "g11",
       "title": "Tutor",
       "members": [
         "n11"
@@ -202,7 +221,7 @@
   ],
   "frame": {
     "kind": "req",
-    "legend": "Which themes does agent integration have?\nEach box stands for the theme named on its outline; open it to see the theme. The same list by number:\nAGI-01: Server and tool contract\nAGI-03: Reading the model\nAGI-06: Reading and generating diagrams\nAGI-09: Editing diagrams\nAGI-12: What the user is looking at\nAGI-14: Editing elements\nAGI-16: Requirements, behaviour and use cases\nAGI-22: The gate and the allowed commands\nAGI-24: Actions in the pages and the tree\nAGI-30: Tutor",
+    "legend": "Which themes does agent integration have?\nEach box stands for the theme named on its outline; open it to see the theme. The same list by number:\nAGI-01: Server and tool contract\nAGI-03: Reading the model\nAGI-04: Validation and relationships\nAGI-06: Reading and generating diagrams\nAGI-09: Editing diagrams\nAGI-12: What the user is looking at\nAGI-14: Editing elements\nAGI-16: Requirements, behaviour and use cases\nAGI-22: The gate and the allowed commands\nAGI-24: Actions in the pages and the tree\nAGI-30: Tutor",
     "title": "Agent integration: the themes"
   }
 }

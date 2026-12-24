@@ -212,9 +212,13 @@ package FnRustCore {
             out item idFile : IdFile;
         }
         #SystemFunction action def WriteIdFile {
-            doc /* Write the ID file in a fixed order, one element per line, so that it merges cleanly in git. */
+            doc /* Write the ID file with one line for each element, in the order of the model text and without deleted elements, so that two branches meet in it only where they meet in the text. The content hashes go to a local file, .sysml/ids.local.json, that is not committed. */
             @Code { glob = "crates/sysml-core/src/ids/sidecar.rs"; }
             in item idFile : IdFile;
+        }
+        #SystemFunction action def KeepLocalFilesOutOfGit {
+            doc /* List the files of .sysml/ that belong to one machine (server records, content hashes, ID backups) in .sysml/.gitignore before they are written, and leave a line that a person wrote there as it is. */
+            @Code { glob = "crates/sysml-core/src/ids/ignore.rs"; symbol = "ensure_ignored"; }
         }
     }
 

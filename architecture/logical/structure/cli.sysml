@@ -162,6 +162,7 @@ package CliStructure {
         bind cliPhysicalCalls = modelVerbs.cliPhysicalCalls;
         bind cliCoreCalls = modelVerbs.cliCoreCalls;
         bind cliCoreCalls = checkAndFormat.cliCoreCalls;
+        bind cliPhysicalCalls = checkAndFormat.cliPhysicalCalls;
         interface checkReuse : CliCheckReuse connect modelVerbs.checkReuse to checkAndFormat.checkReuse;
     }
 
@@ -191,6 +192,7 @@ package CliStructure {
         port toolingErrorOutcomes : ~CliErrorOutcomesPort;
         port commandRuns : ~CliCommandRunsPort;
         port cliCoreCalls : CliCoreCallsPort;
+        port cliPhysicalCalls : CliPhysicalCallsPort;
         perform action runCheckCommand : Checking::RunCheckCommand;
         perform action runFormatCommand : Checking::RunFormatCommand;
     }
@@ -245,6 +247,7 @@ package CliStructure {
         bind commandRuns = serverCommands.commandRuns;
         bind commandRuns = skillsInstall.commandRuns;
         bind cliCoreCalls = physicalCommands.cliCoreCalls;
+        bind cliCoreCalls = skillsInstall.cliCoreCalls;
     }
 
     #Leaf part def PhysicalCommands {
@@ -275,6 +278,7 @@ package CliStructure {
         @Owns { glob = "crates/sysml-planning/{Cargo.toml,src/*.rs}"; }
         port agentGuideEmbedding : AgentGuideEmbeddingPort;
         port commandRuns : ~CliCommandRunsPort;
+        port cliCoreCalls : CliCoreCallsPort;
         perform action installSkillsCommand : Skills::InstallSkillsCommand;
         perform action planPlanningInit : Skills::PlanPlanningInit;
     }

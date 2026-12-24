@@ -179,15 +179,11 @@
     "d:allocation:n14:n4": {
       "points": [
         {
-          "x": 262,
-          "y": 674
+          "x": 141,
+          "y": 699
         },
         {
-          "x": 278,
-          "y": 674
-        },
-        {
-          "x": 278,
+          "x": 141,
           "y": 735
         },
         {
@@ -199,15 +195,11 @@
     "d:allocation:n14:n5": {
       "points": [
         {
-          "x": 262,
-          "y": 624
+          "x": 141,
+          "y": 599
         },
         {
-          "x": 278,
-          "y": 624
-        },
-        {
-          "x": 278,
+          "x": 141,
           "y": 563
         },
         {
@@ -243,15 +235,11 @@
     "d:allocation:n15:n8": {
       "points": [
         {
-          "x": 280,
-          "y": 207
+          "x": 150,
+          "y": 240
         },
         {
-          "x": 296,
-          "y": 207
-        },
-        {
-          "x": 296,
+          "x": 150,
           "y": 259
         },
         {
@@ -263,15 +251,11 @@
     "d:allocation:n16:n11": {
       "points": [
         {
-          "x": 277,
-          "y": 862
+          "x": 149,
+          "y": 837
         },
         {
-          "x": 293,
-          "y": 862
-        },
-        {
-          "x": 293,
+          "x": 149,
           "y": 801
         },
         {
@@ -283,15 +267,11 @@
     "d:allocation:n16:n12": {
       "points": [
         {
-          "x": 277,
-          "y": 912
+          "x": 149,
+          "y": 937
         },
         {
-          "x": 293,
-          "y": 912
-        },
-        {
-          "x": 293,
+          "x": 149,
           "y": 973
         },
         {
@@ -327,15 +307,11 @@
     "d:allocation:n18:n13": {
       "points": [
         {
-          "x": 273,
-          "y": 386
+          "x": 147,
+          "y": 361
         },
         {
-          "x": 289,
-          "y": 386
-        },
-        {
-          "x": 289,
+          "x": 147,
           "y": 325
         },
         {
@@ -359,15 +335,11 @@
     "d:allocation:n18:n9": {
       "points": [
         {
-          "x": 273,
-          "y": 436
+          "x": 147,
+          "y": 461
         },
         {
-          "x": 289,
-          "y": 436
-        },
-        {
-          "x": 289,
+          "x": 147,
           "y": 497
         },
         {
@@ -379,7 +351,7 @@
   },
   "frame": {
     "kind": "bdd",
-    "legend": "Which code does each leaf of Model own?\nElement IDs owns 5 modules; the 3 with most entry points are shown, 2 more are in crates/sysml-core/src/ids (2).",
+    "legend": "Which code does each leaf of Model own?\nElement IDs owns 6 modules; the 3 with most entry points are shown, 3 more are in crates/sysml-core/src/ids (3).",
     "title": "Code ownership: Model"
   }
 }

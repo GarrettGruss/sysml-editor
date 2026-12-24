@@ -66,15 +66,11 @@
       "target": "n2",
       "points": [
         {
-          "x": 277,
-          "y": 106
+          "x": 261,
+          "y": 142
         },
         {
-          "x": 303,
-          "y": 106
-        },
-        {
-          "x": 303,
+          "x": 261,
           "y": 289
         },
         {
@@ -97,15 +93,11 @@
       "target": "n3",
       "points": [
         {
-          "x": 277,
-          "y": 126
+          "x": 149,
+          "y": 142
         },
         {
-          "x": 293,
-          "y": 126
-        },
-        {
-          "x": 293,
+          "x": 149,
           "y": 413
         },
         {
@@ -152,26 +144,22 @@
       "points": [
         {
           "x": 277,
-          "y": 86
+          "y": 126
         },
         {
-          "x": 313,
-          "y": 86
+          "x": 597,
+          "y": 126
         },
         {
-          "x": 313,
-          "y": 165
-        },
-        {
-          "x": 469,
-          "y": 165
+          "x": 597,
+          "y": 144
         }
       ]
     }
   ],
   "frame": {
     "kind": "req",
-    "legend": "Which capabilities does Rust core serve in the area requirements, dodaf and physical model?\nRust core also helps to satisfy Accessibility through its leaves (see their requirement views).",
+    "legend": "Which capabilities does Rust core serve in the area requirements, dodaf and physical model?\nRust core also helps to satisfy Accessibility, CLI through its leaves (see their requirement views).",
     "title": "Rust core: the capabilities it serves (requirements, dodaf and physical model)"
   }
 }

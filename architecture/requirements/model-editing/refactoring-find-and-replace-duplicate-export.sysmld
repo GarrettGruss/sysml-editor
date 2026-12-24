@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqModelEditing::ModelEditingCapability",
+  "sources": [
+    "logical/requirements/model-editing.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqModelEditing::ModelEditingCapability::FindAndReplaceWithPreview",
+      "x": 472,
+      "y": 177,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqModelEditing::ModelEditingCapability::DuplicateAnElement",
+      "x": 472,
+      "y": 354,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqModelEditing::ModelEditingCapability::ExportAPackage",
+      "x": 472,
+      "y": 37,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ExtensionHostStructure::ModelEditHost",
+      "x": 23,
+      "y": 160,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ExtensionHostStructure::ModelService",
+      "x": 35,
+      "y": 440,
+      "w": 245,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ExtensionHostStructure::TreeActions",
+      "x": 23,
+      "y": 20,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "RustCoreEditStructure::RenameMove",
+      "x": 20,
+      "y": 300,
+      "w": 260,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqModelEditing",
+        "kind": "satisfy",
+        "ends": [
+          "ModelEditingCapability::FindAndReplaceWithPreview",
+          "RustCoreEditStructure::RenameMove"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 350
+        },
+        {
+          "x": 296,
+          "y": 350
+        },
+        {
+          "x": 296,
+          "y": 356
+        },
+        {
+          "x": 426,
+          "y": 356
+        },
+        {
+          "x": 426,
+          "y": 243
+        },
+        {
+          "x": 472,
+          "y": 243
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqModelEditing",
+        "kind": "satisfy",
+        "ends": [
+          "ModelEditingCapability::FindAndReplaceWithPreview",
+          "ExtensionHostStructure::ModelEditHost"
+        ]
+      },
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 210
+        },
+        {
+          "x": 472,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqModelEditing",
+        "kind": "satisfy",
+        "ends": [
+          "ModelEditingCapability::DuplicateAnElement",
+          "RustCoreEditStructure::RenameMove"
+        ]
+      },
+      "source": "n8",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 375
+        },
+        {
+          "x": 472,
+          "y": 375
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqModelEditing",
+        "kind": "satisfy",
+        "ends": [
+          "ModelEditingCapability::DuplicateAnElement",
+          "ExtensionHostStructure::ModelService"
+        ]
+      },
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 490
+        },
+        {
+          "x": 599,
+          "y": 490
+        },
+        {
+          "x": 599,
+          "y": 454
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqModelEditing",
+        "kind": "satisfy",
+        "ends": [
+          "ModelEditingCapability::ExportAPackage",
+          "RustCoreEditStructure::RenameMove"
+        ]
+      },
+      "source": "n8",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 325
+        },
+        {
+          "x": 418,
+          "y": 325
+        },
+        {
+          "x": 418,
+          "y": 103
+        },
+        {
+          "x": 472,
+          "y": 103
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqModelEditing",
+        "kind": "satisfy",
+        "ends": [
+          "ModelEditingCapability::ExportAPackage",
+          "ExtensionHostStructure::TreeActions"
+        ]
+      },
+      "source": "n7",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 70
+        },
+        {
+          "x": 472,
+          "y": 70
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about refactoring: find and replace, duplicate, export (model editing), and which parts do it?\nMED: Productivity editing operations on the model, such as redefining features and find and replace.",
+    "title": "Model editing: refactoring: find and replace, duplicate, export"
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqPlanning::PlanningCapability",
+  "sources": [
+    "logical/requirements/planning.sysml",
+    "logical/structure/build-release.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqPlanning::PlanningCapability::ArchitectureDecisionRecords",
+      "x": 20,
+      "y": 20,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqPlanning::PlanningCapability::ErrorsInDecisionRecords",
+      "x": 465,
+      "y": 280,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqPlanning::PlanningCapability::ScenariosAreVerificationCases",
+      "x": 291,
+      "y": 20,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqPlanning::PlanningCapability::EvidenceForDone",
+      "x": 465,
+      "y": 420,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqPlanning::PlanningCapability::ErrorsInTheWordsOfPlanning",
+      "x": 465,
+      "y": 140,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "BuildReleaseStructure::Workflows",
+      "x": 20,
+      "y": 165,
+      "w": 253,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::ErrorsInDecisionRecords",
+          "BuildReleaseStructure::Workflows"
+        ]
+      },
+      "source": "n7",
+      "target": "n3",
+      "points": [
+        {
+          "x": 257,
+          "y": 265
+        },
+        {
+          "x": 257,
+          "y": 330
+        },
+        {
+          "x": 465,
+          "y": 330
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::EvidenceForDone",
+          "BuildReleaseStructure::Workflows"
+        ]
+      },
+      "source": "n7",
+      "target": "n5",
+      "points": [
+        {
+          "x": 147,
+          "y": 265
+        },
+        {
+          "x": 147,
+          "y": 470
+        },
+        {
+          "x": 465,
+          "y": 470
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::ErrorsInTheWordsOfPlanning",
+          "BuildReleaseStructure::Workflows"
+        ]
+      },
+      "source": "n7",
+      "target": "n6",
+      "points": [
+        {
+          "x": 273,
+          "y": 190
+        },
+        {
+          "x": 465,
+          "y": 190
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about decision records and evidence (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-07 Architecture decision records: not satisfied by a part (proposed: add-sysml-planning).\nPLN-09 Scenarios are verification cases: not satisfied by a part (proposed: add-sysml-planning).",
+    "title": "Planning: decision records and evidence"
+  }
+}

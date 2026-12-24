@@ -55,7 +55,7 @@ package FnBuildRelease {
     package Installing {
         doc /* Functions of Installer: getting a release onto a machine. */
         #SystemFunction action def InstallRelease {
-            doc /* Download the binary of a release for this machine, check its checksum, put it in place without breaking an installed one, and install the extension when VS Code is present. */
+            doc /* Download the binary of a release for this machine, check its checksum, put it in place without breaking an installed one, and install the extension when VS Code is present. A download that stands still is dropped, tried again and then ends with a message that names the address. */
             @Code { glob = "scripts/install.sh"; }
             in item releaseBinary : ReleaseBinary;
         }

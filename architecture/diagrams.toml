@@ -917,7 +917,7 @@ lines = ["allocation"]
 path = "allocation/rust-core/project.sysmld"
 kind = "general"
 root = "RustCoreStructure::Project"
-elements = ["RustCoreStructure::Manifest", "PhysicalModel::crates__sysml_core__lock", "PhysicalModel::crates__sysml_core__manifest", "RustCoreStructure::Scope", "PhysicalModel::crates__sysml_core__project", "PhysicalModel::crates__sysml_core__glob", "PhysicalModel::crates__sysml_core__dependencies", "RustCoreStructure::Kpar", "PhysicalModel::crates__sysml_core__kpar"]
+elements = ["RustCoreStructure::Manifest", "PhysicalModel::crates__sysml_core__lock", "PhysicalModel::crates__sysml_core__init", "PhysicalModel::crates__sysml_core__manifest", "RustCoreStructure::Scope", "PhysicalModel::crates__sysml_core__project", "PhysicalModel::crates__sysml_core__glob", "PhysicalModel::crates__sysml_core__dependencies", "RustCoreStructure::Kpar", "PhysicalModel::crates__sysml_core__kpar"]
 lines = ["allocation"]
 
 [[diagram]]
@@ -931,7 +931,7 @@ lines = ["allocation"]
 path = "allocation/rust-core/edit-planner-plan-core-relation-edits.sysmld"
 kind = "general"
 root = "RustCoreEditStructure::EditPlanner"
-elements = ["RustCoreEditStructure::PlanCore", "PhysicalModel::crates__sysml_core__edit__text", "PhysicalModel::crates__sysml_core__edit__comment", "PhysicalModel::crates__sysml_core__edit__decl", "RustCoreEditStructure::PropertyEdits", "PhysicalModel::crates__sysml_core__edit__props", "PhysicalModel::crates__sysml_core__edit__direction", "PhysicalModel::crates__sysml_core__edit__settype", "RustCoreEditStructure::RenameMove", "PhysicalModel::crates__sysml_core__edit__rename", "PhysicalModel::crates__sysml_core__edit__delete_impact", "PhysicalModel::crates__sysml_core__edit__nest", "RustCoreEditStructure::RelationEdits", "PhysicalModel::crates__sysml_core__edit__tagging", "PhysicalModel::crates__sysml_core__edit__connect", "PhysicalModel::crates__sysml_core__edit__shorthand"]
+elements = ["RustCoreEditStructure::PlanCore", "PhysicalModel::crates__sysml_core__edit__text", "PhysicalModel::crates__sysml_core__edit__decl", "PhysicalModel::crates__sysml_core__edit__comment", "RustCoreEditStructure::PropertyEdits", "PhysicalModel::crates__sysml_core__edit__props", "PhysicalModel::crates__sysml_core__edit__direction", "PhysicalModel::crates__sysml_core__edit__settype", "RustCoreEditStructure::RenameMove", "PhysicalModel::crates__sysml_core__edit__rename", "PhysicalModel::crates__sysml_core__edit__delete_impact", "PhysicalModel::crates__sysml_core__edit__nest", "RustCoreEditStructure::RelationEdits", "PhysicalModel::crates__sysml_core__edit__tagging", "PhysicalModel::crates__sysml_core__edit__connect", "PhysicalModel::crates__sysml_core__edit__shorthand"]
 lines = ["allocation"]
 
 [[diagram]]
@@ -945,7 +945,7 @@ lines = ["allocation"]
 path = "allocation/rust-core/tool-handlers-tool-dispatch-requirements-tools.sysmld"
 kind = "general"
 root = "RustCoreEditStructure::ToolHandlers"
-elements = ["RustCoreEditStructure::ToolDispatch", "PhysicalModel::crates__sysml_core__tools__service", "PhysicalModel::crates__sysml_core__tools", "PhysicalModel::crates__sysml_core__tools__read", "RustCoreEditStructure::DiagramTools", "PhysicalModel::crates__sysml_core__tools__diagram_model", "PhysicalModel::crates__sysml_core__tools__diagram_tools", "PhysicalModel::crates__sysml_core__tools__diagram_tools__list", "RustCoreEditStructure::ModelEditTools", "PhysicalModel::crates__sysml_core__tools__behavior_tools", "PhysicalModel::crates__sysml_core__tools__edit_tools", "PhysicalModel::crates__sysml_core__tools__package_tools", "RustCoreEditStructure::RequirementsTools", "PhysicalModel::crates__sysml_core__tools__requirements_model", "PhysicalModel::crates__sysml_core__tools__requirements_tools"]
+elements = ["RustCoreEditStructure::ToolDispatch", "PhysicalModel::crates__sysml_core__tools__service", "PhysicalModel::crates__sysml_core__tools", "PhysicalModel::crates__sysml_core__tools__read", "RustCoreEditStructure::DiagramTools", "PhysicalModel::crates__sysml_core__tools__diagram_model", "PhysicalModel::crates__sysml_core__tools__diagram_tools", "PhysicalModel::crates__sysml_core__tools__diagram_tools__list", "RustCoreEditStructure::ModelEditTools", "PhysicalModel::crates__sysml_core__tools__behavior_tools", "PhysicalModel::crates__sysml_core__tools__edit_tools", "PhysicalModel::crates__sysml_core__tools__package_tools", "RustCoreEditStructure::RequirementsTools", "PhysicalModel::crates__sysml_core__tools__requirements_model", "PhysicalModel::crates__sysml_core__tools__planning_values", "PhysicalModel::crates__sysml_core__tools__requirements_tools"]
 lines = ["allocation"]
 
 [[diagram]]
@@ -973,7 +973,7 @@ lines = ["allocation"]
 path = "allocation/cli/frame.sysmld"
 kind = "general"
 root = "CliStructure::Frame"
-elements = ["CliStructure::Dispatch", "PhysicalModel::crates__sysml_cli__help", "PhysicalModel::crates__sysml_cli__commands", "PhysicalModel::crates__sysml_cli__envelope", "CliStructure::HeadlessAccess", "PhysicalModel::crates__sysml_cli__headless", "PhysicalModel::crates__sysml_cli__discovery"]
+elements = ["CliStructure::Dispatch", "PhysicalModel::crates__sysml_cli__help", "PhysicalModel::crates__sysml_cli__commands", "PhysicalModel::crates__sysml_cli__args", "CliStructure::HeadlessAccess", "PhysicalModel::crates__sysml_cli__headless", "PhysicalModel::crates__sysml_cli__discovery"]
 lines = ["allocation"]
 
 [[diagram]]
@@ -987,21 +987,35 @@ lines = ["allocation"]
 path = "allocation/cli/tooling-commands.sysmld"
 kind = "general"
 root = "CliStructure::ToolingCommands"
-elements = ["CliStructure::PhysicalCommands", "PhysicalModel::crates__sysml_cli__physical_cmd", "CliStructure::ServerCommands", "PhysicalModel::crates__sysml_cli__server_cmd", "CliStructure::SkillsInstall", "PhysicalModel::crates__sysml_cli__skills_cmd"]
+elements = ["CliStructure::PhysicalCommands", "PhysicalModel::crates__sysml_cli__physical_cmd", "CliStructure::ServerCommands", "PhysicalModel::crates__sysml_cli__server_cmd", "CliStructure::SkillsInstall", "PhysicalModel::crates__sysml_cli__skills_cmd", "PhysicalModel::crates__sysml_planning__init", "PhysicalModel::crates__sysml_planning"]
 lines = ["allocation"]
 
 [[diagram]]
 path = "allocation/cli-manifest-commands-diagram-list-commands.sysmld"
 kind = "general"
 root = "CliStructure::Cli"
-elements = ["CliStructure::ManifestCommands", "PhysicalModel::crates__sysml_cli__project_cmd", "CliStructure::DiagramListCommands", "PhysicalModel::crates__sysml_cli__diagram_check_cmd", "PhysicalModel::crates__sysml_cli__diagrams_cmd"]
+elements = ["CliStructure::ManifestCommands", "PhysicalModel::crates__sysml_cli__project_cmd", "PhysicalModel::crates__sysml_cli__extension_init", "CliStructure::DiagramListCommands", "PhysicalModel::crates__sysml_cli__diagram_check_cmd", "PhysicalModel::crates__sysml_cli__diagrams_cmd"]
 lines = ["allocation"]
 
 [[diagram]]
-path = "allocation/sysml-physical.sysmld"
+path = "allocation/sysml-physical/extraction.sysmld"
 kind = "general"
-root = "SysmlPhysicalStructure::SysmlPhysical"
-elements = ["SysmlPhysicalStructure::SourceExtraction", "PhysicalModel::crates__sysml_physical__extract", "PhysicalModel::crates__sysml_physical__model", "PhysicalModel::crates__sysml_physical__extract__rust", "SysmlPhysicalStructure::PhysicalIds", "PhysicalModel::crates__sysml_physical__ids", "SysmlPhysicalStructure::AllocationRecords", "PhysicalModel::crates__sysml_physical__alloc", "PhysicalModel::crates__sysml_physical__allocate", "SysmlPhysicalStructure::DriftCheck", "PhysicalModel::crates__sysml_physical__check", "SysmlPhysicalStructure::PhysicalConfig", "PhysicalModel::crates__sysml_physical__config", "PhysicalModel::crates__sysml_physical__library", "PhysicalModel::crates__sysml_physical", "SysmlPhysicalStructure::PhysicalRun", "PhysicalModel::crates__sysml_physical__run", "PhysicalModel::crates__sysml_physical__tools"]
+root = "SysmlPhysicalStructure::Extraction"
+elements = ["SysmlPhysicalStructure::SourceExtraction", "PhysicalModel::crates__sysml_physical__extract", "PhysicalModel::crates__sysml_physical__model", "PhysicalModel::crates__sysml_physical__extract__rust", "SysmlPhysicalStructure::PhysicalIds", "PhysicalModel::crates__sysml_physical__ids"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/sysml-physical/mapping.sysmld"
+kind = "general"
+root = "SysmlPhysicalStructure::Mapping"
+elements = ["SysmlPhysicalStructure::AllocationRecords", "PhysicalModel::crates__sysml_physical__alloc", "PhysicalModel::crates__sysml_physical__allocate", "SysmlPhysicalStructure::DriftCheck", "PhysicalModel::crates__sysml_physical__check"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/sysml-physical/operations.sysmld"
+kind = "general"
+root = "SysmlPhysicalStructure::Operations"
+elements = ["SysmlPhysicalStructure::PhysicalConfig", "PhysicalModel::crates__sysml_physical__config", "PhysicalModel::crates__sysml_physical__library", "PhysicalModel::crates__sysml_physical", "SysmlPhysicalStructure::PhysicalRun", "PhysicalModel::crates__sysml_physical__run", "PhysicalModel::crates__sysml_physical__init", "PhysicalModel::crates__sysml_physical__tools"]
 lines = ["allocation"]
 
 [[diagram]]
@@ -1029,7 +1043,7 @@ lines = ["allocation"]
 path = "allocation/extension-host/requirements-editor.sysmld"
 kind = "general"
 root = "ExtensionHostStructure::RequirementsEditor"
-elements = ["ExtensionHostStructure::RequirementsHost", "PhysicalModel::src_requirements_commands", "PhysicalModel::src_requirements_controller", "PhysicalModel::src_requirements_document_markdown", "ExtensionHostStructure::RequirementsModel", "PhysicalModel::src_requirements_relations", "PhysicalModel::src_requirements_matrix", "PhysicalModel::src_requirements_view_model"]
+elements = ["ExtensionHostStructure::RequirementsHost", "PhysicalModel::src_requirements_artifact_path", "PhysicalModel::src_requirements_commands", "PhysicalModel::src_requirements_controller", "ExtensionHostStructure::RequirementsModel", "PhysicalModel::src_requirements_relations", "PhysicalModel::src_requirements_matrix", "PhysicalModel::src_requirements_planning"]
 lines = ["allocation"]
 
 [[diagram]]
@@ -1050,7 +1064,7 @@ lines = ["allocation"]
 path = "allocation/extension-host/diagram-editor-diagram-editor-panel-diagram-navigation.sysmld"
 kind = "general"
 root = "ExtensionHostDiagramStructure::DiagramEditor"
-elements = ["ExtensionHostDiagramStructure::DiagramEditorPanel", "PhysicalModel::src_diagram_naming", "PhysicalModel::src_diagram_intent_check", "PhysicalModel::src_diagram_crossing_store", "ExtensionHostDiagramStructure::DiagramFileIo", "PhysicalModel::src_diagram_read_settled", "PhysicalModel::src_diagram_write_file", "PhysicalModel::src_diagram_write_uri", "ExtensionHostDiagramStructure::DiagramLayoutCommands", "PhysicalModel::src_diagram_clipboard", "PhysicalModel::src_diagram_group_commands", "PhysicalModel::src_diagram_style_commands", "ExtensionHostDiagramStructure::DiagramNavigation", "PhysicalModel::src_diagram_selection_follow", "PhysicalModel::src_diagram_origins", "PhysicalModel::src_diagram_diagram_index"]
+elements = ["ExtensionHostDiagramStructure::DiagramEditorPanel", "PhysicalModel::src_diagram_naming", "PhysicalModel::src_diagram_intent_check", "PhysicalModel::src_diagram_crossing_store", "ExtensionHostDiagramStructure::DiagramFileIo", "PhysicalModel::src_diagram_write_uri", "PhysicalModel::src_diagram_read_settled", "PhysicalModel::src_diagram_write_file", "ExtensionHostDiagramStructure::DiagramLayoutCommands", "PhysicalModel::src_diagram_clipboard", "PhysicalModel::src_diagram_group_commands", "PhysicalModel::src_diagram_style_commands", "ExtensionHostDiagramStructure::DiagramNavigation", "PhysicalModel::src_diagram_origins", "PhysicalModel::src_diagram_selection_follow", "PhysicalModel::src_diagram_diagram_index"]
 lines = ["allocation"]
 
 [[diagram]]
@@ -1085,7 +1099,7 @@ lines = ["allocation"]
 path = "allocation/diagram-webview-auto-layout-palette-and-properties.sysmld"
 kind = "general"
 root = "DiagramWebviewStructure::DiagramWebview"
-elements = ["DiagramWebviewStructure::AutoLayout", "PhysicalModel::src_webview_diagram_layout_groups", "PhysicalModel::src_webview_diagram_layout_lines", "PhysicalModel::src_webview_diagram_layout_size", "DiagramWebviewStructure::EdgeRouting", "PhysicalModel::src_webview_diagram_routing", "PhysicalModel::src_webview_diagram_route_edit", "PhysicalModel::src_webview_diagram_geometry", "DiagramWebviewStructure::Renderer", "PhysicalModel::src_webview_diagram_svg", "PhysicalModel::src_webview_diagram_zoom_detail", "PhysicalModel::src_webview_diagram_marker", "DiagramWebviewStructure::PaletteAndProperties", "PhysicalModel::src_webview_diagram_panels", "PhysicalModel::src_webview_diagram_path_strip", "PhysicalModel::src_webview_diagram_relations"]
+elements = ["DiagramWebviewStructure::AutoLayout", "PhysicalModel::src_webview_diagram_layout_groups", "PhysicalModel::src_webview_diagram_keep_routes", "PhysicalModel::src_webview_diagram_layout_lines", "DiagramWebviewStructure::EdgeRouting", "PhysicalModel::src_webview_diagram_routing", "PhysicalModel::src_webview_diagram_geometry", "PhysicalModel::src_webview_diagram_route_edit", "DiagramWebviewStructure::Renderer", "PhysicalModel::src_webview_diagram_svg", "PhysicalModel::src_webview_diagram_zoom_detail", "PhysicalModel::src_webview_diagram_marker", "DiagramWebviewStructure::PaletteAndProperties", "PhysicalModel::src_webview_diagram_panels", "PhysicalModel::src_webview_diagram_path_strip", "PhysicalModel::src_webview_diagram_relations"]
 lines = ["allocation"]
 
 [[diagram]]
@@ -1190,7 +1204,7 @@ lines = ["satisfy"]
 path = "requirements/agent-integration/index.sysmld"
 kind = "requirements"
 root = "ReqAgentIntegration::AgentIntegrationCapability"
-elements = ["ReqAgentIntegration::AgentIntegrationCapability::ExtensionHostedMCPServer", "ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure", "ReqAgentIntegration::AgentIntegrationCapability::EditTheModel", "ReqAgentIntegration::AgentIntegrationCapability::EditRequirements", "ReqAgentIntegration::AgentIntegrationCapability::ListDiagrams", "ReqAgentIntegration::AgentIntegrationCapability::EditDiagramContents", "ReqAgentIntegration::AgentIntegrationCapability::ReadWhatTheUserIsLookingAt", "ReqAgentIntegration::AgentIntegrationCapability::UIControlGate", "ReqAgentIntegration::AgentIntegrationCapability::DiagramWebviewActions", "ReqAgentIntegration::AgentIntegrationCapability::TutorGate"]
+elements = ["ReqAgentIntegration::AgentIntegrationCapability::ExtensionHostedMCPServer", "ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure", "ReqAgentIntegration::AgentIntegrationCapability::ValidateModel", "ReqAgentIntegration::AgentIntegrationCapability::EditTheModel", "ReqAgentIntegration::AgentIntegrationCapability::EditRequirements", "ReqAgentIntegration::AgentIntegrationCapability::ListDiagrams", "ReqAgentIntegration::AgentIntegrationCapability::EditDiagramContents", "ReqAgentIntegration::AgentIntegrationCapability::ReadWhatTheUserIsLookingAt", "ReqAgentIntegration::AgentIntegrationCapability::UIControlGate", "ReqAgentIntegration::AgentIntegrationCapability::DiagramWebviewActions", "ReqAgentIntegration::AgentIntegrationCapability::TutorGate"]
 lines = []
 
 [[diagram]]
@@ -1204,7 +1218,14 @@ lines = ["satisfy"]
 path = "requirements/agent-integration/reading-the-model.sysmld"
 kind = "requirements"
 root = "ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure"
-elements = ["ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure", "ReqAgentIntegration::AgentIntegrationCapability::ValidateModel", "ReqAgentIntegration::AgentIntegrationCapability::ReadRequirementsDocument", "ReqAgentIntegration::AgentIntegrationCapability::FeatureDirectionInReadTools", "ReqAgentIntegration::AgentIntegrationCapability::ReadVerificationMatrixTool", "ReqAgentIntegration::AgentIntegrationCapability::RelationshipKindsQuery", "ReqAgentIntegration::AgentIntegrationCapability::ElementReadReportsRelationshipsAndInheritedFeatures", "ReqAgentIntegration::AgentIntegrationCapability::ValidationReportsRules", "ReqAgentIntegration::AgentIntegrationCapability::CrossingsInValidation", "ExtensionHostDiagramStructure::DiagramAgentService", "ExtensionHostDiagramStructure::DiagramLint", "LanguageServerStructure::SocketHub", "RustCoreEditStructure::RelationEdits", "RustCoreEditStructure::RequirementsTools", "RustCoreEditStructure::ToolDispatch", "RustCoreStructure::Validator"]
+elements = ["ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure", "ReqAgentIntegration::AgentIntegrationCapability::ReadRequirementsDocument", "ReqAgentIntegration::AgentIntegrationCapability::FeatureDirectionInReadTools", "ReqAgentIntegration::AgentIntegrationCapability::ReadVerificationMatrixTool", "ReqAgentIntegration::AgentIntegrationCapability::ElementReadReportsRelationshipsAndInheritedFeatures", "ReqAgentIntegration::AgentIntegrationCapability::MetadataAndAttributeValuesInElementDetails", "RustCoreEditStructure::RequirementsTools", "RustCoreEditStructure::ToolDispatch"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/agent-integration/validation-and-relationships.sysmld"
+kind = "requirements"
+root = "ReqAgentIntegration::AgentIntegrationCapability::ValidateModel"
+elements = ["ReqAgentIntegration::AgentIntegrationCapability::ValidateModel", "ReqAgentIntegration::AgentIntegrationCapability::RelationshipKindsQuery", "ReqAgentIntegration::AgentIntegrationCapability::ValidationReportsRules", "ReqAgentIntegration::AgentIntegrationCapability::CrossingsInValidation", "ExtensionHostDiagramStructure::DiagramAgentService", "ExtensionHostDiagramStructure::DiagramLint", "LanguageServerStructure::SocketHub", "RustCoreEditStructure::RelationEdits", "RustCoreEditStructure::ToolDispatch", "RustCoreStructure::Validator"]
 lines = ["satisfy"]
 
 [[diagram]]
@@ -1285,10 +1306,17 @@ elements = ["ReqArchitectureConstraints::ArchitectureConstraintsCapability::Plan
 lines = ["satisfy"]
 
 [[diagram]]
-path = "requirements/cli.sysmld"
+path = "requirements/cli/output-and-exit-codes.sysmld"
 kind = "requirements"
 root = "ReqCli::CliCapability"
-elements = ["ReqCli::CliCapability::CLICommands", "ReqCli::CliCapability::MachineReadableOutput", "ReqCli::CliCapability::DiagnosticObject", "ReqCli::CliCapability::ExitCodes", "ReqCli::CliCapability::MCPAndSkillsCommands", "ReqCli::CliCapability::CLIAsTheAgentInterfaceForModelWork", "ReqCli::CliCapability::CLIOutputEqualsMCPOutput", "ReqCli::CliCapability::ExplicitServerSelection", "ReqCli::CliCapability::ServerStatusListing", "ReqCli::CliCapability::HelpWithExamples", "ReqCli::CliCapability::CheckCommand", "ReqCli::CliCapability::ApplyCommand", "CliStructure::Dispatch", "CliStructure::HeadlessAccess", "CliStructure::ModelVerbs", "LanguageServerStructure::DocumentsSnapshot", "McpServerStructure::SysmlMcpCommand", "RustCoreStructure::CheckReport"]
+elements = ["ReqCli::CliCapability::CLICommands", "ReqCli::CliCapability::MachineReadableOutput", "ReqCli::CliCapability::DiagnosticObject", "ReqCli::CliCapability::ExitCodes", "ReqCli::CliCapability::MCPAndSkillsCommands", "ReqCli::CliCapability::HelpWithExamples", "ReqCli::CliCapability::CheckCommand", "ReqCli::CliCapability::ApplyCommand", "CliStructure::CheckAndFormat", "CliStructure::Cli", "CliStructure::Dispatch", "CliStructure::ModelVerbs", "CliStructure::SkillsInstall", "LanguageServerStructure::DocumentsSnapshot", "McpServerStructure::SysmlMcpCommand", "RustCoreEditStructure::BatchApply", "RustCoreEditStructure::Facade", "RustCoreStructure::CheckReport"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/cli/the-agent-interface-and-servers.sysmld"
+kind = "requirements"
+root = "ReqCli::CliCapability"
+elements = ["ReqCli::CliCapability::CLIAsTheAgentInterfaceForModelWork", "ReqCli::CliCapability::CLIOutputEqualsMCPOutput", "ReqCli::CliCapability::ExplicitServerSelection", "ReqCli::CliCapability::ServerStatusListing", "ReqCli::CliCapability::ServerAnswersLate", "ReqCli::CliCapability::SameServerForMcp", "ReqCli::CliCapability::OtherSideNoted", "ReqCli::CliCapability::RecordsDoNotCollide", "CliStructure::Dispatch", "CliStructure::HeadlessAccess", "CliStructure::ModelVerbs", "CliStructure::ServerCommands", "McpServerStructure::SysmlMcpCommand", "RustCoreEditStructure::ToolDispatch"]
 lines = ["satisfy"]
 
 [[diagram]]
@@ -1344,7 +1372,7 @@ lines = ["satisfy"]
 path = "requirements/diagram-editor/legend-and-display-options.sysmld"
 kind = "requirements"
 root = "ReqDiagramEditor::DiagramEditorCapability::CompartmentVisibility"
-elements = ["ReqDiagramEditor::DiagramEditorCapability::CompartmentVisibility", "ReqDiagramEditor::DiagramEditorCapability::Legend", "ReqDiagramEditor::DiagramEditorCapability::Aspects", "ReqDiagramEditor::DiagramEditorCapability::LayoutDirection", "ReqDiagramEditor::DiagramEditorCapability::VisibilityControls", "ReqDiagramEditor::DiagramEditorCapability::FindInDiagram", "ReqDiagramEditor::DiagramEditorCapability::DisplayPathsAndSelectionModes", "DiagramWebviewStructure::AutoLayout", "DiagramWebviewStructure::Keyboard", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramCommands", "ExtensionHostDiagramStructure::DiagramEditorPanel", "ExtensionHostDiagramStructure::DiagramLayoutCommands", "ExtensionHostDiagramStructure::DiagramState"]
+elements = ["ReqDiagramEditor::DiagramEditorCapability::CompartmentVisibility", "ReqDiagramEditor::DiagramEditorCapability::Legend", "ReqDiagramEditor::DiagramEditorCapability::Aspects", "ReqDiagramEditor::DiagramEditorCapability::LayoutDirection", "ReqDiagramEditor::DiagramEditorCapability::VisibilityControls", "ReqDiagramEditor::DiagramEditorCapability::FindInDiagram", "ReqDiagramEditor::DiagramEditorCapability::DisplayPathsAndSelectionModes", "ReqDiagramEditor::DiagramEditorCapability::TheFrameTextStandsAtTheTopOfTheFrame", "DiagramWebviewStructure::AutoLayout", "DiagramWebviewStructure::Keyboard", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramCommands", "ExtensionHostDiagramStructure::DiagramEditorPanel", "ExtensionHostDiagramStructure::DiagramLayoutCommands", "ExtensionHostDiagramStructure::DiagramState"]
 lines = ["satisfy"]
 
 [[diagram]]
@@ -1379,7 +1407,7 @@ lines = ["satisfy"]
 path = "requirements/diagram-editor/nesting-aligning-and-selecting.sysmld"
 kind = "requirements"
 root = "ReqDiagramEditor::DiagramEditorCapability::AutoLayoutOfTheSelection"
-elements = ["ReqDiagramEditor::DiagramEditorCapability::AutoLayoutOfTheSelection", "ReqDiagramEditor::DiagramEditorCapability::NestByDropping", "ReqDiagramEditor::DiagramEditorCapability::AlignAndDistribute", "ReqDiagramEditor::DiagramEditorCapability::CanvasTools", "ReqDiagramEditor::DiagramEditorCapability::LassoSelect", "ReqDiagramEditor::DiagramEditorCapability::RealPointerGestures", "ReqDiagramEditor::DiagramEditorCapability::MultiSelectWithModifiers", "ReqDiagramEditor::DiagramEditorCapability::ContextMenuStaysVisible", "ReqDiagramEditor::DiagramEditorCapability::CtrlDragPinsANode", "DiagramWebviewStructure::AutoLayout", "DiagramWebviewStructure::Gestures", "DiagramWebviewStructure::Keyboard", "DiagramWebviewStructure::PaletteAndProperties", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramState", "RustCoreEditStructure::RenameMove"]
+elements = ["ReqDiagramEditor::DiagramEditorCapability::AutoLayoutOfTheSelection", "ReqDiagramEditor::DiagramEditorCapability::NestByDropping", "ReqDiagramEditor::DiagramEditorCapability::AlignAndDistribute", "ReqDiagramEditor::DiagramEditorCapability::CanvasTools", "ReqDiagramEditor::DiagramEditorCapability::LassoSelect", "ReqDiagramEditor::DiagramEditorCapability::RealPointerGestures", "ReqDiagramEditor::DiagramEditorCapability::MultiSelectWithModifiers", "ReqDiagramEditor::DiagramEditorCapability::ContextMenuStaysVisible", "ReqDiagramEditor::DiagramEditorCapability::CtrlDragPinsANode", "ReqDiagramEditor::DiagramEditorCapability::TheFrameBorderAndTheOutlineOfAGroupTakeThePointer", "ReqDiagramEditor::DiagramEditorCapability::EveryCompartmentRowAndTheDescriptionCanBeSelected", "DiagramWebviewStructure::AutoLayout", "DiagramWebviewStructure::Gestures", "DiagramWebviewStructure::Keyboard", "DiagramWebviewStructure::PaletteAndProperties", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramViewModel", "RustCoreEditStructure::RenameMove"]
 lines = ["satisfy"]
 
 [[diagram]]
@@ -1460,6 +1488,13 @@ elements = ["ReqDiagramLayout::DiagramLayoutCapability::ReadabilityBar", "ReqDia
 lines = ["satisfy"]
 
 [[diagram]]
+path = "requirements/diagram-layout/turns-and-routes-drawn-by-hand.sysmld"
+kind = "requirements"
+root = "ReqDiagramLayout::DiagramLayoutCapability"
+elements = ["ReqDiagramLayout::DiagramLayoutCapability::FewerTurnsInLaidOutLines", "ReqDiagramLayout::DiagramLayoutCapability::RoutesDrawnByHandStay", "DiagramWebviewStructure::AutoLayout", "DiagramWebviewStructure::EdgeRouting", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramAgentService"]
+lines = ["satisfy"]
+
+[[diagram]]
 path = "requirements/diagram-layout/diagram-list-build-and-groups.sysmld"
 kind = "requirements"
 root = "ReqDiagramLayout::DiagramLayoutCapability"
@@ -1516,10 +1551,24 @@ elements = ["ReqMarkdownPreview::MarkdownPreviewCapability::LinkedDiagramsInTheM
 lines = ["satisfy"]
 
 [[diagram]]
-path = "requirements/model-editing.sysmld"
+path = "requirements/model-editing/relationships-and-redefinition.sysmld"
 kind = "requirements"
 root = "ReqModelEditing::ModelEditingCapability"
-elements = ["ReqModelEditing::ModelEditingCapability::ValidRelationshipKindsOnly", "ReqModelEditing::ModelEditingCapability::RelationshipIsSavedAtOnceAndUndoable", "ReqModelEditing::ModelEditingCapability::RedefineAnInheritedFeature", "ReqModelEditing::ModelEditingCapability::FindAndReplaceWithPreview", "ReqModelEditing::ModelEditingCapability::DuplicateAnElement", "ReqModelEditing::ModelEditingCapability::LabelShorthand", "ReqModelEditing::ModelEditingCapability::VisibilityAndModelBrowser", "ReqModelEditing::ModelEditingCapability::NestedRedefinition", "ReqModelEditing::ModelEditingCapability::EditExpressions", "ReqModelEditing::ModelEditingCapability::ExportAPackage", "ReqModelEditing::ModelEditingCapability::VariabilityAndRequirementParts", "ExtensionHostStructure::ModelEditHost", "ExtensionHostStructure::ModelService", "RustCoreEditStructure::BehaviourEdits", "RustCoreEditStructure::PropertyEdits", "RustCoreEditStructure::RelationEdits", "RustCoreEditStructure::RenameMove", "RustCoreEditStructure::RequirementEdits"]
+elements = ["ReqModelEditing::ModelEditingCapability::ValidRelationshipKindsOnly", "ReqModelEditing::ModelEditingCapability::RelationshipIsSavedAtOnceAndUndoable", "ReqModelEditing::ModelEditingCapability::RedefineAnInheritedFeature", "ReqModelEditing::ModelEditingCapability::NestedRedefinition", "ExtensionHostStructure::ModelEditHost", "ExtensionHostStructure::ModelService", "RustCoreEditStructure::RelationEdits"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/model-editing/refactoring-find-and-replace-duplicate-export.sysmld"
+kind = "requirements"
+root = "ReqModelEditing::ModelEditingCapability"
+elements = ["ReqModelEditing::ModelEditingCapability::FindAndReplaceWithPreview", "ReqModelEditing::ModelEditingCapability::DuplicateAnElement", "ReqModelEditing::ModelEditingCapability::ExportAPackage", "ExtensionHostStructure::ModelEditHost", "ExtensionHostStructure::ModelService", "ExtensionHostStructure::TreeActions", "RustCoreEditStructure::RenameMove"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/model-editing/properties-labels-expressions-and-variability.sysmld"
+kind = "requirements"
+root = "ReqModelEditing::ModelEditingCapability"
+elements = ["ReqModelEditing::ModelEditingCapability::LabelShorthand", "ReqModelEditing::ModelEditingCapability::VisibilityAndModelBrowser", "ReqModelEditing::ModelEditingCapability::EditExpressions", "ReqModelEditing::ModelEditingCapability::VariabilityAndRequirementParts", "ExtensionHostStructure::ModelService", "ExtensionHostStructure::PropertiesState", "ExtensionHostStructure::SharedFormat", "ExtensionHostStructure::SidebarViews", "RustCoreEditStructure::BehaviourEdits", "RustCoreEditStructure::PropertyEdits", "RustCoreEditStructure::RelationEdits", "RustCoreEditStructure::RequirementEdits"]
 lines = ["satisfy"]
 
 [[diagram]]
@@ -1540,7 +1589,7 @@ lines = ["satisfy"]
 path = "requirements/model-tree-view/the-tree-and-what-it-shows.sysmld"
 kind = "requirements"
 root = "ReqModelTreeView::ModelTreeViewCapability"
-elements = ["ReqModelTreeView::ModelTreeViewCapability::NativeTreeViewOfModelHierarchy", "ReqModelTreeView::ModelTreeViewCapability::FoldersWithoutSysMLFiles", "ReqModelTreeView::ModelTreeViewCapability::ElementPresentation", "ReqModelTreeView::ModelTreeViewCapability::NavigationFromTree", "ReqModelTreeView::ModelTreeViewCapability::TreeReflectsModelChanges", "ReqModelTreeView::ModelTreeViewCapability::TreeAndTextSelectionSync", "ReqModelTreeView::ModelTreeViewCapability::DiagramListKeptCurrentWithoutPollingTheWorkspace", "ReqModelTreeView::ModelTreeViewCapability::SelectionFollowsIntoOpenDiagrams", "ReqModelTreeView::ModelTreeViewCapability::TreeFiltersAndLibraries", "ReqModelTreeView::ModelTreeViewCapability::InheritanceAndStructureTrees", "ReqModelTreeView::ModelTreeViewCapability::TreeOptions", "ReqModelTreeView::ModelTreeViewCapability::ExpressionsInTheTree", "ExtensionHostStructure::Activation", "ExtensionHostStructure::ModelMirror", "ExtensionHostStructure::ModelTreeView"]
+elements = ["ReqModelTreeView::ModelTreeViewCapability::NativeTreeViewOfModelHierarchy", "ReqModelTreeView::ModelTreeViewCapability::FoldersWithoutSysMLFiles", "ReqModelTreeView::ModelTreeViewCapability::ElementPresentation", "ReqModelTreeView::ModelTreeViewCapability::NavigationFromTree", "ReqModelTreeView::ModelTreeViewCapability::TreeReflectsModelChanges", "ReqModelTreeView::ModelTreeViewCapability::TreeAndTextSelectionSync", "ReqModelTreeView::ModelTreeViewCapability::DiagramListKeptCurrentWithoutPollingTheWorkspace", "ReqModelTreeView::ModelTreeViewCapability::SelectionFollowsIntoOpenDiagrams", "ReqModelTreeView::ModelTreeViewCapability::TreeFiltersAndLibraries", "ReqModelTreeView::ModelTreeViewCapability::InheritanceAndStructureTrees", "ReqModelTreeView::ModelTreeViewCapability::TreeOptions", "ReqModelTreeView::ModelTreeViewCapability::ExpressionsInTheTree", "ExtensionHostDiagramStructure::DiagramNavigation", "ExtensionHostStructure::Activation", "ExtensionHostStructure::ModelMirror", "ExtensionHostStructure::ModelTreeView"]
 lines = ["satisfy"]
 
 [[diagram]]
@@ -1565,10 +1614,52 @@ elements = ["ReqModelTreeView::ModelTreeViewCapability::DeleteASysMLFileFromTheT
 lines = ["satisfy"]
 
 [[diagram]]
-path = "requirements/physical-model.sysmld"
+path = "requirements/physical-model/extraction-and-stable-identifiers.sysmld"
 kind = "requirements"
 root = "ReqPhysicalModel::PhysicalModelCapability"
-elements = ["ReqPhysicalModel::PhysicalModelCapability::GeneratedPhysicalModel", "ReqPhysicalModel::PhysicalModelCapability::StableIDsAcrossMovesAndRenames", "ReqPhysicalModel::PhysicalModelCapability::StructuralDriftCheck", "ReqPhysicalModel::PhysicalModelCapability::AllocationLink", "ReqPhysicalModel::PhysicalModelCapability::DriftChecks", "ReqPhysicalModel::PhysicalModelCapability::RustImplementationOnly", "CliStructure::Dispatch", "CliStructure::PhysicalCommands", "SysmlPhysicalStructure::AllocationRecords", "SysmlPhysicalStructure::DriftCheck", "SysmlPhysicalStructure::PhysicalConfig", "SysmlPhysicalStructure::PhysicalIds", "SysmlPhysicalStructure::PhysicalRun", "SysmlPhysicalStructure::SourceExtraction"]
+elements = ["ReqPhysicalModel::PhysicalModelCapability::GeneratedPhysicalModel", "ReqPhysicalModel::PhysicalModelCapability::StableIDsAcrossMovesAndRenames", "ReqPhysicalModel::PhysicalModelCapability::RustImplementationOnly", "CliStructure::PhysicalCommands", "SysmlPhysicalStructure::PhysicalIds", "SysmlPhysicalStructure::PhysicalRun", "SysmlPhysicalStructure::SourceExtraction"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/physical-model/allocation-and-drift-checks.sysmld"
+kind = "requirements"
+root = "ReqPhysicalModel::PhysicalModelCapability"
+elements = ["ReqPhysicalModel::PhysicalModelCapability::StructuralDriftCheck", "ReqPhysicalModel::PhysicalModelCapability::AllocationLink", "ReqPhysicalModel::PhysicalModelCapability::DriftChecks", "ReqPhysicalModel::PhysicalModelCapability::PlannedFunctions", "CliStructure::Dispatch", "CliStructure::PhysicalCommands", "SysmlPhysicalStructure::AllocationRecords", "SysmlPhysicalStructure::DriftCheck", "SysmlPhysicalStructure::PhysicalConfig", "SysmlPhysicalStructure::PhysicalRun"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/physical-model/init-and-commands.sysmld"
+kind = "requirements"
+root = "ReqPhysicalModel::PhysicalModelCapability"
+elements = ["ReqPhysicalModel::PhysicalModelCapability::PhysicalInit", "ReqPhysicalModel::PhysicalModelCapability::PhysicalTableToComplete", "CliStructure::ManifestCommands", "SysmlPhysicalStructure::PhysicalConfig", "SysmlPhysicalStructure::PhysicalRun"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/planning/library-status-and-proposals.sysmld"
+kind = "requirements"
+root = "ReqPlanning::PlanningCapability"
+elements = ["ReqPlanning::PlanningCapability::PlanningLibrary", "ReqPlanning::PlanningCapability::StatusOfTheWorkOnAnElement", "ReqPlanning::PlanningCapability::AProposalEditsTheModelItself", "ReqPlanning::PlanningCapability::OpenWork", "BuildReleaseStructure::Workflows"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/planning/changes-and-pull-requests.sysmld"
+kind = "requirements"
+root = "ReqPlanning::PlanningCapability"
+elements = ["ReqPlanning::PlanningCapability::ChangeInOnePullRequest", "ReqPlanning::PlanningCapability::ChangeInSeveralPullRequests", "ReqPlanning::PlanningCapability::OpenRequirementsNameTheirIssue", "ReqPlanning::PlanningCapability::ReleasedToolForPlanning", "BuildReleaseStructure::Workflows"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/planning/decision-records-and-evidence.sysmld"
+kind = "requirements"
+root = "ReqPlanning::PlanningCapability"
+elements = ["ReqPlanning::PlanningCapability::ArchitectureDecisionRecords", "ReqPlanning::PlanningCapability::ErrorsInDecisionRecords", "ReqPlanning::PlanningCapability::ScenariosAreVerificationCases", "ReqPlanning::PlanningCapability::EvidenceForDone", "ReqPlanning::PlanningCapability::ErrorsInTheWordsOfPlanning", "BuildReleaseStructure::Workflows"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/planning/artifacts-and-the-skill.sysmld"
+kind = "requirements"
+root = "ReqPlanning::PlanningCapability"
+elements = ["ReqPlanning::PlanningCapability::OneSkillForChangesInTheModel", "ReqPlanning::PlanningCapability::ArtifactsThatAreNotSysML", "ReqPlanning::PlanningCapability::ArtifactsStandBesideTheSysMLThatUsesThem", "ReqPlanning::PlanningCapability::ErrorsInArtifacts", "ReqPlanning::PlanningCapability::PlanningInitInstallsTheSkill", "BuildReleaseStructure::Workflows", "CliStructure::ManifestCommands", "CliStructure::SkillsInstall"]
 lines = ["satisfy"]
 
 [[diagram]]
@@ -1576,6 +1667,13 @@ path = "requirements/project-manifest/manifest-settings-and-dependencies.sysmld"
 kind = "requirements"
 root = "ReqProjectManifest::ProjectManifestCapability"
 elements = ["ReqProjectManifest::ProjectManifestCapability::ProjectManifestAndDiscovery", "ReqProjectManifest::ProjectManifestCapability::ScopeSettings", "ReqProjectManifest::ProjectManifestCapability::Dependencies", "ReqProjectManifest::ProjectManifestCapability::DependencyDiagnostics", "ReqProjectManifest::ProjectManifestCapability::ProjectInitialisation", "ReqProjectManifest::ProjectManifestCapability::EditingDependenciesFromTheCLI", "CliStructure::ManifestCommands", "RustCoreStructure::Manifest", "RustCoreStructure::Scope"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/project-manifest/extensions-and-init.sysmld"
+kind = "requirements"
+root = "ReqProjectManifest::ProjectManifestCapability"
+elements = ["ReqProjectManifest::ProjectManifestCapability::ExtensionsSetUpAProjectAtInit", "ReqProjectManifest::ProjectManifestCapability::AnInitWritesNothingUntilEveryPlanIsMade", "ReqProjectManifest::ProjectManifestCapability::AnExtensionIsSetUpInAProjectThatExists", "ReqProjectManifest::ProjectManifestCapability::ForcedInitKeepsWhatAPersonWrote", "ReqProjectManifest::ProjectManifestCapability::CommandsOfTheExtensionsComeFromTheRegistry", "CliStructure::Dispatch", "CliStructure::ManifestCommands", "RustCoreStructure::Manifest"]
 lines = ["satisfy"]
 
 [[diagram]]
@@ -1621,6 +1719,13 @@ elements = ["ReqRequirementsEditor::RequirementsEditorCapability::DocumentViewOf
 lines = ["satisfy"]
 
 [[diagram]]
+path = "requirements/requirements-editor/scenarios-and-status-in-the-document.sysmld"
+kind = "requirements"
+root = "ReqRequirementsEditor::RequirementsEditorCapability"
+elements = ["ReqRequirementsEditor::RequirementsEditorCapability::ScenariosInTheDocument", "ReqRequirementsEditor::RequirementsEditorCapability::StatusAndReasonInTheDocument", "ExtensionHostStructure::RequirementsHost", "ExtensionHostStructure::RequirementsModel", "RequirementsWebviewStructure::RequirementsPage", "RustCoreEditStructure::RequirementsTools"]
+lines = ["satisfy"]
+
+[[diagram]]
 path = "requirements/requirements-editor/adding-requirements-in-the-document.sysmld"
 kind = "requirements"
 root = "ReqRequirementsEditor::RequirementsEditorCapability"
@@ -1638,7 +1743,7 @@ lines = ["satisfy"]
 path = "requirements/requirements-editor/matrix-cells-and-coverage.sysmld"
 kind = "requirements"
 root = "ReqRequirementsEditor::RequirementsEditorCapability"
-elements = ["ReqRequirementsEditor::RequirementsEditorCapability::VerificationMatrix", "ReqRequirementsEditor::RequirementsEditorCapability::MatrixCells", "ReqRequirementsEditor::RequirementsEditorCapability::MatrixStatusAndCoverage", "ExtensionHostStructure::RequirementsModel", "RequirementsWebviewStructure::MatrixTables"]
+elements = ["ReqRequirementsEditor::RequirementsEditorCapability::VerificationMatrix", "ReqRequirementsEditor::RequirementsEditorCapability::MatrixCells", "ReqRequirementsEditor::RequirementsEditorCapability::MatrixStatusAndCoverage", "ExtensionHostStructure::RequirementsModel", "RequirementsWebviewStructure::MatrixTables", "RustCoreEditStructure::RequirementsTools"]
 lines = ["satisfy"]
 
 [[diagram]]
@@ -1799,7 +1904,7 @@ lines = ["satisfy"]
 path = "satisfaction/build-release.sysmld"
 kind = "requirements"
 root = "BuildReleaseStructure::BuildRelease"
-elements = ["BuildReleaseStructure::BuildRelease", "ReqArchitectureConstraints::ArchitectureConstraintsCapability", "ReqLanguageServer::LanguageServerCapability", "ReqWebViewer::WebViewerCapability"]
+elements = ["BuildReleaseStructure::BuildRelease", "ReqArchitectureConstraints::ArchitectureConstraintsCapability", "ReqLanguageServer::LanguageServerCapability", "ReqPlanning::PlanningCapability", "ReqWebViewer::WebViewerCapability"]
 lines = ["satisfy"]
 
 [[diagram]]

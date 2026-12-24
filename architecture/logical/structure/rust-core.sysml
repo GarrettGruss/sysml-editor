@@ -299,6 +299,7 @@ package RustCoreStructure {
         perform action splitSharedIdFile : Identity::SplitSharedIdFile;
         perform action readIdFile : Identity::ReadIdFile;
         perform action writeIdFile : Identity::WriteIdFile;
+        perform action keepLocalFilesOutOfGit : Identity::KeepLocalFilesOutOfGit;
     }
 
     #Component part def Analysis {

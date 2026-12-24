@@ -323,6 +323,7 @@ package RustCoreEditStructure {
         perform action createRequirementTool : RequirementToolCalls::CreateRequirementTool;
         perform action readVerificationMatrix : RequirementToolCalls::ReadVerificationMatrix;
         perform action exportRequirementsDocument : RequirementToolCalls::ExportRequirementsDocument;
+        perform action readPlanningValues : RequirementToolCalls::ReadPlanningValues;
         perform action readRequirementRelations : RequirementToolCalls::ReadRequirementRelations;
     }
 

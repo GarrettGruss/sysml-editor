@@ -503,12 +503,13 @@ package ExtensionHostStructure {
         bind treeNodeResolution = requirementsHost.treeNodeResolution;
         bind userQuestions = requirementsHost.userQuestions;
         bind requirementsPageMessages = requirementsModel.requirementsPageMessages;
+        bind userQuestions = requirementsModel.userQuestions;
         interface requirementsDerivation : RequirementsDerivation connect requirementsHost.requirementsDerivation to requirementsModel.requirementsDerivation;
     }
 
     #Leaf part def RequirementsHost {
         doc /* The editor panel: opens the Table, Document and Configurations views, checks and runs every request of the page through the model service, exports the document and the matrix and copies the document annotations library. */
-        @Owns { glob = "src/requirements/{commands,controller,editor,document-markdown,intent-guard,artifact-path}.ts"; }
+        @Owns { glob = "src/requirements/{commands,controller,editor,document-markdown,intent-guard,artifact-path,artifact-server}.ts"; }
         @Owns { glob = "src/requirements/DocumentAnnotations.sysml"; }
         port componentSetup : ~ComponentSetupPort;
         port sharedModelUse : SharedModelUsePort;
@@ -529,6 +530,8 @@ package ExtensionHostStructure {
         perform action exportRequirementsMarkdown : Editor::ExportRequirementsMarkdown;
         perform action exportVerificationMatrix : Editor::ExportVerificationMatrix;
         perform action copyDocumentAnnotations : Editor::CopyDocumentAnnotations;
+        perform action openRequirementArtifact : Editor::OpenRequirementArtifact;
+        perform action serveArtifactPage : Editor::ServeArtifactPage;
     }
 
     #Leaf part def RequirementsModel {
@@ -539,7 +542,9 @@ package ExtensionHostStructure {
         port modelEditCalls : ModelEditCallsPort;
         port requirementsDerivation : ~RequirementsDerivationPort;
         port requirementsPageMessages : RequirementsPageMessagesPort;
+        port userQuestions : UserQuestionsPort;
         perform action buildRequirementsDocument : Derivation::BuildRequirementsDocument;
+        perform action readPlannedWork : Derivation::ReadPlannedWork;
         perform action buildVerificationMatrix : Derivation::BuildVerificationMatrix;
         perform action buildConfigurationsTable : Derivation::BuildConfigurationsTable;
         perform action readRequirementLinks : Derivation::ReadRequirementLinks;
