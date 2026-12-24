@@ -219,7 +219,13 @@ fn live_server_gets_the_call_and_disk_is_untouched() {
 #[test]
 fn stale_record_is_ignored_and_runs_headless() {
     let ws = Ws::new("stale");
-    record(&ws, 999_999_999, "/nonexistent/s.sock");
+    // In the form of this system: a Unix path on Windows is a record of the other side of WSL.
+    let sock = if cfg!(windows) {
+        r"\\.\pipe\sysml-nonexistent"
+    } else {
+        "/nonexistent/s.sock"
+    };
+    record(&ws, 999_999_999, sock);
     assert_eq!(ws.run(&RENAME).0, 0);
     assert!(ws.model().contains("Car"));
     assert!(!ws.0.join(".sysml/server.json").exists());

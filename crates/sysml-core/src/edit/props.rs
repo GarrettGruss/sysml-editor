@@ -1,7 +1,7 @@
 //! Property edits of one element (port of `planSetShortName`, `planSetMultiplicity` and
 //! `planSetVisibility` of `src/edit/props.ts`).
 
-use super::decl::{decl_start, declaration_tokens, find_runs};
+use super::decl::{declaration_tokens, find_runs, member_start};
 use super::insert::{name_clash, normalize_multiplicity, short_name_text};
 use super::refscan::short_name_token;
 use super::{refuse, Plan, PlanResult, Project, TextEdit};
@@ -266,7 +266,7 @@ pub(super) fn plan_set_visibility(
     let uri = doc.uri.clone();
     let s = el.span.start;
     let edit = if let Some(cur) = current {
-        let ds = decl_start(doc, el);
+        let ds = member_start(doc, el);
         match visibility {
             None => {
                 // Up to the next token after the keyword (the element may start with `end`).
@@ -292,13 +292,7 @@ pub(super) fn plan_set_visibility(
         let Some(v) = visibility else {
             return refuse(format!("{label} has no visibility keyword to remove."));
         };
-        let mut at = decl_start(doc, el);
-        // The model range of an `objective` leaves the keyword out; the visibility goes in front of it.
-        if el.kind == "objective" {
-            if let Some(w) = doc.text[..at].trim_end().strip_suffix("objective") {
-                at = w.len();
-            }
-        }
+        let at = member_start(doc, el);
         TextEdit {
             uri,
             start: at,

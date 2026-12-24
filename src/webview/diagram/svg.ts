@@ -71,6 +71,8 @@ export interface SvgResult {
   hitRoutes: Map<string, Pt[]>;
   /** The routing intents each automatically routed line fails (issue 682); none for a line that meets them all and for a line the user routed. */
   intentFailures: { edge: string; failed: IntentFailure[] }[];
+  /** What each automatically routed line keeps off (the nodes and frames round it): the input of the pass that looks for fewer turns (issue 1037). */
+  routeContext: ReadonlyMap<string, { obstacles: readonly Box[]; frames: readonly Box[] }>;
   /** For the hit test only, not drawn: the rectangle of the diagram frame, when there is one (#1029). */
   frameBox?: Box;
   /** For the hit test only: the outlines drawn, outer first, with the box of the title when one is drawn (#1029). */
@@ -552,6 +554,8 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   const drawn: { e: VmEdge; pts: Pt[]; ends: Box[] }[] = [];
   /** The lines routed by the router or by auto layout (not the user's), with what they were routed among. */
   const autoRouted = new Map<string, { obstacles: Box[]; frames: Box[] }>();
+  /** The same for the search for fewer turns after a layout, with the lines that the layout routed together. */
+  const routeContext = new Map<string, { obstacles: Box[]; frames: Box[] }>();
   const twinBase = new Map<string, { src: string; pts: Pt[]; id: string; stored: boolean }>();
   /** First lines of a pair with a twin whose stored route has bends: the twin, fanned 16 px off, must not make the ends spread pull that route straight (a route the user bent stays as it is). A stored straight route is left to the spreading, so it draws as it did before it was stored. */
   const keptBases = new Set<string>();
@@ -617,10 +621,15 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const portOwners = new Set([e.source, e.target].map((id) => byId.get(id)?.attachedTo).filter((x): x is string => x !== undefined));
     const bands = userRoute ? [] : vm.nodes.filter((n) => parentIds.has(n.id) && n.id !== e.source && n.id !== e.target && !portOwners.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n));
     const obstacles = [...bands, ...vm.nodes.filter((n) => n.shape !== "port" && !skip.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!), ...loopBoxes.filter((b) => b.node !== e.source && b.node !== e.target).map((b) => b.box)];
+    // The containers of the ends (not the ends themselves nor a port's owner): a computed route crosses their borders but keeps clear of them (#275).
+    const ancestors = new Set<string>();
+    for (const end of [e.source, e.target]) for (let cur = byId.get(end)?.parent, i = 0; cur !== undefined && i < 100; cur = byId.get(cur)?.parent, i++) ancestors.add(cur);
+    const frames = userRoute ? [] : [...ancestors].filter((id) => id !== e.source && id !== e.target && !portOwners.has(id) && abs.has(id)).map((id) => abs.get(id)!);
     const whole = extras.overrides?.get(e.id)?.points ? undefined : e.points?.length ? (vm.groups?.length || lanePlan ? e.points : undefined) : routedTogether(extras.routes?.get(e.id)) ? extras.routes!.get(e.id)! : undefined;
     if (whole && routeFits(whole as Pt[], s, t) && !obstacles.some((o) => routeThroughBox(whole as Pt[], o))) {
       const pts = whole.map((p) => ({ x: p.x, y: p.y }));
       settled.add(e.id);
+      routeContext.set(e.id, { obstacles, frames });
       routes.set(e.id, pts);
       drawn.push({ e, pts, ends: [s, t] });
       continue;
@@ -631,14 +640,10 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const backAndForth = vm.edges.some((x) => x.source === e.target && x.target === e.source && !x.fixed);
     const stored = extras.overrides?.get(e.id)?.points ?? (backAndForth ? undefined : extras.routes?.get(e.id)) ?? e.points;
     const kept = stored && !routeFits(stored as Pt[], s, t) ? repairRoute(stored, s, t) : undefined;
-    // The containers of the ends (not the ends themselves nor a port's owner): a computed route crosses their borders but keeps clear of them (#275).
-    const ancestors = new Set<string>();
-    for (const end of [e.source, e.target]) for (let cur = byId.get(end)?.parent, i = 0; cur !== undefined && i < 100; cur = byId.get(cur)?.parent, i++) ancestors.add(cur);
-    const frames = userRoute ? [] : [...ancestors].filter((id) => id !== e.source && id !== e.target && !portOwners.has(id) && abs.has(id)).map((id) => abs.get(id)!);
     // A computed route keeps within its end containers (the outermost ones) and a margin, when any route there exists (issue 292).
     const bound = userRoute || outermostId(e.source) === e.source || outermostId(e.target) === e.target ? undefined : grownBox(unionBox(outermost(e.source), outermost(e.target)), ROUTE_BOUND);
     let pts = edgeRoute(endOf(e.source, `${e.id}:s`), endOf(e.target, `${e.id}:t`), kept ?? stored, obstacles, drawn.map((d) => d.pts), frames, bound);
-    if (!userRoute && !e.points?.length) autoRouted.set(e.id, { obstacles, frames });
+    if (!userRoute && !e.points?.length) { autoRouted.set(e.id, { obstacles, frames }); routeContext.set(e.id, { obstacles, frames }); }
     // Edges between the same two ends are fanned: the n-th is offset 16 px sideways from the first one's route (D74, #215).
     const pair = [e.source, e.target].sort().join("\u0000");
     const twin = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && ((d.e.source === e.source && d.e.target === e.target) || (d.e.source === e.target && d.e.target === e.source))).length;
@@ -1101,7 +1106,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     shapes.push(...framed.boxes);
     frameBox = framed.frame;
   }
-  return { content: out, bounds: boundsOf(shapes, 0), routes, labels, labelLines, laidOut, hitRoutes, intentFailures, hulls: hullHits, ...(frameBox ? { frameBox } : {}) };
+  return { content: out, bounds: boundsOf(shapes, 0), routes, labels, labelLines, laidOut, hitRoutes, intentFailures, routeContext, hulls: hullHits, ...(frameBox ? { frameBox } : {}) };
 }
 
 const FRAME_PAD = 16;

@@ -51,6 +51,8 @@ mod tests_behavior;
 #[cfg(test)]
 mod tests_diagrams;
 #[cfg(test)]
+mod tests_doc_prefix;
+#[cfg(test)]
 mod tests_follow;
 #[cfg(test)]
 mod tests_format;

@@ -1265,6 +1265,16 @@ fn last_code_before(p: &Project, e: Eid, off: usize) -> Option<(&str, usize, usi
         .map(|k| (k.text(&doc.text), k.start, k.end))
 }
 
+/// The `then` that binds the statement at `off` to the one before it (a visibility keyword may stand
+/// between them): its start and end.
+fn then_before(p: &Project, e: Eid, off: usize) -> Option<(usize, usize)> {
+    let mut at = last_code_before(p, e, off)?;
+    if matches!(at.0, "public" | "private" | "protected") {
+        at = last_code_before(p, e, at.1)?;
+    }
+    (at.0 == "then").then_some((at.1, at.2))
+}
+
 /// The statements after `el` whose leading `then` bound them to `el` and would bind to the node
 /// before it once `el` is gone.
 fn then_followers(p: &Project, el: Eid) -> Vec<Follower> {
@@ -1297,8 +1307,7 @@ fn then_followers(p: &Project, el: Eid) -> Vec<Follower> {
     if eff_kind(p.el(next)) != "message" {
         return Vec::new();
     }
-    let has_then =
-        |m: Eid| last_code_before(p, m, p.el(m).span.start).is_some_and(|(t, _, _)| t == "then");
+    let has_then = |m: Eid| then_before(p, m, p.el(m).span.start).is_some();
     if !has_then(next) {
         return Vec::new();
     }
@@ -1444,7 +1453,7 @@ pub(super) fn plan_delete_behavior(p: &Project, el: Eid) -> PlanResult {
         let mut edit = delete_edit(doc, t.el as usize)?;
         let ts = p.el(t).span.start;
         if t == el {
-            if let Some(("then", s, _)) = last_code_before(p, t, ts) {
+            if let Some((s, _)) = then_before(p, t, ts) {
                 edit.start = edit.start.min(s);
             }
         }
@@ -1456,7 +1465,7 @@ pub(super) fn plan_delete_behavior(p: &Project, el: Eid) -> PlanResult {
             continue;
         }
         let Some(doc) = p.doc_of(f.doc) else { continue };
-        let Some(("then", s, e0)) = last_code_before(p, f.doc, f.start) else {
+        let Some((s, e0)) = then_before(p, f.doc, f.start) else {
             continue;
         };
         let mut end = e0;
