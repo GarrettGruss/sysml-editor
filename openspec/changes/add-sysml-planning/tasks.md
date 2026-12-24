@@ -21,10 +21,10 @@ Touches: `crates/sysml-core` (interface and writer), `crates/sysml-cli` (registr
 
 ## 2. Planning script and CI
 Touches: `architecture/tools/plan.py` (new) with tests, `.github/workflows/ci.yml`.
-- [ ] 2.1 `plan.py list`, text and Markdown, by issue, and the ADRs that are `proposed` (D268). Verify: a test on a small model with one open and one finished requirement, one open scenario and one ADR
-- [ ] 2.2 `plan.py check [--since REF]` with every rule of the spec. Verify: one test for each error of the requirements "Open requirements name their issue", "Errors in decision records", "Evidence for done", "Errors in the words of planning" and "Errors in artifacts", and one model without errors
-- [ ] 2.3 The script works on a temporary copy with the `sysml` of `SYSML_VERSION` (D269). Verify: `git status` is empty after each command, in a test
-- [ ] 2.4 CI installs that release with `scripts/install.sh` and runs `plan.py check --since <base>` (`h_verify.py` already runs there since #1028). Verify: a pull request with a requirement without status fails, and is then closed
+- [x] 2.1 `plan.py list`, text and Markdown, by issue, and the ADRs that are `proposed` (D268). Verify: a test on a small model with one open and one finished requirement, one open scenario and one ADR
+- [x] 2.2 `plan.py check [--since REF]` with every rule of the spec. Verify: one test for each error of the requirements "Open requirements name their issue", "Errors in decision records", "Evidence for done", "Errors in the words of planning" and "Errors in artifacts", and one model without errors
+- [x] 2.3 The script works on a temporary copy with the `sysml` of `SYSML_VERSION` (D269). Verify: `git status` is empty after each command, in a test
+- [x] 2.4 CI installs that release with `scripts/install.sh` and runs `plan.py check --since <base>` (`h_verify.py` already runs there since #1028). Verify: a pull request with a requirement without status fails, and is then closed
 
 ## 5a. Scenarios in document and matrix, before group 3
 Touches: `crates/sysml-core/src/tools/requirements_model.rs`, the matrix, `src/requirements/`, `src/webview/requirements/`, goldens, `docs/requirements-document.md`.
