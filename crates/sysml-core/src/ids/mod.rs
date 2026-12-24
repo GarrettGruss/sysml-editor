@@ -44,7 +44,7 @@ pub fn library_id(library_version: &str, qualified_name: &str) -> String {
     format!("lib_{}", encode60(h))
 }
 
-/// True when `s` matches the ElementId pattern of `schemas/cli.schema.json`.
+/// True when `s` matches the ElementId pattern of `architecture/logical/requirements/cli/cli.schema.json`.
 pub fn is_valid_id(s: &str) -> bool {
     let body = match s.strip_prefix("e_").or_else(|| s.strip_prefix("lib_")) {
         Some(b) => b,

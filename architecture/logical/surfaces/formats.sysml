@@ -170,7 +170,7 @@ package SurfaceFormats {
         }
         item 'command envelope' : FileFormat {
             doc /* The result of a command with --format json: one JSON object on standard output with the command, ok, the exit code, the data and the diagnostics. */
-            :>> syntax = "JSON; schemas/cli.schema.json (schemaVersion 1.0)";
+            :>> syntax = "JSON; architecture/logical/requirements/cli/cli.schema.json (schemaVersion 1.0)";
             :>> writtenBy = "every sysml command (WrapInEnvelope)";
             :>> readBy = "agents, scripts and CI";
         }
