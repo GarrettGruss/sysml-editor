@@ -34,8 +34,8 @@ The first trial wrote a changed text into an attribute `proposedText`. The desig
 - No assignment, priority, dates, estimates or discussion. They stay in GitHub issues.
 - No workflow engine: no steps that must run in order, no templates with states, no lock.
 - No git and no network: it does not commit, branch, merge or call GitHub. It reads the base revision only for two checks (D261, D273). Earlier texts, differences and undoing are left to git.
-- No storage of its own: everything is SysML text in the project. No file beside the model that says what is planned.
-- No writing of requirements, reasons or plans. The agent or the person writes them.
+- No storage of its own: what is planned is the `open` elements of the model. Steps are in the issue.
+- No writing of requirements, reasons or ADRs. The agent or the person writes them.
 - No judgement whether a text, a reason or a test is good.
 - No general model diff (#72) and no own user interface beside the editor.
 - No import from OpenSpec as a product function.
@@ -45,19 +45,19 @@ The first trial wrote a changed text into an attribute `proposedText`. The desig
 ### D260: `StatusInfo` on the element says how the work stands
 The words of the standard `StatusKind` are enough; no own enumeration.
 
-| Word | Requirement | Decision | Task | Function (`action def`) |
-|---|---|---|---|---|
-| none | in force | not allowed | not allowed | exists; the physical check proves it |
-| `open` | not true yet: it is new, or its text is | - | not done | planned, no code yet |
-| `tbc` | - | chosen by an agent, not confirmed | - | - |
-| `done` | built, evidence named (D261) | holds | done | - |
-| `closed` | - (it is deleted) | no longer holds, or the plan was dropped | - (it is deleted) | - |
+| Word | Requirement | Artifact (D273) | Function (`action def`) |
+|---|---|---|---|
+| none | in force | in use | exists; the physical check proves it |
+| `open` | not true yet: it is new, or its text is | a contract that no code follows yet | planned, no code yet |
+| `tbc` | - | a design that waits for approval | - |
+| `done` | built, evidence named (D261) | in use, or approved | - |
+| `closed` | - (it is deleted) | - (it is deleted) | - |
 
 `tbd` and `tbr` are not used; unknown values stay `(TBD)` and `(TBR)` in the text. An open question is an `@Issue` on the element it concerns and has to be answered before the work on it starts. A scenario has the status of its requirement unless it has its own. A requirement in force whose text changes goes from `done` or no status to `open`; its `satisfy` and test links stay.
 
 **Default:** the 490 requirements that exist get no status. "No status" means in force, and says nothing about a test. So nothing is claimed that nobody checked, and moving a capability needs no judgement.
 
-**Who sets it:** the planner writes `open` and `tbc`. The pull request with the code sets `done`. The maintainer's approval confirms a decision; the agent then writes `done` in the same pull request.
+**Who sets it:** the proposal writes `open` and `tbc`. The pull request with the code sets `done`. When the maintainer has approved a design, the agent writes `done` in the same pull request.
 
 *Rejected:* own words such as `planned` and `implemented` (the present `@Status`; no other tool knows them, and the standard says the same); `done` on all 490 (claims evidence that is not there); `tbc` on all 490 (true, but 490 marks in every document).
 
@@ -87,14 +87,14 @@ Decided by the maintainer on 2026-12-23: git is used for versions and difference
 |---|---|
 | New requirement or scenario | It is written at its final place, status `open` |
 | Changed text | `doc` gets the new text, status `open` on the requirement or on the one scenario that changes |
-| Removed | It is deleted, with its links. From then on it is not required; code that has to go is a task linked to the decision |
-| Replaced | The new ones are written, the old one is deleted; a `#derivation` from the decision says why |
+| Removed | It is deleted, with its links. From then on it is not required; code that has to go is a step in the issue |
+| Replaced | The new ones are written, the old one is deleted; the `Rationale` of the new ones names the decision |
 
 Name, number, ID, links and diagrams stay, because the element stays. When the code is there, `open` becomes `done`, and nothing has to be moved.
 
 What git does, so that neither the model nor a tool has to:
 - **Old and new text:** the diff of the pull request. Each text is one line, and GitHub and `git diff --word-diff` mark the words.
-- **The text before an open change:** the pull request of the proposal, which the plan file names, or `git log -p` on the file.
+- **The text before an open change:** the pull request of the proposal, which the issue names, or `git log -p` on the file.
 - **What changed in a version:** `git diff --word-diff v0.14.0 v0.15.0 -- architecture/logical/requirements`.
 - **Undo:** close the pull request, or `git revert`.
 - **Two proposals for one requirement:** a conflict in the file. The second author writes one text for both.
@@ -104,87 +104,85 @@ What git does, so that neither the model nor a tool has to:
 *Rejected:*
 - **`proposedText` beside `doc`** (the earlier version of this decision). It is always true and shows both texts in one place. But it is a second store of versions: a type for every requirement, an attribute for the text, one for removal and one for files, four checks, a view of its own, and a text that has to be moved at the end, which is a sync.
 - A second requirement beside the old one: two equal requirements in document and matrix, and all links move at the end.
-- The text only in the plan file: OpenSpec's delta.
+- The text only in a plan document: OpenSpec's delta.
 
-### D263: The proposal is the pull request; a plan only for several of them
+### D263: The proposal is the pull request
+It holds the changed SysML, its artifacts, and an ADR if something had to be decided (D265). The maintainer reads all of it line by line in one diff.
+
 1. **One pull request**, the usual case (of the 33 commits that changed `openspec/specs`, 26 had no change folder).
    - Nothing to approve first: text, code and test together, status `done`.
-   - Approval first: the pull request starts as a draft with only the SysML and its artifacts. The maintainer reads the diff and approves; the code follows in the same pull request, and `open` becomes `done`. Until then the check fails, because an open requirement without a task is an error, so it cannot be merged half done. Everything is true when it is merged.
+   - Approval first: the pull request starts as a draft with only the proposal. After the approval the code follows in the same pull request, and `open` becomes `done`. Everything is true when it is merged.
    - Dropped: close it.
-2. **Several pull requests:** a plan.
-   - The first one holds only the proposal: the SysML with status `open`, decisions, artifacts and the plan file with its tasks (D264).
+2. **Several pull requests.**
+   - The first one holds only the proposal, with every requirement `open` and the steps in the issue (D266).
    - **Merging it is accepting it.** An agent merges it only after the maintainer's approval. This is an exception to the rule that agents merge into deploy branches.
-   - Each work pull request finishes at least one task, and sets `done` as soon as a requirement is true.
-   - The one that makes the last requirement true deletes the plan file.
-   - Dropped after the merge: `git revert` of the proposal. If part of it is built, or the revert conflicts, the open requirements get their earlier text back from git by hand. A decision with the status `closed` says why.
+   - Each work pull request does one step, and sets `done` as soon as a requirement is true.
+   - Dropped after the merge: `git revert` of the proposal. If part of it is built, or the revert conflicts, the open requirements get their earlier text back from git by hand. The ADR stays, with the status `dropped` and the reason.
 
-A plan may cross versions: `main` then holds open requirements, marked as such.
+Work may cross versions: `main` then holds open requirements, marked as such.
 
-*Rejected:* a project of its own for each proposal with a path dependency (tried in the gap analysis: moving it in is by hand, and it is a delta again); one long branch for several pull requests (it ages, and nobody else sees the plan).
+*Rejected:* a project of its own for each proposal with a path dependency (tried in the gap analysis: moving it in is by hand, and it is a delta again); one long branch for several pull requests (it ages, and nobody else sees the proposal).
 
-### D264: The unit of a change is a plan file, and it does not stay
-`architecture/planning/plans/<name>.sysml`, one package: `doc` with need, issue, pull request of the proposal, what is left out and the notes; the tasks; their links. It has no element type of its own, because the package is the unit and its tasks say what it touches. When the work is done nothing in it is needed: the requirements, reasons, decisions and tests are in the model, the rest is in git and in the issue.
+### D264: Nothing has to be closed, moved or archived
+In OpenSpec finished changes piled up. When v0.13.0 was released, 8 changes were not archived: four had no open task, only the archiving was never done; two were held by a single task, one by four, and one had 40 boxes that nobody had ticked although most of that work was released in v0.9.0. Twelve were archived in one go on 2026-12-22. So no document has a state that work must bring to an end:
 
-- **Why is this required?** The document: "Derived from: D264 AnswersAreComputed", and the `Rationale` of both once D267 is built.
-- **What changed in v0.15.0?** `git diff` between the two tags on the requirement files. It is complete without anybody keeping it, also for changes that had no plan.
+1. **Requirements finish one by one.** Each becomes `done` in the pull request that makes it true, whatever the rest of the change does.
+2. **The issue closes with its last open requirement.** Steps that are left, such as cleaning up, become a new issue. One box without a tick holds nothing up.
+3. **An ADR has no steps and no boxes.** It is final when it is merged.
+4. **A requirement that lacks only its test stays `open`,** alone and visible, because `done` needs evidence (D261).
+5. **At each release** the deploy pull request lists the open requirements by issue. For each issue the maintainer decides: go on, or take what is open out of the model (a changed text goes back to the earlier one). The release does not wait for it.
 
-**A leftover task does not keep a plan open.** In OpenSpec finished changes piled up: when v0.13.0 was released, 8 changes were not archived. Four had no open task, only the archiving was never done; two were held by a single task, one by four, and one had 40 boxes that nobody had ticked although most of that work was released in v0.9.0. Twelve were archived in one go on 2026-12-22. So:
+What is planned: the `open` elements, computed from the model. What changed in a version: `git diff` between the tags. Both are complete without anybody keeping a list.
 
-1. **Requirements finish one by one.** Each becomes `done` in the pull request that makes it true, whatever the rest of the plan does. There is no sync and no archive.
-2. **A finished task is deleted,** not ticked, in the pull request that finishes it. The file holds only what is left.
-3. **A plan is over when none of its tasks leads to an open requirement.** The pull request that gets there deletes the file; tasks that are left become issues. If the file stays, the check fails, so it cannot be forgotten.
-4. **A requirement that lacks only its test stays `open`,** alone and visible, because `done` needs evidence (D261). It does not hold back the others.
-5. **At each release** the deploy pull request lists the plans that are left, with their open requirements. For each one the maintainer decides: go on, or take what is open out of the model into an issue (a changed text goes back to the earlier one). The release does not wait for it.
+*Rejected:* a plan file in SysML with tasks, deleted at the end (an earlier version of this decision; it repeats the issue); a `Change` element that stays, with a version (wrong after the first forgotten line, and it grows).
 
-*Rejected:* a check that fails when a plan is older than some days (it punishes long work and would be switched off).
+### D265: One ADR for each change that decided something
+`docs/adr/<issue>-<name>.md`, for example `docs/adr/1042-sysml-planning.md` (maintainer, 2026-12-23: the design of a change is an architecture decision record, in a folder of its own). It takes the place of `design.md`. The plan, which is the need, the scope and the steps, is the issue (D266).
 
-*Rejected:* a `Change` element that stays, with a version. It covers only planned work, is wrong after the first forgotten line, and grows: OpenSpec has 31 archived folders with about 590 tasks after six weeks.
+```markdown
+# Planning in the model (#1042)
+Status: accepted 2026-12-23
 
-### D265: A decision is a requirement of the type `Decision`
-```sysml
-requirement <'D264'> AnswersAreComputed : Decision {
-    doc /* What is planned is computed from the model, and what changed comes from git. Nobody writes a list. */
-    @StatusInfo { status = StatusKind::done; }
-    @Rationale { text = "A list by hand is wrong after the first forgotten line. Rejected: a change log in the model."; }
-}
-#derivation connection {
-    end #original ::> AnswersAreComputed;
-    end #derive ::> CliCapability::PlanningList;
-}
+## Context
+The need in two or three sentences, so that a search finds it; the facts and limits behind the decisions. The rest is in the issue.
+
+## Decisions
+### D262: A proposal edits the SysML itself, and git holds the rest
+The choice, the reason. *Rejected:* each alternative with its reason.
+
+## Consequences
+What gets harder, risks, what follows later.
 ```
-All in `architecture/planning/decisions.sysml`, from D260 on; the earlier ones stay in the archive, where about 1,300 lines of code point to them by number. A decision is a rule that requirements follow from, so the standard derivation fits, and document, editor and link check work today. *Rejected:* `item` with a `dependency` (shown nowhere today). *Cost:* the matrix of the package `Decisions` calls them "not satisfied"; nobody needs that matrix.
 
-A reason that concerns one requirement and had no alternative is only a `Rationale` on it, with the issue number. A decision is written when something was rejected.
+- **When:** something was rejected, or the maintainer approves first. A small change has none; its reason is the `Rationale` on the requirement and the issue.
+- **Status:** `proposed` while the maintainer has not confirmed it, `accepted <date>`, `dropped`, or `replaced by <file or number>`. An agent may merge a `proposed` one only with a change of one pull request; the deploy pull request lists those that are still `proposed`.
+- **A record, not a manual:** after the merge only the status line changes, and errors are corrected while the work of the same issue runs. A later change writes its own ADR and names the decision that it replaces. What is required now is in the model.
+- **Numbers:** decisions keep the shared sequence `D<n>`, because about 1,300 places in the code cite it. The file takes the number of the issue, so two branches cannot choose the same name. The check finds a `D` number used twice.
+- **From requirement to reason:** the `Rationale` of a requirement says why in one sentence and names the decision: `@Rationale { text = "Answers are computed, nobody keeps a list (D264)."; }`. The check reports a number that no ADR and no archived design has. The other way is `grep D264`.
+- **Notes** such as measurements stand beside the ADR in a folder with the same name.
+- **The 32 archived designs** stay in `openspec/changes/archive`. An agent that looks for the intent of a change searches both folders.
 
-**Long analysis, mockups and schemas** are files with an element of their own (D273).
+*Rejected:* ADRs in GitHub issues (comments only on the whole text, later edits not in git, no search without a copy); a decision as a SysML requirement with `#derivation` (an earlier version of this decision: the same sentence in two places, and the matrix calls decisions "not satisfied"); one file for each decision (a change has up to 15 that only make sense together); beside the SysML as in D273 (an ADR often concerns several capabilities, and is read as a series).
 
-### D266: A task is an `item`, linked by a `dependency`
-```sysml
-package PlanPlanningList {
-    private import Planning::*;
-    private import ModelingMetadata::*;
-    private import ReqCli::*;
-    doc /* Need: nobody can ask the tool what is planned and not built (#1042). Not in it: assignment and priority. Analysis: PlanningListNote */
-    item WriteListCommand : Task {
-        doc /* `sysml planning list` in the crate sysml-planning, with JSON schema and help examples. Verify: cargo test -p sysml-cli planning_list */
-        @StatusInfo { status = StatusKind::open; }
-    }
-    dependency from WriteListCommand to CliCapability::PlanningList, CliCapability::CLICommands;
-}
+### D266: The plan is the issue, and an open requirement names it
+The issue takes the place of `proposal.md` and `tasks.md`: why, what changes for the user, what is not part of it, the discussion, the link to the pull request of the proposal, and for work in several pull requests the steps:
+
+```markdown
+- [x] 1. `planning list` command. Verify: cargo test planning_list. Delivers CLI-13 (#1050)
+- [ ] 2. "open" in the matrix. Verify: view test. Delivers REQ-07
+- [ ] 3. Remove the old script
 ```
-One task is one pull request; steps inside it are not modelled. A `dependency` is used because its names are checked; a name in an attribute value is not (compare #160). *Rejected:* `action` (the physical check takes it for a function), `satisfy` by the task (it would count as built).
-
-The requirement that belongs to it, in `logical/requirements/cli.sysml`:
 ```sysml
 requirement <'CLI-13'> PlanningList {
-    doc /* `sysml planning list` SHALL print every element whose work is open, with the tasks that deliver it. */
+    doc /* `sysml planning list` SHALL print every open requirement with its issue. */
     @StatusInfo { status = StatusKind::open; }
-    @Rationale { text = "What is not built yet must be a question to the tool, not to a person (#1042)."; }
-    requirement <'CLI-13.1'> OpenRequirement {
-        doc /* WHEN a requirement is open and a task links to it THEN the list has the number and name of both */
-    }
+    @Issue { text = "#1042"; }
+    @Rationale { text = "What is not built yet must be a question to the tool, not to a person (D264)."; }
 }
 ```
+One step is one pull request and says how it is verified. Work in one pull request has no checklist: its open requirements are the list. `Issue` is the standard annotation; the pull request that sets `done` removes it. Tried with 0.14.0: `check --strict` passes.
+
+The issue is not in git, and its text can only be commented as a whole. That is enough for need and steps, which matter while the work runs; what has to last is the requirement, the ADR and the code. *Rejected:* tasks as SysML items with `dependency` (an earlier version: a type, three checks and a file to delete, for something that nobody reads later); `tasks.md` in the repository (it is what piled up).
 
 ### D267: Planned elements are shown and marked, never hidden, never counted
 | | Open requirement (new, or with a new text) | Planned function |
@@ -199,49 +197,49 @@ requirement <'CLI-13'> PlanningList {
 
 The core only learns to read standard metadata and declared attribute values. It does not know the planning library, and it does not read git: the earlier text of an open requirement is not shown in the editor.
 
-**Until that is built** the pilot lives with this: documents show an open requirement as if it were true, so no gallery entry is made from a model with open requirements; and a planned function is named in the text of its task, not written as `action def`. Diagrams get no mark for open elements in this change.
+**Until that is built** the pilot lives with this: documents show an open requirement as if it were true, so no gallery entry is made from a model with open requirements; and a planned function is named in the step of the issue, not written as `action def`. Diagrams get no mark for open elements in this change.
 
-*Rejected:* hiding open elements by default. Who hides them also hides the plan from the person who has to approve it.
+*Rejected:* hiding open elements by default. Who hides them also hides the proposal from the person who has to approve it.
 
 ### D268: One script first: `architecture/tools/plan.py`
-`list` (what is open, with its tasks, by plan) and `check [--since REF]`; text or Markdown. The rules are in the spec `planning`. It reads names and links from `sysml model documents` and the values from the text, because 0.14.0 does not return them. It compares no versions; that is git. CI runs `check --since <base>`. It is a script and not a command because the pilot has to show first which rules help.
+`list` (what is open, by issue, and the ADRs that are not confirmed) and `check [--since REF]`; text or Markdown. The rules are in the spec `planning`. It reads names and links from `sysml model documents` and the values from the text, because 0.14.0 does not return them. It compares no versions; that is git. It does not call GitHub: that an issue is closed while a requirement is open is seen in the list at the release. CI runs `check --since <base>`. It is a script and not a command because the pilot has to show first which rules help.
 
 ### D269: Planning runs on a released `sysml`, on a copy
-`architecture/planning/SYSML_VERSION` names the release. CI and agents install it with `scripts/install.sh` into a folder of its own; raising it is a pull request. The script copies the `.sysml` files, `sysml.toml` and `sysml.lock` to a temporary folder and works there. So a broken build does not stop planning, and an older `sysml` never rewrites `.sysml/ids.json`, which matters as soon as #1039 changes that file. IDs are given by the `sysml` of the branch in the last step before the commit, as today, because CI checks them with it. If that one fails on a plan which the released one accepts, it is a bug to report, and the plan can be merged.
+`architecture/planning/SYSML_VERSION` names the release. CI and agents install it with `scripts/install.sh` into a folder of its own; raising it is a pull request. The script copies the `.sysml` files, `sysml.toml` and `sysml.lock` to a temporary folder and works there. So a broken build does not stop planning, and an older `sysml` never rewrites `.sysml/ids.json`, which matters as soon as #1039 changes that file. IDs are given by the `sysml` of the branch in the last step before the commit, as today, because CI checks them with it. If that one fails on a proposal which the released one accepts, it is a bug to report, and the proposal can be merged.
 
 ### D270: One skill
 Kept from OpenSpec: planning writes no code; read the requirements that exist before writing a new one; ask when an ambiguity changes the scope; SHALL, and WHEN/THEN scenarios that can be tested; one behaviour for each requirement, at most 500 characters; say what was rejected; each task says how it is verified and brings its own tests; stop and ask when the work grows, never narrow a requirement in silence; `done` only when all of it is built. Dropped: artifact order, templates and instructions from a program, stores, delta, sync, archive, exploring as a mode of its own.
 
 `.claude/skills/sysml-planning/SKILL.md`, at most 900 words (TBR; the six OpenSpec skills have 14,200):
-1. **Choose:** approval first? one pull request or several (D263)? In doubt, ask.
-2. **Read:** the capability file, `plan.py list`, the decisions that its requirements follow from.
-3. **Edit the SysML:** one complete example of each: new, changed, removed, decision, artifact, and task for a plan. Next free number by hand. No earlier text in the model.
-4. **Check and show:** `plan.py check --since`, then the pull request, with `plan.py list` and the decisions in its description; the diff shows the texts. Stop. No code.
-5. **Build:** in the same pull request, or one task for each; what to do when the proposal turns out wrong (change the SysML first, and ask again if a text or decision changes).
-6. **Finish:** status, `satisfy`, verification case; delete the task. No open requirement left: delete the plan file, leftover tasks become issues.
-7. **Drop:** close the pull request, or revert; decision `closed`.
+1. **Choose:** approval first? one pull request or several (D263)? an ADR (D265)? In doubt, ask.
+2. **Read:** the capability file, `plan.py list`, the decisions that its requirements name; `grep` in `docs/adr` and the archive for the intent of earlier changes.
+3. **Write:** edit the SysML, one complete example of each: new, changed, removed, artifact; the ADR from the example of D265. Next free number by hand. No earlier text in the model.
+4. **Check and show:** `plan.py check --since`, then the pull request, with the open requirements in its description; the diff shows the texts and the ADR. For several pull requests, the checklist in the issue. Stop. No code.
+5. **Build:** in the same pull request, or one step for each; what to do when the proposal turns out wrong (change SysML and ADR first, and ask again if a text or decision changes).
+6. **Finish:** status, `satisfy`, verification case; remove the `@Issue`, tick the step. No open requirement left: close the issue, leftover steps become a new one.
+7. **Drop:** close the pull request, or revert; an ADR that was merged gets the status `dropped`.
 
 ### D271: What becomes product, and which commands
 Next to `sysml-physical`, a crate `sysml-planning` on `sysml-core`; the CLI and the language server call it, and as for `physical` there are agent tools and a way in from the extension. The core does not depend on it.
 
 | General, belongs in the product | Convention of this repository |
 |---|---|
-| Library `Planning` with `Artifact`; meaning of the status words; links from task to requirement and from decision to requirement | Folder `planning/plans`; numbers `CLI-13`, `D264` |
+| Library `Planning` with `Artifact`; meaning of the status words; an open element names its issue | ADRs in `docs/adr`, their form and numbers; numbers `CLI-13`, `D264` |
 | Open work, checks on links and evidence | SHALL, WHEN/THEN, 500 characters |
-| Status and reason in the views; planned functions | Plan needs the maintainer's approval; the two ways; CI step |
+| Status and reason in the views; planned functions | Work in several pull requests needs the maintainer's approval; the two ways; CI step |
 | Skill, without the names of this repository | Tests named with `CodeRef`; the check that the file and the test exist |
 
 Expected first commands, from the trial; the pilot decides:
 1. `sysml planning list`: used in every review.
 2. `sysml planning check [--since REF]`: 0.14.0 passes several mistakes of the trial table, such as an unknown status word.
 
-Not expected: `finish` (no text has to be moved any more), a comparison of versions (git), `new` (copying the example is as fast), `drop` (three deletions), `show` (the document does it), numbering (#71). A `[planning]` table in `sysml.toml` comes only if two projects need different rules.
+Not expected: `finish` (no text has to be moved any more), a comparison of versions (git), `new` (copying the example is as fast), `drop` (git), `show` (the document does it), numbering (#71). A `[planning]` table in `sysml.toml` comes only if two projects need different rules.
 
 ### D272: Moving a capability
 Requirements and scenarios need no type. `@SpecRef` and `@Status` go; the 16 "out of scope" and the one "implemented with deviation" keep their reason as an `@Issue`. The generated links from a capability to subsystems go, because they make every new requirement look satisfied. Names stay as they are, since renaming costs IDs or hours, and the title is readable in the name. A dropped or removed number is not used again: `comment retired /* CLI-14 PlanningNew: dropped, #1042 */` in the capability. The file `openspec/specs/<capability>/spec.md` is deleted, not turned into a pointer: `openspec validate` rejects a spec without requirements.
 
 ### D273: Files that are not SysML are elements of the type `Artifact`
-A plan often needs files that SysML should not hold: the JSON Schema of an answer, an HTML mockup of a page, a table of measurements. Each such file has one element that says where it is, what it is for and how it stands; requirements, decisions, tasks and item definitions point to that element.
+A change often needs files that SysML should not hold: the JSON Schema of an answer, an HTML mockup of a page. Each such file has one element that says where it is, what it is for and how it stands; requirements and item definitions point to that element.
 
 The file and its element stand as close as possible to the SysML that points to them (maintainer, 2026-12-23): the element in the same SysML file, the file in a folder beside it with the same name.
 
@@ -250,9 +248,6 @@ architecture/logical/requirements/
     cli.sysml                          the requirements and their artifact elements
     cli/planning-list.schema.json      contract
     cli/list-page.html                 design
-architecture/planning/plans/
-    list-command.sysml                 the plan
-    list-command/measurements.csv      note that only the plan needs
 ```
 
 ```sysml
@@ -276,48 +271,47 @@ dependency from CliCapability::PlanningList to cliListAnswerSchema, cliListPageM
 |---|---|---|
 | `contract` | JSON Schema, OpenAPI, protobuf, example messages | It is the exact form of the data. The model says what the data is and who exchanges it, and does not repeat the fields |
 | `design` | HTML mockup, screenshot, sketch | It shows what is meant. Where it and a requirement differ, the requirement holds |
-| `note` | analysis, comparison, measurements (Markdown, CSV) | Background only |
 
-- **Place:** the same rule for all three roles, planned or in force, so nothing moves when a plan ends. `path` starts at the folder of the SysML file, so both can move together.
-- **Several SysML files point to it:** it stands with the requirement that asks for it; without one, with the decision or the item definition. The others link to the element.
+- **Place:** the same rule for both roles, planned or in force, so nothing moves when the work ends. `path` starts at the folder of the SysML file, so both can move together.
+- **Several SysML files point to it:** it stands with the requirement that asks for it; without one, with the item definition. The others link to the element.
 - **Code that reads a contract** reads it from there; there is no second copy. The Rust and TypeScript code already reads `schemas/` by a relative path, so this is another path and nothing else.
 - **Exception:** a tool or a published address needs the file somewhere else. Then it stays there, `path` points to it, and the `doc` of the element says why.
-- **Status** as in D260: `open` = a contract that no code follows yet, `tbc` = a design that waits for approval, `done` = in use or approved, `closed` = replaced, with the name of what replaced it.
+- **Status** as in D260. An artifact that is replaced is deleted; git has it.
 - **A contract that code already reads** changes in the pull request that changes the code, because a build in between would fail. Its diff shows the change. To have it approved first, that pull request starts as a draft with the SysML and the new contract (D263).
-- **How long a file stays:** as long as a requirement, a decision or an item definition points to it. A file that only the plan or its tasks point to stands in the folder of the plan, and that folder is deleted with the plan.
+- **How long a file stays:** as long as a requirement or an item definition points to it. Notes and measurements are no artifacts; they stand beside the ADR (D265).
 - **An approved design that changes** in a pull request goes back to `tbc`. The check against the base branch finds it, so no hash is stored.
 - **Form:** text formats that git can compare; an HTML file holds its styles and pictures itself and loads nothing from the network; no real data of persons; at most 500 KB for each file (TBR).
 - **The check** reports: a path that does not exist or leaves the repository, two elements for one file, a file under `architecture/` in the folder of a SysML file that no element names, a contract that is not valid JSON or JSON Schema when `format` says so.
 
 Tried with 0.14.0 on the real `architecture/`: with two artifacts in `cli.sysml` and their files in `requirements/cli/`, `check --strict`, `physical check` and `h_verify.py` report nothing; a rename of an artifact follows into the links, and a wrong name in a link is reported. A wrong path is not: that is what the planning check is for. The document does not print the links yet; that comes with D267.
 
-*Rejected:* a metadata annotation with the path on every requirement (the path of one mockup in many places, no status, no link that is checked); the content inside the model with `rep language "json"` (no editor, schema tool or browser can use it, and a program would need it as a file again); a copy of a contract beside the model (two truths); one folder for all artifacts, or one for each role (far from the text that explains them, and a file has to move when its plan ends); generating item definitions from a schema or the reverse (a separate idea, not needed for planning).
+*Rejected:* a metadata annotation with the path on every requirement (the path of one mockup in many places, no status, no link that is checked); the content inside the model with `rep language "json"` (no editor, schema tool or browser can use it, and a program would need it as a file again); a copy of a contract beside the model (two truths); one folder for all artifacts, or one for each role (far from the text that explains them, and a file has to move when the work ends); generating item definitions from a schema or the reverse (a separate idea, not needed for planning).
 
-**Files that exist:** `cli.schema.json` moves to `architecture/logical/requirements/cli/` when `cli` moves into the model, with the code, tests and texts that name it; the other three in `schemas/` move with their capabilities (OQ7). A mockup in `docs/mockups/` moves when a requirement or decision in the model first points to it.
+**Files that exist:** `cli.schema.json` moves to `architecture/logical/requirements/cli/` when `cli` moves into the model, with the code, tests and texts that name it; the other three in `schemas/` move with their capabilities (OQ7). A mockup in `docs/mockups/` moves when a requirement in the model first points to it.
 
 ## Risks / Trade-offs
 
 - **A planned requirement is read as true** until D267 is built. → Few open requirements in the pilot, none in a gallery entry; D267 comes before the other capabilities.
-- **While a plan runs, the text that is still true is only in git,** and who does not notice `open` takes the plan for the present. → One pull request wherever it fits; D267; each release lists what is open (D264).
-- **`ids.json` conflicts** between branches in one capability, in every plan. → #1039 before the other capabilities; until then `sysml check` repairs the file.
+- **While work in several pull requests runs, the text that is still true is only in git,** and who does not notice `open` takes the proposal for the present. → One pull request wherever it fits; D267; each release lists what is open (D264).
+- **`ids.json` conflicts** between branches in one capability, in every proposal. → #1039 before the other capabilities; until then `sysml check` repairs the file.
 - **More work for a small change:** a corrected sentence asks for a test link. → Wanted, but watched in the pilot (OQ3).
 - **The check trusts names.** A wrong part or an unrelated test passes. → Reviewer, as today.
 - **Two systems during the pilot.** An OpenSpec change cannot touch `cli`. → `CLAUDE.md` says which capability lives where; the generator prints it.
 - **Way back:** until the other capabilities move, `openspec/specs/cli` can be written again from the model by a script. Reasons, decisions and tests would be lost.
-- **Not tried:** everything in VS Code, a plan with several people, macOS and Windows.
+- **Not tried:** everything in VS Code, work by several people, macOS and Windows.
 
 ## Migration Plan
 
-Order in `tasks.md`: conventions, script, `cli` with the skill (groups 1 to 3); pilot (4); views and physical check beside it (5 to 7); result and plan for the commands (8); the other capabilities (9) and the end of OpenSpec (10), planned in the model and no longer in this change. The end of the pilot is a decision of the maintainer: go on, change, or back.
+Order in `tasks.md`: conventions, script, `cli` with the skill (groups 1 to 3); pilot (4); views and physical check beside it (5 to 7); result and proposal for the commands (8); the other capabilities (9) and the end of OpenSpec (10), planned in the model and no longer in this change. The end of the pilot is a decision of the maintainer: go on, change, or back.
 
 ## Open Questions
 
 For the maintainer; the tasks use the default until they decide otherwise.
 
 - **OQ1: May tests be named in the model?** On 2026-12-18 tests were ruled out of it. Without them `done` rests on the reviewer. *Default:* yes, only for requirements that are finished or changed from the pilot on.
-- **OQ2: Does a plan need the maintainer's approval, although agents may merge into deploy branches?** *Default:* yes, for plans only.
+- **OQ2: Does work in several pull requests need the maintainer's approval, although agents may merge into deploy branches?** *Default:* yes. For one pull request only when the maintainer or the agent asks for it.
 - **OQ3: Does a pure wording correction need the test link too?** *Default:* yes in the pilot; if it was in the way more than twice, the check gets an exception.
 - **OQ4** is decided: a changed requirement has the status `open`, and its earlier text is in git (D262, maintainer, 2026-12-23).
-- **OQ5: When is the pilot over?** *Default:* with the release of the version after it began, and after at least two plans, three small changes and one drop. v0.15.0 has little work on `cli` so far; if the cases do not come, one more small capability joins.
-- **OQ6: May an agent write decisions as `tbc` and build on them?** *Default:* yes in a change of one pull request, where they are listed in its description; in a plan the approval confirms them before the work.
+- **OQ5: When is the pilot over?** *Default:* with the release of the version after it began, and after at least two changes with an ADR in several pull requests, three small changes and one drop. v0.15.0 has little work on `cli` so far; if the cases do not come, one more small capability joins.
+- **OQ6: May an agent decide and build on it before the maintainer confirms?** *Default:* yes in a change of one pull request, where the ADR says `proposed` and the deploy pull request lists it; with several, the approval comes first.
 - **OQ7: Do the four schemas in `schemas/` move beside the SysML that points to them?** *Default:* yes, each with its capability, `cli.schema.json` first. The build of the program then reads files under `architecture/`. The other way: they stay as named exceptions, and only new schemas follow the rule.

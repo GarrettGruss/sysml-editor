@@ -8,9 +8,10 @@ The model cannot take over today. It has no agreed way to say that a requirement
 
 ## What Changes
 
-- Conventions for planned work in the model: a proposal is a pull request that edits the SysML itself; what is not true yet has the standard status `open`; decisions with a reason; a plan file with tasks only for work that needs several pull requests.
+- Conventions for planned work in the model: a proposal is a pull request that edits the SysML itself; what is not true yet has the standard status `open` and names its issue.
+- One home for each thing: the plan (need, scope, discussion, steps) in the GitHub issue; the design (decisions and what was rejected) in an ADR (`docs/adr/`); requirements in the model; versions in git.
 - Git holds the earlier texts, shows the differences and undoes a proposal. The model has no second text, there is no delta, no sync and no archive.
-- A small library `Planning` with the words that SysML v2 lacks: `Decision`, `Task`, `Artifact`.
+- A small library `Planning` with the one word that SysML v2 lacks: `Artifact`.
 - A place and rules for files that are not SysML, such as JSON schemas, HTML mockups and analysis: each has an element with its path, role and status, and stands beside the SysML that points to it.
 - A script that lists what is open and checks the conventions. It runs the last released `sysml`.
 - One skill in place of the six OpenSpec skills for work that is planned in the model.
@@ -21,7 +22,7 @@ The model cannot take over today. It has no agreed way to say that a requirement
 
 These are in the task list, but have no requirement in this change, because the pilot decides their content:
 
-- the crate `sysml-planning`, its commands and tools, and the library and the skill as part of the product. Their requirements are written in the model, as the first real plan of the pilot;
+- the crate `sysml-planning`, its commands and tools, and the library and the skill as part of the product. Their requirements are written in the model, as the first large change of the pilot;
 - the move of the other 22 capabilities, and the end of `openspec/specs`, the generator and the OpenSpec skills. `openspec/changes/archive` stays, frozen.
 
 The ID file without hashes (#1039) is its own issue. It has to be released before the other capabilities move.
@@ -29,7 +30,7 @@ The ID file without hashes (#1039) is its own issue. It has to be released befor
 ## Capabilities
 
 ### New Capabilities
-- `planning`: how planned work, changes, decisions and tasks are written in the model, checked and listed.
+- `planning`: how a change is proposed, decided, built and checked, and where each part of it is written.
 
 ### Modified Capabilities
 - `requirements-editor`: status and reason in the document; open requirements in the matrix.
@@ -38,7 +39,7 @@ The ID file without hashes (#1039) is its own issue. It has to be released befor
 
 ## Impact
 
-- `architecture/`: new folder `planning/`, `logical/requirements/cli.sysml` written by hand, the generator and `h_verify.py` leave out `cli`, conventions and README.
+- `docs/adr/` (new). `architecture/`: new folder `planning/`, `logical/requirements/cli.sysml` written by hand, the generator and `h_verify.py` leave out `cli`, conventions and README.
 - `crates/sysml-core` (document, matrix, element details), `crates/sysml-physical` (one rule), `src/requirements` and `src/webview/requirements`. The core reads standard metadata and declared attributes; it does not know the planning library.
 - `CLAUDE.md`, `CONTRIBUTING.md`, one CI step, one skill.
 - Nothing changes for users who do not use the library: a requirement without status looks as it does now.
