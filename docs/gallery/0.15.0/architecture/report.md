@@ -60,17 +60,17 @@ The v0.14.0 column is that version's graded report.
 | All diagrams together | v0.14.0 | v0.15.0 |
 |---|---:|---:|
 | Diagrams | 281 | 302 |
-| Turns of lines | 2642 | 2031 |
-| Crossings | 221 | 224 |
-| Most crossings in one diagram | 10 | 9 |
+| Turns of lines | 2642 | 1994 |
+| Crossings | 221 | 218 |
+| Most crossings in one diagram | 10 | 10 |
 | Lines through boxes | 0 | 0 |
-| Labels on a line | 13 | 10 |
+| Labels on a line | 13 | 9 |
 | Largest diagram (elements) | 18 | 18 |
 | Diagrams with more than 20 elements | 0 | 0 |
 
-There are 21 more diagrams and yet 23 % fewer turns: 6.7 for each diagram, down from 9.4. 205 of the 302 diagrams have no crossing. 43 are wider than 1600 px, 40 of them flows, because each person or part has a lane of its own.
+There are 21 more diagrams and yet 25 % fewer turns: 6.6 for each diagram, down from 9.4. 206 of the 302 diagrams have no crossing. 43 are wider than 1600 px, 40 of them flows, because each person or part has a lane of its own.
 
-Sixteen pictures were looked at, eight in each grading. The new flows for planning, project setup, CI and linked files are easy to follow. *Arrange automatically* is readable, but a long line runs back through its middle and passes through a label. In *Language server lifecycle* the lines between three states run close together. The *Diagram document lifecycle* and the *Language server lifecycle* now have 9 and 7 crossings, the most of all diagrams, because the corrections below added states and transitions. The requirement view *Open Inside* is the hardest to follow, with 48 turns.
+Sixteen pictures were looked at, eight in each grading. The new flows for planning, project setup, CI and linked files are easy to follow. *Arrange automatically* is readable, but a long line runs back through its middle and passes through a label. In *Language server lifecycle* the lines between three states run close together. The *Language server lifecycle* now draws a box *supervising* around five states; closing the window and a changed setting are written once on that box, so the diagram has 16 lines and no crossing (it is tall). The *Diagram document lifecycle* has the bar's 10 crossings, the most of all diagrams, because the correction below added a state and two transitions. The requirement view *Open Inside* is the hardest to follow, with 48 turns.
 
 ## Mechanical checks
 
@@ -147,8 +147,8 @@ The first page tells the reader to open the modeler "for what the editor does". 
 The six small faults that the second grading found are corrected, and the diagrams that show them are drawn again (`sysml check --strict`, `diagrams check`, `plan.py check` and the other checks pass after the corrections).
 
 1. **PLN-09 `ScenariosAreVerificationCases`** was "implemented" although only the 39 scenarios of `cli` are verification cases. It is now "implemented with deviation", with the reason that the scenarios of the other capabilities are generated as plain nested requirements without a method.
-2. **`settingChangedWhileFailed`** (`LanguageServerLifecycle`) is true only when a program was found: the transition now has the guard `programWasFound`. After "no program found" the extension has stopped its start and nothing listens for settings.
-3. **"From every state"**: `checkingProgram` now has `settingChangedWhileChecking` (a changed setting starts the server at once, without waiting for the version check). The text now says: restarts without the version check, in every state except stopping and stopped, and except the failed state after no program was found.
+2. **A changed setting after "no program found"** (`LanguageServerLifecycle`): the extension has then stopped its start and nothing listens for settings. The transition `settingChanged` now has the guard `programWasFound`.
+3. **"From every state"**: the five states of the supervision are now inside one composite state `supervising`, with one transition `closeWindow` (windowClosed to stopped; the inner `closeWhileRunning`, running to stopping, goes first) and one transition `settingChanged` (starts a server without the version check, also from `checkingProgram`). Nine transitions that said the same from each state are gone.
 4. **`DiagramDocumentLifecycle`** has a new state `unreadable` (a file that is not a valid diagram: it opens with its problems, a save is refused with the message to open it as text, and it is read again when the file is valid), with the transitions `damagedOpened`, `saveRefused` and `repaired`; and `revertNew`: Revert of a new diagram that has no file puts back the text that New Diagram made and the diagram stays new.
 5. **`EditByKeyboardAloneFlow`**: `sayFocus` now comes before `enterMode` (Tab reaches an element and it is announced; a letter then enters the mode).
 6. **PLN-07 `ArchitectureDecisionRecords`** is now also satisfied by `AgentGuides`, the skill that says how a decision record is written.

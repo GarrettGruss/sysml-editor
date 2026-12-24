@@ -215,66 +215,22 @@
     },
     {
      "lines": [
-      "checkingProgram",
-      "starting",
-      "running",
-      "restarting",
-      "failed",
+      "supervising",
       "stopping",
       "stopped"
      ],
      "rows": {
       "0": {
        "props": {
-        "documentation": "The extension looks for the sysml program and runs it with --version; the status bar already says starting.",
+        "documentation": "The extension supervises a server: it looks for the program, starts the server, runs it, starts it again after a crash, or has given up. Everything that holds in every one of these states is a transition of this state.",
         "isUsage": true,
         "kind": "state",
-        "name": "checkingProgram",
-        "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::checkingProgram"
+        "name": "supervising",
+        "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::supervising"
        },
-       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::checkingProgram"
+       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::supervising"
       },
       "1": {
-       "props": {
-        "documentation": "The program is the right one; the extension has spawned sysml server --stdio, and the language client has not finished its start-up exchange yet.",
-        "isUsage": true,
-        "kind": "state",
-        "name": "starting",
-        "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::starting"
-       },
-       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::starting"
-      },
-      "2": {
-       "props": {
-        "documentation": "The server answers the editor. It first loads the workspace and publishes the first problems, then serves requests; the ID files are saved a short moment after a change.",
-        "isUsage": true,
-        "kind": "state",
-        "name": "running",
-        "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::running"
-       },
-       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::running"
-      },
-      "3": {
-       "props": {
-        "documentation": "The server has exited by itself; the extension waits 0.5 s, 1 s or 2 s and then starts a new one, which receives the open text again.",
-        "isUsage": true,
-        "kind": "state",
-        "name": "restarting",
-        "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::restarting"
-       },
-       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::restarting"
-      },
-      "4": {
-       "props": {
-        "documentation": "The extension does not run a server: no program was found, the program reports another version than the extension and is not started, or the server crashed four times within 60 seconds and is not restarted. The user gets the install link or Open log, and after crashes also Restart, and edits plain text without the model features.",
-        "isUsage": true,
-        "kind": "state",
-        "name": "failed",
-        "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::failed"
-       },
-       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::failed"
-      },
-      "5": {
        "props": {
         "documentation": "The window is closing; the extension has sent shutdown and exit, and the server saves its ID files before it ends.",
         "isUsage": true,
@@ -284,7 +240,7 @@
        },
        "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::stopping"
       },
-      "6": {
+      "2": {
        "props": {
         "documentation": "The server has ended and the extension has released everything it owns.",
         "isUsage": true,
@@ -298,7 +254,7 @@
      "title": "states"
     }
    ],
-   "doc": "The life of the language server in a window: the extension looks for the program and checks its version, starts the server, the server loads the workspace and answers, a crash starts it again with growing delays up to three times in 60 seconds, and the fourth crash leaves plain text editing until the user chooses Restart. A change of a setting that the server reads once restarts it, without the version check, and forgets the counted crashes, as Restart does; this holds in every state except stopping and stopped, and except the failed state after no program was found, where the extension has stopped its start-up and nothing listens for settings.",
+   "doc": "The life of the language server in a window: the extension looks for the program and checks its version, starts the server, the server loads the workspace and answers, a crash starts it again with growing delays up to three times in 60 seconds, and the fourth crash leaves plain text editing until the user chooses Restart. Two things hold in every state of the supervision, so they are written once on the state supervising: closing the window ends it, and a change of a setting that the server reads once starts a new server, without the version check, and forgets the counted crashes, as Restart does. An inner transition goes first: running leaves for stopping on windowClosed, where the server saves its ID files, and every other state of supervising leaves for stopped. A changed setting is not heard when no program was found: the extension then stops its start-up before it listens for settings, so the failed state of that case does not start a server.",
    "geometry": {
     "h": 272,
     "w": 252,
@@ -313,7 +269,7 @@
     "movable": false
    },
    "props": {
-    "documentation": "The life of the language server in a window: the extension looks for the program and checks its version, starts the server, the server loads the workspace and answers, a crash starts it again with growing delays up to three times in 60 seconds, and the fourth crash leaves plain text editing until the user chooses Restart. A change of a setting that the server reads once restarts it, without the version check, and forgets the counted crashes, as Restart does; this holds in every state except stopping and stopped, and except the failed state after no program was found, where the extension has stopped its start-up and nothing listens for settings.",
+    "documentation": "The life of the language server in a window: the extension looks for the program and checks its version, starts the server, the server loads the workspace and answers, a crash starts it again with growing delays up to three times in 60 seconds, and the fourth crash leaves plain text editing until the user chooses Restart. Two things hold in every state of the supervision, so they are written once on the state supervising: closing the window ends it, and a change of a setting that the server reads once starts a new server, without the version check, and forgets the counted crashes, as Restart does. An inner transition goes first: running leaves for stopping on windowClosed, where the server saves its ID files, and every other state of supervising leaves for stopped. A changed setting is not heard when no program was found: the extension then stops its start-up before it listens for settings, so the failed state of that case does not start a server.",
     "isUsage": false,
     "kind": "state def",
     "name": "LanguageServerLifecycle",

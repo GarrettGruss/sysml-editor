@@ -8,16 +8,16 @@
    "implied": true,
    "points": [
     {
-     "x": 1304.5,
-     "y": 164
+     "x": 586,
+     "y": 188
     },
     {
-     "x": 1304.5,
-     "y": 246
+     "x": 586,
+     "y": 317
     }
    ],
    "resolved": true,
-   "source": "n9",
+   "source": "n11",
    "style": "succession",
    "target": "n2"
   },
@@ -25,557 +25,21 @@
    "derived": false,
    "elementKind": "transition",
    "id": "e10",
-   "label": "delayElapsed: delayEnded",
-   "points": [
-    {
-     "x": 716,
-     "y": 684
-    },
-    {
-     "x": 716,
-     "y": 844
-    },
-    {
-     "x": 740,
-     "y": 844
-    },
-    {
-     "x": 740,
-     "y": 899
-    }
-   ],
-   "resolved": true,
-   "source": "n5",
-   "style": "transition",
-   "target": "n3",
-   "transition": {
-    "effect": "",
-    "guard": "",
-    "trigger": "delayEnded"
-   }
-  },
-  {
-   "derived": false,
-   "elementKind": "transition",
-   "id": "e11",
-   "label": "userRestarts: restartChosen",
-   "points": [
-    {
-     "x": 951,
-     "y": 684
-    },
-    {
-     "x": 951,
-     "y": 791.5
-    },
-    {
-     "x": 933,
-     "y": 791.5
-    },
-    {
-     "x": 933,
-     "y": 899
-    }
-   ],
-   "resolved": true,
-   "source": "n6",
-   "style": "transition",
-   "target": "n3",
-   "transition": {
-    "effect": "",
-    "guard": "",
-    "trigger": "restartChosen"
-   }
-  },
-  {
-   "derived": false,
-   "elementKind": "transition",
-   "id": "e12",
-   "label": "settingChangedWhileStarting: serverOptionChanged",
-   "points": [
-    {
-     "x": 949,
-     "y": 905
-    },
-    {
-     "x": 973,
-     "y": 905
-    },
-    {
-     "x": 973,
-     "y": 1015
-    },
-    {
-     "x": 949,
-     "y": 1015
-    }
-   ],
-   "resolved": true,
-   "source": "n3",
-   "style": "transition",
-   "target": "n3",
-   "transition": {
-    "effect": "",
-    "guard": "",
-    "trigger": "serverOptionChanged"
-   }
-  },
-  {
-   "derived": false,
-   "elementKind": "transition",
-   "id": "e13",
-   "label": "settingChangedWhileRunning: serverOptionChanged",
-   "points": [
-    {
-     "x": 620,
-     "y": 388
-    },
-    {
-     "x": 620,
-     "y": 548
-    },
-    {
-     "x": 532,
-     "y": 548
-    },
-    {
-     "x": 532,
-     "y": 916
-    },
-    {
-     "x": 689,
-     "y": 916
-    }
-   ],
-   "resolved": true,
-   "source": "n4",
-   "style": "transition",
-   "target": "n3",
-   "transition": {
-    "effect": "",
-    "guard": "",
-    "trigger": "serverOptionChanged"
-   }
-  },
-  {
-   "derived": false,
-   "elementKind": "transition",
-   "id": "e14",
-   "label": "settingChangedWhileRestarting: serverOptionChanged",
-   "points": [
-    {
-     "x": 700,
-     "y": 684
-    },
-    {
-     "x": 700,
-     "y": 860
-    },
-    {
-     "x": 724,
-     "y": 860
-    },
-    {
-     "x": 724,
-     "y": 899
-    }
-   ],
-   "resolved": true,
-   "source": "n5",
-   "style": "transition",
-   "target": "n3",
-   "transition": {
-    "effect": "",
-    "guard": "",
-    "trigger": "serverOptionChanged"
-   }
-  },
-  {
-   "derived": false,
-   "elementKind": "transition",
-   "id": "e15",
-   "label": "settingChangedWhileFailed: serverOptionChanged [programWasFound]",
-   "points": [
-    {
-     "x": 919,
-     "y": 684
-    },
-    {
-     "x": 919,
-     "y": 791.5
-    },
-    {
-     "x": 901,
-     "y": 791.5
-    },
-    {
-     "x": 901,
-     "y": 899
-    }
-   ],
-   "resolved": true,
-   "source": "n6",
-   "style": "transition",
-   "target": "n3",
-   "transition": {
-    "effect": "",
-    "guard": "programWasFound",
-    "trigger": "serverOptionChanged"
-   }
-  },
-  {
-   "derived": false,
-   "elementKind": "transition",
-   "id": "e16",
-   "label": "closeWhileChecking: windowClosed",
-   "points": [
-    {
-     "x": 1428,
-     "y": 294
-    },
-    {
-     "x": 1476,
-     "y": 294
-    },
-    {
-     "x": 1476,
-     "y": 1194
-    },
-    {
-     "x": 1032,
-     "y": 1194
-    }
-   ],
-   "resolved": true,
-   "source": "n2",
-   "style": "transition",
-   "target": "n8",
-   "transition": {
-    "effect": "",
-    "guard": "",
-    "trigger": "windowClosed"
-   }
-  },
-  {
-   "derived": false,
-   "elementKind": "transition",
-   "id": "e17",
-   "label": "closeWhileStarting: windowClosed",
-   "points": [
-    {
-     "x": 819,
-     "y": 1021
-    },
-    {
-     "x": 819,
-     "y": 1178
-    }
-   ],
-   "resolved": true,
-   "source": "n3",
-   "style": "transition",
-   "target": "n8",
-   "transition": {
-    "effect": "",
-    "guard": "",
-    "trigger": "windowClosed"
-   }
-  },
-  {
-   "derived": false,
-   "elementKind": "transition",
-   "id": "e18",
-   "label": "closeWhileRunning: windowClosed",
-   "points": [
-    {
-     "x": 585,
-     "y": 282
-    },
-    {
-     "x": 340,
-     "y": 282
-    },
-    {
-     "x": 340,
-     "y": 580
-    },
-    {
-     "x": 324,
-     "y": 580
-    }
-   ],
-   "resolved": true,
-   "source": "n4",
-   "style": "transition",
-   "target": "n7",
-   "transition": {
-    "effect": "",
-    "guard": "",
-    "trigger": "windowClosed"
-   }
-  },
-  {
-   "derived": false,
-   "elementKind": "transition",
-   "id": "e19",
-   "label": "closeWhileRestarting: windowClosed",
-   "points": [
-    {
-     "x": 561,
-     "y": 610
-    },
-    {
-     "x": 492,
-     "y": 610
-    },
-    {
-     "x": 492,
-     "y": 1194
-    },
-    {
-     "x": 774,
-     "y": 1194
-    }
-   ],
-   "resolved": true,
-   "source": "n5",
-   "style": "transition",
-   "target": "n8",
-   "transition": {
-    "effect": "",
-    "guard": "",
-    "trigger": "windowClosed"
-   }
-  },
-  {
-   "derived": false,
-   "elementKind": "transition",
-   "id": "e2",
-   "label": "programFits: versionMatches",
-   "points": [
-    {
-     "x": 1324,
-     "y": 384
-    },
-    {
-     "x": 1324,
-     "y": 1060
-    },
-    {
-     "x": 916,
-     "y": 1060
-    },
-    {
-     "x": 916,
-     "y": 1021
-    }
-   ],
-   "resolved": true,
-   "source": "n2",
-   "style": "transition",
-   "target": "n3",
-   "transition": {
-    "effect": "",
-    "guard": "",
-    "trigger": "versionMatches"
-   }
-  },
-  {
-   "derived": false,
-   "elementKind": "transition",
-   "id": "e20",
-   "label": "closeWhileFailed: windowClosed",
-   "points": [
-    {
-     "x": 1111,
-     "y": 610
-    },
-    {
-     "x": 1132,
-     "y": 610
-    },
-    {
-     "x": 1132,
-     "y": 1226
-    },
-    {
-     "x": 1032,
-     "y": 1226
-    }
-   ],
-   "resolved": true,
-   "source": "n6",
-   "style": "transition",
-   "target": "n8",
-   "transition": {
-    "effect": "",
-    "guard": "",
-    "trigger": "windowClosed"
-   }
-  },
-  {
-   "derived": false,
-   "elementKind": "transition",
-   "id": "e21",
-   "label": "serverEnded: exitNotice",
-   "points": [
-    {
-     "x": 324,
-     "y": 610
-    },
-    {
-     "x": 340,
-     "y": 610
-    },
-    {
-     "x": 340,
-     "y": 1226
-    },
-    {
-     "x": 774,
-     "y": 1226
-    }
-   ],
-   "resolved": true,
-   "source": "n7",
-   "style": "transition",
-   "target": "n8",
-   "transition": {
-    "effect": "",
-    "guard": "",
-    "trigger": "exitNotice"
-   }
-  },
-  {
-   "derived": false,
-   "elementKind": "transition",
-   "id": "e22",
-   "label": "settingChangedWhileChecking: serverOptionChanged",
-   "points": [
-    {
-     "x": 1308,
-     "y": 384
-    },
-    {
-     "x": 1308,
-     "y": 1044
-    },
-    {
-     "x": 932,
-     "y": 1044
-    },
-    {
-     "x": 932,
-     "y": 1021
-    }
-   ],
-   "resolved": true,
-   "source": "n2",
-   "style": "transition",
-   "target": "n3",
-   "transition": {
-    "effect": "",
-    "guard": "",
-    "trigger": "serverOptionChanged"
-   }
-  },
-  {
-   "derived": false,
-   "elementKind": "transition",
-   "id": "e3",
-   "label": "noProgram: programNotFound",
-   "points": [
-    {
-     "x": 1181,
-     "y": 294
-    },
-    {
-     "x": 1148,
-     "y": 294
-    },
-    {
-     "x": 1148,
-     "y": 596
-    },
-    {
-     "x": 1111,
-     "y": 596
-    }
-   ],
-   "resolved": true,
-   "source": "n2",
-   "style": "transition",
-   "target": "n6",
-   "transition": {
-    "effect": "",
-    "guard": "",
-    "trigger": "programNotFound"
-   }
-  },
-  {
-   "derived": false,
-   "elementKind": "transition",
-   "id": "e4",
-   "label": "wrongVersion: versionMismatch",
-   "points": [
-    {
-     "x": 1181,
-     "y": 302
-    },
-    {
-     "x": 1132,
-     "y": 302
-    },
-    {
-     "x": 1132,
-     "y": 580
-    },
-    {
-     "x": 1111,
-     "y": 580
-    }
-   ],
-   "resolved": true,
-   "source": "n2",
-   "style": "transition",
-   "target": "n6",
-   "transition": {
-    "effect": "",
-    "guard": "",
-    "trigger": "versionMismatch"
-   }
-  },
-  {
-   "derived": false,
-   "elementKind": "transition",
-   "id": "e5",
    "label": "clientStarted: initializeAnswered",
    "points": [
     {
-     "x": 689,
-     "y": 932
+     "x": 415,
+     "y": 990
     },
     {
-     "x": 516,
-     "y": 932
-    },
-    {
-     "x": 516,
-     "y": 532
-    },
-    {
-     "x": 604,
-     "y": 532
-    },
-    {
-     "x": 604,
-     "y": 388
+     "x": 415,
+     "y": 1188
     }
    ],
    "resolved": true,
-   "source": "n3",
+   "source": "n4",
    "style": "transition",
-   "target": "n4",
+   "target": "n5",
    "transition": {
     "effect": "",
     "guard": "",
@@ -585,22 +49,22 @@
   {
    "derived": false,
    "elementKind": "transition",
-   "id": "e6",
+   "id": "e11",
    "label": "startFailsAgain: serverExited [crashesInWindow <= 3]",
    "points": [
     {
-     "x": 708,
-     "y": 899
+     "x": 317,
+     "y": 990
     },
     {
-     "x": 708,
-     "y": 684
+     "x": 317,
+     "y": 1535
     }
    ],
    "resolved": true,
-   "source": "n3",
+   "source": "n4",
    "style": "transition",
-   "target": "n5",
+   "target": "n6",
    "transition": {
     "effect": "",
     "guard": "crashesInWindow <= 3",
@@ -610,88 +74,349 @@
   {
    "derived": false,
    "elementKind": "transition",
-   "id": "e7",
+   "id": "e12",
    "label": "startFailsForGood: serverExited [crashesInWindow > 3]",
    "points": [
     {
-     "x": 869,
-     "y": 899
+     "x": 447,
+     "y": 936
     },
     {
-     "x": 869,
-     "y": 791.5
+     "x": 880,
+     "y": 936
     },
     {
-     "x": 887,
-     "y": 791.5
+     "x": 880,
+     "y": 1535
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "transition",
+   "target": "n7",
+   "transition": {
+    "effect": "",
+    "guard": "crashesInWindow > 3",
+    "trigger": "serverExited"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e13",
+   "label": "crash: serverExited [crashesInWindow <= 3]",
+   "points": [
+    {
+     "x": 400,
+     "y": 1342
     },
     {
-     "x": 887,
-     "y": 684
+     "x": 400,
+     "y": 1535
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "transition",
+   "target": "n6",
+   "transition": {
+    "effect": "",
+    "guard": "crashesInWindow <= 3",
+    "trigger": "serverExited"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e14",
+   "label": "crashesTooOften: serverExited [crashesInWindow > 3]",
+   "points": [
+    {
+     "x": 628,
+     "y": 1342
+    },
+    {
+     "x": 628,
+     "y": 1552
+    },
+    {
+     "x": 726,
+     "y": 1552
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "transition",
+   "target": "n7",
+   "transition": {
+    "effect": "",
+    "guard": "crashesInWindow > 3",
+    "trigger": "serverExited"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e15",
+   "label": "delayElapsed: delayEnded",
+   "points": [
+    {
+     "x": 285,
+     "y": 1535
+    },
+    {
+     "x": 285,
+     "y": 990
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "transition",
+   "target": "n4",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "delayEnded"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e16",
+   "label": "userRestarts: restartChosen",
+   "points": [
+    {
+     "x": 864,
+     "y": 1535
+    },
+    {
+     "x": 864,
+     "y": 952
+    },
+    {
+     "x": 447,
+     "y": 952
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "transition",
+   "target": "n4",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "restartChosen"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e2",
+   "label": "closeWhileRunning: windowClosed",
+   "points": [
+    {
+     "x": 514,
+     "y": 1342
+    },
+    {
+     "x": 514,
+     "y": 1808
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "transition",
+   "target": "n9",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "windowClosed"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e3",
+   "label": "closeWindow: windowClosed",
+   "points": [
+    {
+     "x": 555,
+     "y": 1679
+    },
+    {
+     "x": 555,
+     "y": 2181
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "transition",
+   "target": "n10",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "windowClosed"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e4",
+   "label": "settingChanged: serverOptionChanged [programWasFound]",
+   "points": [
+    {
+     "x": 74,
+     "y": 998
+    },
+    {
+     "x": 58,
+     "y": 998
+    },
+    {
+     "x": 58,
+     "y": 929
+    },
+    {
+     "x": 187,
+     "y": 929
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "transition",
+   "target": "n4",
+   "transition": {
+    "effect": "",
+    "guard": "programWasFound",
+    "trigger": "serverOptionChanged"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e5",
+   "label": "serverEnded: exitNotice",
+   "points": [
+    {
+     "x": 411,
+     "y": 1930
+    },
+    {
+     "x": 411,
+     "y": 2181
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "transition",
+   "target": "n10",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "exitNotice"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "implied": true,
+   "points": [
+    {
+     "x": 362,
+     "y": 455
+    },
+    {
+     "x": 362,
+     "y": 549
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e7",
+   "label": "programFits: versionMatches",
+   "points": [
+    {
+     "x": 317,
+     "y": 687
+    },
+    {
+     "x": 317,
+     "y": 868
     }
    ],
    "resolved": true,
    "source": "n3",
    "style": "transition",
-   "target": "n6",
+   "target": "n4",
    "transition": {
     "effect": "",
-    "guard": "crashesInWindow > 3",
-    "trigger": "serverExited"
+    "guard": "",
+    "trigger": "versionMatches"
    }
   },
   {
    "derived": false,
    "elementKind": "transition",
    "id": "e8",
-   "label": "crash: serverExited [crashesInWindow <= 3]",
+   "label": "noProgram: programNotFound",
    "points": [
     {
-     "x": 690,
-     "y": 388
+     "x": 486,
+     "y": 640
     },
     {
-     "x": 690,
-     "y": 562
+     "x": 915,
+     "y": 640
+    },
+    {
+     "x": 915,
+     "y": 1535
     }
    ],
    "resolved": true,
-   "source": "n4",
+   "source": "n3",
    "style": "transition",
-   "target": "n5",
+   "target": "n7",
    "transition": {
     "effect": "",
-    "guard": "crashesInWindow <= 3",
-    "trigger": "serverExited"
+    "guard": "",
+    "trigger": "programNotFound"
    }
   },
   {
    "derived": false,
    "elementKind": "transition",
    "id": "e9",
-   "label": "crashesTooOften: serverExited [crashesInWindow > 3]",
+   "label": "wrongVersion: versionMismatch",
    "points": [
     {
-     "x": 845,
-     "y": 282
+     "x": 486,
+     "y": 624
     },
     {
-     "x": 908,
-     "y": 282
+     "x": 947,
+     "y": 624
     },
     {
-     "x": 908,
-     "y": 562
+     "x": 947,
+     "y": 1535
     }
    ],
    "resolved": true,
-   "source": "n4",
+   "source": "n3",
    "style": "transition",
-   "target": "n6",
+   "target": "n7",
    "transition": {
     "effect": "",
-    "guard": "crashesInWindow > 3",
-    "trigger": "serverExited"
+    "guard": "",
+    "trigger": "versionMismatch"
    }
   }
  ],
@@ -725,12 +450,12 @@
      "title": ""
     }
    ],
-   "doc": "The life of the language server in a window: the extension looks for the program and checks its version, starts the server, the server loads the workspace and answers, a crash starts it again with growing delays up to three times in 60 seconds, and the fourth crash leaves plain text editing until the user chooses Restart. A change of a setting that the server reads once restarts it, without the version check, and forgets the counted crashes, as Restart does; this holds in every state except stopping and stopped, and except the failed state after no program was found, where the extension has stopped its start-up and nothing listens for settings.",
+   "doc": "The life of the language server in a window: the extension looks for the program and checks its version, starts the server, the server loads the workspace and answers, a crash starts it again with growing delays up to three times in 60 seconds, and the fourth crash leaves plain text editing until the user chooses Restart. Two things hold in every state of the supervision, so they are written once on the state supervising: closing the window ends it, and a change of a setting that the server reads once starts a new server, without the version check, and forgets the counted crashes, as Restart does. An inner transition goes first: running leaves for stopping on windowClosed, where the server saves its ID files, and every other state of supervising leaves for stopped. A changed setting is not heard when no program was found: the extension then stops its start-up before it listens for settings, so the failed state of that case does not start a server.",
    "geometry": {
-    "h": 1274,
-    "w": 1531,
-    "x": 20,
-    "y": 20
+    "h": 2277,
+    "w": 1108,
+    "x": 32,
+    "y": 32
    },
    "id": "n1",
    "keyword": "«state def»",
@@ -740,341 +465,11 @@
     "movable": false
    },
    "props": {
-    "documentation": "The life of the language server in a window: the extension looks for the program and checks its version, starts the server, the server loads the workspace and answers, a crash starts it again with growing delays up to three times in 60 seconds, and the fourth crash leaves plain text editing until the user chooses Restart. A change of a setting that the server reads once restarts it, without the version check, and forgets the counted crashes, as Restart does; this holds in every state except stopping and stopped, and except the failed state after no program was found, where the extension has stopped its start-up and nothing listens for settings.",
+    "documentation": "The life of the language server in a window: the extension looks for the program and checks its version, starts the server, the server loads the workspace and answers, a crash starts it again with growing delays up to three times in 60 seconds, and the fourth crash leaves plain text editing until the user chooses Restart. Two things hold in every state of the supervision, so they are written once on the state supervising: closing the window ends it, and a change of a setting that the server reads once starts a new server, without the version check, and forgets the counted crashes, as Restart does. An inner transition goes first: running leaves for stopping on windowClosed, where the server saves its ID files, and every other state of supervising leaves for stopped. A changed setting is not heard when no program was found: the extension then stops its start-up before it listens for settings, so the failed state of that case does not start a server.",
     "isUsage": false,
     "kind": "state def",
     "name": "LanguageServerLifecycle",
     "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle"
-   },
-   "resolved": true,
-   "shape": "state",
-   "stateActions": [
-    "entry"
-   ]
-  },
-  {
-   "compartmentTitles": [
-    "doc"
-   ],
-   "compartments": [
-    {
-     "lines": [
-      "do / locateProgram : LocateServerBinary",
-      "do / checkVersion : CheckServerVersion"
-     ],
-     "rows": {
-      "0": {
-       "props": {
-        "isUsage": false,
-        "kind": "do",
-        "type": "FnExtensionHost::Server::LocateServerBinary"
-       },
-       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::checkingProgram::«do0.ba8rhf»"
-      },
-      "1": {
-       "props": {
-        "isUsage": false,
-        "kind": "do",
-        "type": "FnExtensionHost::Server::CheckServerVersion"
-       },
-       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::checkingProgram::«do1.dsrfbi»"
-      }
-     },
-     "title": ""
-    }
-   ],
-   "doc": "The extension looks for the sysml program and runs it with --version; the status bar already says starting.",
-   "geometry": {
-    "h": 138,
-    "w": 247,
-    "x": 1161,
-    "y": 226
-   },
-   "id": "n2",
-   "keyword": "«state»",
-   "label": "checkingProgram",
-   "nest": {
-    "family": "state",
-    "movable": true
-   },
-   "parent": "n1",
-   "props": {
-    "documentation": "The extension looks for the sysml program and runs it with --version; the status bar already says starting.",
-    "isUsage": true,
-    "kind": "state",
-    "name": "checkingProgram",
-    "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::checkingProgram"
-   },
-   "resolved": true,
-   "shape": "state",
-   "stateActions": [
-    "do",
-    "do"
-   ]
-  },
-  {
-   "compartmentTitles": [
-    "doc"
-   ],
-   "compartments": [
-    {
-     "lines": [
-      "do / startClient : StartLanguageClient"
-     ],
-     "rows": {
-      "0": {
-       "props": {
-        "isUsage": false,
-        "kind": "do",
-        "type": "FnExtensionHost::Server::StartLanguageClient"
-       },
-       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::starting::«do0.1y9p0ul»"
-      }
-     },
-     "title": ""
-    }
-   ],
-   "doc": "The program is the right one; the extension has spawned sysml server --stdio, and the language client has not finished its start-up exchange yet.",
-   "geometry": {
-    "h": 122,
-    "w": 260,
-    "x": 669,
-    "y": 879
-   },
-   "id": "n3",
-   "keyword": "«state»",
-   "label": "starting",
-   "nest": {
-    "family": "state",
-    "movable": true
-   },
-   "parent": "n1",
-   "props": {
-    "documentation": "The program is the right one; the extension has spawned sysml server --stdio, and the language client has not finished its start-up exchange yet.",
-    "isUsage": true,
-    "kind": "state",
-    "name": "starting",
-    "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::starting"
-   },
-   "resolved": true,
-   "shape": "state",
-   "stateActions": [
-    "do"
-   ]
-  },
-  {
-   "compartmentTitles": [
-    "doc"
-   ],
-   "compartments": [
-    {
-     "lines": [
-      "entry / loadWorkspace : RunLanguageServer",
-      "do / keepModelInStep : MirrorServerModel",
-      "do / saveIdFiles : KeepProjectIds"
-     ],
-     "rows": {
-      "0": {
-       "props": {
-        "isUsage": false,
-        "kind": "entry",
-        "type": "FnLanguageServer::Serving::RunLanguageServer"
-       },
-       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::running::«entry0.3qr4bq»"
-      },
-      "1": {
-       "props": {
-        "isUsage": false,
-        "kind": "do",
-        "type": "FnExtensionHost::Mirror::MirrorServerModel"
-       },
-       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::running::«do0.1f5xj99»"
-      },
-      "2": {
-       "props": {
-        "isUsage": false,
-        "kind": "do",
-        "type": "FnLanguageServer::Projects::KeepProjectIds"
-       },
-       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::running::«do1.v666zj»"
-      }
-     },
-     "title": ""
-    }
-   ],
-   "doc": "The server answers the editor. It first loads the workspace and publishes the first problems, then serves requests; the ID files are saved a short moment after a change.",
-   "geometry": {
-    "h": 154,
-    "w": 260,
-    "x": 565,
-    "y": 214
-   },
-   "id": "n4",
-   "keyword": "«state»",
-   "label": "running",
-   "nest": {
-    "family": "state",
-    "movable": true
-   },
-   "parent": "n1",
-   "props": {
-    "documentation": "The server answers the editor. It first loads the workspace and publishes the first problems, then serves requests; the ID files are saved a short moment after a change.",
-    "isUsage": true,
-    "kind": "state",
-    "name": "running",
-    "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::running"
-   },
-   "resolved": true,
-   "shape": "state",
-   "stateActions": [
-    "entry",
-    "do",
-    "do"
-   ]
-  },
-  {
-   "compartmentTitles": [
-    "doc"
-   ],
-   "compartments": [
-    {
-     "lines": [
-      "do / waitAndRestart : SuperviseServer"
-     ],
-     "rows": {
-      "0": {
-       "props": {
-        "isUsage": false,
-        "kind": "do",
-        "type": "FnExtensionHost::Server::SuperviseServer"
-       },
-       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::restarting::«do0.1glcyb7»"
-      }
-     },
-     "title": ""
-    }
-   ],
-   "doc": "The server has exited by itself; the extension waits 0.5 s, 1 s or 2 s and then starts a new one, which receives the open text again.",
-   "geometry": {
-    "h": 122,
-    "w": 258,
-    "x": 541,
-    "y": 542
-   },
-   "id": "n5",
-   "keyword": "«state»",
-   "label": "restarting",
-   "nest": {
-    "family": "state",
-    "movable": true
-   },
-   "parent": "n1",
-   "props": {
-    "documentation": "The server has exited by itself; the extension waits 0.5 s, 1 s or 2 s and then starts a new one, which receives the open text again.",
-    "isUsage": true,
-    "kind": "state",
-    "name": "restarting",
-    "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::restarting"
-   },
-   "resolved": true,
-   "shape": "state",
-   "stateActions": [
-    "do"
-   ]
-  },
-  {
-   "compartmentTitles": [
-    "doc"
-   ],
-   "compartments": [
-    {
-     "lines": [
-      "do / offerRestart : SuperviseServer"
-     ],
-     "rows": {
-      "0": {
-       "props": {
-        "isUsage": false,
-        "kind": "do",
-        "type": "FnExtensionHost::Server::SuperviseServer"
-       },
-       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::failed::«do0.1mwywt3»"
-      }
-     },
-     "title": ""
-    }
-   ],
-   "doc": "The extension does not run a server: no program was found, the program reports another version than the extension and is not started, or the server crashed four times within 60 seconds and is not restarted. The user gets the install link or Open log, and after crashes also Restart, and edits plain text without the model features.",
-   "geometry": {
-    "h": 122,
-    "w": 252,
-    "x": 839,
-    "y": 542
-   },
-   "id": "n6",
-   "keyword": "«state»",
-   "label": "failed",
-   "nest": {
-    "family": "state",
-    "movable": true
-   },
-   "parent": "n1",
-   "props": {
-    "documentation": "The extension does not run a server: no program was found, the program reports another version than the extension and is not started, or the server crashed four times within 60 seconds and is not restarted. The user gets the install link or Open log, and after crashes also Restart, and edits plain text without the model features.",
-    "isUsage": true,
-    "kind": "state",
-    "name": "failed",
-    "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::failed"
-   },
-   "resolved": true,
-   "shape": "state",
-   "stateActions": [
-    "do"
-   ]
-  },
-  {
-   "compartmentTitles": [
-    "doc"
-   ],
-   "compartments": [
-    {
-     "lines": [
-      "entry / saveIdFilesAtShutdown : KeepProjectIds"
-     ],
-     "rows": {
-      "0": {
-       "props": {
-        "isUsage": false,
-        "kind": "entry",
-        "type": "FnLanguageServer::Projects::KeepProjectIds"
-       },
-       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::stopping::«entry0.w2ast5»"
-      }
-     },
-     "title": ""
-    }
-   ],
-   "doc": "The window is closing; the extension has sent shutdown and exit, and the server saves its ID files before it ends.",
-   "geometry": {
-    "h": 122,
-    "w": 274,
-    "x": 30,
-    "y": 542
-   },
-   "id": "n7",
-   "keyword": "«state»",
-   "label": "stopping",
-   "nest": {
-    "family": "state",
-    "movable": true
-   },
-   "parent": "n1",
-   "props": {
-    "documentation": "The window is closing; the extension has sent shutdown and exit, and the server saves its ID files before it ends.",
-    "isUsage": true,
-    "kind": "state",
-    "name": "stopping",
-    "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::stopping"
    },
    "resolved": true,
    "shape": "state",
@@ -1108,10 +503,10 @@
    "geometry": {
     "h": 106,
     "w": 258,
-    "x": 754,
-    "y": 1158
+    "x": 297,
+    "y": 2149
    },
-   "id": "n8",
+   "id": "n10",
    "keyword": "«state»",
    "label": "stopped",
    "nest": {
@@ -1136,10 +531,10 @@
    "geometry": {
     "h": 20,
     "w": 20,
-    "x": 1275,
-    "y": 124
+    "x": 544,
+    "y": 136
    },
-   "id": "n9",
+   "id": "n11",
    "label": "",
    "parent": "n1",
    "props": {
@@ -1151,6 +546,386 @@
    "resolved": true,
    "shape": "start",
    "variant": "start"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension supervises a server: it looks for the program, starts the server, runs it, starts it again after a crash, or has given up. Everything that holds in every one of these states is a transition of this state.",
+   "geometry": {
+    "h": 1362,
+    "w": 1024,
+    "x": 42,
+    "y": 285
+   },
+   "id": "n2",
+   "keyword": "«state»",
+   "label": "supervising",
+   "nest": {
+    "family": "state",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The extension supervises a server: it looks for the program, starts the server, runs it, starts it again after a crash, or has given up. Everything that holds in every one of these states is a transition of this state.",
+    "isUsage": true,
+    "kind": "state",
+    "name": "supervising",
+    "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::supervising"
+   },
+   "resolved": true,
+   "shape": "state",
+   "stateActions": []
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "do / locateProgram : LocateServerBinary",
+      "do / checkVersion : CheckServerVersion"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": false,
+        "kind": "do",
+        "type": "FnExtensionHost::Server::LocateServerBinary"
+       },
+       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::supervising::checkingProgram::«do0.ba8rhf»"
+      },
+      "1": {
+       "props": {
+        "isUsage": false,
+        "kind": "do",
+        "type": "FnExtensionHost::Server::CheckServerVersion"
+       },
+       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::supervising::checkingProgram::«do1.dsrfbi»"
+      }
+     },
+     "title": ""
+    }
+   ],
+   "doc": "The extension looks for the sysml program and runs it with --version; the status bar already says starting.",
+   "geometry": {
+    "h": 138,
+    "w": 247,
+    "x": 165,
+    "y": 232
+   },
+   "id": "n3",
+   "keyword": "«state»",
+   "label": "checkingProgram",
+   "nest": {
+    "family": "state",
+    "movable": true
+   },
+   "parent": "n2",
+   "props": {
+    "documentation": "The extension looks for the sysml program and runs it with --version; the status bar already says starting.",
+    "isUsage": true,
+    "kind": "state",
+    "name": "checkingProgram",
+    "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::supervising::checkingProgram"
+   },
+   "resolved": true,
+   "shape": "state",
+   "stateActions": [
+    "do",
+    "do"
+   ]
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "do / startClient : StartLanguageClient"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": false,
+        "kind": "do",
+        "type": "FnExtensionHost::Server::StartLanguageClient"
+       },
+       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::supervising::starting::«do0.1y9p0ul»"
+      }
+     },
+     "title": ""
+    }
+   ],
+   "doc": "The program is the right one; the extension has spawned sysml server --stdio, and the language client has not finished its start-up exchange yet.",
+   "geometry": {
+    "h": 122,
+    "w": 260,
+    "x": 113,
+    "y": 551
+   },
+   "id": "n4",
+   "keyword": "«state»",
+   "label": "starting",
+   "nest": {
+    "family": "state",
+    "movable": true
+   },
+   "parent": "n2",
+   "props": {
+    "documentation": "The program is the right one; the extension has spawned sysml server --stdio, and the language client has not finished its start-up exchange yet.",
+    "isUsage": true,
+    "kind": "state",
+    "name": "starting",
+    "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::supervising::starting"
+   },
+   "resolved": true,
+   "shape": "state",
+   "stateActions": [
+    "do"
+   ]
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "entry / loadWorkspace : RunLanguageServer",
+      "do / keepModelInStep : MirrorServerModel",
+      "do / saveIdFiles : KeepProjectIds"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": false,
+        "kind": "entry",
+        "type": "FnLanguageServer::Serving::RunLanguageServer"
+       },
+       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::supervising::running::«entry0.3qr4bq»"
+      },
+      "1": {
+       "props": {
+        "isUsage": false,
+        "kind": "do",
+        "type": "FnExtensionHost::Mirror::MirrorServerModel"
+       },
+       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::supervising::running::«do0.1f5xj99»"
+      },
+      "2": {
+       "props": {
+        "isUsage": false,
+        "kind": "do",
+        "type": "FnLanguageServer::Projects::KeepProjectIds"
+       },
+       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::supervising::running::«do1.v666zj»"
+      }
+     },
+     "title": ""
+    }
+   ],
+   "doc": "The server answers the editor. It first loads the workspace and publishes the first problems, then serves requests; the ID files are saved a short moment after a change.",
+   "geometry": {
+    "h": 154,
+    "w": 260,
+    "x": 310,
+    "y": 871
+   },
+   "id": "n5",
+   "keyword": "«state»",
+   "label": "running",
+   "nest": {
+    "family": "state",
+    "movable": true
+   },
+   "parent": "n2",
+   "props": {
+    "documentation": "The server answers the editor. It first loads the workspace and publishes the first problems, then serves requests; the ID files are saved a short moment after a change.",
+    "isUsage": true,
+    "kind": "state",
+    "name": "running",
+    "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::supervising::running"
+   },
+   "resolved": true,
+   "shape": "state",
+   "stateActions": [
+    "entry",
+    "do",
+    "do"
+   ]
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "do / waitAndRestart : SuperviseServer"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": false,
+        "kind": "do",
+        "type": "FnExtensionHost::Server::SuperviseServer"
+       },
+       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::supervising::restarting::«do0.1glcyb7»"
+      }
+     },
+     "title": ""
+    }
+   ],
+   "doc": "The server has exited by itself; the extension waits 0.5 s, 1 s or 2 s and then starts a new one, which receives the open text again.",
+   "geometry": {
+    "h": 122,
+    "w": 258,
+    "x": 90,
+    "y": 1218
+   },
+   "id": "n6",
+   "keyword": "«state»",
+   "label": "restarting",
+   "nest": {
+    "family": "state",
+    "movable": true
+   },
+   "parent": "n2",
+   "props": {
+    "documentation": "The server has exited by itself; the extension waits 0.5 s, 1 s or 2 s and then starts a new one, which receives the open text again.",
+    "isUsage": true,
+    "kind": "state",
+    "name": "restarting",
+    "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::supervising::restarting"
+   },
+   "resolved": true,
+   "shape": "state",
+   "stateActions": [
+    "do"
+   ]
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "do / offerRestart : SuperviseServer"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": false,
+        "kind": "do",
+        "type": "FnExtensionHost::Server::SuperviseServer"
+       },
+       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::supervising::failed::«do0.1mwywt3»"
+      }
+     },
+     "title": ""
+    }
+   ],
+   "doc": "The extension does not run a server: no program was found, the program reports another version than the extension and is not started, or the server crashed four times within 60 seconds and is not restarted. The user gets the install link or Open log, and after crashes also Restart, and edits plain text without the model features.",
+   "geometry": {
+    "h": 122,
+    "w": 252,
+    "x": 652,
+    "y": 1218
+   },
+   "id": "n7",
+   "keyword": "«state»",
+   "label": "failed",
+   "nest": {
+    "family": "state",
+    "movable": true
+   },
+   "parent": "n2",
+   "props": {
+    "documentation": "The extension does not run a server: no program was found, the program reports another version than the extension and is not started, or the server crashed four times within 60 seconds and is not restarted. The user gets the install link or Open log, and after crashes also Restart, and edits plain text without the model features.",
+    "isUsage": true,
+    "kind": "state",
+    "name": "failed",
+    "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::supervising::failed"
+   },
+   "resolved": true,
+   "shape": "state",
+   "stateActions": [
+    "do"
+   ]
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 278,
+    "y": 118
+   },
+   "id": "n8",
+   "label": "",
+   "parent": "n2",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "entry / saveIdFilesAtShutdown : KeepProjectIds"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": false,
+        "kind": "entry",
+        "type": "FnLanguageServer::Projects::KeepProjectIds"
+       },
+       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::stopping::«entry0.w2ast5»"
+      }
+     },
+     "title": ""
+    }
+   ],
+   "doc": "The window is closing; the extension has sent shutdown and exit, and the server saves its ID files before it ends.",
+   "geometry": {
+    "h": 122,
+    "w": 274,
+    "x": 242,
+    "y": 1776
+   },
+   "id": "n9",
+   "keyword": "«state»",
+   "label": "stopping",
+   "nest": {
+    "family": "state",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The window is closing; the extension has sent shutdown and exit, and the server saves its ID files before it ends.",
+    "isUsage": true,
+    "kind": "state",
+    "name": "stopping",
+    "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::stopping"
+   },
+   "resolved": true,
+   "shape": "state",
+   "stateActions": [
+    "entry"
+   ]
   }
  ],
  "root": "StateServerAndBridge::LanguageServerLifecycle"
