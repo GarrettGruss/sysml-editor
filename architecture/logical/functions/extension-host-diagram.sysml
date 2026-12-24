@@ -98,6 +98,11 @@ package FnExtensionHostDiagram {
             doc /* Choose a default name for an element made from the palette that no member of the owner already has. */
             @Code { glob = "src/diagram/naming.ts"; }
         }
+        #SystemFunction action def KeepOpenFieldDraft {
+            doc /* Keep the rename or property edit of a field that is still open in the page, so that the edit is made when its tab closes, another field opens or its node goes, and is not lost. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; place = "private async saveDraft("; }
+            @Code { glob = "src/diagram/diagram-editor.ts"; place = "p.draft = m.intent"; }
+        }
         #SystemFunction action def SaveDiagram {
             doc /* Save the layout and style of a diagram on request: read the file on disk, refuse a diagram that does not parse, write the file in one piece when it is as the editor last saw it, and leave a changed file to the question of what to do. */
             @Code { glob = "src/diagram/diagram-editor.ts"; place = "async saveCustomDocument("; }
@@ -158,8 +163,8 @@ package FnExtensionHostDiagram {
             @Code { glob = "src/diagram/diagram-index.ts"; }
         }
         #SystemFunction action def FollowSelectionIntoTree {
-            doc /* Let a selection in a diagram select the same element in the Model tree only when the tree is showing, and the other way into open diagrams. */
-            @Code { glob = "src/diagram/{selection-follow,selection-turns}.ts"; }
+            doc /* Let a selection in a diagram select the same element in the Model tree only when the tree is showing, and the other way into open diagrams. The newest selection of the user wins: a reveal in the tree that is answered late, is tried again or is never answered does not replace it. */
+            @Code { glob = "src/diagram/selection-follow.ts"; }
         }
         #SystemFunction action def SaveDiagramAsImage {
             doc /* Save the diagram as a PNG or SVG file, or copy it as an image, in the light export theme or the editor look. */
@@ -335,6 +340,14 @@ package FnExtensionHostDiagram {
             @Code { glob = "src/diagram/type-names.ts"; }
             in item viewModelRequest : ViewModelRequest;
             out item diagramViewModel : InterfacesL1::DiagramToDraw;
+        }
+        #SystemFunction action def OrderPageAndHostSelections {
+            doc /* Decide who selected last, the diagram page or the extension (the tree, the outline, a command): each side counts its own selections and says with every message how many of the other's it had seen, so that a select of the extension sent before it knew of the newest click of the user does not replace that click. */
+            @Code { glob = "src/diagram/selection-turns.ts"; }
+        }
+        #SystemFunction action def SayWhatLayoutDidToHandRoutes {
+            doc /* Tell the user, and the agent in the answer of sysml_layout_diagram, how many lines routed by hand an Auto Layout kept and how many it drew again because their routes no longer fit, and what the kept lines cost in crossings. */
+            @Code { glob = "src/diagram/layout-routes.ts"; symbol = "routesSaid"; }
         }
         #SystemFunction action def PlanSwimlanes {
             doc /* Decide each action's lane and the order of lanes and nodes; successions, flows, succession flows, messages and transitions give the order. */

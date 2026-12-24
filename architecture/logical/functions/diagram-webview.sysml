@@ -14,6 +14,11 @@ package FnDiagramWebview {
             in item layoutRequest : LayoutRequest;
             out item layoutResult : LayoutResult;
         }
+        #SystemFunction action def KeepHandRoutes {
+            doc /* In Auto Layout carry each line that the user routed by hand along with its two nodes: it keeps the sides it leaves and enters on and the number and order of its bends, and where the plain transfer breaks the rules of the router its legs are moved until it meets them; a route that cannot be kept is drawn again and the layout counts it. */
+            @Code { glob = "src/webview/diagram/keep-routes.ts"; symbol = "keepRoutes"; }
+            @Code { glob = "src/webview/diagram/keep-routes.ts"; symbol = "carryRoute"; }
+        }
         #SystemFunction action def LayoutSelection {
             doc /* Lay out again only the selected nodes, what is nested in them and the lines among them, and put the result where it overlaps no other node. */
             @Code { glob = "src/webview/diagram/selection-layout.ts"; }

@@ -83,12 +83,13 @@ package FnCli {
             in item fileWrite : FileWrite;
         }
         #SystemFunction action def RouteToLiveServer {
-            doc /* Read the discovery records of the language servers of a workspace, drop the dead ones and choose the one a command should use (by --pid or --prefer-dev), so that the command sees unsaved text; none means the command runs on the files. */
-            @Code { glob = "crates/sysml-cli/src/discovery.rs"; }
+            doc /* Read the discovery records of the language servers of a workspace (.sysml/server.json and one record for each process), drop the dead ones and choose the one a command should use (by --pid or --prefer-dev), so that the command sees unsaved text; none means the command runs on the files, and a server on the other side of a container or machine boundary is named in the answer. */
+            @Code { glob = "crates/sysml-cli/src/discovery.rs"; symbol = "find"; }
+            @Code { glob = "crates/sysml-cli/src/discovery.rs"; symbol = "scan"; }
         }
         #SystemFunction action def WriteServerRecord {
-            doc /* Write the discovery record of a running language server (process, socket, version, workspace) and remove it when the server leaves. */
-            @Code { glob = "crates/sysml-cli/src/discovery.rs"; }
+            doc /* Write the discovery record of a running language server (process, socket, version, workspace) in a file of its own for each process and in .sysml/server.json, each written beside its place and renamed so that a reader never sees half of it and two servers do not overwrite one another, and remove them when the server leaves. */
+            @Code { glob = "crates/sysml-cli/src/discovery.rs"; symbol = "write_record"; }
         }
     }
     package Verbs {

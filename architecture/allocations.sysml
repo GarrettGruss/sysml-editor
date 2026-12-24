@@ -149,7 +149,7 @@ package Allocations {
     allocation a_e_1ey38e3f7yj8_14c85b74 {
         @Allocation { source = "e_1ey38e3f7yj8"; targetGlob = "src/webview/diagram/{key-modes,keymap,shortcuts,find,menu,inline-input,names}.ts"; }
     }
-    allocation a_e_1hfdbec3c2qb_5ad94e61 {
+    allocation a_e_1hfdbec3c2qb_40be3115 {
         @Allocation { source = "e_1hfdbec3c2qb"; targetGlob = "src/requirements/{commands,controller,editor,document-markdown,intent-guard,artifact-path,artifact-server}.ts"; }
     }
     allocation a_e_1jmsdq567kzy_95a615c6 {
@@ -221,8 +221,8 @@ package Allocations {
     allocation a_e_27tyz01nard7_c88e4680 {
         @Allocation { source = "e_27tyz01nard7"; target = "e_xnk0vbbgfrh7"; targetPath = "src/webview/requirements/main.ts"; targetSymbol = "src/webview/requirements/main"; }
     }
-    allocation a_e_2avt1hnxt7md_bb488648 {
-        @Allocation { source = "e_2avt1hnxt7md"; targetGlob = "src/diagram/{view-model,type-names,protocol,selection-turns,lane-plan,spoken,palette,outline,route-fit,authoring,row-address}.ts"; }
+    allocation a_e_2avt1hnxt7md_3ce0d634 {
+        @Allocation { source = "e_2avt1hnxt7md"; targetGlob = "src/diagram/{view-model,type-names,protocol,selection-turns,layout-routes,lane-plan,spoken,palette,outline,route-fit,authoring,row-address}.ts"; }
     }
     allocation a_e_2bxdnvxcdqpx_77b0ed7c {
         @Allocation { source = "e_2bxdnvxcdqpx"; targetGlob = "crates/sysml-core/src/edit/{diagrams,list_names}.rs"; }
@@ -557,8 +557,8 @@ package Allocations {
     allocation a_e_4cbwg5f0xqfb_0cad20bf {
         @Allocation { source = "e_4cbwg5f0xqfb"; target = "e_8jznp7etqyqk"; targetPath = "crates/sysml-cli/src/commands.rs"; targetSymbol = "crates::sysml-cli::commands"; }
     }
-    allocation a_e_4cf5bajer2rg_8a8fc7d3 {
-        @Allocation { source = "e_4cf5bajer2rg"; targetGlob = "src/webview/diagram/{layout,layout-groups,layout-lines,layout-score,layout-size,layout-strategies,auto-layout,route-simplify,keep-routes,sequence-layout,selection-layout,group-placement}.ts"; }
+    allocation a_e_4cf5bajer2rg_020ebe79 {
+        @Allocation { source = "e_4cf5bajer2rg"; targetGlob = "src/webview/diagram/{layout,keep-routes,layout-groups,layout-lines,layout-score,layout-size,layout-strategies,auto-layout,route-simplify,sequence-layout,selection-layout,group-placement}.ts"; }
     }
     allocation a_e_4d68m9yfq3n7_7aa43682 {
         @Allocation { source = "e_4d68m9yfq3n7"; target = "e_npbgpwrn8v8d"; targetPath = "crates/sysml-core/src/tools/edit_tools.rs"; targetSymbol = "crates::sysml-core::tools::edit_tools"; }
@@ -592,6 +592,9 @@ package Allocations {
     }
     allocation a_e_4qvsgte6gd24_a44ba368 {
         @Allocation { source = "e_4qvsgte6gd24"; target = "e_3vbdys421kjm"; targetPath = "src/agent-tools/ui-tools.ts"; targetSymbol = "src/agent-tools/ui-tools"; }
+    }
+    allocation a_e_4rhjpf4ya2wa_04712c2c {
+        @Allocation { source = "e_4rhjpf4ya2wa"; target = "e_fqv5j1myx9zf"; targetPath = "src/diagram/selection-turns.ts"; targetSymbol = "src/diagram/selection-turns"; }
     }
     allocation a_e_4rx742e23nmz_f5717984 {
         @Allocation { source = "e_4rx742e23nmz"; target = "e_hzym9nrdjp4k"; targetPath = "src/model-service/service.ts"; targetSymbol = "src/model-service/service"; }
@@ -832,6 +835,9 @@ package Allocations {
     }
     allocation a_e_6hgc6s030j8f_d5233fcc {
         @Allocation { source = "e_6hgc6s030j8f"; target = "e_sm9p4sapf7f4"; targetPath = "src/requirements/protocol.ts"; targetSymbol = "src/requirements/protocol"; }
+    }
+    allocation a_e_6hsf82e6dvga_98caba0a {
+        @Allocation { source = "e_6hsf82e6dvga"; target = "e_e8b9arz0yabj"; targetPath = "src/requirements/artifact-server.ts"; targetSymbol = "src/requirements/artifact-server"; }
     }
     allocation a_e_6hty9trtggv4_ded58fc8 {
         @Allocation { source = "e_6hty9trtggv4"; target = "e_taadtby0sx1k"; targetPath = "src/webview/diagram/layout-size.ts"; targetSymbol = "src/webview/diagram/layout-size"; }
@@ -1343,8 +1349,11 @@ package Allocations {
     allocation a_e_9cmysxprzv69_6a71686a {
         @Allocation { source = "e_9cmysxprzv69"; target = "e_5htn5qqbyg8y"; targetPath = "src/diagram/lint.ts"; targetSymbol = "src/diagram/lint"; }
     }
-    allocation a_e_9f5mhpftpgmw_0f62d427 {
-        @Allocation { source = "e_9f5mhpftpgmw"; target = "e_eb1wd2nbf8ts"; targetPath = "crates/sysml-cli/src/discovery.rs"; targetSymbol = "crates::sysml-cli::discovery"; }
+    allocation a_e_9f5mhpftpgmw_bb1e245e {
+        @Allocation { source = "e_9f5mhpftpgmw"; target = "e_38bytakmvp51"; targetPath = "crates/sysml-cli/src/discovery.rs"; targetSymbol = "crates::sysml-cli::discovery::scan"; }
+    }
+    allocation a_e_9f5mhpftpgmw_5864d34c {
+        @Allocation { source = "e_9f5mhpftpgmw"; target = "e_mscymjh7ehzq"; targetPath = "crates/sysml-cli/src/discovery.rs"; targetSymbol = "crates::sysml-cli::discovery::find"; }
     }
     allocation a_e_9gf6cgg1wk45_c7d24c6c {
         @Allocation { source = "e_9gf6cgg1wk45"; target = "e_jb198gr576e5"; targetPath = "crates/sysml-core/src/tools/write.rs"; targetSymbol = "crates::sysml-core::tools::write"; }
@@ -1385,14 +1394,14 @@ package Allocations {
     allocation a_e_9qj51dzvrwmy_8cc5a3f8 {
         @Allocation { source = "e_9qj51dzvrwmy"; target = "e_d88aggg79gbe"; targetPath = "src/client/restart-policy.ts"; targetSymbol = "src/client/restart-policy"; }
     }
-    allocation a_e_9qj51dzvrwmy_0f62d427 {
-        @Allocation { source = "e_9qj51dzvrwmy"; target = "e_eb1wd2nbf8ts"; targetPath = "crates/sysml-cli/src/discovery.rs"; targetSymbol = "crates::sysml-cli::discovery"; }
-    }
     allocation a_e_9qj51dzvrwmy_148da5a8 {
         @Allocation { source = "e_9qj51dzvrwmy"; target = "e_kk86cw92bzgh"; targetPath = "src/client/supervisor.ts"; targetSymbol = "src/client/supervisor"; }
     }
     allocation a_e_9qj51dzvrwmy_83c058c2 {
         @Allocation { source = "e_9qj51dzvrwmy"; target = "e_n6tbjff6317r"; targetPath = "crates/sysml-ls/src/lib.rs"; targetSymbol = "crates::sysml-ls"; }
+    }
+    allocation a_e_9qj51dzvrwmy_9e34e246 {
+        @Allocation { source = "e_9qj51dzvrwmy"; target = "e_rakjf71q7css"; targetPath = "crates/sysml-cli/src/discovery.rs"; targetSymbol = "crates::sysml-cli::discovery::write_record"; }
     }
     allocation a_e_9qj51dzvrwmy_1b7790db {
         @Allocation { source = "e_9qj51dzvrwmy"; target = "e_sv4apsg7yx71"; targetPath = "src/client/index.ts"; targetSymbol = "src/client"; }
@@ -1688,6 +1697,12 @@ package Allocations {
     allocation a_e_bxx5yap4sdde_9b237314 {
         @Allocation { source = "e_bxx5yap4sdde"; target = "e_mf88msr71y9e"; targetPath = "crates/sysml-core/src/edit/use_case.rs"; targetSymbol = "crates::sysml-core::edit::use_case"; }
     }
+    allocation a_e_by0dnnf83rb4_8519119c {
+        @Allocation { source = "e_by0dnnf83rb4"; target = "e_8xmz144bgtnb"; targetPath = "src/requirements/controller.ts"; targetSymbol = "src/requirements/controller"; }
+    }
+    allocation a_e_by0dnnf83rb4_831a0b40 {
+        @Allocation { source = "e_by0dnnf83rb4"; target = "e_dva0v1cmb7ck"; targetPath = "src/requirements/editor.ts"; targetSymbol = "src/requirements/editor"; }
+    }
     allocation a_e_bygjs6ymn1ky_e4f73650 {
         @Allocation { source = "e_bygjs6ymn1ky"; target = "e_nxztt0xbm98q"; targetPath = "src/model-service/commands.ts"; targetSymbol = "src/model-service/commands"; }
     }
@@ -1718,8 +1733,8 @@ package Allocations {
     allocation a_e_c2s25pcasbm6_af300fb0 {
         @Allocation { source = "e_c2s25pcasbm6"; target = "e_4kfwm54djaq3"; targetPath = "src/diagram/connections.ts"; targetSymbol = "src/diagram/connections"; }
     }
-    allocation a_e_c4agwavpdagr_94922fe7 {
-        @Allocation { source = "e_c4agwavpdagr"; target = "e_pb6d201s5f57"; targetPath = "crates/sysml-physical/src/init.rs"; targetSymbol = "crates::sysml-physical::init"; }
+    allocation a_e_c4agwavpdagr_ea336c0c {
+        @Allocation { source = "e_c4agwavpdagr"; target = "e_z4b5nar4seag"; targetPath = "crates/sysml-physical/src/init.rs"; targetSymbol = "crates::sysml-physical::init::find"; }
     }
     allocation a_e_c4nd5beqchsy_36f688bd {
         @Allocation { source = "e_c4nd5beqchsy"; target = "e_xnnf6afghpk1"; targetPath = "crates/sysml-core/src/resolve.rs"; targetSymbol = "crates::sysml-core::resolve"; }
@@ -1866,7 +1881,7 @@ package Allocations {
         @Allocation { source = "e_d1ssrpw91w1k"; target = "e_gvvfx6srgavh"; targetPath = "src/webview/diagram/layout-strategies.ts"; targetSymbol = "src/webview/diagram/layout-strategies"; }
     }
     allocation a_e_d23bys8z4xk0_c3786acb {
-        @Allocation { source = "e_d23bys8z4xk0"; targetGlob = "src/diagram/{session,edits,reconcile,style,visibility,groups,create,related,planned-change,resolve,source-mapper,relations,allocation-lines,lanes,inside,connections,shown-in,layout-routes}.ts"; }
+        @Allocation { source = "e_d23bys8z4xk0"; targetGlob = "src/diagram/{session,edits,reconcile,style,visibility,groups,create,related,planned-change,resolve,source-mapper,relations,allocation-lines,lanes,inside,connections,shown-in}.ts"; }
     }
     allocation a_e_d2wddqtk6sr7_c49636c9 {
         @Allocation { source = "e_d2wddqtk6sr7"; target = "e_hftn95r5mbd9"; targetPath = "crates/sysml-cli/src/check_cmd.rs"; targetSymbol = "crates::sysml-cli::check_cmd"; }
@@ -2249,8 +2264,8 @@ package Allocations {
     allocation a_e_fyrrd3tm5w46_c179b56a {
         @Allocation { source = "e_fyrrd3tm5w46"; target = "e_08zj9qhpa1hg"; targetPath = "src/webview/diagram/main.ts"; targetSymbol = "src/webview/diagram/main"; }
     }
-    allocation a_e_g38923dmgcg1_0f62d427 {
-        @Allocation { source = "e_g38923dmgcg1"; target = "e_eb1wd2nbf8ts"; targetPath = "crates/sysml-cli/src/discovery.rs"; targetSymbol = "crates::sysml-cli::discovery"; }
+    allocation a_e_g38923dmgcg1_9e34e246 {
+        @Allocation { source = "e_g38923dmgcg1"; target = "e_rakjf71q7css"; targetPath = "crates/sysml-cli/src/discovery.rs"; targetSymbol = "crates::sysml-cli::discovery::write_record"; }
     }
     allocation a_e_g65q8f4h0tya_475dcb4e {
         @Allocation { source = "e_g65q8f4h0tya"; target = "e_wqxghn8aqttv"; targetPath = "crates/sysml-cli/src/mcp.rs"; targetSymbol = "crates::sysml-cli::mcp::serve"; }
@@ -2279,6 +2294,9 @@ package Allocations {
     allocation a_e_gdxs8vaq5119_449d54ef {
         @Allocation { source = "e_gdxs8vaq5119"; target = "e_30fhcvm6pgme"; targetPath = "crates/sysml-core/src/engine.rs"; targetSymbol = "crates::sysml-core::engine"; }
     }
+    allocation a_e_gdxs8vaq5119_bb1e245e {
+        @Allocation { source = "e_gdxs8vaq5119"; target = "e_38bytakmvp51"; targetPath = "crates/sysml-cli/src/discovery.rs"; targetSymbol = "crates::sysml-cli::discovery::scan"; }
+    }
     allocation a_e_gdxs8vaq5119_112d1e6b {
         @Allocation { source = "e_gdxs8vaq5119"; target = "e_3bdhdw10mkmy"; targetPath = "crates/sysml-core/src/pipeline.rs"; targetSymbol = "crates::sysml-core::pipeline::load_files"; }
     }
@@ -2300,9 +2318,6 @@ package Allocations {
     allocation a_e_gdxs8vaq5119_29d1a6ae {
         @Allocation { source = "e_gdxs8vaq5119"; target = "e_dw093bgkp3xb"; targetPath = "crates/sysml-cli/src/headless.rs"; targetSymbol = "crates::sysml-cli::headless::save_sidecar"; }
     }
-    allocation a_e_gdxs8vaq5119_0f62d427 {
-        @Allocation { source = "e_gdxs8vaq5119"; target = "e_eb1wd2nbf8ts"; targetPath = "crates/sysml-cli/src/discovery.rs"; targetSymbol = "crates::sysml-cli::discovery"; }
-    }
     allocation a_e_gdxs8vaq5119_1976ad81 {
         @Allocation { source = "e_gdxs8vaq5119"; target = "e_ffsws6dqnaph"; targetPath = "crates/sysml-cli/src/query_cmd.rs"; targetSymbol = "crates::sysml-cli::query_cmd"; }
     }
@@ -2311,6 +2326,9 @@ package Allocations {
     }
     allocation a_e_gdxs8vaq5119_212b0375 {
         @Allocation { source = "e_gdxs8vaq5119"; target = "e_jyw2mc7w83by"; targetPath = "crates/sysml-cli/src/mcp.rs"; targetSymbol = "crates::sysml-cli::mcp::unsaved_once"; }
+    }
+    allocation a_e_gdxs8vaq5119_5864d34c {
+        @Allocation { source = "e_gdxs8vaq5119"; target = "e_mscymjh7ehzq"; targetPath = "crates/sysml-cli/src/discovery.rs"; targetSymbol = "crates::sysml-cli::discovery::find"; }
     }
     allocation a_e_gdxs8vaq5119_83c058c2 {
         @Allocation { source = "e_gdxs8vaq5119"; target = "e_n6tbjff6317r"; targetPath = "crates/sysml-ls/src/lib.rs"; targetSymbol = "crates::sysml-ls"; }
@@ -3236,6 +3254,9 @@ package Allocations {
     allocation a_e_qahdsq7qanha_d433052b {
         @Allocation { source = "e_qahdsq7qanha"; target = "e_aacq421rpf0s"; targetPath = "esbuild.mjs"; targetSymbol = "esbuild.mjs"; }
     }
+    allocation a_e_qb31ejbbzf0h_95a615c6 {
+        @Allocation { source = "e_qb31ejbbzf0h"; target = "e_jgdxkm9b4gzf"; targetPath = "src/diagram/diagram-editor.ts"; targetSymbol = "src/diagram/diagram-editor"; }
+    }
     allocation a_e_qb9abrv4wz0y_e77039be {
         @Allocation { source = "e_qb9abrv4wz0y"; target = "e_6jmftrwtrdhk"; targetPath = "crates/sysml-core/src/assist.rs"; targetSymbol = "crates::sysml-core::assist::complete"; }
     }
@@ -3656,6 +3677,12 @@ package Allocations {
     allocation a_e_sxxsz1c0w18h_a74eae18 {
         @Allocation { source = "e_sxxsz1c0w18h"; target = "e_jps28p3b4p0d"; targetPath = "crates/sysml-core/src/tools/diagram_tools.rs"; targetSymbol = "crates::sysml-core::tools::diagram_tools"; }
     }
+    allocation a_e_synd9h6atq9e_88b85041 {
+        @Allocation { source = "e_synd9h6atq9e"; target = "e_0yhf3p7923jz"; targetPath = "src/webview/diagram/keep-routes.ts"; targetSymbol = "src/webview/diagram/keep-routes#carryRoute"; }
+    }
+    allocation a_e_synd9h6atq9e_3aa78806 {
+        @Allocation { source = "e_synd9h6atq9e"; target = "e_d3nqqv71ycn2"; targetPath = "src/webview/diagram/keep-routes.ts"; targetSymbol = "src/webview/diagram/keep-routes#keepRoutes"; }
+    }
     allocation a_e_t0bxavstkysh_c2a62805 {
         @Allocation { source = "e_t0bxavstkysh"; targetGlob = "src/requirements/{matrix-shape,configurations-shape}.ts"; }
     }
@@ -3886,6 +3913,9 @@ package Allocations {
     }
     allocation a_e_v6qs4nnzgwhh_ef4bacef {
         @Allocation { source = "e_v6qs4nnzgwhh"; target = "e_qtfabnwc4fv4"; targetPath = "crates/sysml-cli/src/physical_cmd.rs"; targetSymbol = "crates::sysml-cli::physical_cmd"; }
+    }
+    allocation a_e_v6ykt9093ae0_7507d012 {
+        @Allocation { source = "e_v6ykt9093ae0"; target = "e_0jcawtby7qd9"; targetPath = "src/diagram/layout-routes.ts"; targetSymbol = "src/diagram/layout-routes#routesSaid"; }
     }
     allocation a_e_v77hnzhdw4f0_4ecdb14e {
         @Allocation { source = "e_v77hnzhdw4f0"; target = "e_5qrd1znq8v0s"; targetPath = "src/shared/shorthand-parse.ts"; targetSymbol = "src/shared/shorthand-parse"; }

@@ -658,6 +658,15 @@ package FnExtensionHost {
             in item requirementsIntent : RequirementsIntent;
             out item modelEditRequest : ModelEditRequest;
         }
+        #SystemFunction action def OpenRequirementArtifact {
+            doc /* Open a file that a requirement names (a test, a mockup, a page) when the user clicks its path: text goes to the editor beside, a page to the browser, only files inside the workspace, not through a link that leaves it, and not in an untrusted workspace; the answer says why a file was not opened. */
+            @Code { glob = "src/requirements/controller.ts"; place = "nav.openArtifact"; }
+            @Code { glob = "src/requirements/editor.ts"; place = "openArtifact: async"; }
+        }
+        #SystemFunction action def ServeArtifactPage {
+            doc /* In a window on a remote machine (WSL, SSH, container, Codespaces) serve the bytes of a page that were read at the click from loopback with a random token in the path, a time limit and a restrictive content security policy, so that the browser on the user's computer can open it through the port that VS Code forwards. One server for the window. */
+            @Code { glob = "src/requirements/artifact-server.ts"; place = "class ArtifactServer"; }
+        }
         #SystemFunction action def AskForTraceTarget {
             doc /* Ask the user for the other end of a trace link that the page asked for: the element that satisfies, the verification case (or the name of a new one), or the original it derives from; Cancel leaves the model as it is. */
             @Code { glob = "src/requirements/controller.ts"; place = "addSatisfy"; }

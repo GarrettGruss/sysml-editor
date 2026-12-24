@@ -85,6 +85,8 @@ package ExtensionHostDiagramStructure {
         bind agentToolHosting = diagramCommands.agentToolHosting;
         bind viewerModelReading = diagramCommands.viewerModelReading;
         bind viewerModelReading = diagramViewModel.viewerModelReading;
+        bind treeNodeResolution = diagramNavigation.treeNodeResolution;
+        bind userQuestionsRequirementsEditor = diagramState.userQuestionsRequirementsEditor;
         interface panelStateCalls : PanelStateCalls connect diagramEditorPanel.panelStateCalls to diagramState.panelStateCalls;
         interface panelViewModelCalls : PanelViewModelCalls connect diagramEditorPanel.panelViewModelCalls to diagramViewModel.panelViewModelCalls;
         interface agentPanelCalls : AgentPanelCalls connect diagramAgentService.agentPanelCalls to diagramEditorPanel.agentPanelCalls;
@@ -146,6 +148,7 @@ package ExtensionHostDiagramStructure {
         perform action manageDiagramAspects : DiagramEditing::ManageDiagramAspects;
         perform action relinkUnresolvedEntry : DiagramEditing::RelinkUnresolvedEntry;
         perform action nameNewElement : DiagramEditing::NameNewElement;
+        perform action keepOpenFieldDraft : DiagramEditing::KeepOpenFieldDraft;
         perform action saveDiagram : DiagramEditing::SaveDiagram;
         perform action chooseOnSaveConflict : DiagramEditing::ChooseOnSaveConflict;
         perform action saveNewDiagram : DiagramEditing::SaveNewDiagram;
@@ -197,6 +200,7 @@ package ExtensionHostDiagramStructure {
         port panelNavigationCalls : ~PanelNavigationCallsPort;
         port navigationStateCalls : NavigationStateCallsPort;
         port commandsNavigationCalls : ~CommandsNavigationCallsPort;
+        port treeNodeResolution : TreeNodeResolutionPort;
         perform action navigateDiagramHistory : DiagramEditing::NavigateDiagramHistory;
         perform action rememberDrillDownOrigin : DiagramEditing::RememberDrillDownOrigin;
         perform action indexDiagramFiles : DiagramEditing::IndexDiagramFiles;
@@ -248,6 +252,7 @@ package ExtensionHostDiagramStructure {
         port layoutCommandStateCalls : ~LayoutCommandStateCallsPort;
         port navigationStateCalls : ~NavigationStateCallsPort;
         port diagramPageMessages : DiagramPageMessagesPort;
+        port userQuestionsRequirementsEditor : ~UserQuestionsPort;
         perform action reconcileDiagramWithModel : State::ReconcileDiagramWithModel;
         perform action resolveDiagramEntries : State::ResolveDiagramEntries;
         perform action editDiagramLayout : State::EditDiagramLayout;
@@ -266,7 +271,7 @@ package ExtensionHostDiagramStructure {
 
     #Leaf part def DiagramViewModel {
         doc /* Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette. */
-        @Owns { glob = "src/diagram/{view-model,type-names,protocol,selection-turns,lane-plan,spoken,palette,outline,route-fit,authoring,row-address}.ts"; }
+        @Owns { glob = "src/diagram/{view-model,type-names,protocol,selection-turns,layout-routes,lane-plan,spoken,palette,outline,route-fit,authoring,row-address}.ts"; }
         port sharedModelUse : SharedModelUsePort;
         port modelEditCalls : ModelEditCallsPort;
         port treeDiagramExchange : ~TreeDiagramExchangePort;
@@ -283,6 +288,8 @@ package ExtensionHostDiagramStructure {
         port viewerModelReading : ~ViewerModelReadingPort;
         perform action buildViewModel : ViewModel::BuildViewModel;
         perform action planSwimlanes : ViewModel::PlanSwimlanes;
+        perform action orderPageAndHostSelections : ViewModel::OrderPageAndHostSelections;
+        perform action sayWhatLayoutDidToHandRoutes : ViewModel::SayWhatLayoutDidToHandRoutes;
         perform action buildDiagramOutline : ViewModel::BuildDiagramOutline;
         perform action listPaletteKinds : ViewModel::ListPaletteKinds;
         perform action speakDiagramItems : ViewModel::SpeakDiagramItems;
