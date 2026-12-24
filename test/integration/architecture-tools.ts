@@ -397,7 +397,7 @@ export function architectureTests(c: Ctx): Test[] {
       const f = "tmp-fleet-align.sysmld";
       await open(f);
       await selectNodes(f, ["n1", "n2", "n3"]);
-      await c.eventually(async () => assert.strictEqual(await selectionKey(), 3, "the selection size is a context key"), "three selected");
+      await c.eventually(async () => assert.strictEqual(await selectionKey(), 3, `the selection size is a context key; selected in the page: ${(await api.diagram.metrics(uriOf(f))).selected.join(", ")}`), "three selected");
       await vscode.commands.executeCommand("sysml.diagram.alignLeft");
       await waitFor(() => doc(f).nodes.every((n) => n.x === 40), 10000, "left edges are equal");
       assert.deepStrictEqual(doc(f).nodes.map((n) => n.y), [40, 200, 360], "only x changes");

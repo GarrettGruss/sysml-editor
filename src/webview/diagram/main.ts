@@ -1,4 +1,5 @@
 /** Entry point of the diagram webview bundle (`dist/webview/diagram.js`). */
+import { PageTurns } from "../../diagram/selection-turns.js";
 import { exportBox, exportHighlight } from "./export-map.js";
 import { Highlighter, bindHighlighter, domEnv } from "../shared/highlight.js";
 import { announcer } from "../shared/announce.js";
@@ -105,18 +106,20 @@ function sendEdit(edit: DiagramEdit, gen = generation, silent = false): void {
   sentEdits.push(current && !silent ? editWords(current, edit, renderer.ia.selection) : undefined);
   post({ type: "edit", edit, ...(gen !== undefined ? { generation: gen } : {}) });
 }
+const turns = new PageTurns();
 const renderer = new SvgRenderer(document.body, measure, {
   onView: (view) => vscode.setState({ ...vscode.getState(), view }),
   onEdit: (edit: DiagramEdit) => sendEdit(edit),
-  onSelection: (ids, part) => { post({ type: "selection", ids, ...part }); refreshStrip(); },
+  onSelection: (ids, part) => { post({ type: "selection", ids, ...part, ...turns.report() }); refreshStrip(); },
   onOpenInside: (id) => post({ type: "openInside", ...(id !== undefined ? { id } : {}) }),
   onGoUp: () => post({ type: "goUp" }),
   onRelation: (row) => {
     if (row.diagram !== undefined || row.table !== undefined) return post({ type: "openShown", qualifiedName: row.qualifiedName, ...(row.diagram !== undefined ? { diagram: row.diagram } : {}), ...(row.itemId !== undefined ? { itemId: row.itemId } : {}), ...(row.table !== undefined ? { table: row.table } : {}) });
     if (row.id === undefined) return post({ type: "openRelation", qualifiedName: row.qualifiedName, ...(row.within !== undefined ? { within: row.within } : {}) });
     // The other end is on this diagram: select it, in view, and tell the host as a click would. The panel is drawn again without this row, so the canvas takes the focus.
-    renderer.select([row.id], true, true);
-    post({ type: "selection", ids: [row.id] });
+    const id = row.id;
+    turns.notByUser(() => renderer.select([id], true, true));
+    post({ type: "selection", ids: [id], ...turns.report() });
     refreshStrip();
   },
   onHover: (id) => hoverReport(id),
@@ -232,7 +235,7 @@ async function render(vm: ViewModel, gen: number): Promise<void> {
   const t0 = performance.now();
   const layout = await layoutDiagram(withKnownPositions(vm), elk, measure);
   const t1 = performance.now();
-  renderer.render(vm, layout);
+  turns.notByUser(() => renderer.render(vm, layout));
   drawn = true;
   loading.hidden = true;
   refreshEmpty();
@@ -615,7 +618,12 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
       }).catch(fail);
       break;
     case "select":
-      queue = queue.then(() => { renderer.select(m.ids, m.reveal === true, m.focus === true); refreshStrip(); }).catch(fail);
+      queue = queue.then(() => {
+        // The user selected something else since the extension sent this: that stays (#1075).
+        if (!turns.accept(m)) return;
+        turns.notByUser(() => renderer.select(m.ids, m.reveal === true, m.focus === true));
+        refreshStrip();
+      }).catch(fail);
       break;
     case "relations":
       renderer.tools.setRelations(m);

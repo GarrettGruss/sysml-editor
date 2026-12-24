@@ -57,6 +57,7 @@ import { noLanesReason } from "./lane-plan.js";
 import { type ViewModel, buildViewModel } from "./view-model.js";
 import { workspaceSourceMapper } from "./source-mapper.js";
 import { resolveDiagram, resolveReference, shadowedBy } from "./resolve.js";
+import { HostTurns } from "./selection-turns.js";
 import { referenceKey } from "../shared/reference-key.js";
 import { type Edit, DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, owedText, refresh, unforceChange, forceOnText } from "./session.js";
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
@@ -190,6 +191,8 @@ interface Panel {
   modelReady?: boolean;
   /** Ids selected in this panel, as last reported. */
   selection: string[];
+  /** Who selected last, the page or the extension. */
+  turns: HostTurns;
   /** A row of a compartment (the qualified name of its element) or the description of the selected node, when that is what the user selected (#1034). */
   row?: { row?: string; doc?: true };
   /** The page finished its first drawing: `inside` is not sent before that (D187). */
@@ -390,7 +393,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /** The tree selection follows into an open diagram (D118): selects the nodes there. Selection only; no save, no layout change. */
   selectIfOpen(uri: string, ids: string[]): void {
     const doc = this.docs.get(uri);
-    if (doc) this.selectIds(doc, ids);
+    if (doc) this.selectIds(doc, ids, true);
   }
 
   /**
@@ -425,6 +428,9 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   selectFromOutline(key: string, ids: string[]): void {
     const doc = this.docs.get(key);
     if (!doc || !ids.length) return;
+    this.onSelected?.();
+    this.onUserEvent?.("selection", ids[0]);
+    this.onUserSelection?.();
     doc.selection = ids;
     doc.pendingSelect = undefined;
     this.syncSelectionKey();
@@ -433,7 +439,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       p.selection = ids;
       p.row = undefined;
       this.scheduleRelations(doc, p);
-      this.post(p, { type: "select", ids, reveal: true });
+      this.post(p, { type: "select", ids, reveal: true, ...p.turns.ask() });
     }
     this.followSelection(doc);
   }
@@ -701,7 +707,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     webview.options = { enableScripts: true, localResourceRoots: [root] };
     const key = doc.key;
     const logId = newId("d");
-    const p: Panel = { panel: webviewPanel, ready: false, selection: [], logId, phases: new OpenPhases(undefined, true) };
+    const p: Panel = { panel: webviewPanel, ready: false, selection: [], turns: new HostTurns(), logId, phases: new OpenPhases(undefined, true) };
     doc.logId = logId;
     if (this.serverDiagramMs && doc.uri.scheme === "file") void this.serverDiagramMs(doc.uri.toString()).then((ms) => p.phases?.note("server_ms", Math.round(ms * 10) / 10), () => undefined);
     const file = this.rel(doc.uri.toString());
@@ -805,6 +811,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       case "ready":
         p.ready = true;
         p.lastHash = undefined;
+        p.turns.reset();
         p.drawn = false;
         p.lastInside = undefined;
         p.lastRelations = undefined;
@@ -878,17 +885,22 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       case "hover":
         p.hover = typeof m.id === "string" && this.inView(doc, m.id) ? m.id : undefined;
         break;
-      case "selection":
+      case "selection": {
+        const made = p.turns.receive(m);
+        if (made === "stale") break;
         p.selection = Array.isArray(m.ids) ? m.ids.filter((i) => typeof i === "string" && this.inView(doc, i)) : [];
         p.row = typeof m.row === "string" && p.selection.length === 1 ? { row: m.row } : m.doc === true && p.selection.length === 1 ? { doc: true } : undefined;
         doc.selection = Array.isArray(m.ids) ? m.ids.filter((i) => typeof i === "string") : [];
         this.syncSelectionKey();
         this.logSelect(doc, p);
-        this.followSelection(doc, p.logId);
+        if (made === "user") { doc.pendingSelect = undefined; this.onSelected?.(); }
+        this.followSelection(doc, p.logId, made === "user");
         this.scheduleRelations(doc, p);
+        if (made !== "user") break;
         this.onUserEvent?.("selection", doc.selection[0]);
         if (p.panel.active) this.onUserSelection?.();
         break;
+      }
       case "model":
         if (m.generation !== undefined && m.generation !== doc.state.generation) {
           // Never silent: the diagram was reloaded after the webview's last render, so the gesture is not applied; say so and redraw.
@@ -1820,19 +1832,27 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   // ---- model-aware actions ---------------------------------------------------------------
 
-  private selectIds(doc: SysmlDiagramDocument, ids: string[]): void {
+  /** `follows`: only because the tree selected it, so it is no selection of its own. */
+  private selectIds(doc: SysmlDiagramDocument, ids: string[], follows = false): void {
     if (!ids.length) return;
+    if (!follows) this.onSelected?.();
     doc.selection = ids;
     this.syncSelectionKey();
     let sent = false;
     for (const p of this.panels.get(doc.key) ?? []) {
-      if (p.ready && p.lastHash !== undefined) { this.post(p, { type: "select", ids }); sent = true; }
+      if (!p.ready || p.lastHash === undefined) { if (p.pendingShow) p.pendingShow = { ...p.pendingShow, ids }; continue; }
+      p.selection = ids;
+      p.row = undefined;
+      this.scheduleRelations(doc, p);
+      this.post(p, { type: "select", ids, ...p.turns.ask() });
+      sent = true;
     }
     doc.pendingSelect = sent ? undefined : ids;
   }
 
-  /** Select, reveal and focus in one tab (D186); at once, or after its first render. No ids with `reveal`: nothing is selected and the drawing is fitted. */
-  private show(doc: SysmlDiagramDocument, p: Panel, view: Shown): void {
+  /** Select, reveal and focus in one tab (D186); at once, or after its first render. No ids with `reveal`: nothing is selected and the drawing is fitted. `late`: asked for before that render, so it is no newer selection now. */
+  private show(doc: SysmlDiagramDocument, p: Panel, view: Shown, late = false): void {
+    if (!late) this.onSelected?.();
     doc.selection = view.ids;
     doc.pendingSelect = undefined;
     this.syncSelectionKey();
@@ -1841,7 +1861,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     p.selection = view.ids;
     p.row = undefined;
     this.scheduleRelations(doc, p);
-    this.post(p, { type: "select", ids: view.ids, ...(view.reveal ? { reveal: true } : {}), ...(view.focus ? { focus: true } : {}) });
+    this.post(p, { type: "select", ids: view.ids, ...(view.reveal ? { reveal: true } : {}), ...(view.focus ? { focus: true } : {}), ...p.turns.ask() });
   }
 
   /** diagram.select: the selected element's qualified name and the file it resolved from. */
@@ -1856,8 +1876,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   }
 
   /** The tree follows a node selected in a diagram (behind `sysml.tree.followCursor`). */
-  private followSelection(doc: SysmlDiagramDocument, corr?: string): void {
-    const follow = this.followInTree && vscode.workspace.getConfiguration("sysml").get<boolean>("tree.followCursor", true);
+  private followSelection(doc: SysmlDiagramDocument, corr?: string, inTree = true): void {
+    const follow = inTree && this.followInTree && vscode.workspace.getConfiguration("sysml").get<boolean>("tree.followCursor", true);
     if (!follow && !this.onSelectedElement) return;
     const d = doc.state.doc;
     const id = doc.selection[doc.selection.length - 1];
@@ -2438,9 +2458,9 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (doc.pendingSelect) {
       const ids = doc.pendingSelect;
       doc.pendingSelect = undefined;
-      for (const p of this.panels.get(doc.key) ?? []) if (p.ready && p.lastHash !== undefined) this.post(p, { type: "select", ids });
+      for (const p of this.panels.get(doc.key) ?? []) if (p.ready && p.lastHash !== undefined) this.post(p, { type: "select", ids, ...p.turns.ask() });
     }
-    for (const p of this.panels.get(doc.key) ?? []) if (p.pendingShow && p.ready && p.lastHash !== undefined) this.show(doc, p, p.pendingShow);
+    for (const p of this.panels.get(doc.key) ?? []) if (p.pendingShow && p.ready && p.lastHash !== undefined) this.show(doc, p, p.pendingShow, true);
     // Another root (or a diagram that just opened) changes what is inside elements on the other open diagrams too.
     const root = `${doc.state.doc?.kind}:${doc.state.doc?.root}`;
     if (!doc.renderOnly && doc.insideRoot !== root) {
@@ -2726,7 +2746,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
       { enableScripts: true, localResourceRoots: [root], retainContextWhenHidden: true },
     );
-    const p: Panel = { panel, ready: false, selection: [], logId: newId("d") };
+    const p: Panel = { panel, ready: false, selection: [], turns: new HostTurns(), logId: newId("d") };
     this.panels.set(key, new Set([p]));
     const subs = [panel.webview.onDidReceiveMessage((m: WebviewToHost) => this.onMessage(doc, p, m)), panel.onDidDispose(() => this.panels.delete(key))];
     try {
@@ -2782,6 +2802,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   onUserEvent?: (kind: "selection" | "gesture", id?: string) => void;
   /** The user changed the selection in a diagram that is in the active tab (not a selection the extension made). */
   onUserSelection?: () => void;
+  /** Something was selected in a diagram, by the user or by a command; not what only follows the Model tree, and not what a redraw left. */
+  onSelected?: () => void;
   /** Asks the server for the diagram (`model/diagram`) and answers its `server_ms`; logged with the open phases. */
   serverDiagramMs?: (uri: string) => Promise<number>;
 
