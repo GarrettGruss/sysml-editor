@@ -923,7 +923,7 @@ fn block_lines(b: &Block, out: &mut Vec<String>) {
     }
 }
 
-/// A requirement, then the requirements it owns, depth first; the number carries the nesting.
+/// A scenario as a list entry: number and name, text, method and test.
 fn scenario_lines(sc: &Scenario, out: &mut Vec<String>) {
     let head = [sc.id.as_deref(), sc.name.as_deref()]
         .iter()
@@ -959,6 +959,7 @@ fn scenario_lines(sc: &Scenario, out: &mut Vec<String>) {
     out.push(ev);
 }
 
+/// A requirement, then the requirements it owns, depth first; the number carries the nesting.
 fn item_lines(it: &Item, out: &mut Vec<String>) {
     {
         {
@@ -1884,7 +1885,7 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
         rel: &Relations,
         own: &dyn Fn(Eid) -> Vec<Link>,
         by_label: &dyn Fn(Eid) -> String,
-    ) -> (Vec<Link>, Vec<Eid>) {
+    ) -> (Vec<Link>, Vec<Eid>, Eid) {
         let o = rel.verify.get(&e).map(Vec::as_slice).unwrap_or(&[]);
         if !o.is_empty() {
             let mut vs: Vec<Eid> = Vec::new();
@@ -1893,13 +1894,13 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
                     vs.push(v.verifier);
                 }
             }
-            return (own(e), vs);
+            return (own(e), vs, e);
         }
         if let Some(owner) = cx.owner(e).filter(|&x| cx.is_req(x) && depth < 20) {
-            let (links, vs) = verify_of(cx, owner, depth + 1, rel, own, by_label);
-            return (via(&links, &by_label(owner)), vs);
+            let (links, vs, from) = verify_of(cx, owner, depth + 1, rel, own, by_label);
+            return (via(&links, &by_label(owner)), vs, from);
         }
-        (Vec::new(), Vec::new())
+        (Vec::new(), Vec::new(), e)
     }
     let mut method_cache: HashMap<Eid, Vec<&'static str>> = HashMap::new();
 
@@ -2000,7 +2001,8 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
                 if sat.links.is_empty() && sat.usages.is_none() {
                     sat = roll_up(cx, m, 0, w.usages_of, w.own_sat, w.by_label, w.sat_memo);
                 }
-                let (vlinks, verifiers) = verify_of(cx, m, 0, w.rel, w.verify_own, w.by_label);
+                let (vlinks, verifiers, from) =
+                    verify_of(cx, m, 0, w.rel, w.verify_own, w.by_label);
                 let mut methods: HashSet<&'static str> = HashSet::new();
                 for v in &verifiers {
                     let ms = w
@@ -2010,6 +2012,21 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
                         .clone();
                     methods.extend(ms);
                 }
+                // A case inside the requirement is a scenario that has to hold, so each of them
+                // needs a method (D274); so do those of the owner whose verification is counted
+                // here. Of the cases elsewhere one with a method is enough.
+                let mut no_method = methods.is_empty();
+                for r in [m, from] {
+                    for c in cx.members(r) {
+                        if !no_method && cx.el(c).kind == "verification" {
+                            no_method = w
+                                .method_cache
+                                .entry(c)
+                                .or_insert_with(|| verification_methods_of(cx, c))
+                                .is_empty();
+                        }
+                    }
+                }
                 let full = !sat.links.is_empty() && sat.usages.is_none_or(|(s, t)| s == t);
                 let status = if sat.links.is_empty() {
                     "not satisfied"
@@ -2017,7 +2034,7 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
                     "partly satisfied"
                 } else if vlinks.is_empty() {
                     "no verification"
-                } else if methods.is_empty() {
+                } else if no_method {
                     "no method"
                 } else {
                     "covered"

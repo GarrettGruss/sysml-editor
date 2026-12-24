@@ -319,4 +319,25 @@ describe("scenarios", () => {
     expect(host.buffers.get(URI)).toContain("doc /* WHEN a THEN c */");
     expect((await ctl.handle({ type: "setCell", qn: "VehicleSpec::r::v", field: "name", value: "w", expected: "v" })).ok).toBe(false);
   });
+  test("quotes, a comment end, several lines and an empty text are kept as typed", async () => {
+    const { host, ctl, state } = await setup({}, SC);
+    const text = () => (state().document!.blocks[0] as { scenarios: { text: string }[] }).scenarios[0]!.text;
+    let before = "WHEN a THEN b";
+    for (const value of [`WHEN "a" is 'b' THEN \\ stays`, "WHEN a */ b THEN c", "WHEN a\nAND b\nTHEN c", "", "WHEN again THEN there"]) {
+      expect((await ctl.handle({ type: "setCell", qn: "VehicleSpec::r::v", field: "text", value, expected: before })).ok, value).toBe(true);
+      expect(text(), host.buffers.get(URI)).toBe(value);
+      expect(host.buffers.get(URI)).toContain("objective { verify r; }");
+      before = value;
+    }
+  });
+  test("nothing is written into a file with a syntax error", async () => {
+    const { host, ctl } = await setup({}, SC + "\npackage Broken { part def ; ;; }}");
+    const was = host.buffers.get(URI);
+    expect((await ctl.handle({ type: "setCell", qn: "VehicleSpec::r::v", field: "text", value: "x", expected: "WHEN a THEN b" })).ok).toBe(false);
+    expect(host.buffers.get(URI)).toBe(was);
+  });
+  test("a definition shows its scenarios; its usages do not repeat them", async () => {
+    const { state } = await setup({}, `package VehicleSpec { requirement def D { doc /* Shall. */ verification v { doc /* WHEN a THEN b */ objective { verify D; } } } requirement a : D; requirement b : D; }`);
+    expect(state().document!.blocks.map((x) => [(x as { name: string }).name, (x as { scenarios?: unknown[] }).scenarios?.length ?? 0])).toEqual([["D", 1], ["a", 0], ["b", 0]]);
+  });
 });

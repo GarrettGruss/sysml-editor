@@ -36,6 +36,8 @@ button.icon { padding: 1px 6px; }
 input[type=text], textarea, select { width: 100%; background: var(--input-bg); color: var(--input-fg); border: 1px solid transparent; border-radius: 2px; padding: 3px 5px; font: inherit; }
 input[type=text]:hover, textarea:hover { border-color: var(--border); }
 textarea { resize: vertical; min-height: 2.4em; max-height: 22em; }
+/* As high as its text, at every width, up to the maximum; then it scrolls. The containment keeps a long text from widening the page. */
+textarea.cell-edit { display: block; field-sizing: content; contain: inline-size; }
 .toolbar { display: flex; gap: 8px; align-items: center; padding: 10px 0; flex-wrap: wrap; }
 .toolbar input { flex: 1 1 8em; min-width: 0; max-width: 220px; width: auto; } .toolbar select { width: auto; flex: 0 0 auto; max-width: 100%; }
 #app { min-width: 0; }
@@ -232,7 +234,7 @@ table.matrix td[data-cell=requirement] .num { margin-right: 2px; }
 .req-block .item-head .drag-handle { opacity: 0; margin-right: 0; }
 .req-block:hover .item-head .drag-handle, .req-block:focus-within .item-head .drag-handle { opacity: 1; }
 .req-block .item-head { padding-left: 0; }
-.req-block > .req-col > textarea.cell-edit { margin: 0 0 2px 0; width: 100%; font-size: 12px; line-height: 17px; padding-left: 4px; background: transparent; color: var(--muted); }
+.req-block > .req-col > textarea.cell-edit { margin: 0 0 2px 0; width: 100%; font-size: 12px; line-height: 17px; padding-left: 4px; min-height: 24px; background: transparent; color: var(--muted); }
 .req-block .trace-row { margin: 0 0 0 4px; }
 .req-block .chips, .req-block .req-parts { margin-left: 4px; }
 .req-block { padding-left: 8px; }
@@ -271,6 +273,6 @@ body.vscode-high-contrast:not(.vscode-high-contrast-light) :is(.tabs, .matrix-fi
 .scenario-head { display: flex; gap: 8px; align-items: baseline; font-size: 12px; }
 .scenario-head .kind { color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-size: 11px; }
 .scenario-head .id { font-weight: 600; }
-.scenario textarea.cell-edit { width: 100%; font-size: 12px; line-height: 17px; background: transparent; color: var(--fg); }
+.scenario textarea.cell-edit { width: 100%; min-height: 24px; padding-left: 0; font-size: 12px; line-height: 17px; background: transparent; color: var(--fg); }
 .scenario-evidence { color: var(--muted); font-size: 12px; margin-top: 2px; }
 .item-menu .mi[aria-disabled=true] { opacity: 0.55; cursor: default; }

@@ -6,7 +6,7 @@ export const DOCUMENT_CHAR_CAP = 60000;
 
 /** Model text is untrusted: it must not be able to forge a marker. */
 const safe = (s: string) => s.replace(/<!--/g, "&lt;!--").replace(/-->/g, "--&gt;");
-const marker = (qn: string) => `<!-- qn: ${safe(qn)} -->`;
+const marker = (qn: string) => (qn === "" ? "" : `<!-- qn: ${safe(qn)} -->`);
 const oneLine = (s: string) => safe(s.replace(/\s+/g, " ").trim());
 
 /** A requirement, then the requirements it owns, depth first; the number carries the nesting (1, 1.1, 1.1.1). */

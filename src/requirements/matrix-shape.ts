@@ -12,6 +12,8 @@ export interface MatrixLink {
   statementKey?: string;
   /** Satisfaction counted from a parent requirement (or a usage of the definition): the parent's label. */
   via?: string;
+  /** The verification case stands inside this row's requirement: the document shows it as a scenario (D274). */
+  inside?: true;
 }
 
 export interface MatrixRow {
@@ -40,7 +42,7 @@ export interface MatrixSummary {
   total: number;
   covered: number;
   noVerification: number;
-  /** Satisfied and verified by cases that name no `VerificationMethod`: a gap. */
+  /** Satisfied and verified, but a case inside the requirement, or every case, names no `VerificationMethod`: a gap. */
   noMethod: number;
   notSatisfied: number;
   partlySatisfied: number;

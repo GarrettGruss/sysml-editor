@@ -81,8 +81,10 @@ Scenarios:
 announced as a scenario, and moving or nesting it by the palette, Alt+Arrow keys or the menu key is refused with the reason (it stays where it is
 written).
 
-The matrix status **no method** is a satisfied requirement whose verification cases name no `VerificationMethod`, neither on themselves nor on their
-definition. It is a gap, has its own filter and legend entry, and is counted as `noMethod` in the summary.
+The matrix status **no method** is a satisfied and verified requirement for which a method is missing: a verification case that stands inside it
+names no `VerificationMethod`, neither on itself nor on its definition, or none of its cases names one. A scenario has to hold, so each one needs a
+method; of the cases that stand elsewhere one with a method is enough. A child that counts the verification of its parent also counts what is missing
+there. It is a gap, has its own filter and legend entry, and is counted as `noMethod` in the summary.
 
 ### The metadata library
 

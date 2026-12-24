@@ -241,6 +241,39 @@ describe("status no method (D274)", () => {
     expect(m.summary).toMatchObject({ covered: 2, noMethod: 1, notSatisfied: 1 });
     expect(filterRows(m.rows, "no method").map((r) => r.id)).toEqual(["B"]);
     expect(filterRows(m.rows, "gaps").map((r) => r.id)).toEqual(["B", "D"]);
-    expect(traceLine(m.rows.find((r) => r.id === "B")!)).toBe("Satisfied by: impl · Verified by: b1 (no verification method named)");
+    expect(traceLine(m.rows.find((r) => r.id === "B")!)).toBe("Satisfied by: impl · Verification method missing");
+    // A case inside is shown as a scenario and not named again, as in the export.
+    expect(traceLine(m.rows.find((r) => r.id === "A")!)).toBe("Satisfied by: impl");
+    expect(traceLine(m.rows.find((r) => r.id === "C")!)).toBe("Satisfied by: impl · Verified by: c1");
+  });
+
+  // The same model and statuses as in `matrix_needs_a_method_on_every_scenario` (tools_service.rs).
+  const RULE = `package Cli {
+    part def Impl; part impl : Impl;
+    requirement <'TWO'> two {
+      verification t1 { @VerificationMethod { kind = VerificationMethodKind::test; } objective { verify two; } }
+      verification t2 { objective { verify two; } }
+    }
+    requirement <'MIX'> mix {
+      verification m1 { objective { verify mix; } }
+      requirement <'KID'> kid;
+    }
+    requirement <'OUT'> outer;
+    requirement <'BARE'> bare;
+    requirement <'LOOSE'> loose { verification l1; }
+    verification e1 { @VerificationMethod { kind = VerificationMethodKind::demo; } objective { verify mix; verify outer; verify loose; } }
+    verification e2 { objective { verify outer; verify bare; } }
+    satisfy two by impl; satisfy mix by impl; satisfy outer by impl; satisfy bare by impl; satisfy loose by impl;
+  }`;
+  test("every scenario needs a method; of the cases elsewhere one is enough", async () => {
+    const ix = await setup(RULE);
+    const m = buildMatrix(ix, ix.findByQualifiedName("Cli")[0]!, () => true);
+    expect(m.rows.map((r) => [r.id, r.status])).toEqual([["TWO", "no method"], ["MIX", "no method"], ["KID", "no method"], ["OUT", "covered"], ["BARE", "no method"], ["LOOSE", "no method"]]);
+    const line = (id: string) => traceLine(m.rows.find((r) => r.id === id)!);
+    expect(line("TWO")).toBe("Satisfied by: impl · Verification method missing");
+    expect(line("MIX")).toBe("Satisfied by: impl · Verified by: e1 · Verification method missing");
+    // The case stands inside the parent, not here: it is named.
+    expect(line("KID")).toContain("Verified by: m1 (via MIX mix), e1 (via MIX mix)");
+    expect(line("OUT")).toBe("Satisfied by: impl · Verified by: e1, e2");
   });
 });

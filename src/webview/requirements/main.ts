@@ -142,7 +142,7 @@ function conflictView(key: string, current: string, draft: string, onCommit: (v:
 
 function field(key: string, value: string, opts: { multiline?: boolean; label: string; editable: boolean; className?: string }, onCommit: (v: string, expected: string) => void): HTMLElement {
   drawn.add(key);
-  const el: HTMLInputElement | HTMLTextAreaElement = opts.multiline ? h("textarea", { rows: "2" }) : h("input", { type: "text" });
+  const el: HTMLInputElement | HTMLTextAreaElement = opts.multiline ? h("textarea", { rows: "1" }) : h("input", { type: "text" });
   el.className = "cell-edit " + (opts.className ?? "");
   el.setAttribute("aria-label", opts.label);
   el.setAttribute("data-key", key);
@@ -168,15 +168,6 @@ function field(key: string, value: string, opts: { multiline?: boolean; label: s
       el.focus();
       el.setSelectionRange(p.caret, p.caret);
     });
-  }
-  if (opts.multiline) {
-    // The text column grows with its content, up to a reasonable height (the CSS max-height), then scrolls.
-    const grow = () => {
-      el.style.height = "auto";
-      el.style.height = el.scrollHeight + 2 + "px";
-    };
-    requestAnimationFrame(grow);
-    el.addEventListener("input", grow);
   }
   el.addEventListener("input", () => {
     if (el.value === value) pending.delete(key);
@@ -887,7 +878,9 @@ function scenariosView(i: ItemVM): HTMLElement | undefined {
       h("div", { class: "scenario-evidence", "data-testid": "scenario-evidence" }, evidence),
     );
     row.addEventListener("keydown", (ev) => {
-      if (!ev.altKey || !(ev.key === "ArrowUp" || ev.key === "ArrowDown" || ev.key === "ArrowLeft" || ev.key === "ArrowRight")) return;
+      // The keys that move and nest a requirement. On macOS those of nesting select a word in a text field.
+      const nests = ev.shiftKey && (ev.key === "ArrowLeft" || ev.key === "ArrowRight") && !(/Mac/.test(navigator.platform) && ev.target instanceof HTMLTextAreaElement);
+      if (!ev.altKey || !(ev.key === "ArrowUp" || ev.key === "ArrowDown" || nests)) return;
       ev.preventDefault();
       ev.stopPropagation();
       refuse(SCENARIO_REFUSAL);
@@ -1202,12 +1195,6 @@ function applyLayout(): void {
   const lay = layoutFor(panelWidth());
   root.dataset.layout = lay.mode;
   root.dataset.detail = lay.detail;
-  // Text fields grow with their content; the content wraps differently at another width.
-  for (const ta of document.querySelectorAll<HTMLTextAreaElement>("textarea.cell-edit")) {
-    if (ta.getAttribute("rows") !== "2") continue;
-    ta.style.height = "auto";
-    ta.style.height = ta.scrollHeight + 2 + "px";
-  }
 }
 function setForcedWidth(w: number | undefined): void {
   forcedWidth = w;

@@ -303,7 +303,7 @@ The file imports `VerificationCases::*` and `Physical::*`; the names of the test
 
 **Two changes in the product come first,** because 0.14.0 would hide the scenarios and praise them:
 1. The document and its export print the text of a verification case that stands inside its requirement, below the requirement, with method and test. The editor can change it there.
-2. The matrix has a status "no method" for a requirement whose verification cases do not say how they verify, on themselves or on their definition. It counts as a gap. It is not "no verification", because a model of somebody else may have a real case without the annotation.
+2. The matrix has a status "no method" for a requirement whose verification cases do not say how they verify, on themselves or on their definition. It counts as a gap. One case inside the requirement without a method is enough for it, because each scenario has to hold; of the cases that stand elsewhere one with a method is enough for "covered". It is not "no verification", because a model of somebody else may have a real case without the annotation.
 
 *Rejected:* nested requirements as today (no evidence, and a second element for the test beside each); a verification case beside the requirement or in a package of its own, as in the examples of the standard (far from the rule it explains; still allowed for a case that verifies several requirements); an own `@Test { path; name }` in the scenario (no view knows it).
 

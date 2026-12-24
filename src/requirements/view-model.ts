@@ -59,7 +59,7 @@ function itemVM(index: ModelReader, b: RequirementItem, editable: Editable, owne
     name: i.name ?? "",
     text: i.text,
     summary: b.summary,
-    ...(b.scenarios.length ? { scenarios: b.scenarios.map((s) => ({ qn: s.qualifiedName, id: s.shortName ?? "", name: s.name ?? "", text: s.text, methods: s.methods, ...(s.test ? { test: s.test } : {}), editable: editable(s.element.uri) })) } : {}),
+    ...(b.scenarios.length ? { scenarios: b.scenarios.map((s) => ({ qn: s.qualifiedName, id: s.shortName ?? "", name: s.name ?? "", text: s.text, methods: s.methods, ...(s.test ? { test: s.test } : {}), editable: s.qualifiedName !== "" && editable(s.element.uri) })) } : {}),
     editable: editable(i.uri),
     number: b.number,
     ownerQn,

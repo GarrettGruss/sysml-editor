@@ -348,7 +348,7 @@
       "canMoveUp": false,
       "canMoveDown": true,
       "hasSubject": false,
-      "trace": "Satisfied by: centre · Verified by: OnlyAlpha (no verification method named)",
+      "trace": "Satisfied by: centre · Verification method missing",
       "status": "no method",
       "parts": [],
       "scenarios": [

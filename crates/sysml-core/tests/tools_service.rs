@@ -1035,3 +1035,89 @@ fn matrix_says_no_method_when_no_case_names_one() {
     assert_eq!(v["summary"]["noMethod"], 1, "{v}");
     assert_eq!(v["summary"]["covered"], 2, "{v}");
 }
+
+/// The same model and statuses as in `src/requirements/matrix.test.ts`.
+#[test]
+fn matrix_needs_a_method_on_every_scenario() {
+    let p = project(
+        r#"package Cli {
+    part def Impl; part impl : Impl;
+    requirement <'TWO'> two {
+      verification t1 { @VerificationMethod { kind = VerificationMethodKind::test; } objective { verify two; } }
+      verification t2 { objective { verify two; } }
+    }
+    requirement <'MIX'> mix {
+      verification m1 { objective { verify mix; } }
+      requirement <'KID'> kid;
+    }
+    requirement <'OUT'> outer;
+    requirement <'BARE'> bare;
+    requirement <'LOOSE'> loose { verification l1; }
+    verification e1 { @VerificationMethod { kind = VerificationMethodKind::demo; } objective { verify mix; verify outer; verify loose; } }
+    verification e2 { objective { verify outer; verify bare; } }
+    satisfy two by impl; satisfy mix by impl; satisfy outer by impl; satisfy bare by impl; satisfy loose by impl;
+  }"#,
+    );
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_read_verification_matrix",
+        &json!({"package": "Cli"}),
+    );
+    assert!(!out.result.is_error, "{}", out.result.text);
+    let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
+    let got: Vec<(&str, &str)> = v["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| (r["id"].as_str().unwrap(), r["status"].as_str().unwrap()))
+        .collect();
+    assert_eq!(
+        got,
+        [
+            ("TWO", "no method"),
+            ("MIX", "no method"),
+            ("KID", "no method"),
+            ("OUT", "covered"),
+            ("BARE", "no method"),
+            ("LOOSE", "no method"),
+        ]
+    );
+    assert_eq!(v["summary"]["noMethod"], 5, "{v}");
+}
+
+/// The text of a scenario can be written when it has none and its objective comes first (D274).
+#[test]
+fn documentation_goes_before_the_objective_of_a_verification_case() {
+    for (body, want) in [
+        (
+            "objective { verify r; }",
+            "doc /* WHEN a THEN b */ objective { verify r; }",
+        ),
+        (
+            "\n      objective o { verify r; }\n    ",
+            "\n      doc /* WHEN a THEN b */\n      objective o { verify r; }\n    ",
+        ),
+    ] {
+        let text = format!(
+            "package P {{\n  requirement r {{\n    verification v {{ {body} }}\n  }}\n}}\n"
+        );
+        let p = project(&text);
+        let ctx = ToolContext {
+            project: &p,
+            trusted: true,
+        };
+        let out = call(
+            &ctx,
+            "sysml_set_element_properties",
+            &json!({"element": "P::r::v", "documentation": "WHEN a THEN b"}),
+        );
+        assert!(!out.result.is_error, "{}", out.result.text);
+        let plan = out.plan.unwrap();
+        let after = apply_edits(&text, &plan.edits.iter().collect::<Vec<_>>()).unwrap();
+        assert_eq!(after, text.replace(body, want));
+    }
+}
