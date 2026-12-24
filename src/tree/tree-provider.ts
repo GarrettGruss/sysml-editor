@@ -1144,17 +1144,14 @@ export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.Tree
     timer = setTimeout(() => {
       timer = undefined;
       const again = lost.filter((n) => isFolderNode(n) || isFileNode(n) || isDiagramNode(n) || resolveNode(index, n));
-      console.log(`[sel1075] ${Date.now()} restore timer: lost ${JSON.stringify(lost.map((n) => n.id))} still there ${again.length} tree has ${JSON.stringify(view.selection.map((n) => n.id))}`);
       // A reveal made since the selection was lost (a navigation, a new entry's placeholder) wins over the old selection.
       if (!again.length || view.selection.length || provider.lastExplicitReveal > lostAt) { lost = []; return; }
       if (!view.visible) { lost = []; return; }
       void (async () => {
         for (const n of again) {
-          console.log(`[sel1075] ${Date.now()} restore reveal start ${n.id}`);
           onRestore?.(n);
           await provider.revealNode(view, n, log, true, "selection restore after refresh");
           onRestored?.(n);
-          console.log(`[sel1075] ${Date.now()} restore reveal settled ${n.id}`);
         }
         if (!view.selection.length && Date.now() - refreshedAt < 1000) schedule();
         else lost = [];
