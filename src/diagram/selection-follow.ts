@@ -59,13 +59,13 @@ interface Pending<N> extends Reveal {
  *
  * VS Code reports a tree selection without saying who made it. It delivers the event of a reveal before the reveal's answer, so an event for a
  * node whose reveal is still running is that reveal's echo, however long it takes, and any other event is the user's. An echo stands for the
- * moment its reveal was asked for, not for the moment it arrives: a diagram selection made since is newer and stays.
+ * moment its reveal was asked for, not for the moment it arrives: a selection made since, in a diagram or in the tree, is newer and stays.
+ * Reveals may also be carried out in another order than they were asked for.
  */
 export class SelectionOrder<N extends { id: string }> {
   private clock = 0;
   private diagramAt = 0;
   private shown: Shown<N> | undefined;
-  private user: Shown<N> | undefined;
   private readonly pending = new Set<Pending<N>>();
 
   /** Something was selected in a diagram: by the user, in its outline, or by a command. Not when it only follows the tree. */
@@ -73,10 +73,10 @@ export class SelectionOrder<N extends { id: string }> {
     this.diagramAt = ++this.clock;
   }
 
-  /** A reveal starts; `at` for one that is tried again. Give the result to `settled` when it has been answered. */
-  reveal(id: string, by: RevealBy, at = this.clock): Reveal {
+  /** A reveal starts; `at` for one that is tried again (it is no newer than the first try). Give the result to `settled` when it has been answered. */
+  reveal(id: string, by: RevealBy, at?: number): Reveal {
     const of = by === "restore" && this.shown?.nodes.some((n) => n.id === id) ? this.shown : undefined;
-    const p: Pending<N> = { id, at: of?.at ?? at, by: of ? (of.by === "diagram" ? "diagram" : "other") : by === "diagram" ? "diagram" : "other", ...(of ? { of } : {}), seen: false };
+    const p: Pending<N> = { id, at: of?.at ?? at ?? ++this.clock, by: of ? (of.by === "diagram" ? "diagram" : "other") : by === "diagram" ? "diagram" : "other", ...(of ? { of } : {}), seen: false };
     this.pending.add(p);
     return p;
   }
@@ -90,27 +90,36 @@ export class SelectionOrder<N extends { id: string }> {
 
   /** The node the tree shows once the running reveals are done; `now`: the one it shows. */
   target(now: string | undefined): string | undefined {
-    return [...this.pending].filter((p) => !p.seen).at(-1)?.id ?? now;
+    const p = this.newest();
+    // One older than what the tree shows changes nothing in the end, also when VS Code never answers it.
+    return p && !(this.shown && this.shown.at > p.at) ? p.id : now;
+  }
+
+  /** The newest reveal (of node `id`) whose event has not come. */
+  private newest(id?: string): Pending<N> | undefined {
+    let r: Pending<N> | undefined;
+    for (const p of this.pending) if (!p.seen && (id === undefined || p.id === id) && (!r || p.at >= r.at)) r = p;
+    return r;
   }
 
   /**
-   * The tree reports a selection. `follow`: the open diagrams select it too. `putBack`: the reveal was asked for before the user selected this
-   * node in the tree, so the tree goes back to it.
+   * The tree reports a selection. `user`: it is no echo of a reveal. `follow`: the open diagrams select it too. `putBack`: the reveal was asked
+   * for before that of this node, or before the user selected it in the tree, so the tree goes back to it.
    */
-  treeSelected(nodes: readonly N[]): { follow: boolean; putBack?: N } {
-    if (!nodes.length) return { follow: false };
-    const r = nodes.length === 1 ? [...this.pending].find((p) => p.id === nodes[0]!.id && !p.seen) : undefined;
+  treeSelected(nodes: readonly N[]): { user: boolean; follow: boolean; putBack?: N } {
+    if (!nodes.length) return { user: false, follow: false };
+    const r = nodes.length === 1 ? this.newest(nodes[0]!.id) : undefined;
     if (!r) {
-      this.shown = this.user = { nodes, at: ++this.clock, by: "user", followed: false };
-      return { follow: true };
+      this.shown = { nodes, at: ++this.clock, by: "user", followed: false };
+      return { user: true, follow: true };
     }
     r.seen = true;
-    if (this.user && this.user.at > r.at) {
-      const last = this.user.nodes[this.user.nodes.length - 1]!;
-      return last.id === r.id ? { follow: false } : { follow: false, putBack: last };
+    if (this.shown && this.shown.at > r.at) {
+      const last = this.shown.nodes[this.shown.nodes.length - 1]!;
+      return { user: false, follow: false, ...(last.id === r.id ? {} : { putBack: last }) };
     }
     this.shown = r.of ?? { nodes, at: r.at, by: r.by, followed: false };
-    return { follow: this.shown.by !== "diagram" && !this.shown.followed && r.at >= this.diagramAt };
+    return { user: false, follow: this.shown.by !== "diagram" && !this.shown.followed && r.at >= this.diagramAt };
   }
 
   /** The open diagrams found the tree's selection: bringing it back after a refresh is no reason to select it there again. */

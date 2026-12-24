@@ -380,6 +380,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   diagrams.onSelected = () => { unfollowed.clear(); provider.order.diagramSelected(); };
   const treeSelected = (nodes: readonly ModelNode[]): void => {
     const r = provider.order.treeSelected(nodes);
+    noteTreeSelection(nodes, !r.user);
     if (r.putBack) void provider.revealNode(view, r.putBack, (m) => log.warn(m), true, "newer tree selection", undefined, undefined, "diagram");
     if (r.follow) followTreeSelection(nodes);
     else if (!nodes.length) unfollowed.clear();
@@ -475,7 +476,6 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     view.onDidChangeSelection((e) => treeSelected(e.selection)),
     { dispose: () => { if (unfollowedTimer) clearTimeout(unfollowedTimer); unfollowed.clear(); } },
     (diagramReader.index).onDidChange(followUnfollowed),
-    view.onDidChangeSelection((e) => noteTreeSelection(e.selection, provider.takeProgrammatic(e.selection))),
     vscode.window.onDidChangeTextEditorSelection((e) => void noteTextSelection(e)),
     vscode.workspace.onDidCloseTextDocument((d) => surfaces.clearText(uriKey(d.uri))),
     vscode.workspace.onDidDeleteFiles((e) => { for (const f of e.files) surfaces.clearText(uriKey(f)); }),

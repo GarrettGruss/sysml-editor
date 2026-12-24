@@ -429,6 +429,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const doc = this.docs.get(key);
     if (!doc || !ids.length) return;
     this.onSelected?.();
+    this.onUserEvent?.("selection", ids[0]);
     this.onUserSelection?.();
     doc.selection = ids;
     doc.pendingSelect = undefined;
@@ -1842,6 +1843,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       if (!p.ready || p.lastHash === undefined) { if (p.pendingShow) p.pendingShow = { ...p.pendingShow, ids }; continue; }
       p.selection = ids;
       p.row = undefined;
+      this.scheduleRelations(doc, p);
       this.post(p, { type: "select", ids, ...p.turns.ask() });
       sent = true;
     }

@@ -217,6 +217,58 @@ describe("a selection is never replaced by an older one (#1075)", () => {
     expect(b.tree).toEqual(["n1"]);
   });
 
+  it("back to a node whose older reveal is still running, after a click in the tree: all views end at it", () => {
+    const b = new Bench();
+    b.click(["n1"]);
+    b.read();
+    b.choose("n2");
+    b.obey();
+    b.click(["n1"]);
+    b.read();
+    b.settle();
+    expect(b.tree).toEqual(["n1"]);
+    expect(b.pages[0]!.shown).toEqual(["n1"]);
+  });
+
+  it("reveals carried out in another order: the tree ends at the newest, and a late one does not reach the diagrams", () => {
+    for (const by of ["diagram", "other"] as const) {
+      const b = new Bench();
+      b.click(["n1"]);
+      b.read();
+      if (by === "diagram") { b.click(["n2"]); b.read(); } else b.reveal("n2", by);
+      b.reveals.reverse();
+      b.settle();
+      expect(b.tree, by).toEqual(["n2"]);
+      expect(b.pages[0]!.shown, by).toEqual(["n2"]);
+    }
+  });
+
+  it("a reveal that VS Code never answers blocks nothing once something else was selected", () => {
+    const b = new Bench();
+    b.click(["n1"]);
+    b.read();
+    b.reveals.length = 0;
+    b.click(["n2"]);
+    b.read();
+    b.settle();
+    expect(b.order.target(undefined)).toBeUndefined();
+    b.click(["n1"]);
+    b.read();
+    b.settle();
+    expect(b.tree).toEqual(["n1"]);
+  });
+
+  it("only what is no echo of a reveal is the user's, without a time window", () => {
+    const o = new SelectionOrder<{ id: string }>();
+    const r = o.reveal("a", "diagram");
+    expect(o.treeSelected([{ id: "a" }]).user).toBe(false);
+    o.settled(r);
+    expect(o.treeSelected([{ id: "b" }]).user).toBe(true);
+    o.settled(o.reveal("b", "other")); // shown already: no event
+    expect(o.treeSelected([{ id: "a" }]).user).toBe(true);
+    expect(o.treeSelected([{ id: "b" }]).user).toBe(true);
+  });
+
   it("a click the extension has not read yet stays when a tree selection crosses it", () => {
     const b = new Bench();
     b.choose("n9");

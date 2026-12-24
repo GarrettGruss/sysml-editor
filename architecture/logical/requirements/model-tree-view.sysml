@@ -281,12 +281,16 @@ package ReqModelTreeView {
             }
         }
         requirement <'MTV-21'> SelectionFollowsIntoOpenDiagrams {
-            doc /* Selecting a tree item SHALL select its node in each open diagram that shows it, without saving layout, while `sysml.tree.selectInDiagrams` is on (the default). */
+            doc /* Selecting a tree item SHALL select its node in each open diagram that shows it, without saving layout, while `sysml.tree.selectInDiagrams` is on (the default). A selection that the tree restores after a refresh, or that a slow reveal makes, SHALL NOT replace a newer selection of the user in a diagram or in the tree. */
             @SpecRef { spec = "openspec/specs/model-tree-view/spec.md"; title = "Selection follows into open diagrams"; }
             @Status { value = "implemented"; }
             requirement <'MTV-21.1'> FollowSelection {
                 doc /* WHEN the user selects `engine` in the tree and a diagram shows it THEN its node is selected in that diagram */
                 @SpecRef { spec = "openspec/specs/model-tree-view/spec.md"; title = "Selection follows into open diagrams: Follow selection"; }
+            }
+            requirement <'MTV-21.2'> ANewerSelectionStays {
+                doc /* WHEN the tree refreshes after a file change while the user selects three nodes in a diagram with Shift THEN the three nodes stay selected, and the tree shows the last of them */
+                @SpecRef { spec = "openspec/specs/model-tree-view/spec.md"; title = "Selection follows into open diagrams: A newer selection stays"; }
             }
         }
         requirement <'MTV-22'> TreeFiltersAndLibraries {
@@ -378,6 +382,7 @@ package ReqModelTreeView {
     satisfy ModelTreeViewCapability::FindAndReplaceInModel by ExtensionHostStructure::ModelEditHost;
     satisfy ModelTreeViewCapability::FindAndReplaceInModel by RustCoreEditStructure::RenameMove;
     satisfy ModelTreeViewCapability::SelectionFollowsIntoOpenDiagrams by ExtensionHostStructure::Activation;
+    satisfy ModelTreeViewCapability::SelectionFollowsIntoOpenDiagrams by ExtensionHostDiagramStructure::DiagramNavigation;
     satisfy ModelTreeViewCapability::TreeFiltersAndLibraries by ExtensionHostStructure::ModelTreeView;
     satisfy ModelTreeViewCapability::DragAndDropMove by ExtensionHostStructure::ModelTreeView;
     satisfy ModelTreeViewCapability::DragAndDropMove by RustCoreEditStructure::RenameMove;
