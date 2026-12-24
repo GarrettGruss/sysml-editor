@@ -82,7 +82,8 @@ fn id_of(dir: &Path, file: &str, kind: &str, name: &str) -> String {
     let v: Value =
         serde_json::from_str(&fs::read_to_string(dir.join(".sysml/ids.json")).unwrap()).unwrap();
     let found = v["elements"].as_object().unwrap().iter().find(|(_, e)| {
-        e["file"] == file
+        e.get("deletedAt").is_none()
+            && e["file"] == file
             && e["kind"] == kind
             && e["path"].as_array().unwrap().last().unwrap() == name
     });
@@ -369,7 +370,7 @@ fn model_ids(dir: &Path) -> String {
         .as_object()
         .unwrap()
         .iter()
-        .filter(|(_, e)| e["file"] == "physical/model.sysml")
+        .filter(|(_, e)| e["file"] == "physical/model.sysml" && e.get("deletedAt").is_none())
         .map(|(k, _)| k.clone())
         .collect();
     ids.sort();

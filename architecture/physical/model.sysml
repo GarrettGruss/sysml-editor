@@ -1827,7 +1827,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__ids__migrate {
-        // hash: 4373e3e69c99fb01
+        // hash: 98873ddd2cbe5f22
         @CodeRef { path = "crates/sysml-core/src/ids/migrate.rs"; symbol = "crates::sysml-core::ids::migrate"; 'language' = "rust"; }
         action complete {
             // hash: 01ff4eb8570349f2
@@ -1863,19 +1863,19 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__ids__reconcile {
-        // hash: a7f8d6e95d2debfb
+        // hash: ecb66be508ae2cd4
         @CodeRef { path = "crates/sysml-core/src/ids/reconcile.rs"; symbol = "crates::sysml-core::ids::reconcile"; 'language' = "rust"; }
         action reconcile {
             // hash: b0b7df1d2a9839a9
             @CodeRef { path = "crates/sysml-core/src/ids/reconcile.rs"; symbol = "crates::sysml-core::ids::reconcile::reconcile"; 'language' = "rust"; }
         }
         action reconcile_live {
-            // hash: 224264432c4699c3
+            // hash: ca29346e7c8fab11
             @CodeRef { path = "crates/sysml-core/src/ids/reconcile.rs"; symbol = "crates::sysml-core::ids::reconcile::reconcile_live"; 'language' = "rust"; }
         }
     }
     part crates__sysml_core__ids__sidecar {
-        // hash: 8edc725c3fe2c73d
+        // hash: 371bbd4059c8ac17
         @CodeRef { path = "crates/sysml-core/src/ids/sidecar.rs"; symbol = "crates::sysml-core::ids::sidecar"; 'language' = "rust"; }
         action local_path {
             // hash: 7913169c648e5093
@@ -3359,7 +3359,7 @@ package PhysicalModel {
         @CodeRef { path = "scripts/generate-skills.ts"; symbol = "scripts/generate-skills"; 'language' = "typescript"; }
     }
     part scripts_install_sh {
-        // hash: 9d831f13dabbb6d4
+        // hash: e22dc30affc95a23
         @CodeRef { path = "scripts/install.sh"; symbol = "scripts/install.sh"; 'language' = "file"; }
     }
     part scripts_package_targets {
@@ -3372,7 +3372,7 @@ package PhysicalModel {
         @Infrastructure;
     }
     part scripts_test_install_sh {
-        // hash: e77fe4931253a820
+        // hash: 5516cdae0079cc3a
         @CodeRef { path = "scripts/test-install.sh"; symbol = "scripts/test-install.sh"; 'language' = "file"; }
     }
     part scripts_viewer_data {
@@ -3972,7 +3972,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_allocation_lines {
-        // hash: d3831c8d2c68bbaa
+        // hash: 4a2424db4482f44d
         @CodeRef { path = "src/diagram/allocation-lines.ts"; symbol = "src/diagram/allocation-lines"; 'language' = "typescript"; }
         action allocationLines {
             // hash: 8434a1416c42d1a4
@@ -3987,7 +3987,7 @@ package PhysicalModel {
             @CodeRef { path = "src/diagram/allocation-lines.ts"; symbol = "src/diagram/allocation-lines#globMatch"; 'language' = "typescript"; }
         }
         action idResolverFromSidecar {
-            // hash: f59f72024bff56ab
+            // hash: a90a9907bd20ef4c
             @CodeRef { path = "src/diagram/allocation-lines.ts"; symbol = "src/diagram/allocation-lines#idResolverFromSidecar"; 'language' = "typescript"; }
         }
         action sidecarResolverCache {

@@ -319,7 +319,7 @@ pub(super) fn reconcile_live(
                 kind: n.kind.clone(),
                 ordinal: n.ordinal,
                 content_hash: n.hash.clone(),
-                place: Place(n.el as u32),
+                place: Place(n.el as u32 * 2 + 2),
             },
         );
     }
@@ -339,6 +339,7 @@ pub(super) fn reconcile_live(
             );
         }
     }
+    place_tombstones(prev, &mut sc);
 
     let mut ids: Vec<Vec<String>> = files
         .iter()
@@ -352,4 +353,32 @@ pub(super) fn reconcile_live(
         sidecar: sc,
         ambiguities,
     })
+}
+
+/// Where each tombstone stands in `ids.json`: right after the live element that stood before it in
+/// the old file (live places are even, a tombstone takes the odd one after its neighbour), so the
+/// line of a deleted element stays where it was and does not meet the lines of other deletions.
+fn place_tombstones(prev: &Sidecar, sc: &mut Sidecar) {
+    let mut old: Vec<(&str, u32, &String)> = prev
+        .elements
+        .iter()
+        .map(|(id, e)| (e.file.as_str(), e.place.0, id))
+        .chain(
+            prev.tombstones
+                .iter()
+                .map(|(id, t)| (t.entry.file.as_str(), t.entry.place.0, id)),
+        )
+        .collect();
+    old.sort();
+    let (mut file, mut last) = ("", 0u32);
+    for (f, _, id) in old {
+        if f != file {
+            (file, last) = (f, 0);
+        }
+        match (sc.elements.get(id), sc.tombstones.get_mut(id)) {
+            (Some(e), _) if e.file == f => last = e.place.0,
+            (None, Some(t)) => t.entry.place = Place(last + 1),
+            _ => {}
+        }
+    }
 }

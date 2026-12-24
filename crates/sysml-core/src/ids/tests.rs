@@ -281,7 +281,7 @@ fn sidecar_round_trip_is_byte_stable_in_text_order_one_per_line() {
     let (r2, _) = run(
         &r.sidecar,
         &[("a.sysml", "package P { part def A { attribute x; } }")],
-        6,
+        6 * 86400,
     );
     let text = r2.sidecar.to_text();
     let back = Sidecar::from_text(&text).unwrap();
@@ -293,18 +293,20 @@ fn sidecar_round_trip_is_byte_stable_in_text_order_one_per_line() {
     let (elements_part, tomb_part) = text.split_once("\"tombstones\"").unwrap();
     let ids: Vec<&str> = elements_part
         .lines()
-        .filter(|l| l.starts_with("    \"e_"))
+        .filter(|l| l.starts_with("    \"e_") && !l.contains("deletedAt"))
         .map(|l| &l[5..l.find("\":").unwrap()])
         .collect();
     assert_eq!(ids, r2.ids[0]);
     assert_eq!(ids.len(), r2.sidecar.elements.len());
-    assert_eq!(
-        tomb_part
-            .lines()
-            .filter(|l| l.starts_with("    \"e_"))
-            .count(),
-        1
-    );
+    // The deleted element (B) keeps its line in the same block, after its neighbour x; the
+    // `tombstones` block is empty.
+    assert_eq!(tomb_part.trim(), ": {}\n}".trim());
+    let lines: Vec<&str> = elements_part
+        .lines()
+        .filter(|l| l.starts_with("    \"e_"))
+        .collect();
+    assert_eq!(lines.len(), 4);
+    assert!(lines[3].contains("\"deletedAt\":518400"), "{}", lines[3]);
 }
 
 #[test]
@@ -762,11 +764,72 @@ fn old_file_with_hashes_is_read_and_written_in_the_new_form() {
 #[test]
 fn tombstone_hash_goes_to_the_local_file_too() {
     let (dir, sc) = saved("package P { part def A; part def B; }");
-    let (r, _) = run(&sc, &[("a.sysml", "package P { part def B; }")], 5);
+    let (r, _) = run(&sc, &[("a.sysml", "package P { part def B; }")], 5 * 86400);
     assert_eq!(r.sidecar.tombstones.len(), 1);
     r.sidecar.save(&Sidecar::path_for(&dir)).unwrap();
     let t = std::fs::read_to_string(Sidecar::path_for(&dir)).unwrap();
     assert!(t.contains("deletedAt"));
     assert_eq!(reload(&dir), r.sidecar);
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// #1055: a deleted element keeps its line where it stood (between its neighbours), with
+/// `deletedAt`; and nothing else about it changes.
+#[test]
+fn a_deleted_element_keeps_its_line_and_comes_back_with_its_id() {
+    let (r, _) = run(
+        &Sidecar::default(),
+        &[(
+            "a.sysml",
+            "package P { part def A; part def B; part def C; part def D; }",
+        )],
+        0,
+    );
+    let id = |sc: &Sidecar, n: &str| {
+        sc.elements
+            .iter()
+            .find(|(_, e)| e.name() == n)
+            .unwrap()
+            .0
+            .clone()
+    };
+    let b = id(&r.sidecar, "B");
+    let (r2, _) = run(
+        &r.sidecar,
+        &[(
+            "a.sysml",
+            "package P { part def A; part def C; part def D; }",
+        )],
+        3 * 86400,
+    );
+    let (r3, _) = run(
+        &r2.sidecar,
+        &[("a.sysml", "package P { part def A; part def C; }")],
+        4 * 86400,
+    );
+    let text = r3.sidecar.to_text();
+    let order: Vec<String> = text
+        .lines()
+        .filter(|l| l.starts_with("    \"e_"))
+        .map(|l| l[5..l.find("\":").unwrap()].to_string())
+        .collect();
+    let pos = |i: &str| order.iter().position(|o| o == i).unwrap();
+    let (a, c, d) = (
+        id(&r.sidecar, "A"),
+        id(&r.sidecar, "C"),
+        id(&r.sidecar, "D"),
+    );
+    assert!(
+        pos(&a) < pos(&b) && pos(&b) < pos(&c) && pos(&c) < pos(&d),
+        "{text}"
+    );
+    assert!(text.contains("\"tombstones\": {}"));
+    // Written, read and written again: same bytes, same tombstones.
+    let back = Sidecar::from_text(&text).unwrap();
+    assert_eq!(back.tombstones.len(), 2);
+    assert_eq!(back.to_text(), text);
+    // A tombstone is no match for a re-created element (OQ2, as before this change); what it
+    // keeps is its data: the entry of B is the one it had as a live element.
+    assert_eq!(back.tombstones[&b].entry.path, r.sidecar.elements[&b].path);
+    assert_eq!(back.tombstones[&b].entry.file, r.sidecar.elements[&b].file);
 }

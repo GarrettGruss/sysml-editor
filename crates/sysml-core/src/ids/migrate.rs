@@ -432,7 +432,7 @@ mod tests {
             "e_eeeeeeeeeeee".into(),
             crate::ids::sidecar::Tombstone {
                 entry: entry("../b/old.sysml", "O"),
-                deleted_at: 5,
+                deleted_at: 5 * 86400,
             },
         );
         sc.save(&Sidecar::path_for(&fx.a())).unwrap();
@@ -475,7 +475,7 @@ mod tests {
         assert_eq!(b.elements["e_bbbbbbbbbbbb"].file, "x.sysml");
         assert_eq!(b.elements["e_cccccccccccc"].file, "x.sysml");
         assert_eq!(b.tombstones["e_eeeeeeeeeeee"].entry.file, "old.sysml");
-        assert_eq!(b.tombstones["e_eeeeeeeeeeee"].deleted_at, 5);
+        assert_eq!(b.tombstones["e_eeeeeeeeeeee"].deleted_at, 5 * 86400);
         // the folder that is not open is unchanged, and is no tombstone
         assert_eq!(a.elements["e_dddddddddddd"], old.elements["e_dddddddddddd"]);
         assert!(a.tombstones.is_empty());
@@ -660,7 +660,7 @@ mod tests {
             "e_ffffffffffff".into(),
             crate::ids::sidecar::Tombstone {
                 entry: entry("x.sysml", "Gone"),
-                deleted_at: 1,
+                deleted_at: 86400,
             },
         );
         own.save(&Sidecar::path_for(&fx.b())).unwrap();

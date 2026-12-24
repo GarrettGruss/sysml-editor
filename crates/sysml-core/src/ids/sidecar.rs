@@ -8,7 +8,8 @@
 //! by file and then as they stand in it. New elements thus get their lines together and where the
 //! text got them, so two branches conflict here only where their model text does or nearly does;
 //! sorted by ID, 20 added elements were 40 scattered lines that met those of the other branch.
-//! The order means nothing to a reader (0.14.0 sorts by ID). Tombstones are sorted by ID.
+//! The order means nothing to a reader (0.14.0 sorts by ID). A deleted element keeps its line, with
+//! `deletedAt` (to the day), in the same block; `tombstones` stays empty (still read when not).
 //! `path` is the owner-ID chain followed by the element name (`["e_a", "e_b", "name"]`).
 
 use serde_json::{json, Value};
@@ -129,25 +130,36 @@ impl Sidecar {
     /// Deterministic text: one element per line in the order of the model text, trailing newline.
     pub fn to_text(&self) -> String {
         let mut out = String::from("{\n  \"version\": 1,\n  \"elements\": {");
-        let mut rows: Vec<(&String, &Entry)> = self.elements.iter().collect();
-        rows.sort_by(|(_, a), (_, b)| (&a.file, a.place.0).cmp(&(&b.file, b.place.0)));
+        // A deleted element keeps its line where it stood, with `deletedAt` added (to the day), so
+        // two branches that delete different elements change different lines instead of both
+        // adding to one `tombstones` block (#1055).
+        let mut rows: Vec<(&String, &Entry, Option<u64>)> = self
+            .elements
+            .iter()
+            .map(|(id, e)| (id, e, None))
+            .chain(
+                self.tombstones
+                    .iter()
+                    .map(|(id, t)| (id, &t.entry, Some(t.deleted_at))),
+            )
+            .collect();
+        rows.sort_by(|(ia, a, _), (ib, b, _)| {
+            (&a.file, a.place.0, ia).cmp(&(&b.file, b.place.0, ib))
+        });
         let lines: Vec<String> = rows
             .into_iter()
-            .map(|(id, e)| format!("    {}: {}", json!(id), e.to_value()))
-            .collect();
-        push_block(&mut out, &lines);
-        out.push_str(",\n  \"tombstones\": {");
-        let lines: Vec<String> = self
-            .tombstones
-            .iter()
-            .map(|(id, t)| {
-                let mut v = t.entry.to_value();
-                v["deletedAt"] = json!(t.deleted_at);
+            .map(|(id, e, deleted)| {
+                let mut v = e.to_value();
+                if let Some(at) = deleted {
+                    v["deletedAt"] = json!(at - at % 86400);
+                }
                 format!("    {}: {}", json!(id), v)
             })
             .collect();
         push_block(&mut out, &lines);
-        out.push_str("\n}\n");
+        // Always empty: 0.14.0 reads the file with this block, and a file of 0.15.0 before this
+        // change may still hold tombstones in it (read as before).
+        out.push_str(",\n  \"tombstones\": {}\n}\n");
         out
     }
 
@@ -161,15 +173,28 @@ impl Sidecar {
         let place = |id: &String| lines.get(id.as_str()).copied().unwrap_or(0);
         let mut sc = Sidecar::default();
         if let Some(m) = v.get("elements").and_then(Value::as_object) {
-            for (id, e) in m {
-                let e = Entry::from_value(e, place(id))
+            for (id, v) in m {
+                let e = Entry::from_value(v, place(id))
                     .ok_or_else(|| format!("ids.json: bad element {id}"))?;
-                sc.elements.insert(id.clone(), e);
+                match v.get("deletedAt").and_then(Value::as_u64) {
+                    Some(deleted_at) => {
+                        sc.tombstones.insert(
+                            id.clone(),
+                            Tombstone {
+                                entry: e,
+                                deleted_at,
+                            },
+                        );
+                    }
+                    None => {
+                        sc.elements.insert(id.clone(), e);
+                    }
+                }
             }
         }
         if let Some(m) = v.get("tombstones").and_then(Value::as_object) {
             for (id, e) in m {
-                let entry = Entry::from_value(e, 0)
+                let entry = Entry::from_value(e, place(id))
                     .ok_or_else(|| format!("ids.json: bad tombstone {id}"))?;
                 let deleted_at = e
                     .get("deletedAt")

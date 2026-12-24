@@ -62,4 +62,31 @@ grep -q "checksum mismatch" "$tmp/vsix.err" || { echo "missing vsix mismatch err
 
 # An unknown target is refused.
 if SYSML_TARGET=plan9-x64 run 2>/dev/null; then echo "unknown target accepted" >&2; exit 1; fi
+# A server that accepts and never answers (a stalled connection): the installer gives up with a
+# message that names the URL, and does not hang (#1057).
+if command -v python3 >/dev/null 2>&1 && command -v curl >/dev/null 2>&1; then
+  python3 - "$tmp/port" <<'PY' &
+import socket, sys, time
+s = socket.socket(); s.bind(("127.0.0.1", 0)); s.listen(8)
+open(sys.argv[1], "w").write(str(s.getsockname()[1]))
+held = []
+while True:
+    held.append(s.accept()[0])
+PY
+  server=$!
+  trap 'kill $server 2>/dev/null; rm -rf "$tmp"' EXIT
+  n=0; while [ ! -s "$tmp/port" ] && [ $n -lt 50 ]; do sleep 0.1; n=$((n + 1)); done
+  port=$(cat "$tmp/port")
+  start=$(date +%s)
+  if HOME="$tmp/home" SYSML_NO_EXTENSION=1 SYSML_INSTALL_DIR="$tmp/stall-bin" SYSML_TARGET=linux-x64 SYSML_VERSION=9.9.9 \
+     SYSML_STALL_SECS=1 SYSML_DOWNLOAD_BASE="http://127.0.0.1:$port" timeout 60 sh scripts/install.sh 2>"$tmp/stall.err"; then
+    echo "stalled download accepted" >&2; exit 1
+  fi
+  [ $(($(date +%s) - start)) -lt 40 ] || { echo "stalled download took too long" >&2; exit 1; }
+  grep -q "no answer from http://127.0.0.1:$port/v9.9.9/SHA256SUMS" "$tmp/stall.err" || { cat "$tmp/stall.err" >&2; echo "missing stall message" >&2; exit 1; }
+  [ ! -e "$tmp/stall-bin/sysml" ] || { echo "binary installed after stall" >&2; exit 1; }
+  kill $server 2>/dev/null || true
+else
+  echo "skipping the stalled-download test (python3 or curl missing)"
+fi
 echo "install test passed"

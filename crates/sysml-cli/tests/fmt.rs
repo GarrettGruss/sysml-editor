@@ -178,10 +178,11 @@ fn id_named(ids: &Value, name: &str) -> Option<String> {
         .as_object()?
         .iter()
         .find(|(_, e)| {
-            e["path"]
-                .as_array()
-                .and_then(|p| p.last())
-                .is_some_and(|n| n == name)
+            e.get("deletedAt").is_none()
+                && e["path"]
+                    .as_array()
+                    .and_then(|p| p.last())
+                    .is_some_and(|n| n == name)
         })
         .map(|(k, _)| k.clone())
 }

@@ -503,6 +503,13 @@ describe("idResolverFromSidecar (#731)", () => {
     expect(idResolverFromSidecar(sc, ix)("e_c")?.name).toBe("C");
     expect(idResolverFromSidecar(sc, ix)("e_x")).toBeUndefined();
   });
+
+  it("does not resolve a deleted element, which keeps its line with deletedAt (#1055)", async () => {
+    const ix = await modelOf({ ["file:///n.sysml"]: "package A { part def C; }" });
+    const sc = JSON.stringify({ elements: { e_a: { path: ["A"] }, e_old: { path: ["e_a", "C"], deletedAt: 86400 }, e_c: { path: ["e_a", "C"] } } });
+    expect(idResolverFromSidecar(sc, ix)("e_old")).toBeUndefined();
+    expect(idResolverFromSidecar(sc, ix)("e_c")?.name).toBe("C");
+  });
 });
 
 describe("names of lines (4.1.2)", () => {
