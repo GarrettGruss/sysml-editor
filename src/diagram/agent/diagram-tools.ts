@@ -135,14 +135,15 @@ function derivedEdges(ctx: ToolContext, doc: DiagramDocument, sourceOf: SourceMa
 }
 
 /** The crossings of the saved routes, for a diagram the editor has not measured (closed, or not drawn yet). Always a count (#759). */
-export function savedCrossings(doc: DiagramDocument, lineIds?: readonly string[]): { count: number; lines: { a: string; b: string; aId: string; bId: string }[]; measuredWhileOpen: false; source: "saved routes" } {
+export function savedCrossings(doc: DiagramDocument, lineIds?: readonly string[]): { count: number; /** The turns of the saved routes (issue 1037). */ turns: number; lines: { a: string; b: string; aId: string; bId: string }[]; measuredWhileOpen: false; source: "saved routes" } {
   const routes = new Map<string, { x: number; y: number }[]>();
   for (const e of doc.edges) if (e.points && e.points.length >= 2) routes.set(e.id, e.points.map((p) => ({ x: p.x, y: p.y })));
   // A saved route of a line the model no longer derives is not drawn, so it crosses nothing.
   const live = lineIds && new Set(lineIds);
   for (const [id, l] of Object.entries(doc.derivedEdges ?? {})) if ((!live || live.has(id)) && l.points && l.points.length >= 2) routes.set(id, l.points.map((p) => ({ x: p.x, y: p.y })));
   const found = findCrossings(routes);
-  return { count: found.length, lines: found.slice(0, 200).map((c) => ({ a: c.under, b: c.over, aId: c.under, bId: c.over })), measuredWhileOpen: false, source: "saved routes" };
+  const turns = [...routes.values()].reduce((n, r) => n + Math.max(0, r.length - 2), 0);
+  return { count: found.length, turns, lines: found.slice(0, 200).map((c) => ({ a: c.under, b: c.over, aId: c.under, bId: c.over })), measuredWhileOpen: false, source: "saved routes" };
 }
 
 /**
@@ -245,7 +246,7 @@ const readDiagram: ToolDefinition = {
   description:
     "Read one diagram: its kind, root element, and every node and edge with the element it shows (name, qualified name, kind, types, relationship ends), " +
     "containment (`parent`), stored positions (x, y, w, h, relative to the parent node, when known), edge routes (`points`; `routeStale: true` when the route no longer joins its end boxes, so the renderer does not draw it as stored) and unresolved references (items whose element no longer exists). " +
-    "If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved, crossings } where `crossings` ({ count, lines: [{ a, b, aId, bId }], measuredWhileOpen }) lists the places where drawn lines cross, as the open diagram view last measured them (for a diagram the editor has not measured, the crossings of its saved routes, `measuredWhileOpen: false`; when it has lines but stores no route for them `count` is null with `measured: false` and a \"not measured\" note; when only some have one, the count covers those and `note` says how many); fix them by moving nodes or running sysml_layout_diagram. `nodes` also lists the parameter pins an Action Flow view draws from the model (`pin: true`, `derived: true` when the diagram does not store them, `attachedTo` the action, and an `element` with kind, name, qualifiedName, direction and type). `edges` also lists the lines the view derives from the model (specialization, composition, typing; not stored in the file) with `derived: true`, a `relationship` and the source and target node ids. " +
+    "If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved, crossings } where `crossings` ({ count, turns, lines: [{ a, b, aId, bId }], measuredWhileOpen }), `turns` being the turns of the saved routes, lists the places where drawn lines cross, as the open diagram view last measured them (for a diagram the editor has not measured, the crossings of its saved routes, `measuredWhileOpen: false`; when it has lines but stores no route for them `count` is null with `measured: false` and a \"not measured\" note; when only some have one, the count covers those and `note` says how many); fix them by moving nodes or running sysml_layout_diagram. `nodes` also lists the parameter pins an Action Flow view draws from the model (`pin: true`, `derived: true` when the diagram does not store them, `attachedTo` the action, and an `element` with kind, name, qualifiedName, direction and type). `edges` also lists the lines the view derives from the model (specialization, composition, typing; not stored in the file) with `derived: true`, a `relationship` and the source and target node ids. " +
     "With `includeImage: true` the result also carries a PNG of the diagram (light theme, at most 1600 px wide) rendered by the diagram view as a second content item; with `format: \"svg\"` it carries the SVG text instead, in the JSON as `image.svg`. " +
     "If the diagram is not open, it is rendered in a short-lived editor tab beside the current one that is closed again at once (focus and the active editor stay as they are); " +
     "if rendering fails or times out, the JSON is returned with an `image` note saying the image is unavailable and why. Large diagrams are truncated with a note.",
@@ -270,7 +271,7 @@ const readDiagram: ToolDefinition = {
     const storedIds = new Set(c.doc.edges.map((e) => e.id));
     const derived = derivedEdges(ctx, c.doc, c.sourceOf, storedIds, c.elementOfId);
     const crossings = c.crossings
-      ? { count: c.crossings.count, lines: c.crossings.pairs.map((p) => ({ a: p.a, b: p.b, aId: p.aId, bId: p.bId })), measuredWhileOpen: c.crossings.open }
+      ? { count: c.crossings.count, turns: savedCrossings(c.doc, [...storedIds, ...derived.map((e) => e.id as string)]).turns, lines: c.crossings.pairs.map((p) => ({ a: p.a, b: p.b, aId: p.aId, bId: p.bId })), measuredWhileOpen: c.crossings.open }
       : reportedCrossings(c.doc, [...storedIds, ...derived.map((e) => e.id as string)]);
     const out: Record<string, unknown> = { path: c.path, open: c.open, unsaved: c.unsaved, ...described, nodes, edges: [...described.edges, ...derived], crossings };
     if (input.includeImage !== true) return json(out);
@@ -479,7 +480,7 @@ const layoutDiagram: ToolDefinition = {
   description:
     "Arrange the nodes and edges of a diagram again (automatic layout). For more than two diagrams use sysml_build_diagrams. Without options it chooses the arrangement and, when nothing else meets the bar, the direction itself; one call is enough when `line` is `ok`. `strategy` and `groups` are only for a diagram that still misses the bar. Pinned nodes and nodes the user placed by hand keep their position and size unless `replacePlaced` is true. " +
     "If the diagram is open in an editor this runs the editor's Auto-layout command: the new layout is shown at once as an undoable, unsaved edit. If it is not open, no editor tab is opened: a temporary panel lays it out by the same rules and the file is saved with the positions, sizes and routes; the editor cannot undo that write, so commit the file first if you may want it back. Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is no layout engine and the call is refused, changing nothing. " +
-    "Returns JSON with `applied` (editor, file or none), the diagram as it is now and `layout` { crossingsBefore, crossingsAfter, kept, note, meetsBar, problems, line, size, placedKept, strategy, candidates }: `line` is `ok` or exactly what is wrong with the elements concerned (codes crossings, line-through-node, line-overlap, node-overlap, label-over-node, outside, unresolved), counted on the lines as drawn; `problems` lists them with the items concerned; " +
+    "Returns JSON with `applied` (editor, file or none), the diagram as it is now and `layout` { crossingsBefore, crossingsAfter, kept, note, meetsBar, problems, line, turns, size, placedKept, strategy, candidates }: `line` is `ok` or exactly what is wrong with the elements concerned (codes crossings, line-through-node, line-overlap, node-overlap, label-over-node, outside, unresolved), counted on the lines as drawn; `problems` lists them with the items concerned; `turns` is the number of turns of all lines as drawn; " +
     "`size` is { elements, max, over, split }; `strategy` names the arrangement that was kept (`layered` is the layout without one; it is told, not stored, unless you passed `strategy`) and `candidates` every arrangement that was tried with its crossings, other problems and size. When the new layout is worse than the current one (fewest problems other than crossings, then fewest crossings, then smallest area) it is not applied (`kept: true`) unless `force` is true; a new `direction` always takes the new layout. Only the diagram changes. Not available in an untrusted workspace.",
   inputSchema: {
     type: "object",
