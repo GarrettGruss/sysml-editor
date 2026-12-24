@@ -145,7 +145,7 @@ The choice, the reason. *Rejected:* each alternative with its reason.
 What gets harder, risks, what follows later.
 ```
 
-- **When:** something was rejected, or the maintainer approves first. A small change has none; its reason is the `Rationale` on the requirement and the issue.
+- **When:** there was a real choice and an alternative was rejected. An approval alone needs none: the pull request is what is approved. A small change has none; its reason is the `Rationale` on the requirement and the issue.
 - **Status:** `proposed` while the maintainer has not confirmed it, `accepted <date>`, `dropped`, or `replaced by <file or number>`. An agent may merge a `proposed` one only with a change of one pull request; the deploy pull request lists those that are still `proposed`.
 - **A record, not a manual:** after the merge only the status line changes, and errors are corrected while the work of the same issue runs. A later change writes its own ADR and names the decision that it replaces. What is required now is in the model.
 - **Numbers:** decisions keep the shared sequence `D<n>`, because about 1,300 places in the code cite it. The file takes the number of the issue, so two branches cannot choose the same name. The check finds a `D` number used twice.
@@ -332,7 +332,7 @@ pub enum InitStep { WriteFile { path, text }, AddTable { name, text }, AddDepend
 - **Registration is one line for each extension** in the program that is built (`sysml-cli`), in a fixed order. The commands `sysml <name> init` and the help come from the same list; `sysml-cli` adds them to the command line before it is parsed, so a new extension needs no command of its own.
 - **The first two:**
   - `planning` fits every project. It writes the skill `sysml-planning` to `.claude/skills/` at the root of the git repository that holds the project, or in the project folder when there is none. The skill is committed, so that everybody who works on the project, and every agent, follows the same rules.
-  - `physical` fits a project whose repository has source code in a language that it can read. It writes the table `[physical]` with the languages and source folders that it found. Asked for without source code (`--with physical`, `sysml physical init`), it writes the table with `languages = []` and comments that say how to complete it.
+  - `physical` fits a project whose repository has source code in a language that it can read. It writes the table `[physical]` with the languages and source folders that it found. Asked for without source code (`--with physical`, `sysml physical init`), it writes the table with `languages = []` and comments that say how to complete it. In both cases it writes the library `physical/Physical.sysml` too, because `CodeRef` (D274) is needed before the first `extract` and for tests in other languages.
 - **A file that differs** from what the init would write stays as it is, and the answer says so. `--force` on the command of the extension replaces it. A table of `sysml.toml` is replaced only when an init wrote it and nobody edited it since: its first line holds a fingerprint of its text. A table that a person wrote or edited stays, also with `--force`; to have it written again, remove it.
 - **A project that exists:** `sysml init` still refuses to run where a `sysml.toml` is. Its message names the init commands of the extensions.
 - **The editor:** "SysML: Initialise Project" runs `sysml init` and therefore does the same.

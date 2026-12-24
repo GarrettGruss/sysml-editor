@@ -217,11 +217,11 @@ element, connecting, saving). Their steps complete when the user runs the matchi
 
 ## Guidance in the server
 
-Four guides are kept in `src/skills/` (as Claude skills) and are built into the MCP server, so an agent connected over MCP needs no skill install: `sysml-modeling` (read the model, write new content as text and `sysml check` it, use tools for refactors and
-diagrams), `sysml-dodaf` (tag a model and generate a DoDAF document), `sysml-ui-testing` (drive and test the UI, record acceptance results) and `sysml-tutor` (teach with highlights). The server delivers them three ways: its
-instructions (sent on connect), the `sysml_guide` tool (`topic` is one of the four names; without it the topics are listed) and MCP prompts of the same names.
+Five guides are kept in `src/skills/` (as Claude skills) and are built into the MCP server, so an agent connected over MCP needs no skill install: `sysml-modeling` (read the model, write new content as text and `sysml check` it, use tools for refactors and
+diagrams), `sysml-dodaf` (tag a model and generate a DoDAF document), `sysml-planning` (plan, build, finish and drop a change of requirements that a project keeps in SysML), `sysml-ui-testing` (drive and test the UI, record acceptance results) and `sysml-tutor` (teach with highlights). The server delivers them three ways: its
+instructions (sent on connect), the `sysml_guide` tool (`topic` is one of the five names; without it the topics are listed) and MCP prompts of the same names.
 
-Optionally, `sysml skills` copies the guides into a Claude skills folder so Claude Code can discover them as skills: `sysml skills` installs them into `~/.claude/skills`, `sysml skills -p` (`--local`, formerly `--project`) into `./.claude/skills`, `-d DIR` into a folder of your choice, `-f` overwrites changed skills and `-n` previews. See `sysml skills -h` or `man sysml`. In this repository they are linked from `.claude/skills/`.
+Optionally, `sysml skills` copies the guides into a Claude skills folder so Claude Code can discover them as skills: `sysml skills` installs them into `~/.claude/skills`, `sysml skills -p` (`--local`, formerly `--project`) into `./.claude/skills`, `-d DIR` into a folder of your choice, `-f` overwrites changed skills and `-n` previews. See `sysml skills -h` or `man sysml`. `sysml init` and `sysml planning init` write `sysml-planning` alone to `.claude/skills/` at the root of the git repository of the project, so everybody who works on it follows the same rules; Claude Code uses a copy in `~/.claude/skills` instead, and `init` never changes that one. In this repository the others are linked from `.claude/skills/`.
 
 ## Channels
 

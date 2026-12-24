@@ -45,6 +45,7 @@ EXITS={
  'import':'1 the archive fails its checks (nothing written); 2 the target folder is a file or is not empty; 3 the archive cannot be read or written',
  'project check':'1 the manifest, dependencies or lock file have an error; 2 no sysml.toml',
  'physical init':'2 no sysml.toml or it has an error (nothing written); 3 a file cannot be written',
+ 'planning init':'2 no sysml.toml or it has an error, or the folder .claude cannot be used (nothing written); 3 a file cannot be written',
  'physical extract':'1 with --check, the model file differs structurally; 2 not valid input; 3 source or model files cannot be read or written',
  'physical allocate':'2 not valid input (unknown element or target); 3 the allocation file cannot be read or written',
  'physical check':'1 an error, or with --strict a warning; 3 files cannot be read',
@@ -79,17 +80,18 @@ TRACE={
  'init':['InitProjectCommand'],'add':['ChangeDependencyCommand'],'remove':['ChangeDependencyCommand'],'lock':['LockDependenciesCommand'],'sync':['LockDependenciesCommand'],
  'tree':['PrintDependencyTree'],'export':['ExportKparCommand','ExportRequirementsCommand'],'import':['ImportKparCommand'],'project':['ParseCommandLine'],'project check':['CheckProjectCommand'],
  'physical':['Physical::RunPhysicalCommand'],'physical init':['InitExtensionCommand'],'physical extract':['ExtractPhysicalCommand'],'physical allocate':['AllocatePhysicalCommand'],'physical check':['CheckPhysicalCommand'],
+ 'planning':['ParseCommandLine'],'planning init':['InitExtensionCommand'],
  'model':['ParseCommandLine'],'model documents':['PrintModelDocuments','ServeModelDocuments'],'mcp':['ServeMcpOnStdio'],'mcp install':['RegisterMcpWithAgent'],'mcp status':['ShowMcpStatus'],
 }
 S='crates/sysml-cli/src/'
 FILE={'parse':'commands','validate':'commands','model documents':'commands','diagram migrate':'commands','diagram':'args','model':'args','project':'args','check':'check_cmd','apply':'apply_cmd','fmt':'fmt_cmd','create':'verbs','rename':'verbs','delete':'verbs','set':'verbs','relate':'verbs','tool':'verbs','index':'index_cmd','query':'query_cmd','diagram check':'diagram_check_cmd','diagrams':'diagrams_cmd','diagrams init':'diagrams_cmd','diagrams check':'diagrams_cmd','diagrams build':'diagrams_cmd','server':'server_cmd','server status':'server_cmd','skills':'skills_cmd','mcp':'mcp','mcp install':'mcp','mcp status':'mcp','physical':'physical_cmd','physical extract':'physical_cmd','physical allocate':'physical_cmd','physical check':'physical_cmd'}
 for k in ('init','add','remove','lock','sync','tree','export','import','project check'): FILE[k]='project_cmd'
-FILE['physical init']='extension_init'
+FILE['physical init']=FILE['planning init']='extension_init'; FILE['planning']='args'
 CATS=[('CliReadCommands','The commands that read, check, format and query a model without changing its meaning.',['parse','validate','check','fmt','index','query','model','model documents']),
  ('CliEditCommands','The commands that change the model: the edit verbs, operation lists and model tools.',['apply','create','rename','delete','set','relate','tool']),
  ('CliProjectCommands','The commands that manage the project manifest, its dependencies and archives.',['init','add','remove','lock','sync','tree','export','import','project','project check']),
  ('CliDiagramCommands','The commands that check, migrate and build diagram files.',['diagram','diagram migrate','diagram check','diagrams','diagrams init','diagrams check','diagrams build']),
- ('CliServiceCommands','The commands that run servers, install skills and agent registration, and check the physical model.',['server','server status','mcp','mcp install','mcp status','skills','physical','physical init','physical extract','physical allocate','physical check'])]
+ ('CliServiceCommands','The commands that run servers, install skills and agent registration, check the physical model and set up planning.',['server','server status','mcp','mcp install','mcp status','skills','physical','physical init','physical extract','physical allocate','physical check','planning','planning init'])]
 by={d['path']:d for d in data}
 PROBLEMS=[]
 def entry(d):
