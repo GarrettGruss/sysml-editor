@@ -615,7 +615,7 @@ LSP-03	RustCoreEditStructure::ModelApi	crates/sysml-core/src/model_api.rs	elemen
 LSP-03	RustCoreEditStructure::ModelApi	crates/sysml-core/src/model_api.rs	tree	172	model/tree, model/element and model/documents answered from the core
 LSP-04	LanguageServerStructure::PlanService	crates/sysml-ls/src/plan.rs	ts_plan	15	model/plan answers a plan or a refusal
 LSP-04	RustCoreEditStructure::PlanCore	crates/sysml-core/src/edit/mod.rs	validate	1551	Plan, validation of the edited text
-LSP-05	LanguageServerStructure::ProjectState	crates/sysml-ls/src/projects.rs	adopt_other_projects_ids	951	IDs kept per project
+LSP-05	LanguageServerStructure::ProjectState	crates/sysml-ls/src/projects.rs	adopt_other_projects_ids	949	IDs kept per project
 LSP-05	RustCoreStructure::ElementIds	crates/sysml-core/src/ids/mod.rs	mint_id	32	stable IDs and the ids file
 LSP-06	BuildReleaseStructure::ParserGate	tools/parser-reference/gate.ts	rustParseMs	115	gate:parser:rust comparison with the ANTLR reference
 LSP-06	RustCoreStructure::Parser	crates/sysml-core/src/parser/mod.rs	parse	135	Rust parser of the full grammar
@@ -802,8 +802,8 @@ PSV-08	CliStructure::HeadlessAccess	crates/sysml-cli/src/headless.rs	check_proje
 PSV-09	LanguageServerStructure::ProjectState	crates/sysml-ls/src/projects.rs	ProjectModel	26	ID file kept per project
 PSV-09	RustCoreStructure::ElementIds	crates/sysml-core/src/ids/sidecar.rs	path_for	125	the ID file per project root with relative paths
 PSV-10	LanguageServerStructure::ProjectState	crates/sysml-ls/src/projects.rs	name_other_projects	578	takes over entries of other projects when loading
-PSV-10	RustCoreStructure::ElementIds	crates/sysml-core/src/ids/migrate.rs	file_of	154	division of a shared ID file after a backup
-PSV-11	RustCoreStructure::ElementIds	crates/sysml-core/src/ids/migrate.rs	file_of	154	entries removed from the old file only after the new write
+PSV-10	RustCoreStructure::ElementIds	crates/sysml-core/src/ids/migrate.rs	file_of	152	division of a shared ID file after a backup
+PSV-11	RustCoreStructure::ElementIds	crates/sysml-core/src/ids/migrate.rs	file_of	152	entries removed from the old file only after the new write
 PSV-12	LanguageServerStructure::ProjectState	crates/sysml-ls/src/projects.rs	depends_on_path	101	path dependencies that are open, with unsaved text
 PSV-13	LanguageServerStructure::PlanService	crates/sysml-ls/src/plan.rs	dependency_ref	299	refuses to edit a dependency here: edit it in its own project
 PSV-14	LanguageServerStructure::FollowService	crates/sysml-ls/src/follow.rs	rename_following	336	rename followed into open dependents
@@ -820,7 +820,7 @@ PSV-18	ExtensionHostStructure::ModelService	src/model-service/undo.ts	EditRecord
 PSV-19	ExtensionHostStructure::ServerLink	src/client/index.ts	reloadIfChanged	261	folders change reloads the projects without restart
 PSV-19	LanguageServerStructure::ProjectState	crates/sysml-ls/src/projects.rs	ProjectModel	26	add and remove a project model
 PSV-20	ExtensionHostStructure::ServerLink	src/client/project-gate.ts	projectNamed	39	manifest watcher asks the server for the projects again
-PSV-20	LanguageServerStructure::ProjectState	crates/sysml-ls/src/projects.rs	adopt_other_projects_ids	951	files move to the project they now belong to, IDs kept
+PSV-20	LanguageServerStructure::ProjectState	crates/sysml-ls/src/projects.rs	adopt_other_projects_ids	949	files move to the project they now belong to, IDs kept
 PSV-21	ExtensionHostStructure::ModelTreeView	src/tree/project-roots.ts	projectNames	17	one top-level node per project
 PSV-22	LanguageServerStructure::ProjectState	crates/sysml-ls/src/projects.rs	ProjectModel	26	without the projects option one model for the workspace
 PSV-23	ExtensionHostStructure::ServerLink	src/client/project-options.ts	severalProjects	57	the setting and the folders decide whether the models are kept apart
