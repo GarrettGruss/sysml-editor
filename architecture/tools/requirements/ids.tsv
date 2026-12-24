@@ -1377,6 +1377,7 @@ RQE-24.1	requirements-editor	Matrix status and coverage :: Inherited satisfy
 RQE-24.2	requirements-editor	Matrix status and coverage :: Filter gaps	
 RQE-24.3	requirements-editor	Matrix status and coverage :: Case without a method	
 RQE-24.4	requirements-editor	Matrix status and coverage :: Open requirement	
+RQE-24.5	requirements-editor	Matrix status and coverage :: One scenario without a method	
 RQE-25	requirements-editor	Matrix export	
 RQE-25.1	requirements-editor	Matrix export :: Export CSV	
 RQE-26	requirements-editor	Trace line	

@@ -143,19 +143,19 @@ export function buildMatrix(index: ModelReader, scope: Element | string, editabl
     for (const v of rel.verify.get(e) ?? []) {
       if (seen.has(v.verifier)) continue;
       seen.add(v.verifier);
-      out.push({ label: v.verifier.name ?? v.verifier.qualifiedName ?? "verification", ...(v.verifier.qualifiedName ? { qn: v.verifier.qualifiedName } : {}), statementKey: keyOf(v.statement) });
+      out.push({ label: v.verifier.name ?? v.verifier.qualifiedName ?? "verification", ...(v.verifier.qualifiedName ? { qn: v.verifier.qualifiedName } : {}), statementKey: keyOf(v.statement), ...(v.verifier.owner === e ? { inside: true } : {}) });
     }
     return out;
   };
   /** Own verification; else the owning requirement's (a requirement's constraint includes its nested requirements). */
-  const verifyOf = (e: Element, depth = 0): { links: MatrixLink[]; verifiers: Element[] } => {
+  const verifyOf = (e: Element, depth = 0): { links: MatrixLink[]; verifiers: Element[]; from: Element } => {
     const own = rel.verify.get(e) ?? [];
-    if (own.length) return { links: verifyOwn(e), verifiers: [...new Set(own.map((v) => v.verifier))] };
+    if (own.length) return { links: verifyOwn(e), verifiers: [...new Set(own.map((v) => v.verifier))], from: e };
     if (e.owner && isRequirement(e.owner) && depth < 20) {
       const p = verifyOf(e.owner, depth + 1);
-      return { links: via(p.links, e.owner), verifiers: p.verifiers };
+      return { links: via(p.links, e.owner), verifiers: p.verifiers, from: p.from };
     }
-    return { links: [], verifiers: [] };
+    return { links: [], verifiers: [], from: e };
   };
 
   const methodCache = new Map<Element, VerificationMethod[]>();
@@ -174,6 +174,9 @@ export function buildMatrix(index: ModelReader, scope: Element | string, editabl
     const ver = verifyOf(e);
     const methods = new Set<VerificationMethod>();
     for (const v of ver.verifiers) methodsOf(v).forEach((m) => methods.add(m));
+    // A case inside the requirement is a scenario that has to hold, so each of them needs a method (D274); so do those of
+    // the owner whose verification is counted here. Of the cases elsewhere one with a method is enough.
+    const noMethod = methods.size === 0 || [...new Set([e, ver.from])].some((r) => r.members.some((m) => m.kind === "verification" && methodsOf(m).length === 0));
     const full = sat.links.length > 0 && (!sat.usages || sat.usages.satisfied === sat.usages.total);
     const chain = requirementDefinitionChain(index, e);
     for (const a of declaredAttributes(chain, e)) if (!attributeColumns.includes(a)) attributeColumns.push(a);
@@ -188,7 +191,7 @@ export function buildMatrix(index: ModelReader, scope: Element | string, editabl
       ...(sat.usages ? { usages: sat.usages } : {}),
       methods: VERIFICATION_METHODS.filter((m) => methods.has(m)),
       verifiedBy: ver.links,
-      status: !sat.links.length ? "not satisfied" : !full ? "partly satisfied" : ver.links.length === 0 ? "no verification" : "covered",
+      status: !sat.links.length ? "not satisfied" : !full ? "partly satisfied" : ver.links.length === 0 ? "no verification" : noMethod ? "no method" : "covered",
       editable: editable(e.uri),
     };
     rows.push(row);
@@ -232,7 +235,7 @@ export function summarize(rows: readonly MatrixRow[]): MatrixSummary {
   const reqs = rows.filter((r) => r.kind === "requirement");
   const count = (s: MatrixStatus) => reqs.filter((r) => r.status === s).length;
   const covered = count("covered");
-  return { total: reqs.length, covered, noVerification: count("no verification"), notSatisfied: count("not satisfied"), partlySatisfied: count("partly satisfied"), percentCovered: reqs.length === 0 ? 0 : Math.round((covered / reqs.length) * 100) };
+  return { total: reqs.length, covered, noVerification: count("no verification"), noMethod: count("no method"), notSatisfied: count("not satisfied"), partlySatisfied: count("partly satisfied"), percentCovered: reqs.length === 0 ? 0 : Math.round((covered / reqs.length) * 100) };
 }
 
 // ------------------------------------------------------------------ export and the trace line
@@ -267,11 +270,16 @@ export function matrixToMarkdown(rows: readonly MatrixRow[], attributes: readonl
   return [line(head), line(head.map(() => "---")), ...rows.map((r) => line(rowCells(r, attributes)))].join("\n") + "\n";
 }
 
-/** "Satisfied by: a, b · Verified by: c" with plain words for gaps, shown under a requirement in the document view. */
+/**
+ * "Satisfied by: a, b · Verified by: c" with plain words for gaps, shown under a requirement in the document view. A case
+ * inside the requirement is not named: the document shows it as a scenario, as in the export.
+ */
 export function traceLine(r: MatrixRow): string {
   const partly = r.usages && r.usages.satisfied < r.usages.total && r.satisfiedBy.length > 0;
   const list = (l: readonly MatrixLink[]) => names(l).replace(/; /g, ", ");
   const sat = !r.satisfiedBy.length ? "Not satisfied yet" : partly ? `Partly satisfied (${usagesText(r.usages!, r.satisfiedBy)}) by ${list(r.satisfiedBy)}` : `Satisfied by: ${list(r.satisfiedBy)}`;
-  const ver = r.verifiedBy.length ? `Verified by: ${list(r.verifiedBy)}` : "Not verified yet";
-  return `${sat} · ${ver}`;
+  const elsewhere = r.verifiedBy.filter((l) => !l.inside);
+  const ver = !r.verifiedBy.length ? "Not verified yet" : elsewhere.length ? `Verified by: ${list(elsewhere)}` : undefined;
+  const gap = r.status === "no method" ? "Verification method missing" : undefined;
+  return [sat, ver, gap].filter((x) => x !== undefined).join(" · ");
 }

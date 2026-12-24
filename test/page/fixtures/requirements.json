@@ -129,8 +129,13 @@
      }
     ],
     "methods": [],
-    "verifiedBy": [],
-    "status": "no verification",
+    "verifiedBy": [
+     {
+      "label": "OnlyAlpha",
+      "qn": "Spec::Calls::Alpha::OnlyAlpha"
+     }
+    ],
+    "status": "no method",
     "editable": true,
     "text": "The system shall alpha."
    },
@@ -250,10 +255,11 @@
   "summary": {
    "total": 7,
    "covered": 1,
-   "noVerification": 2,
+   "noVerification": 1,
    "notSatisfied": 4,
    "partlySatisfied": 0,
-   "percentCovered": 14
+   "percentCovered": 14,
+   "noMethod": 1
   }
  },
  "document": {
@@ -342,9 +348,19 @@
       "canMoveUp": false,
       "canMoveDown": true,
       "hasSubject": false,
-      "trace": "Satisfied by: centre · Not verified yet",
-      "status": "no verification",
-      "parts": []
+      "trace": "Satisfied by: centre · Verification method missing",
+      "status": "no method",
+      "parts": [],
+      "scenarios": [
+       {
+        "qn": "Spec::Calls::Alpha::OnlyAlpha",
+        "id": "C1.1",
+        "name": "OnlyAlpha",
+        "text": "WHEN alpha is asked for THEN the answer is alpha",
+        "methods": [],
+        "editable": true
+       }
+      ]
      },
      {
       "kind": "item",
@@ -464,7 +480,23 @@
       "hasSubject": false,
       "trace": "Satisfied by: centre · Verified by: TestTrack",
       "status": "covered",
-      "parts": []
+      "parts": [],
+      "scenarios": [
+       {
+        "qn": "Spec::Units::TrackUnits::TracksTwo",
+        "id": "U1.1",
+        "name": "TracksTwo",
+        "text": "WHEN two units move THEN both are tracked",
+        "methods": [
+         "test"
+        ],
+        "test": {
+         "path": "crates/sysml-cli/tests/track.rs",
+         "symbol": "tracks_two"
+        },
+        "editable": true
+       }
+      ]
      },
      {
       "kind": "item",

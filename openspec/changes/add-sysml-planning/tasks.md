@@ -28,8 +28,8 @@ Touches: `architecture/tools/plan.py` (new) with tests, `.github/workflows/ci.ym
 
 ## 5a. Scenarios in document and matrix, before group 3
 Touches: `crates/sysml-core/src/tools/requirements_model.rs`, the matrix, `src/requirements/`, `src/webview/requirements/`, goldens, `docs/requirements-document.md`.
-- [ ] 5a.1 Document, export and tool answer hold the verification cases inside a requirement with text, method and test; the editor shows and edits them (D274). Verify: golden with one case inside and one in another package; view test; integration test that an edited text is saved
-- [ ] 5a.2 Matrix status "no method", in summary and filters. Verify: unit tests with the method on the case, on its definition and missing; the goldens of the DoDAF example are read again, and each changed row is explained in the pull request
+- [x] 5a.1 Document, export and tool answer hold the verification cases inside a requirement with text, method and test; the editor shows and edits them (D274). Verify: golden with one case inside and one in another package; view test; integration test that an edited text is saved
+- [x] 5a.2 Matrix status "no method", in summary and filters. Verify: unit tests with the method on the case, on its definition and missing; the goldens of the DoDAF example are read again, and each changed row is explained in the pull request
 
 ## 3. `cli` moves, and the skill
 Touches: `architecture/logical/requirements/cli.sysml`, `openspec/specs/cli/` (deleted), `architecture/tools/requirements/`, two diagrams, `.claude/skills/sysml-planning/`, `CLAUDE.md`, `CONTRIBUTING.md`.
