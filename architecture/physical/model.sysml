@@ -8126,7 +8126,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_inline_input {
-        // hash: 69e22f23ff303926
+        // hash: f19e60999918b1fc
         @CodeRef { path = "src/webview/diagram/inline-input.ts"; symbol = "src/webview/diagram/inline-input"; 'language' = "typescript"; }
         action inlineKeyAction {
             // hash: 3a702735710589ec
@@ -8682,7 +8682,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_renderer {
-        // hash: 511627e1b00ab9b0
+        // hash: 0ff6b7fd2a6bb80f
         @CodeRef { path = "src/webview/diagram/renderer.ts"; symbol = "src/webview/diagram/renderer"; 'language' = "typescript"; }
     }
     part src_webview_diagram_reveal {

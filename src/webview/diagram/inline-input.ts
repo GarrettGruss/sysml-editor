@@ -79,7 +79,9 @@ export class InlineInput {
     });
     this.field.addEventListener("input", () => { this.touched = true; void this.validate(); });
     // A click elsewhere saves (the field loses focus), unless the check refuses the text: then it stays open with the error.
-    this.field.addEventListener("blur", () => { if (!this.busy) this.op = this.commit(true); });
+    // The page losing the window focus (another tab, VS Code taking the focus) also blurs the field, but the field is still the
+    // active element then: that is no click elsewhere, and the field keeps its text and cursor until the focus is back.
+    this.field.addEventListener("blur", () => { if (!this.busy && this.field.ownerDocument.activeElement !== this.field) this.op = this.commit(true); });
     parent.append(this.el);
     this.field.focus();
     if (this.field instanceof HTMLInputElement) this.field.select();

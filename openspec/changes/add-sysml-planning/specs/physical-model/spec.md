@@ -18,11 +18,19 @@ A logical function whose `StatusInfo` says `open` SHALL NOT be reported as unall
 - **THEN** the error is the same as before
 
 ### Requirement: Physical init
-`sysml physical init` SHALL write `[physical]` with the languages (Rust, TypeScript, Python) and the source folders found in the git repository of the project, leaving out what `.gitignore` ignores, tests, `node_modules`, `target`, hidden folders and virtual environments. When the project folder is below the repository root, `source` SHALL point to the root. It SHALL also write the library `physical/Physical.sysml`, so that `CodeRef` can be used before the first `sysml physical extract` and with languages that it does not read. `sysml physical extract` SHALL then work without editing the table.
+`sysml physical init` SHALL write `[physical]` with the languages (Rust, TypeScript, Python) and the source folders found in the git repository of the project, and the library `physical/Physical.sysml`, so that `sysml physical extract` works without editing the table.
 
 #### Scenario: Project in a subfolder
 - **WHEN** `sysml physical init` runs in `architecture/` of a repository with Rust code in `crates/`
 - **THEN** the table has `source = ".."` and `sysml physical extract` exits 0
+
+#### Scenario: Folders left out
+- **WHEN** the repository has Rust code in `crates/` and also files that `.gitignore` ignores, tests, `node_modules`, `target`, hidden folders and virtual environments
+- **THEN** the table names only the folders with source code, and none of those that are left out
+
+#### Scenario: Library before the first extract
+- **WHEN** `sysml physical init` has run and `sysml physical extract` has not
+- **THEN** `physical/Physical.sysml` exists, so that `CodeRef` can be used, also for languages that `extract` does not read
 
 #### Scenario: No code
 - **WHEN** the repository has no Rust, TypeScript or Python source

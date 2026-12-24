@@ -286,6 +286,8 @@ export class SvgRenderer implements DiagramRenderer {
     else this.tools.setSelection(viewModel, this.selectedContext && viewModel.context ? [viewModel.context.id] : this.ia.selection);
     this.routeFromHandle(known);
     this.followNewNode(knownNodes);
+    // A name field that stays open follows its node to where the new drawing puts it.
+    if (this.editor && this.editor.purpose !== "add" && this.editor.purpose !== "quick") this.placeEditor();
   }
 
   /** The lane box of each node of an Action Flow view with swimlanes (D225); undefined without lanes. */
@@ -1527,7 +1529,9 @@ export class SvgRenderer implements DiagramRenderer {
     try { this.selectNodes(ids); } finally { this.hostSelecting = false; }
     if (reveal) this.revealIds(ids);
     if (!focus) return;
-    this.svg.focus({ preventScroll: true });
+    // A name or description the user is typing keeps the focus, with its text and cursor: a selection that arrives meanwhile would
+    // blur the field and save or close it.
+    if (!this.editor && !this.frameEditor) this.svg.focus({ preventScroll: true });
     // The user is taken here (Open Inside, Go Up, a row of Properties): say where. A selection that only follows another view is not said (D195).
     if (this.vm) announcer().settle(selectionAnnouncement(this.vm, this.itemOrder(), ids));
   }
