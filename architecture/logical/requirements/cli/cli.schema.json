@@ -53,7 +53,10 @@
         "name": { "type": ["string", "null"] },
         "qualifiedName": { "type": "string" },
         "file": { "type": "string" },
-        "range": { "$ref": "#/$defs/Range" }
+        "range": { "$ref": "#/$defs/Range" },
+        "keyword": { "type": "string", "description": "Present on the matches of `query`: the kind as it is written in SysML (`part def`), the form of the MCP tool `sysml_get_element` in `kind`." },
+        "startLine": { "type": "integer", "minimum": 1, "description": "Present on the matches of `query`: first line of the declaration, counted from 1 (`range` is counted from 0)." },
+        "endLine": { "type": "integer", "minimum": 1, "description": "Present on the matches of `query`: last line of the declaration, counted from 1." }
       }
     },
     "Summary": {
@@ -308,7 +311,7 @@
       "type": "object",
       "required": ["matches", "truncated"],
       "additionalProperties": false,
-      "properties": { "matches": { "type": "array", "items": { "$ref": "#/$defs/Element" } }, "truncated": { "type": "boolean" }, "unsaved": { "type": "array", "items": { "type": "string" }, "description": "Present only when a running editor held unsaved text: the files read from the editor instead of the disk." } },
+      "properties": { "matches": { "type": "array", "items": { "$ref": "#/$defs/Element", "required": ["keyword", "startLine", "endLine"] } }, "truncated": { "type": "boolean" }, "unsaved": { "type": "array", "items": { "type": "string" }, "description": "Present only when a running editor held unsaved text: the files read from the editor instead of the disk." } },
       "examples": [{ "matches": [], "truncated": false }]
     },
     "ToolResult": {
