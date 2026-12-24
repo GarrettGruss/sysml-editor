@@ -1034,7 +1034,7 @@ export function separateEndLegs(items: readonly { pts: Pt[]; /** Kept as it is; 
   }
 }
 
-export interface SpreadItem { pts: Pt[]; src: Box; tgt: Box; /** An end at a port keeps its place. */ locked?: boolean; /** The changed route must pass this check, else it is put back. */ ok?: (pts: Pt[]) => boolean }
+export interface SpreadItem { pts: Pt[]; src: Box; tgt: Box; /** An end at a port keeps its place. */ locked?: boolean; /** The changed route must pass this check, else it is put back. */ ok?: (pts: Pt[]) => boolean; /** Whether a route pulled straight runs along no node on its way. */ clear?: (pts: Pt[]) => boolean }
 
 /** Which side of `b` the point lies on, if any. */
 function sideOf(p: Pt, b: Box, next?: Pt): Side | undefined {
@@ -1057,9 +1057,12 @@ function sideOf(p: Pt, b: Box, next?: Pt): Side | undefined {
 /**
  * Route ends that meet within a few px on the same side of a node are spread evenly along that side, ordered by where
  * their lines go, so that several lines leaving one node do not start at one point. Routes are changed in place and stay orthogonal.
+ * `still`: lines that keep their route; an end near one of theirs moves away from it.
  */
-export function spreadEnds(items: SpreadItem[], margin = CORNER_CLEAR): void {
-  const all = items;
+export function spreadEnds(items: SpreadItem[], margin = CORNER_CLEAR, still: readonly SpreadItem[] = []): void {
+  const all = [...items, ...still];
+  // The ends of lines that stay as they are (drawn by hand, #1073): the others keep off them.
+  const stillEnds = still.flatMap((it) => [true, false].flatMap((atStart) => { const box = atStart ? it.src : it.tgt, at = it.pts[atStart ? 0 : it.pts.length - 1]!, side = sideOf(at, box, it.pts[atStart ? 1 : it.pts.length - 2]); return side ? [{ box, side, along: horiz(side) ? at.y : at.x }] : []; }));
   type End = { it: SpreadItem; atStart: boolean; box: Box; side: Side; at: Pt };
   const ends: End[] = [];
   for (const it of items) {
@@ -1081,7 +1084,8 @@ export function spreadEnds(items: SpreadItem[], margin = CORNER_CLEAR): void {
     let first = onSide.indexOf(e), last = first;
     while (first > 0 && alongKey(onSide[first]!) - alongKey(onSide[first - 1]!) < chainGap) first--;
     while (last < onSide.length - 1 && alongKey(onSide[last + 1]!) - alongKey(onSide[last]!) < chainGap) last++;
-    if (last === first) continue;
+    const kept = stillEnds.filter((x) => x.box === e.box && x.side === e.side).map((x) => x.along);
+    if (last === first && !kept.some((v) => Math.abs(v - alongKey(e)) < MIN_END_GAP)) continue;
     const b = e.box, h = horiz(e.side);
     // Where a line goes: its other end (the next bend may still sit at the packed end's height, issue 244).
     const far = (g: End) => { const q = g.it.pts[g.atStart ? g.it.pts.length - 1 : 0]!; return h ? q.y : q.x; };
@@ -1089,7 +1093,7 @@ export function spreadEnds(items: SpreadItem[], margin = CORNER_CLEAR): void {
     // The gap grows with the side up to 32 px, so a few ends use the side instead of packing at the minimum (issue 238).
     const gapFor = (n: number) => Math.max(MIN_END_GAP, Math.min(32, (h ? b.h : b.w) / (n + 1)));
     // Ends an earlier group already placed on this side bound the room: the plan keeps a gap from them.
-    const placed = ends.filter((x) => done.has(x) && x.box === b && x.side === e.side).map((x) => alongKey(x));
+    const placed = [...ends.filter((x) => done.has(x) && x.box === b && x.side === e.side).map((x) => alongKey(x)), ...kept];
     const room = (n: number, mean: number) => {
       const m = (n - 1) * MIN_END_GAP > (h ? b.h : b.w) - 2 * margin ? Math.min(margin, CORNER_FLOOR) : margin;
       const gap = gapFor(n);
@@ -1167,7 +1171,7 @@ export function spreadEnds(items: SpreadItem[], margin = CORNER_CLEAR): void {
       // Not onto another line's end on that side of the other box.
       const crowded = all.some((o) => o !== g.it && [o.pts[0]!, o.pts[o.pts.length - 1]!].some((q, k) => (k ? o.tgt : o.src) === ob && sideOf(q, ob, o.pts[k ? o.pts.length - 2 : 1]) === os && Math.abs(h ? q.y - v : q.x - v) < MIN_END_GAP));
       const straight = g.atStart ? [{ ...end }, moved] : [moved, { ...end }];
-      if (crowded || !g.it.ok || !g.it.ok(straight)) continue;
+      if (crowded || !g.it.ok || !g.it.ok(straight) || (g.it.clear && !g.it.clear(straight))) continue;
       pts.splice(0, pts.length, ...straight);
       // The moved end is settled: a later group on that side keeps clear of it instead of spreading it again.
       const farEnd = ends.find((x) => x.it === g.it && x.atStart !== g.atStart);
@@ -1175,7 +1179,7 @@ export function spreadEnds(items: SpreadItem[], margin = CORNER_CLEAR): void {
       else { const add: End = { it: g.it, atStart: !g.atStart, box: ob, side: os, at: { ...moved } }; ends.push(add); done.add(add); }
     }
   }
-  uncross(all);
+  uncross(items);
 }
 
 /**

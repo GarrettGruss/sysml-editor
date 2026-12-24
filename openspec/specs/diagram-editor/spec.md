@@ -914,10 +914,10 @@ Auto routing SHALL prefer the snap point facing the other end, keep alternatives
 - **THEN** every attached line ends on a vertex of the diamond at its new place
 
 ### Requirement: Reset position of a transition
-The context menu of a transition SHALL offer Reset Position, which drops the stored route, label position and snap points so the line is routed automatically. It SHALL be one undo step and leave the diagram unsaved.
+The context menu of a transition SHALL offer Reset Route, which drops the stored route, label position and snap points so the line is routed automatically. It SHALL be one undo step and leave the diagram unsaved.
 
 #### Scenario: Reset
-- **WHEN** the user chooses Reset Position on a hand-routed transition
+- **WHEN** the user chooses Reset Route on a hand-routed transition
 - **THEN** the line is auto-routed and the diagram shows unsaved changes
 
 ### Requirement: Line hops

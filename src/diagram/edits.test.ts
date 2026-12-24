@@ -248,7 +248,7 @@ describe("edge layout edits", () => {
     expect("label" in back.edges[0]!).toBe(false);
     expect(applyEdgeLayout(base, [{ id: e0.id, label: null }])).toBeUndefined();
   });
-  it("Reset Position drops the route, the label layout and the snap points in one edit (#462)", () => {
+  it("Reset Route drops the route, the label layout and the snap points in one edit (#462)", () => {
     const set = applyEdgeLayout(base, [{ id: e0.id, points: route, label: { dx: 1, dy: 2 }, snap: { src: { side: "R", index: 0 }, tgt: { side: "L", index: 1 } } }])!;
     expect(set.edges[0]!.snap).toEqual({ src: { side: "R", index: 0 }, tgt: { side: "L", index: 1 } });
     const reset = applyEdgeLayout(set, [{ id: e0.id, points: null, label: null, snap: null }])!;

@@ -53,7 +53,7 @@ describe("a group change on a diagram arranged by hand (D217)", () => {
     expect(col.moved).toEqual(["b"]);
     expect(col.now.get("b")!.x).toBe(300);
     expect(col.now.get("b")!.y).toBeGreaterThan(140);
-    for (const after of [[{ ...g, title: "T" }], undefined]) expect((await run(ns, [["a", "b"]], [g], after)).r).toEqual({ boxes: [], edges: [], replaced: [] });
+    for (const after of [[{ ...g, title: "T" }], undefined]) expect((await run(ns, [["a", "b"]], [g], after)).r).toEqual({ boxes: [], edges: [], replaced: [], keptRoutes: [], redrawnRoutes: 0 });
   });
   it("inside a container only the group moves, and the container grows and makes room", async () => {
     const ns: Spec[] = [{ id: "p", x: 0, y: 0, w: 200, h: 320 }, { id: "a", x: 40, y: 60, parent: "p" }, { id: "b", x: 40, y: 140, parent: "p" }, { id: "k", x: 40, y: 220, parent: "p" }, { id: "side", x: 230, y: 10 }, { id: "far", x: 900, y: 10 }];

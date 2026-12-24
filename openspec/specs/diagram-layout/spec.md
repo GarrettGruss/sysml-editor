@@ -92,6 +92,21 @@ After a layout, each line that the layout engine drew SHALL be compared with rou
 - **WHEN** the only route with fewer turns for a line crosses a line that the first route does not cross
 - **THEN** the line keeps its route
 
+### Requirement: Routes drawn by hand stay
+A line whose route the user drew by hand (a dragged segment, an added or moved bend, an end point moved to another place, or the same by a gesture of an agent) SHALL carry a mark in the diagram file, optional, so that older files stay valid and the released v0.14.0 opens a file with it. Auto layout, the layout and build tools, the line that follows a moved node, commands that only align or size nodes, and a drag that is cancelled or changes nothing SHALL NOT set the mark. Auto layout SHALL place the nodes as if no line were marked and SHALL take each marked route along to the new places of its two nodes: it leaves and enters on the same sides, with as many bends in the same order, and its legs keep their relation to the nodes. The line SHALL keep its route and its mark when the result meets the rules of the router (ends on the borders, through no node, setback, distance to nodes and parallel lines, no loop over itself), no worse than the user drew it; otherwise the layout SHALL draw the line again and take the mark away. Automatic lines SHALL keep their rules beside the kept lines, which they may cross. The same SHALL hold for the layout of a selection or a group, also for marked lines that join it to the rest. The message after a layout, the answer of `sysml_layout_diagram` and the note of `sysml_build_diagrams` SHALL say how many lines were kept and how many were drawn again, and when the kept lines bring more crossings or other problems, how many. Reset Route on a line SHALL remove its route and its mark; Undo SHALL give both back.
+
+#### Scenario: A layout keeps a route
+- **WHEN** the user drags a segment of a line, adds a node to the diagram and runs Auto Layout, which moves the two nodes of that line apart
+- **THEN** the line leaves and enters its nodes on the same sides with the same bends, it keeps its mark, and the message says that one line was kept
+
+#### Scenario: A layout draws a route again
+- **WHEN** Auto Layout moves the two nodes of a marked line so that no route of its shape meets the rules
+- **THEN** the line is routed again without the mark, and the message says that one line was drawn again
+
+#### Scenario: Reset Route
+- **WHEN** the user resets the route of a marked line
+- **THEN** the line is routed automatically and loses the mark, and Undo gives back the route and the mark
+
 ### Requirement: Diagram list
 A project SHALL be able to keep a list of its diagrams in `diagrams.toml` at the project root, giving for each the file, kind, root, elements and, optionally, the kinds of line to draw. Elements SHALL be given by qualified name or pattern.
 

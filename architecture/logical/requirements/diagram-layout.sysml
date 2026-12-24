@@ -109,6 +109,23 @@ package ReqDiagramLayout {
                 @SpecRef { spec = "openspec/specs/diagram-layout/spec.md"; title = "Fewer turns in laid-out lines: The simpler route would cross another line"; }
             }
         }
+        requirement <'DLY-22'> RoutesDrawnByHandStay {
+            doc /* A line whose route the user drew by hand (a dragged segment, an added or moved bend, an end point moved to another place, or the same by a gesture of an agent) SHALL carry a mark in the diagram file, optional, so that older files stay valid and the released v0.14.0 opens a file with it. Auto layout, the layout and build tools, the line that follows a moved node, commands that only align or size nodes, and a drag that is cancelled or changes nothing SHALL NOT set the mark. Auto layout SHALL place the nodes as if no line were marked and SHALL take each marked route along to the new places of its two nodes: it leaves and enters on the same sides, with as many bends in the same order, and its legs keep their relation to the nodes. The line SHALL keep its route and its mark when the result meets the rules of the router (ends on the borders, through no node, setback, distance to nodes and parallel lines, no loop over itself), no worse than the user drew it; otherwise the layout SHALL draw the line again and take the mark away. Automatic lines SHALL keep their rules beside the kept lines, which they may cross. The same SHALL hold for the layout of a selection or a group, also for marked lines that join it to the rest. The message after a layout, the answer of `sysml_layout_diagram` and the note of `sysml_build_diagrams` SHALL say how many lines were kept and how many were drawn again, and when the kept lines bring more crossings or other problems, how many. Reset Route on a line SHALL remove its route and its mark; Undo SHALL give both back. */
+            @SpecRef { spec = "openspec/specs/diagram-layout/spec.md"; title = "Routes drawn by hand stay"; }
+            @Status { value = "implemented"; }
+            requirement <'DLY-22.1'> ALayoutKeepsARoute {
+                doc /* WHEN the user drags a segment of a line, adds a node to the diagram and runs Auto Layout, which moves the two nodes of that line apart THEN the line leaves and enters its nodes on the same sides with the same bends, it keeps its mark, and the message says that one line was kept */
+                @SpecRef { spec = "openspec/specs/diagram-layout/spec.md"; title = "Routes drawn by hand stay: A layout keeps a route"; }
+            }
+            requirement <'DLY-22.2'> ALayoutDrawsARouteAgain {
+                doc /* WHEN Auto Layout moves the two nodes of a marked line so that no route of its shape meets the rules THEN the line is routed again without the mark, and the message says that one line was drawn again */
+                @SpecRef { spec = "openspec/specs/diagram-layout/spec.md"; title = "Routes drawn by hand stay: A layout draws a route again"; }
+            }
+            requirement <'DLY-22.3'> ResetRoute {
+                doc /* WHEN the user resets the route of a marked line THEN the line is routed automatically and loses the mark, and Undo gives back the route and the mark */
+                @SpecRef { spec = "openspec/specs/diagram-layout/spec.md"; title = "Routes drawn by hand stay: Reset Route"; }
+            }
+        }
         requirement <'DLY-09'> DiagramList {
             doc /* A project SHALL be able to keep a list of its diagrams in `diagrams.toml` at the project root, giving for each the file, kind, root, elements and, optionally, the kinds of line to draw. Elements SHALL be given by qualified name or pattern. */
             @SpecRef { spec = "openspec/specs/diagram-layout/spec.md"; title = "Diagram list"; }
@@ -292,6 +309,9 @@ package ReqDiagramLayout {
     satisfy DiagramLayoutCapability::LayoutAnswer by ExtensionHostDiagramStructure::DiagramAgentService;
     satisfy DiagramLayoutCapability::FewerTurnsInLaidOutLines by DiagramWebviewStructure::AutoLayout;
     satisfy DiagramLayoutCapability::FewerTurnsInLaidOutLines by DiagramWebviewStructure::EdgeRouting;
+    satisfy DiagramLayoutCapability::RoutesDrawnByHandStay by DiagramWebviewStructure::AutoLayout;
+    satisfy DiagramLayoutCapability::RoutesDrawnByHandStay by DiagramWebviewStructure::Renderer;
+    satisfy DiagramLayoutCapability::RoutesDrawnByHandStay by ExtensionHostDiagramStructure::DiagramAgentService;
     satisfy DiagramLayoutCapability::DiagramList by RustCoreStructure::DiagramList;
     satisfy DiagramLayoutCapability::BuildAllListedDiagrams by ExtensionHostDiagramStructure::DiagramAgentService;
     satisfy DiagramLayoutCapability::BuildAllListedDiagrams by CliStructure::DiagramListCommands;
@@ -313,12 +333,12 @@ package ReqDiagramLayout {
     satisfy DiagramLayoutCapability::SizeLimit by RustCoreStructure::DiagramList;
     satisfy DiagramLayoutCapability::SizeLimit by ExtensionHostDiagramStructure::DiagramAgentService;
     satisfy DiagramLayoutCapability::NodeSizeFollowsItsLines by DiagramWebviewStructure::AutoLayout;
-    // derived from 11 of 20 requirements (leaves of RustCore satisfy them); not a judgement of its own
-    satisfy DiagramLayoutCapability by RustCoreStructure::RustCore;
-    // derived from 10 of 20 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
+    // derived from 11 of 21 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
     satisfy DiagramLayoutCapability by DiagramWebviewStructure::DiagramWebview;
-    // derived from 10 of 20 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    // derived from 11 of 21 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
     satisfy DiagramLayoutCapability by ExtensionHostStructure::ExtensionHost;
-    // derived from 3 of 20 requirements (leaves of Cli satisfy them); not a judgement of its own
+    // derived from 11 of 21 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy DiagramLayoutCapability by RustCoreStructure::RustCore;
+    // derived from 3 of 21 requirements (leaves of Cli satisfy them); not a judgement of its own
     satisfy DiagramLayoutCapability by CliStructure::Cli;
 }
