@@ -863,7 +863,6 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         p.hover = typeof m.id === "string" && this.inView(doc, m.id) ? m.id : undefined;
         break;
       case "selection":
-        console.log(`[sel1075] ${Date.now()} page->host ${p.logId} selection ${JSON.stringify(m.ids)} (host had ${JSON.stringify(doc.selection)})`);
         p.selection = Array.isArray(m.ids) ? m.ids.filter((i) => typeof i === "string" && this.inView(doc, i)) : [];
         p.row = typeof m.row === "string" && p.selection.length === 1 ? { row: m.row } : m.doc === true && p.selection.length === 1 ? { doc: true } : undefined;
         doc.selection = Array.isArray(m.ids) ? m.ids.filter((i) => typeof i === "string") : [];
@@ -2491,7 +2490,6 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   }
 
   private post(p: Panel, m: HostToWebview): void {
-    if (m.type === "select") console.log(`[sel1075] ${Date.now()} host->page ${p.logId} select ${JSON.stringify(m.ids)} from ${(new Error().stack ?? "").split("\n").slice(2, 7).map((l) => l.trim().split(" ")[1]).join(" < ")}`);
     void p.panel.webview.postMessage(m);
   }
 

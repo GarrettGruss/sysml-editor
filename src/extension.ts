@@ -385,8 +385,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     followedId = id;
     if (!reveal) return Promise.resolve();
     diagramDriven.mark(id);
-    console.log(`[sel1075] ${Date.now()} reveal start ${id} tree has ${JSON.stringify(view.selection.map((n) => n.id))}`);
-    const done = (): void => { console.log(`[sel1075] ${Date.now()} reveal settled ${id} tree has ${JSON.stringify(view.selection.map((n) => n.id))}`); diagramDriven.settled(id, undefined, selectedIs(id)); };
+    const done = (): void => diagramDriven.settled(id, undefined, selectedIs(id));
     return Promise.resolve(reveal).then(done, done);
   };
   // A tree selection that found nothing to select yet (the diagrams' model has not caught up with the tree's, as
@@ -401,7 +400,6 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     const pending = nodes.length === 1 && nodes[0]!.id === unfollowed.pending;
     if (!pending) unfollowed.clear();
     const restoredEcho = restored.consume(nodes);
-    console.log(`[sel1075] ${Date.now()} tree event ${JSON.stringify(nodes.map((n) => n.id))} echo=${diagramDriven.isEcho(nodes)} restored=${restoredEcho} pendingFollow=${pending} followed=${followedId} guard=${JSON.stringify([...(diagramDriven as unknown as { pending: Map<string, object> }).pending])}`);
     if (diagramDriven.consume(nodes) || (ignoreRestoredSelection({ restoredEcho, selection: nodes, followedId }) && !pending) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
     // Nothing to select in: do not read (and, with a lazy model, build) the index the diagrams use.
     if (diagrams.openDocuments().size === 0) { followedId = undefined; return; }
@@ -426,7 +424,6 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     const id = unfollowed.pending;
     if (id === undefined) return;
     if (view.selection.length !== 1 || view.selection[0]!.id !== id) { unfollowed.clear(); return; }
-    console.log(`[sel1075] ${Date.now()} retry follow ${id}`);
     if (unfollowed.retry(id)) followTreeSelection(view.selection);
   };
   requirements.revealInTree = diagrams.revealInTree;
