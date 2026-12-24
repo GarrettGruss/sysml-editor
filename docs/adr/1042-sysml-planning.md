@@ -201,7 +201,7 @@ The core only learns to read standard metadata and declared attribute values. It
 ### D270: One skill
 Kept from OpenSpec: planning writes no code; read the requirements that exist before writing a new one; ask when an ambiguity changes the scope; SHALL, and WHEN/THEN scenarios that can be tested, usually one for the normal case and one for a failure or a limit; one behaviour for each requirement, at most 500 characters; say what was rejected; each task says how it is verified and brings its own tests; stop and ask when the work grows, never narrow a requirement in silence; `done` only when all of it is built. Dropped: artifact order, templates and instructions from a program, stores, delta, sync, archive, exploring as a mode of its own.
 
-`.claude/skills/sysml-planning/SKILL.md`, at most 900 words (TBR; the six OpenSpec skills have 14,200):
+`src/skills/sysml-planning/SKILL.md`, beside the other skills of the product and built into `sysml`; this repository uses the copy in `.claude/skills/` that `sysml planning init` writes (D275). The text is general from the start: what only this repository does, such as `docs/adr`, the `D` numbers, `plan.py` and who approves, is in `architecture/logical/CONVENTIONS.md` and `docs/adr/README.md`, and the skill tells the agent to read the conventions of the project first. At most 900 words (TBR; the six OpenSpec skills have 14,200). The steps, here with the names of this repository:
 1. **Choose:** approval first? one pull request or several (D263)? an ADR (D265)? In doubt, ask.
 2. **Read:** the capability file, `plan.py list`, the decisions that its requirements name; `grep` in `docs/adr` and the archive for the intent of earlier changes.
 3. **Write:** edit the SysML, one complete example of each: new, changed, removed, artifact; the ADR from the example of D265. Next free number by hand. No earlier text in the model.
@@ -220,11 +220,11 @@ Next to `sysml-physical`, a crate `sysml-planning` on `sysml-core`; the CLI and 
 | Status and reason in the views; planned functions | Work in several pull requests needs the maintainer's approval; the two ways; CI step |
 | Skill, without the names of this repository | Tests named with `CodeRef`; the check that the file and the test exist |
 
-Expected first commands, from the trial; the pilot decides:
+`sysml planning init` comes first (D275). Expected after it, from the trial; the pilot decides:
 1. `sysml planning list`: used in every review.
 2. `sysml planning check [--since REF]`: 0.14.0 passes several mistakes of the trial table, such as an unknown status word.
 
-Not expected: `finish` (no text has to be moved any more), a comparison of versions (git), `new` (copying the example is as fast), `drop` (git), `show` (the document does it), numbering (#71). A `[planning]` table in `sysml.toml` comes only if two projects need different rules. How a new project gets the skill is decided in D275.
+Not expected: `finish` (no text has to be moved any more), a comparison of versions (git), `new` (copying the example is as fast), `drop` (git), `show` (the document does it), numbering (#71). A `[planning]` table in `sysml.toml` comes only if two projects need different rules. How a project gets the skill is decided in D275.
 
 ### D272: Moving a capability
 Requirements need no type. Scenarios become verification cases (D274), by a script: name, number and text stay, their IDs do not; no `satisfy` points to a scenario. `@SpecRef` and `@Status` go; the 16 "out of scope" and the one "implemented with deviation" keep their reason as an `@Issue`. The generated links from a capability to subsystems go, because they make every new requirement look satisfied. Names stay as they are, since renaming costs IDs or hours, and the title is readable in the name. A dropped or removed number is not used again: `comment retired /* CLI-14 PlanningNew: dropped, #1042 */` in the capability. The file `openspec/specs/<capability>/spec.md` is deleted, not turned into a pointer: `openspec validate` rejects a spec without requirements.
@@ -307,19 +307,39 @@ The file imports `VerificationCases::*` and `Physical::*`; the names of the test
 
 *Rejected:* nested requirements as today (no evidence, and a second element for the test beside each); a verification case beside the requirement or in a package of its own, as in the examples of the standard (far from the rule it explains; still allowed for a case that verifies several requirements); an own `@Test { path; name }` in the scenario (no view knows it).
 
-### D275: `sysml init` installs the planning skill
-Decided by the maintainer on 2026-12-24. A project that starts with `sysml init` can be planned in its model from the first day, without a second command that somebody has to know.
+### D275: Extensions register an `init` with the core, and `sysml init` runs them
+Decided by the maintainer on 2026-12-24: each extension has an init command of its own and registers it with the core, so that `sysml init` sets up everything a project needs. An extension is a crate beside the core that is built into `sysml`, today `sysml-physical` and `sysml-planning`.
 
-- **What it does:** after `sysml.toml` and the starter model, `sysml init` writes the skill `sysml-planning` and names the file in its answer. "SysML: Initialise Project" in the editor runs the same command, so it does the same.
-- **Where:** in `.claude/skills/` at the root of the git repository that holds the project, or in the project folder when there is none. The skill belongs to the project and is committed, so that everybody who works on it, and every agent, follows the same rules. `sysml skills` without `--local` still installs for one user.
-- **Only this skill.** The others teach the tool and not a way of working; they stay with `sysml skills`.
-- **It never overwrites:** a skill that is there and differs is left as it is, and the answer says so. This is the rule of `sysml skills` today.
-- **Leaving it out:** `sysml init --no-skills`.
-- **A project that exists** already has a manifest, and `sysml init` refuses to run there. Its message names the command that installs only this skill in the same place. Today `sysml skills --local` installs all skills into the current folder, so it gets a way to name one skill and to find the root of the repository.
-- **The hook:** the command line calls the crate `sysml-planning` after the manifest is written. The core does not know about it (D271).
-- **When:** with the product version of the skill, after the pilot. `sysml init` gives it to every new project, so the rules have to be proven first, and names of this repository have to be out of it.
+| Command | What it does |
+|---|---|
+| `sysml init` | `sysml.toml` and the starter model as today, then the init of every registered extension that fits the project |
+| `sysml init --without NAME`, `--with NAME` | Leaves one out, or takes one that does not fit by itself; both can be repeated |
+| `sysml planning init`, `sysml physical init` | The same init alone, for a project that exists. It can be run again at any time |
 
-*Rejected:* only on request, with a flag such as `--planning` (whoever does not know the flag does not get the skill); all skills (copies of what most users have installed for themselves); writing the folders `docs/adr` and `planning` as well (empty folders; the skill creates them when they are needed).
+**The interface is in the core, the knowledge in the extension.** The core defines what an init is and knows no extension:
+
+```rust
+pub trait ProjectInit {
+    fn name(&self) -> &'static str;                      // "planning"; also the name of the command
+    fn summary(&self) -> &'static str;                   // one line for help and answer
+    fn fits(&self, project: &ProjectContext) -> bool;    // run by `sysml init` without being asked?
+    fn plan(&self, project: &ProjectContext) -> Result<Vec<InitStep>, InitError>;
+}
+pub enum InitStep { WriteFile { path, text }, AddTable { name, text }, AddDependency { name, range } }
+```
+
+- **An extension plans, the core writes.** `plan` returns the steps and writes nothing. So the rules are the same for all: nothing is overwritten, a step that is already done is skipped, `--dry-run` works, the answer lists every file, and with an error in one plan nothing is written at all.
+- **Registration is one line for each extension** in the program that is built (`sysml-cli`), in a fixed order. The commands `sysml <name> init` and the help come from the same list.
+- **The first two:**
+  - `planning` fits every project. It writes the skill `sysml-planning` to `.claude/skills/` at the root of the git repository that holds the project, or in the project folder when there is none. The skill is committed, so that everybody who works on the project, and every agent, follows the same rules.
+  - `physical` fits a project whose repository has source code in a language that it can read. It writes the table `[physical]` with the languages and source folders that it found.
+- **A file that differs** from what the init would write stays as it is, and the answer says so. `--force` on the command of the extension replaces it.
+- **A project that exists:** `sysml init` still refuses to run where a `sysml.toml` is. Its message names the init commands of the extensions.
+- **The editor:** "SysML: Initialise Project" runs `sysml init` and therefore does the same.
+
+*When:* the interface and `sysml physical init` come first, because an interface with one user is not proven. `sysml planning init` follows with the skill, in the same version. So the crate `sysml-planning` starts with `init` alone; the pilot decides about its other commands (D271).
+
+*Rejected:* `sysml init` that knows the planning skill itself (every new extension would change the core); only on request, with a flag for each extension (who does not know the flag does not get it); an init that writes its files itself (each would need its own rules for overwriting, dry run and errors); programs of others that `sysml` finds and calls (nobody needs it yet, and a project folder must not decide what is executed).
 
 ## Consequences
 

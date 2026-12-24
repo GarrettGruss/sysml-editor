@@ -1,6 +1,6 @@
 # Tasks
 
-Each numbered group is one pull request, except group 4, which is a period of normal work. Order: 1, 2, 5a, 3, 4; groups 5 to 7 can run beside the pilot; 8 needs the result of the pilot and ends this change. Groups 9 and 10 are named here for the order, and are planned in the model then.
+Each numbered group is one pull request, except group 4, which is a period of normal work. Order: 1, 2a, 2, 5a, 3, 4; groups 5 to 7 can run beside the pilot; 8 needs the result of the pilot and ends this change. Groups 9 and 10 are named here for the order, and are planned in the model then.
 
 Before group 1: v0.14.0 is released. The open questions of `design.md` were answered on 2026-12-23.
 
@@ -10,6 +10,13 @@ Touches: `architecture/planning/` (new), `architecture/logical/CONVENTIONS.md`, 
 - [x] 1.2 `planning/library.sysml` with `Artifact`; `planning/SYSML_VERSION` (D269, D273). Verify: `sysml check --strict` and `sysml physical check` on `architecture/` report nothing, with the released and with the built `sysml`
 - [x] 1.3 `docs/adr/README.md` with form, status words, numbers and when an ADR is written (at most 60 lines, TBR), and the first one: `docs/adr/1042-sysml-planning.md`, made from `design.md` of this change (D265); need and scope from `proposal.md` go into issue #1042 (D266). Verify: the ADR has every decision D260 to D275 with what was rejected; `design.md` then only points to it
 - [x] 1.4 A section "Planned work" in the conventions: status words, new, changed and removed requirement, what git is used for (with the commands), issue and `Rationale`, artifact, numbers, scenario, one example of each (D262 to D266, D274). Verify: the examples pass `sysml check --strict` in a scratch project
+
+## 2a. Extensions register their `init` (D275)
+Touches: `crates/sysml-core` (interface and writer), `crates/sysml-cli` (registration, commands, help), `crates/sysml-physical`, `src/client/project-commands.ts`, `schemas/cli.schema.json`, `docs/`, README. Does not depend on group 2.
+- [ ] 2a.1 The interface in the core: an extension plans steps, the core writes them, all or none, never over a file that differs. Verify: unit tests with an extension made for the test: new file, same file, file that differs, table that is there, error in one of two plans, dry run
+- [ ] 2a.2 `sysml init` runs the registered extensions that fit, with `--with`, `--without` and `--dry-run`; `sysml <extension> init` runs one in a project that exists. Verify: CLI tests; the JSON answer lists the steps of each extension and agrees with the schema; `sysml init` where a `sysml.toml` is names the init commands
+- [ ] 2a.3 `sysml physical init` writes `[physical]` with the languages and source folders that it found. Verify: tests with a Rust, a TypeScript, a Python project, a mixed one and one without code; `sysml physical extract` then works without editing the table
+- [ ] 2a.4 The requirements for it in the specs of this change (`project-manifest`, `physical-model`, `planning`) and in the model. Verify: `h_verify.py` reports 0 problems
 
 ## 2. Planning script and CI
 Touches: `architecture/tools/plan.py` (new) with tests, `.github/workflows/ci.yml`.
@@ -28,7 +35,7 @@ Touches: `architecture/logical/requirements/cli.sysml`, `openspec/specs/cli/` (d
 - [ ] 3.1 `h_gen.py`, `h_spec.py` and `h_verify.py` leave out capabilities that live in the model, and print which. Verify: `h_gen.py` leaves `cli.sysml` as it is; `h_verify.py` reports 0 problems for the others
 - [ ] 3.2 Convert `cli.sysml` with a script that the other capabilities use later (D272, D274) and delete `openspec/specs/cli`. Verify: the 12 requirements and 27 scenarios have unchanged text and numbers; every scenario is a verification case of its requirement; no ID of a requirement changes in `ids.json`; the matrix shows no requirement of `cli` as "covered" by a case without a test
 - [ ] 3.3 Draw again the two `satisfaction/` diagrams that showed the generated links; `gen_diagram_list.py` leaves out open elements. Verify: `sysml diagrams check --project architecture` has no `FAIL`
-- [ ] 3.4 The skill (D270). Verify: an agent that has only the skill proposes, finishes and drops one invented change of each kind (new, changed, removed) in a scratch clone, and the drop gives back the exact earlier model; `plan.py check` passes after each step
+- [ ] 3.4 The skill in `src/skills/sysml-planning/`, general, and the crate `sysml-planning` with `init`, registered as in 2a (D270, D275); this repository gets its copy by `sysml planning init`. Verify: `sysml init` in an empty git repository writes the skill at its root; an agent that has only the skill proposes, finishes and drops one invented change of each kind (new, changed, removed) in a scratch clone, and the drop gives back the exact earlier model; `plan.py check` passes after each step
 - [ ] 3.5 `CLAUDE.md` (planning paragraph) and `CONTRIBUTING.md` ("Planning", checks before merging, who may merge a proposal, `docs/adr`): `cli` is planned in the model, everything else in OpenSpec. Verify: the maintainer reviews the wording
 - [ ] 3.6 `schemas/cli.schema.json` moves to `architecture/logical/requirements/cli/` with an `Artifact` in `cli.sysml`, and every code, test, script and text that names the old path follows (D273, OQ7). Verify: `git grep "schemas/cli.schema.json"` finds only the archive, the galleries and the `$id`; cargo and unit tests, `h_verify.py` and `verify_surfaces.py` pass
 
@@ -56,7 +63,7 @@ Touches: `crates/sysml-physical/src/check.rs`, `docs/`.
 ## 8. Result of the pilot, and the plan for the commands
 Touches: `architecture/planning/`.
 - [ ] 8.1 Summary for the maintainer: what the notes of group 4 show, which rules and steps go, which commands are needed. Verify: the maintainer decides to go on, to change or to go back
-- [ ] 8.2 Proposal with an ADR, by the skill, for the crate `sysml-planning` with only those commands, the library and skill as part of the product, the way in from the extension (D271), and `sysml init` installing the skill (D275). Verify: `plan.py check` passes and the maintainer approves it
+- [ ] 8.2 Proposal with an ADR, by the skill, for the crate `sysml-planning` with only those commands, the library as part of the product, and the way in from the extension (D271). Verify: `plan.py check` passes and the maintainer approves it
 - Its steps are in its issue, not in this file. When `sysml planning` is released, it replaces `plan.py`.
 
 - [ ] 8.3 Archive this change (`openspec archive`). Verify: `openspec validate --all` lists `planning` among the specs. Groups 9 and 10 follow from a proposal in the model
