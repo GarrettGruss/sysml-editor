@@ -92,6 +92,21 @@ After a layout, each line that the layout engine drew SHALL be compared with rou
 - **WHEN** the only route with fewer turns for a line crosses a line that the first route does not cross
 - **THEN** the line keeps its route
 
+### Requirement: Routes drawn by hand stay
+A line whose route the user drew by hand (a dragged segment, an added or moved bend, an end point moved to another place, or a route set on purpose by an agent gesture) SHALL carry a mark in the diagram file, optional, so that older files stay valid and the released v0.14.0 opens a file with it. Auto layout, the layout and build tools, the line that follows a moved node, and commands that only align or size nodes SHALL NOT set the mark. A layout SHALL keep a marked line, with its mark, when its two nodes keep their place to each other well enough (24 px, TBR) that the route still joins both borders and runs through no box; otherwise it SHALL draw the line again and take the mark away. Other lines SHALL go round the lines that were kept. The message after a layout, the answer of `sysml_layout_diagram` and the note of `sysml_build_diagrams` SHALL name how many lines were kept and how many were drawn again. Reset Route SHALL take the mark away, and Undo SHALL give back mark and route.
+
+#### Scenario: A layout keeps a route
+- **WHEN** the user drags a segment of a line, then runs Auto Layout and both nodes of that line keep their place to each other
+- **THEN** the line keeps its route and its mark, the other lines go round it, and the message says that one line was kept
+
+#### Scenario: A layout draws a route again
+- **WHEN** Auto Layout moves the two nodes of a marked line so far apart that its route no longer fits
+- **THEN** the line is routed again without the mark, and the message says that one line was drawn again
+
+#### Scenario: Reset Route
+- **WHEN** the user resets the route of a marked line
+- **THEN** the line is routed automatically and loses the mark, and Undo gives back the route and the mark
+
 ### Requirement: Diagram list
 A project SHALL be able to keep a list of its diagrams in `diagrams.toml` at the project root, giving for each the file, kind, root, elements and, optionally, the kinds of line to draw. Elements SHALL be given by qualified name or pattern.
 

@@ -125,6 +125,8 @@ export interface VmEdge {
   labelLayout?: LabelLayout;
   /** The snap points the ends were moved to (D145). */
   snap?: EdgeSnaps;
+  /** The route in `points` was drawn by the user (#1073). */
+  byHand?: boolean;
   /** Sequence views: the route is computed from time order and is never routed around nodes. */
   fixed?: boolean;
   /** Messages: position in time order, and whether the model leaves the order against another message open. */
@@ -787,6 +789,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     if (e.points?.length) out.points = e.points;
     if (e.label !== undefined) out.labelLayout = e.label;
     if (e.snap) out.snap = e.snap;
+    if (e.byHand === true && out.points) out.byHand = true;
     edges.push(out);
   }
 
@@ -931,6 +934,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     if (l.points?.length) e.points = l.points;
     if (l.label !== undefined) e.labelLayout = l.label;
     if (l.snap) e.snap = l.snap;
+    if (l.byHand === true && e.points) e.byHand = true;
   }
   const fragments = doc.kind === "sequence" ? sequenceFragments(edges, resolution, doc) : [];
   const hiddenCount = fullDoc.nodes.filter((n) => isFlagged(n, "hidden")).length;

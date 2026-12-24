@@ -841,6 +841,28 @@ root = "P::S"
     }
 
     #[test]
+    fn the_lines_kept_by_hand_are_a_note_of_a_diagram_that_is_ok() {
+        let r = DiagramReport {
+            path: "a".into(),
+            nodes: 3,
+            crossings: 0,
+            done: Done::LaidOut,
+            problems: vec![],
+            warnings: vec![(
+                "kept-routes".into(),
+                "2 lines routed by hand kept, 1 drawn again".into(),
+            )],
+        };
+        assert_eq!(
+            build_lines(&[r], false),
+            [
+                "ok a nodes=3 crossings=0 laid out - kept-routes: 2 lines routed by hand kept, 1 drawn again",
+                "1 diagram: 1 ok (1 laid out), 0 FAIL"
+            ]
+        );
+    }
+
+    #[test]
     fn a_line_is_a_kind_or_one_line() {
         assert_eq!(LineSpec::parse("satisfy").unwrap().ends, None);
         let l = LineSpec::parse("transition start of S -> S::a").unwrap();

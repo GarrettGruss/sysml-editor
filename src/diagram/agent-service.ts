@@ -18,6 +18,7 @@ import { writeIfUnchanged } from "./agent-guards.js";
 import { createDiagramFile, writeExistingDiagramFile } from "./write-uri.js";
 import type { SourceMapper } from "./resolve.js";
 import { workspaceSourceMapper } from "./source-mapper.js";
+import { routesSaid } from "./layout-routes.js";
 
 const decoder = new TextDecoder();
 const encoder = new TextEncoder();
@@ -344,6 +345,8 @@ export class VsCodeDiagramService implements DiagramService {
           ...(bar?.candidates?.length && !v?.kept ? { candidates: bar.candidates } : {}),
           size: layoutSize(doc, maxElements),
           ...(placedKept ? { placedKept } : {}),
+          // Lines the user routed by hand (#1073): kept where their nodes kept their place, drawn again otherwise.
+          ...(bar?.routesKept || bar?.routesRedrawn ? { keptRoutes: bar.routesKept ?? 0, redrawnRoutes: bar.routesRedrawn ?? 0 } : {}),
         };
       };
       const measured = (v: Verdict): string => (v.before && v.after ? `Before: ${barWords(v.before)}; new: ${barWords(v.after)}.` : `Line crossings ${v.crossingsBefore} before, ${v.crossingsAfter} in the new layout.`);
@@ -400,7 +403,7 @@ export class VsCodeDiagramService implements DiagramService {
       const unsaved = open.state.dirty ? " The diagram has unsaved changes until the user saves it." : "";
       const bar = !v ? judged(crossingStore.get(uri.toString())?.bar) : v.kept ? v.before : v.after;
       const note = !v ? "The layout is the one the diagram already has." : v.kept ? refused(v) : measured(v) + ranOther(base, now);
-      return { applied, doc: now, sourceOf, path, layout: answer(now, bar, v, note + unsaved) };
+      return { applied, doc: now, sourceOf, path, layout: answer(now, bar, v, note + (routesSaid(bar) ? ` ${routesSaid(bar)}` : "") + unsaved) };
     });
   }
 }

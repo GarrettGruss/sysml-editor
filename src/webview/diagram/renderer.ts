@@ -215,7 +215,7 @@ export class SvgRenderer implements DiagramRenderer {
     };
     this.ia = new Interaction(ihost);
     this.scene = this.ia.scene;
-    this.tools = new Tools(host, { onModel: (i) => cb.onModel(i), suggest: (id, q) => cb.suggest(id, q), chooseTool: (t) => { const was = this.tool; this.setTool(t); if (t) this.sayTool(); else if (was) this.say(keySays.toolOff(this.toolName(was))); }, toggleDescriptions: (show) => cb.onEdit({ kind: "style", descriptions: show }), toggleLegend: (show) => cb.onEdit({ kind: "style", legend: show }), toggleContainment: (show) => cb.onEdit({ kind: "style", containment: show }), toggleQuickHandles: (show) => cb.onEdit({ kind: "style", quickHandles: show }), toggleSequenceContext: (show) => cb.onEdit({ kind: "style", sequenceContext: show }), toggleSwimlanes: (show) => cb.onEdit({ kind: "style", swimlanes: show }), onFrameText: (part, text) => cb.onEdit({ kind: "frameText", part, text }), onStrategy: (strategy) => cb.onNodeCommand("setLayoutStrategy", undefined, [], { strategy }), onGroup: (command, ids, arg) => cb.onNodeCommand(command, ids[0], [...ids], arg), onRelation: (row) => cb.onRelation(row) });
+    this.tools = new Tools(host, { onModel: (i) => cb.onModel(i), suggest: (id, q) => cb.suggest(id, q), chooseTool: (t) => { const was = this.tool; this.setTool(t); if (t) this.sayTool(); else if (was) this.say(keySays.toolOff(this.toolName(was))); }, toggleDescriptions: (show) => cb.onEdit({ kind: "style", descriptions: show }), toggleLegend: (show) => cb.onEdit({ kind: "style", legend: show }), toggleContainment: (show) => cb.onEdit({ kind: "style", containment: show }), toggleQuickHandles: (show) => cb.onEdit({ kind: "style", quickHandles: show }), toggleSequenceContext: (show) => cb.onEdit({ kind: "style", sequenceContext: show }), toggleSwimlanes: (show) => cb.onEdit({ kind: "style", swimlanes: show }), onFrameText: (part, text) => cb.onEdit({ kind: "frameText", part, text }), onStrategy: (strategy) => cb.onNodeCommand("setLayoutStrategy", undefined, [], { strategy }), onGroup: (command, ids, arg) => cb.onNodeCommand(command, ids[0], [...ids], arg), onRelation: (row) => cb.onRelation(row), onResetRoute: (id) => this.resetRoute(id) });
     this.wire();
   }
 
@@ -1015,8 +1015,16 @@ export class SvgRenderer implements DiagramRenderer {
     return routes.length || drop.length ? { ...edit, ...(routes.length ? { routes } : {}), ...(drop.length ? { drop } : {}) } : edit;
   }
 
+  /** Reset Route (#1073): the line is routed automatically again and loses its mark (Properties and the line menu). */
+  private resetRoute(id: string): void {
+    this.pendingRoutes.delete(id);
+    this.overrides.delete(id);
+    this.cb.onEdit({ kind: "edgeLayout", label: "Reset", edges: [{ id, points: null, label: null, snap: null, byHand: false }] });
+  }
+
   private emitEdge(label: "Route" | "Label" | "Reset", patch: EdgePatch): void {
-    this.cb.onEdit({ kind: "edgeLayout", label, edges: [patch] });
+    // A route edit is a hand edit: the route is marked as the user's, so Auto Layout keeps it (#1073). A new line's first route is not.
+    this.cb.onEdit({ kind: "edgeLayout", label, edges: [label === "Route" && patch.byHand === undefined ? { ...patch, byHand: true } : patch] });
   }
 
   /** Press on a line, its handles or its label: starts a route or label gesture. Returns whether the press was used. */
@@ -2576,7 +2584,7 @@ export class SvgRenderer implements DiagramRenderer {
         if (l && action === "labelReset" && l.layout) this.emitEdge("Label", { id, label: null });
         else if (l && action === "labelWrap") this.emitEdge("Label", { id, label: toggleWrap(l.layout, l.box, l.pts) });
       } else if (action === "deleteModel") this.cb.onModel({ kind: "deleteFromModel", ids: [id] });
-      else if (action === "resetPosition") { this.pendingRoutes.delete(id); this.overrides.delete(id); this.cb.onEdit({ kind: "edgeLayout", label: "Reset", edges: [{ id, points: null, label: null, snap: null }] }); }
+      else if (action === "resetPosition") this.resetRoute(id);
       else if (action === "remove") { this.selectedEdge = undefined; this.cb.onEdit({ kind: "remove", ids: [id] }); }
       return;
     }
@@ -2974,7 +2982,7 @@ export class SvgRenderer implements DiagramRenderer {
     const src = this.scene.get(pend.source)?.abs, tgt = this.scene.get(pend.target)?.abs;
     if (!src || !tgt) return;
     const pts = ghostRoute(src, pend.side, { x: tgt.x + tgt.w / 2, y: tgt.y + tgt.h / 2 }, tgt);
-    this.emitEdge("Route", { id: e.id, points: pts.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 })) });
+    this.emitEdge("Route", { id: e.id, byHand: false, points: pts.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 })) });
   }
 
   /**

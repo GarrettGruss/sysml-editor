@@ -287,8 +287,8 @@ async function autoLayout(whole = false, keepPlaced = false, turn = false): Prom
     return;
   }
   const keep = new Set([...pinned].filter((id) => lastBoxes.has(id)));
-  const { boxes, edges, bar, strategy, direction, candidates } = await wholeLayout(vm, lastBoxes, keep, elk, measure, { turn });
-  sendEdit({ kind: "autoLayout", boxes, edges, bar: { ...bar, strategy, candidates }, ...(direction ? { direction } : {}), replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen, whole);
+  const { boxes, edges, bar, strategy, direction, candidates, keptRoutes, redrawnRoutes } = await wholeLayout(vm, lastBoxes, keep, elk, measure, { turn });
+  sendEdit({ kind: "autoLayout", boxes, edges, keptRoutes, bar: { ...bar, strategy, candidates, routesKept: keptRoutes.length, routesRedrawn: redrawnRoutes }, ...(direction ? { direction } : {}), replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen, whole);
 }
 
 /** A change of the layout groups (D217): only the changed groups are laid out, where they stand (`group-placement.ts`), sent with the groups as one edit. */
@@ -302,8 +302,8 @@ async function layoutGroups(m: Extract<HostToWebview, { type: "layoutGroups" }>)
   if (m.label === "Set Layout Strategy") {
     const { layoutStrategy: _s, ...plain } = next;
     const keep = new Set(vm.nodes.filter((n) => n.pinned && lastBoxes.has(n.id)).map((n) => n.id));
-    const { boxes, edges, direction } = await wholeLayout({ ...plain, ...(m.strategy ? { layoutStrategy: m.strategy } : {}) }, lastBoxes, keep, elk, measure);
-    sendEdit({ kind: "groups", label: m.label, groups: m.groups, strategy: m.strategy ?? null, boxes, edges, ...(direction ? { direction } : {}), replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen);
+    const { boxes, edges, direction, keptRoutes } = await wholeLayout({ ...plain, ...(m.strategy ? { layoutStrategy: m.strategy } : {}) }, lastBoxes, keep, elk, measure);
+    sendEdit({ kind: "groups", label: m.label, groups: m.groups, strategy: m.strategy ?? null, boxes, edges, keptRoutes, ...(direction ? { direction } : {}), replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen);
     return;
   }
   const { boxes, edges, replaced } = await placeGroups(vm.groups, next, lastBoxes, elk, measure);

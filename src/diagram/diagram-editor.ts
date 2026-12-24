@@ -72,6 +72,7 @@ const REFRESH_DEBOUNCE_MS = 50;
 const REQUEST_TIMEOUT_MS = 30_000;
 export const MAX_DROPPED_NAMES = 200;
 const RENDER_TIMEOUT_MS = 20_000;
+import { routesSaid } from "./layout-routes.js";
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((i): i is string => typeof i === "string") : []);
 
 const decoder = new TextDecoder();
@@ -858,7 +859,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         if (doc.renderOnly) {
           // Only the layout of a closed diagram (D217): kept in the panel's own document, no undo entry; the caller writes the file.
           if (m.edit?.kind !== "autoLayout" || !doc.layoutGate) break;
-          if (this.layoutAccepted(doc, m.edit) && doc.state.doc && Array.isArray(m.edit.boxes)) doc.state.doc = applyAutoLayout(doc.state.doc, m.edit.boxes, Array.isArray(m.edit.edges) ? m.edit.edges : [], strings(m.edit.replaced), m.edit.direction) ?? doc.state.doc;
+          if (this.layoutAccepted(doc, m.edit) && doc.state.doc && Array.isArray(m.edit.boxes)) doc.state.doc = applyAutoLayout(doc.state.doc, m.edit.boxes, Array.isArray(m.edit.edges) ? m.edit.edges : [], strings(m.edit.replaced), m.edit.direction, strings(m.edit.keptRoutes)) ?? doc.state.doc;
           doc.layoutBar = m.edit.bar;
           this.layoutDone(doc);
           break;
@@ -870,7 +871,13 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         } else if (m.edit?.kind === "autoLayout" && doc.layoutGate && !this.layoutAccepted(doc, m.edit)) {
           this.post(p, { type: "editRejected" });
         } else this.post(p, { type: this.userEdit(doc, m.edit) ? "editApplied" : "editRejected" });
-        if (m.edit?.kind === "autoLayout") { doc.layoutBar = m.edit.bar; this.layoutDone(doc); }
+        if (m.edit?.kind === "autoLayout") {
+          doc.layoutBar = m.edit.bar;
+          // The user is told what happened to the lines routed by hand (#1073); an agent reads it in the answer of the tool.
+          const said = doc.layoutGate ? undefined : routesSaid(m.edit.bar);
+          if (said) this.notice(doc, said);
+          this.layoutDone(doc);
+        }
         break;
       case "announced":
         if (typeof m.text === "string") p.lastAnnouncement = m.text;
@@ -1151,7 +1158,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       }
       case "autoLayout":
-        next = Array.isArray(edit.boxes) ? applyAutoLayout(cur, edit.boxes, Array.isArray(edit.edges) ? edit.edges : [], strings(edit.replaced), edit.direction) : undefined;
+        next = Array.isArray(edit.boxes) ? applyAutoLayout(cur, edit.boxes, Array.isArray(edit.edges) ? edit.edges : [], strings(edit.replaced), edit.direction, strings(edit.keptRoutes)) : undefined;
         label = "Auto-layout";
         break;
       case "style":
@@ -1172,7 +1179,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       case "groups": {
         const grouped = Array.isArray(edit.boxes) && Array.isArray(edit.edges) ? applyGroups(cur, edit.groups, edit.strategy) : undefined;
-        next = grouped ? (edit.boxes.length ? applyAutoLayout(grouped, edit.boxes, edit.edges, strings(edit.replaced), edit.direction) : undefined) ?? grouped : undefined;
+        next = grouped ? (edit.boxes.length ? applyAutoLayout(grouped, edit.boxes, edit.edges, strings(edit.replaced), edit.direction, strings(edit.keptRoutes)) : undefined) ?? grouped : undefined;
         label = typeof edit.label === "string" ? edit.label : "Group for Layout";
         break;
       }
@@ -2745,7 +2752,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   private layoutAccepted(doc: SysmlDiagramDocument, edit: DiagramEdit): boolean {
     const cur = doc.state.doc;
     if (!cur || edit.kind !== "autoLayout" || !Array.isArray(edit.boxes)) return true;
-    const next = applyAutoLayout(cur, edit.boxes, Array.isArray(edit.edges) ? edit.edges : [], strings(edit.replaced), edit.direction);
+    const next = applyAutoLayout(cur, edit.boxes, Array.isArray(edit.edges) ? edit.edges : [], strings(edit.replaced), edit.direction, strings(edit.keptRoutes));
     return !next || doc.layoutGate!(next, edit.bar);
   }
 

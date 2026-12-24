@@ -489,6 +489,10 @@ const grownBox = (b: Box, m: number): Box => ({ x: b.x - m, y: b.y - m, w: b.w +
 
 export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: Measure, o0: SvgOptions = {}, extras: BuildExtras = {}): SvgResult {
   const o: SvgOptions = vm.icons ? { ...o0, icons: true } : o0;
+  // A route the user drew (`byHand`, #1073) is drawn as stored while it fits, like one that a gesture is moving: the passes that spread line ends
+  // and the routes of other lines leave it alone, and the other lines go round it (it is drawn first).
+  const handLines = new Set(vm.edges.filter((e) => e.byHand === true && !e.fixed && e.source !== e.target && (e.points?.length ?? 0) >= 2).map((e) => e.id));
+  if (handLines.size) extras = { ...extras, overrides: new Map<string, { points?: readonly Pt[]; label?: LabelLayout | null }>([...vm.edges.filter((e) => handLines.has(e.id)).map((e) => [e.id, { points: e.points! }] as const), ...(extras.overrides ?? [])]) };
   const abs = absoluteBoxes(vm, rel);
   const d = depth(vm);
   const order = [...vm.nodes].filter((n) => abs.has(n.id)).sort((a, b) => (d.get(a.id)! - d.get(b.id)!));
@@ -582,7 +586,8 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   // Lines the layout routed together (D214, D220) are drawn as they are, and so are the saved lines of a diagram with groups: the
   // passes below, made for lines routed one by one, would move them into each other's way.
   const settled = new Set<string>();
-  const routeOrder = [...vm.edges.filter((e) => !candidates.has(e.id)), ...vm.edges.filter((e) => candidates.has(e.id))];
+  const handFirst = (e: { id: string }): number => (handLines.has(e.id) ? 0 : 1);
+  const routeOrder = [...vm.edges.filter((e) => !candidates.has(e.id)), ...vm.edges.filter((e) => candidates.has(e.id))].sort((a, b) => handFirst(a) - handFirst(b));
   for (const e of routeOrder) {
     const s = abs.get(e.source);
     const t = abs.get(e.target);

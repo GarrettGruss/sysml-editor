@@ -5,6 +5,7 @@ import { absoluteBoxes, type Box, type Measure } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
 import { buildSvg, mergeCandidates } from "./svg.js";
 import { boxRouteDist } from "./routing.js";
+import { keepRoutes } from "./keep-routes.js";
 import { HARD_FAULT, labelFaults, MANY_LINES, simplifySteps } from "./route-simplify.js";
 import { jointLines, namedCandidate, strategyCandidates } from "./layout-strategies.js";
 
@@ -19,6 +20,9 @@ export interface WholeLayout {
   direction?: Direction;
   /** Every layout that was tried and measured, the kept one among them (D217). */
   candidates: { strategy: string; crossings: number; problems: number; width: number; height: number }[];
+  /** The lines routed by hand whose route this layout kept (they keep their mark), and how many had to be drawn again (#1073). */
+  keptRoutes: string[];
+  redrawnRoutes: number;
 }
 
 type Direction = NonNullable<ViewModel["layoutDirection"]>;
@@ -113,7 +117,7 @@ async function layoutOne(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: Rea
       ...vm,
       // A kept node goes into the layout with its box, so the rest is laid out around it.
       nodes: vm.nodes.map(({ geometry: _g, ...n }) => { const k = kept.has(n.id) ? rel.get(n.id) : undefined; return k ? { ...n, geometry: { x: k.x, y: k.y, w: k.w, h: k.h } } : n; }),
-      edges: vm.edges.map(({ points: _p, ...e }) => e),
+      edges: vm.edges.map(({ points: _p, byHand: _h, ...e }) => e),
     };
     return { stripped, layout: await layoutDiagram(stripped, elk, measure) };
   };
@@ -131,12 +135,16 @@ async function layoutOne(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: Rea
   }
   const { stripped, layout } = r;
   const sequence = vm.kind === "sequence";
-  const svg = buildSvg(stripped, layout.boxes, measure, {}, { routes: layout.routes, routesOnly: !sequence });
   const merged = mergeCandidates(stripped);
+  // The lines the user routed by hand stay where both ends keep their place to each other (#1073); they are drawn first, so the others keep off them.
+  const { kept, redrawn } = keepRoutes(vm, absoluteBoxes(vm, rel), absoluteBoxes(stripped, layout.boxes), new Set(merged.keys()));
+  const withKept = (v: ViewModel): ViewModel => (kept.size ? { ...v, edges: v.edges.map((e) => { const p = kept.get(e.id); return p ? { ...e, points: p, byHand: true } : e; }) } : v);
+  const svg = buildSvg(withKept(stripped), layout.boxes, measure, {}, { routes: layout.routes, routesOnly: !sequence });
   const boxes = vm.nodes.flatMap((n) => { const now = layout.boxes.get(n.id), was = keep.has(n.id) ? rel.get(n.id) : undefined; const b = now && was && Math.abs(now.w - was.w) <= 1 && Math.abs(now.h - was.h) <= 1 ? { ...now, w: was.w, h: was.h } : now; return b ? [{ id: n.id, x: b.x, y: b.y, w: b.w, h: b.h }] : []; });
-  const toStore = (routes: ReadonlyMap<string, readonly { x: number; y: number }[]>): EdgePoints[] => vm.edges.flatMap((e) => { const p = merged.has(e.id) ? undefined : routes.get(e.id); return p && p.length >= 2 ? [{ id: e.id, points: p.map((q) => ({ x: q.x, y: q.y })) }] : []; });
+  const toStore = (routes: ReadonlyMap<string, readonly { x: number; y: number }[]>): EdgePoints[] => vm.edges.flatMap((e) => { const p = merged.has(e.id) ? undefined : kept.get(e.id) ?? routes.get(e.id); return p && p.length >= 2 ? [{ id: e.id, points: p.map((q) => ({ x: q.x, y: q.y })) }] : []; });
   const edges = toStore(svg.routes);
-  if (sequence) return { boxes, edges, bar: barProblems(stripped, absoluteBoxes(stripped, layout.boxes), svg.routes, svg.labels, { sequence }) };
+  const tally = { keptRoutes: [...kept.keys()], redrawnRoutes: redrawn.length };
+  if (sequence) return { ...tally, boxes, edges, bar: barProblems(stripped, absoluteBoxes(stripped, layout.boxes), svg.routes, svg.labels, { sequence }) };
   // Measured as the saved file is drawn again, from its boxes and routes and without the groups of a strategy, which are not stored.
   const { groups, autoGroups, ...plain } = stripped;
   const byBox = new Map(boxes.map((b) => [b.id, b] as const));
@@ -146,7 +154,7 @@ async function layoutOne(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: Rea
       ...plain,
       ...(groups && !autoGroups ? { groups } : {}),
       nodes: plain.nodes.map((n) => { const b = byBox.get(n.id); return b ? { ...n, geometry: { x: b.x, y: b.y, w: b.w, h: b.h } } : n; }),
-      edges: plain.edges.map((e) => { const p = byRoute.get(e.id); return p ? { ...e, points: p } : e; }),
+      edges: plain.edges.map((e) => { const p = byRoute.get(e.id); return p ? { ...e, points: p, ...(kept.has(e.id) ? { byHand: true } : {}) } : e; }),
     };
   };
   // The routes are stored as they are drawn again (the passes of the drawing may still move a line of the file), until they stay.
@@ -166,7 +174,7 @@ async function layoutOne(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: Rea
     return { svg: s, bar: barProblems(r.again, absoluteBoxes(r.again, r.drawn.boxes), s.routes, s.labels, { sequence }) };
   };
   const base = await settle(edges);
-  if (!fewerTurns || vm.edges.length > MOST_LINES) return { boxes, edges: base.edges, bar: measureOf(base).bar };
+  if (!fewerTurns || vm.edges.length > MOST_LINES) return { ...tally, boxes, edges: base.edges, bar: measureOf(base).bar };
   const baseM = measureOf(base);
   // Each line that the layout engine drew is compared with routes of fewer turns (issue 1037); the result stands when it is no worse in anything else.
   const abs2 = absoluteBoxes(base.again, base.drawn.boxes), faults = labelFaults(base.again, abs2, baseM.svg.routes, baseM.svg.labels, merged);
@@ -212,5 +220,5 @@ async function layoutOne(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: Rea
     return best;
   };
   const first = await straighter(true, { boxes, edges: base.edges, bar: baseM.bar });
-  return { ...first, finish: () => straighter(false, first) };
+  return { ...first, ...tally, finish: () => straighter(false, first) };
 }
