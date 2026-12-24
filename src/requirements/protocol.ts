@@ -50,6 +50,19 @@ export interface RequirementPartVM {
   label: string;
 }
 
+/** A verification case inside a requirement (D274). Its text is edited as other documentation. */
+export interface ScenarioVM {
+  qn: string;
+  id: string;
+  name: string;
+  text: string;
+  /** `inspect`, `analyze`, `demo` or `test`; empty when the case names none. */
+  methods: string[];
+  /** The test its `@CodeRef` names. */
+  test?: { path: string; symbol?: string };
+  editable: boolean;
+}
+
 export interface ItemVM {
   kind: "item";
   qn: string;
@@ -58,6 +71,8 @@ export interface ItemVM {
   name: string;
   text: string;
   summary: { satisfiedBy: string[]; verifiedBy: string[]; derivedFrom: string[]; derives: string[] };
+  /** The verification cases inside this requirement, shown below its text. Left out when there are none. */
+  scenarios?: ScenarioVM[];
   /** "Satisfied by: ... · Verified by: ..." with plain words for gaps (see `traceLine`). */
   trace?: string;
   /** The status of the matrix row of this requirement (inheritance-aware, from the same model as the matrix). */

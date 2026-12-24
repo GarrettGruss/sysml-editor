@@ -47,6 +47,7 @@ The document is a projection of SysML text; no second file exists.
 | nested package | a section; heading = package name (quoted in SysML when needed), heading level = nesting depth |
 | `doc` / `comment` owned by a package | its paragraphs, in source order |
 | requirement definitions and usages | requirement items: id (short name), name, text, relationship summary |
+| a `verification` inside a requirement (a scenario, D274) | a scenario row below the requirement: number, name, text, method and the test that its `@CodeRef` names |
 | other owned elements | a compact "model elements" listing |
 | packages of the root annotated `@Appendix` | appendices after all sections, lettered A, B, ... |
 
@@ -60,6 +61,30 @@ appendix / paragraph / requirement**; **Delete** of a section asks first and sta
 else a `comment`. Moving a declaration cuts it with its attached leading comments and reinserts it re-indented; a move that would change what any
 name refers to is refused. (Moving into another parent is available in the edit planner, which does not rewrite references or diagram files; the
 view only offers reordering within a parent.)
+
+### Scenarios
+
+A verification case that stands inside a requirement is a scenario. The document, its Markdown export and `sysml_read_requirements_document` show it
+below the requirement, after the relationship lines:
+
+```
+Scenarios:
+
+- **CLI-04.1 UnknownOption** <!-- qn: Cli::ExitCodes::UnknownOption -->
+  WHEN an unknown option is given THEN the exit code is 2
+  Method: test; test: crates/sysml-cli/tests/exit.rs unknown_option_exits_2
+```
+
+`Method:` is the `VerificationMethod` of the case or of its definition (`none` when it names no method); the test is the `path` and `symbol` of a
+`@CodeRef` on the case, read as text (the core does not depend on the physical library). A case inside the requirement is not named again under
+"Verified by"; a case that stands elsewhere is only named there. In the editor the text of a scenario is edited like other documentation; its row is
+announced as a scenario, and moving or nesting it by the palette, Alt+Arrow keys or the menu key is refused with the reason (it stays where it is
+written).
+
+The matrix status **no method** is a satisfied and verified requirement for which a method is missing: a verification case that stands inside it
+names no `VerificationMethod`, neither on itself nor on its definition, or none of its cases names one. A scenario has to hold, so each one needs a
+method; of the cases that stand elsewhere one with a method is enough. A child that counts the verification of its parent also counts what is missing
+there. It is a gap, has its own filter and legend entry, and is counted as `noMethod` in the summary.
 
 ### The metadata library
 

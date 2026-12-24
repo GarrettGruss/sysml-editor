@@ -9,30 +9,7 @@
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { type Element } from "../shared/model/types.js";
 import { type ModelReader } from "../shared/model/reader.js";
-
-/** Value of `key = "..."` in a block, unescaped. */
-function field(block: string, key: string): string | undefined {
-  const re = new RegExp(`(?<![A-Za-z0-9_])${key}\\s*=\\s*"((?:[^"\\\\]|\\\\.)*)"`);
-  const m = re.exec(block);
-  return m ? m[1]!.replace(/\\(.)/g, "$1") : undefined;
-}
-
-function blockAfter(text: string, marker: string): string | undefined {
-  const at = text.indexOf(marker);
-  if (at < 0) return undefined;
-  const open = text.indexOf("{", at + marker.length);
-  if (open < 0 || text.slice(at + marker.length, open).trim() !== "") return undefined;
-  let inStr = false;
-  for (let i = open; i < text.length; i++) {
-    const c = text[i]!;
-    if (inStr) {
-      if (c === "\\") i++;
-      else if (c === '"') inStr = false;
-    } else if (c === '"') inStr = true;
-    else if (c === "}") return text.slice(open, i + 1);
-  }
-  return undefined;
-}
+import { blockAfter, field } from "../shared/code-ref.js";
 
 /** The first brace list expanded, recursively: `a/{b,c}.rs` is `a/b.rs` and `a/c.rs`; unbalanced braces are literal (as `expand_braces` in crates/sysml-core/src/glob.rs). */
 export function expandBraces(pattern: string): string[] {

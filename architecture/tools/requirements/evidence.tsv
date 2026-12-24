@@ -53,15 +53,15 @@ ACC-24	ExtensionHostStructure::SidebarViews	src/tree/outline-view.ts	ACTIVATE	12
 ACC-25	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/relations.ts	renderRelations	18	Connected to, Flows, Typed by, Satisfies and Shown in groups
 ACC-25	ExtensionHostDiagramStructure::DiagramState	src/diagram/connections.ts	relationshipGroups	137	the groups of relationships of the selected element
 ACC-26	DiagramWebviewStructure::Renderer	src/webview/diagram/marker.ts	MARKER_SIZE	12	markers and shapes, not colour alone
-ACC-26	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/requirements.css	.trace	211	the trace line beside the status tint
+ACC-26	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/requirements.css	.trace	213	the trace line beside the status tint
 ACC-27	DiagramWebviewStructure::PageEntry	src/webview/diagram/diagram.css	.vscode-high-contrast	34	theme colours with the contrast kinds
-ACC-27	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/requirements.css	.status-covered	210	theme colours of the requirements page
+ACC-27	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/requirements.css	.status-covered	212	theme colours of the requirements page
 ACC-28	DiagramWebviewStructure::PageEntry	src/webview/diagram/diagram.css	.props-link	62	target sizes of controls
 ACC-28	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/panels.ts	PanelSide	9	the panels' controls
-ACC-28	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/requirements.css	button.collapse	152	minimum size of the requirements editor's controls
+ACC-28	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/requirements.css	button.collapse	154	minimum size of the requirements editor's controls
 ACC-29	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/doc-menu.ts	NestContext	83	Nest and Un-nest in the menu with Alt+Shift+Right
 ACC-29	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/move_member.rs	plan_move_member	130	nesting moves the declaration
-ACC-30	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	openItemMenu	712	drag handle in the Tab order, Enter and Space open the menu
+ACC-30	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	openItemMenu	718	drag handle in the Tab order, Enter and Space open the menu
 ACC-31	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/panels.ts	palette	63	toggle buttons of the palette and Properties
 ACC-31	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/commands.ts	togglePalette	470	commands that hide and show the panels
 ACC-32	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/panels.ts	dragWidth	49	resize by dragging and by arrow keys on the edge
@@ -76,8 +76,8 @@ ACC-38	ExtensionHostStructure::Activation	media/walkthroughs/palette.md	Keyboard
 ACC-39	DiagramWebviewStructure::Renderer	src/webview/diagram/summary.ts	titleOf	16	title and description of an exported SVG
 ACC-40	DiagramWebviewStructure::Renderer	src/webview/diagram/summary.ts	diagramName	19	accessible name and text summary of a drawn diagram
 ACC-40	MarkdownPreviewStructure::PreviewScript	src/webview/markdown/preview.ts	summaryOf	24	the preview uses the summary
-ACC-41	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	aria-current	132	current row with a state valid for a table row
-ACC-42	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	filterAnnouncement	42	filterAnnouncement
+ACC-41	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	aria-current	133	current row with a state valid for a table row
+ACC-42	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	filterAnnouncement	43	filterAnnouncement
 ACC-42	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	live	37	the announcer that says how many requirements are shown
 AGI-01	LanguageServerStructure::SocketHub	crates/sysml-ls/src/hub.rs	Hub	63	the server's local socket that the bridge talks to
 AGI-01	McpServerStructure::NodeBridge	src/mcp/bridge-main.ts	runBridge	15	the Node bridge that forwards MCP messages to the live server
@@ -108,7 +108,7 @@ AGI-13	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/write.rs	
 AGI-14	RustCoreEditStructure::ModelEditTools	crates/sysml-core/src/tools/edit_tools.rs	set_properties	376	create, delete, rename, set properties and relationship tools
 AGI-14	RustCoreEditStructure::RelationEdits	crates/sysml-core/src/edit/connect.rs	plan_connect	95	connections and satisfy
 AGI-14	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/rename.rs	plan_rename	268	the rename tool plans through the rename planner
-AGI-15	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	document_markdown	975	the package as a requirements document in Markdown
+AGI-15	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	document_markdown	1067	the package as a requirements document in Markdown
 AGI-16	RustCoreEditStructure::RelationEdits	crates/sysml-core/src/edit/connect.rs	plan_satisfy	138	satisfy text like the requirements editor
 AGI-16	RustCoreEditStructure::RequirementEdits	crates/sysml-core/src/edit/requirements.rs	plan_verify	537	satisfy, verify and derivation text like the editor
 AGI-16	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_tools.rs	create_requirement	81	sysml_create_requirement and the relationships
@@ -118,7 +118,7 @@ AGI-17	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_m
 AGI-18	RustCoreEditStructure::BehaviourEdits	crates/sysml-core/src/edit/behavior.rs	same	53	the same text as the behaviour diagrams
 AGI-18	RustCoreEditStructure::ModelEditTools	crates/sysml-core/src/tools/behavior_tools.rs	state_action	108	actions, states, successions, transitions and messages
 AGI-19	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	element_tree	223	direction of features in element reads
-AGI-20	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	build_matrix	1687	the verification matrix
+AGI-20	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	build_matrix	1779	the verification matrix
 AGI-21	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	showHideMembers	608	format png or svg, show and hide parts, aspects, refusal when untrusted
 AGI-21	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	aspect	1755	apply or clear an aspect
 AGI-21	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	view	1901	show and hide parts and ports
@@ -206,7 +206,7 @@ ARC-12	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	planLanes	50
 ARC-13	DiagramWebviewStructure::PageEntry	src/webview/diagram/main.ts	post	34	the page posts its intents to the host
 ARC-13	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/protocol.ts	HostToWebview	138	the messages between the host and the diagram page
 ARC-13	ExtensionHostStructure::EditRequests	src/client/plan-requests.ts	ServerIntent	10	the host forwards edit intents to the language server
-ARC-13	RequirementsWebviewStructure::RequirementsProtocol	src/requirements/protocol.ts	WebviewToHost	248	the messages of the requirements page
+ARC-13	RequirementsWebviewStructure::RequirementsProtocol	src/requirements/protocol.ts	WebviewToHost	263	the messages of the requirements page
 ARC-16	BuildReleaseStructure::ParserGate	tools/parser-reference/gate.ts	gate	1	the gate against the vendored ANTLR reference
 ARC-16	RustCoreStructure::Parser	crates/sysml-core/src/parser/mod.rs	parse	135	the full-grammar parser
 ARC-17	ExtensionHostStructure::ModelEditHost	src/model-service/vscode-host.ts	VsCodeModelHost	33	the client applies the plan and saves at once
@@ -876,58 +876,64 @@ RQE-06	ExtensionHostStructure::RequirementsModel	src/requirements/relations.ts	D
 RQE-06	RustCoreEditStructure::RequirementEdits	crates/sysml-core/src/edit/requirements.rs	plan_remove_derivation	910	plan_derivation, plan_remove_derivation, DERIVATION_IMPORT
 RQE-07	ExtensionHostStructure::ModelMirror	src/client/server-index.ts	changedOnDisk	112	edits elsewhere reach the open editor through model/changed
 RQE-07	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	Navigation	38	Navigation: reveal in tree, text and diagrams
-RQE-08	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	DocumentModel	62	the package as a document, a projection of the model
-RQE-09	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	isPackage	14	nested packages as sections, doc and comment as paragraphs
+RQE-08	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	DocumentModel	77	the package as a document, a projection of the model
+RQE-09	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	isPackage	17	nested packages as sections, doc and comment as paragraphs
 RQE-10	ExtensionHostStructure::RequirementsHost	src/requirements/DocumentAnnotations.sysml	DocumentRoot	3	DocumentRoot and Appendix metadata library
 RQE-10	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	DocumentRoot	4	title from DocumentRoot or the package name
-RQE-11	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	isAppendix	95	computed numbering and appendix letters
-RQE-11	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	tableView	270	table of contents scrolls to the section
+RQE-11	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	isAppendix	110	computed numbering and appendix letters
+RQE-11	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	tableView	261	table of contents scrolls to the section
 RQE-12	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	RequirementsController	58	document edits become text edits through the model service
 RQE-12	RustCoreEditStructure::RequirementEdits	crates/sysml-core/src/edit/requirement_parts.rs	plan_add_requirement_constraint	148	plan_add_requirement_constraint and the other part declarations
 RQE-13	ExtensionHostStructure::SharedFormat	src/shared/terminator.ts	escapeTerminator	7	*/ stored as *\/ and shown as */
 RQE-13	RustCoreEditStructure::PlanCore	crates/sysml-core/src/edit/comment.rs	escape_terminator	14	escape_terminator and unescape_terminator
-RQE-14	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	beforeSection	332	reorder and confirmed delete of a section
+RQE-14	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	beforeSection	337	reorder and confirmed delete of a section
 RQE-14	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/move_member.rs	plan_move_member	130	moves the package declaration
 RQE-15	RequirementsWebviewStructure::RequirementsPage	src/requirements/markdown.ts	parseMarkdown	78	limited Markdown subset for paragraphs
 RQE-16	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	open	25	opens the document opened for a package or requirement definition
-RQE-16	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	head	438	document layout with sub-headings, tint and trace line
+RQE-16	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	head	429	document layout with sub-headings, tint and trace line
 RQE-17	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	RequirementsController	58	adds the requirement
 RQE-17	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	renderInline	88	inline + requirement control per section
-RQE-18	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	RequirementItem	23	requirement hierarchy with computed numbers
+RQE-18	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	RequirementItem	37	requirement hierarchy with computed numbers
 RQE-18	RequirementsWebviewStructure::RequirementsPage	src/requirements/layout.ts	RequirementsLayout	11	requirement headings in the table of contents
 RQE-19	RequirementsWebviewStructure::RequirementsPage	src/requirements/gaps.ts	gapsOf	26	allowed positions and live gaps
 RQE-19	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/doc-menu.ts	menuItems	53	palette with Requirement, Child Requirement and Package
 RQE-20	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	RequirementsUi	27	writes the requirement once confirmed
 RQE-20	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	names	66	click confirms the place; inputs for id and name; Escape cancels
-RQE-21	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	moveGhost	423	drag with ghost, drop to move, nest or un-nest
+RQE-21	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	moveGhost	414	drag with ghost, drop to move, nest or un-nest
 RQE-21	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/move_member.rs	plan_move_member	130	move and nest refused when a name would resolve differently
-RQE-22	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	MATRIX_COLUMNS	242	verification matrix rows and columns from the model
+RQE-22	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	MATRIX_COLUMNS	245	verification matrix rows and columns from the model
 RQE-22	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	MatrixContext	6	the matrix page
 RQE-23	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	verificationMethodsOf	53	method from VerificationMethod metadata, cells with links
-RQE-23	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	removed	65	read-only cells with removal and the row action palette
+RQE-23	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	removed	66	read-only cells with removal and the row action palette
 RQE-24	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	buildMatrix	81	status, inheritance of satisfy and verify, coverage summary
 RQE-24	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	FILTERS	27	coverage summary and gap filters
+RQE-24	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	summarize	2129	the status "no method" and its count
 RQE-25	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	exportMatrix	37	matrixToCsv and matrixToMarkdown export
-RQE-25	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	matrixToCsv	258	matrixToCsv, matrixToMarkdown
-RQE-26	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	traceLine	271	traceLine of satisfying elements and verification cases
-RQE-26	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	trace	642	draws the trace line
+RQE-25	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	matrixToCsv	261	matrixToCsv, matrixToMarkdown
+RQE-26	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	traceLine	277	traceLine of satisfying elements and verification cases
+RQE-26	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	trace	648	draws the trace line
 RQE-27	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/doc-menu.ts	MenuAction	3	the four additions in the Add menu
 RQE-27	RustCoreEditStructure::RequirementEdits	crates/sysml-core/src/edit/requirement_parts.rs	plan_add_framed_concern	277	require, assume, stakeholder and frame concern members
-RQE-28	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	matrixView	49	Remove from table, Sub-requirement and the hierarchy toggle as view state
+RQE-28	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	matrixView	50	Remove from table, Sub-requirement and the hierarchy toggle as view state
 RQE-28	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	hiddenRows	55	removed rows and the hierarchy toggle kept as view state
-RQE-29	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	setVariant	235	the variant choice is sent as an edit
+RQE-29	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	setVariant	240	the variant choice is sent as an edit
 RQE-29	ExtensionHostStructure::RequirementsModel	src/requirements/configurations.ts	isVariantMember	22	writes the variant choice to the model
 RQE-29	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/configurations-view.ts	ConfigurationsContext	6	configurations table
 RQE-29	RustCoreEditStructure::BehaviourEdits	crates/sysml-core/src/edit/variability.rs	plan_set_variant	593	writes the redefinition for the chosen variant
 RQE-30	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	RequirementsController	58	runs the chosen action
 RQE-30	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/doc-menu.ts	MenuAction	3	requirement action palette with disabled items
-RQE-30	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	key	448	context-menu key and Shift+F10 handler
+RQE-30	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	key	439	context-menu key and Shift+F10 handler
 RQE-31	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/doc-menu.ts	MenuItem	10	Add and Trace menus with Remove derivation items
 RQE-31	RustCoreEditStructure::RequirementEdits	crates/sysml-core/src/edit/requirements.rs	plan_derivation	743	the Trace menu items write through the planner
 RQE-32	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/doc-menu.ts	menuItems	53	hide-children and show-children, view only
-RQE-33	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/requirements.css	.req-block > .g	242	tree lines, 16 px per level
+RQE-33	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/requirements.css	.req-block > .g	245	tree lines, 16 px per level
 RQE-34	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	buildMatrix	81	trace status of a requirement
-RQE-34	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/requirements.css	.status-not-satisfied	208	status tint, 3 px border and legend
+RQE-34	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/requirements.css	.status-not-satisfied	210	status tint, 3 px border and legend
+RQE-35	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	scenario	89	the text of a scenario is saved as documentation
+RQE-35	ExtensionHostStructure::RequirementsHost	src/requirements/document-markdown.ts	documentToMarkdown	56	writes the scenarios below the requirement
+RQE-35	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	scenariosOf	133	reads the verification cases inside a requirement with method and test
+RQE-35	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	scenariosView	865	draws the scenario rows, edits the text, refuses moves with a reason
+RQE-35	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	scenarios_of	685	the same scenarios in the Markdown of the tool and the export
 TFA-01	CliStructure::SkillsInstall	crates/sysml-cli/src/skills_cmd.rs	SKILLS	9	sysml skills installs the bundled skills that say it (their text, src/skills, is infrastructure)
 TFA-01	McpServerStructure::AgentGuides	src/skills/instructions.ts	SERVER_INSTRUCTIONS	2	the instructions that tell agents to write text first
 TFA-01	McpServerStructure::AgentGuides	src/skills/sysml-modeling/SKILL.md	sysml check	3	the skill that teaches text first

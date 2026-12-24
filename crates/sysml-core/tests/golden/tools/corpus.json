@@ -6948,6 +6948,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -14746,6 +14747,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -21502,6 +21504,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -27202,6 +27205,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -34237,6 +34241,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -34301,6 +34306,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -34365,6 +34371,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -41849,6 +41856,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -41913,6 +41921,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -48498,6 +48507,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -54930,6 +54940,7 @@
      "total": 14,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 14,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -61756,6 +61767,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -68567,6 +68579,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -76618,6 +76631,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -83144,6 +83158,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -90326,6 +90341,7 @@
      "total": 6,
      "covered": 0,
      "noVerification": 3,
+     "noMethod": 0,
      "notSatisfied": 3,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -97492,6 +97508,7 @@
      "total": 2,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 2,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -106193,6 +106210,7 @@
      "total": 4,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 4,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -114035,6 +114053,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -114099,6 +114118,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -114163,6 +114183,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -122222,6 +122243,7 @@
      "total": 6,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 6,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -122363,11 +122385,12 @@
     ],
     "summary": {
      "total": 3,
-     "covered": 1,
+     "covered": 0,
      "noVerification": 0,
+     "noMethod": 1,
      "notSatisfied": 2,
      "partlySatisfied": 0,
-     "percentCovered": 33
+     "percentCovered": 0
     },
     "rows": [
      {
@@ -122392,7 +122415,7 @@
         "statementKey": "file:///ws/test/fixtures/requirements/vehicle-spec.sysml#1462"
        }
       ],
-      "status": "covered",
+      "status": "no method",
       "editable": true
      },
      {
@@ -122445,7 +122468,7 @@
    },
    "ok": true,
    "result": {
-    "text": "| Number | Id | Name | Satisfied by | Verification method | Verified by | Status |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | R1 | massLimit | vehicle |  | weighVehicle | covered |\n| 2 | R2 | chassisMass |  |  |  | not satisfied |\n| 3 |  | Acceleration |  |  |  |  |\n| 3.1 | R3 | accel |  |  |  | not satisfied |\n"
+    "text": "| Number | Id | Name | Satisfied by | Verification method | Verified by | Status |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | R1 | massLimit | vehicle |  | weighVehicle | no method |\n| 2 | R2 | chassisMass |  |  |  | not satisfied |\n| 3 |  | Acceleration |  |  |  |  |\n| 3.1 | R3 | accel |  |  |  | not satisfied |\n"
    }
   },
   {
@@ -122457,7 +122480,7 @@
    },
    "ok": true,
    "result": {
-    "text": "Number,Id,Name,Satisfied by,Verification method,Verified by,Status\r\n1,R1,massLimit,vehicle,,weighVehicle,covered\r\n2,R2,chassisMass,,,,not satisfied\r\n3,,Acceleration,,,,\r\n3.1,R3,accel,,,,not satisfied\r\n"
+    "text": "Number,Id,Name,Satisfied by,Verification method,Verified by,Status\r\n1,R1,massLimit,vehicle,,weighVehicle,no method\r\n2,R2,chassisMass,,,,not satisfied\r\n3,,Acceleration,,,,\r\n3.1,R3,accel,,,,not satisfied\r\n"
    }
   },
   {
@@ -122493,6 +122516,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -130604,6 +130628,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -141394,6 +141419,7 @@
      "total": 2,
      "covered": 0,
      "noVerification": 2,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -159278,6 +159304,7 @@
      "total": 2,
      "covered": 0,
      "noVerification": 2,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -179500,6 +179527,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -179564,6 +179592,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -179628,6 +179657,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -187606,6 +187636,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -187670,6 +187701,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -187734,6 +187766,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -196373,6 +196406,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -196437,6 +196471,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -196501,6 +196536,7 @@
      "total": 0,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -201985,6 +202021,7 @@
      "total": 11,
      "covered": 0,
      "noVerification": 4,
+     "noMethod": 0,
      "notSatisfied": 5,
      "partlySatisfied": 2,
      "percentCovered": 0
@@ -202280,6 +202317,7 @@
      "total": 1,
      "covered": 0,
      "noVerification": 0,
+     "noMethod": 0,
      "notSatisfied": 1,
      "partlySatisfied": 0,
      "percentCovered": 0
@@ -202373,6 +202411,7 @@
      "total": 11,
      "covered": 0,
      "noVerification": 4,
+     "noMethod": 0,
      "notSatisfied": 5,
      "partlySatisfied": 2,
      "percentCovered": 0
@@ -202648,6 +202687,7 @@
      "total": 11,
      "covered": 0,
      "noVerification": 4,
+     "noMethod": 0,
      "notSatisfied": 5,
      "partlySatisfied": 2,
      "percentCovered": 0
@@ -202901,6 +202941,7 @@
      "total": 11,
      "covered": 0,
      "noVerification": 4,
+     "noMethod": 0,
      "notSatisfied": 5,
      "partlySatisfied": 2,
      "percentCovered": 0

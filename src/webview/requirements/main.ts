@@ -142,7 +142,7 @@ function conflictView(key: string, current: string, draft: string, onCommit: (v:
 
 function field(key: string, value: string, opts: { multiline?: boolean; label: string; editable: boolean; className?: string }, onCommit: (v: string, expected: string) => void): HTMLElement {
   drawn.add(key);
-  const el: HTMLInputElement | HTMLTextAreaElement = opts.multiline ? h("textarea", { rows: "2" }) : h("input", { type: "text" });
+  const el: HTMLInputElement | HTMLTextAreaElement = opts.multiline ? h("textarea", { rows: "1" }) : h("input", { type: "text" });
   el.className = "cell-edit " + (opts.className ?? "");
   el.setAttribute("aria-label", opts.label);
   el.setAttribute("data-key", key);
@@ -168,15 +168,6 @@ function field(key: string, value: string, opts: { multiline?: boolean; label: s
       el.focus();
       el.setSelectionRange(p.caret, p.caret);
     });
-  }
-  if (opts.multiline) {
-    // The text column grows with its content, up to a reasonable height (the CSS max-height), then scrolls.
-    const grow = () => {
-      el.style.height = "auto";
-      el.style.height = el.scrollHeight + 2 + "px";
-    };
-    requestAnimationFrame(grow);
-    el.addEventListener("input", grow);
   }
   el.addEventListener("input", () => {
     if (el.value === value) pending.delete(key);
@@ -531,6 +522,13 @@ document.addEventListener("contextmenu", (ev) => {
     return;
   }
   if (!state?.document || view !== "document" || t?.closest("button, .palette, .item-menu, .toc, .conflict")) return;
+  const scenario = t?.closest<HTMLElement>(".scenario");
+  if (scenario) {
+    if (t?.closest("input, textarea") && (window.getSelection()?.toString() ?? "") !== "") return;
+    ev.preventDefault();
+    openScenarioMenu(scenario.dataset.qn ?? "", ev.clientX, ev.clientY);
+    return;
+  }
   const block = t?.closest<HTMLElement>(".item > .req-block");
   if (block) {
     // Inside a requirement the palette replaces the browser menu, except over selected text (copy and paste stay available).
@@ -556,6 +554,13 @@ document.addEventListener("keydown", (ev) => {
     return;
   }
   if (view !== "document") return;
+  const scenario = (ev.target as Element | null)?.closest<HTMLElement>(".scenario");
+  if (scenario) {
+    ev.preventDefault();
+    const r = scenario.getBoundingClientRect();
+    openScenarioMenu(scenario.dataset.qn ?? "", r.left + 40, r.top + 20);
+    return;
+  }
   const block = (ev.target as Element | null)?.closest<HTMLElement>(".item > .req-block");
   if (!block) return;
   ev.preventDefault();
@@ -639,6 +644,7 @@ function itemView(i: ItemVM, depth = 0, moreAbove: boolean[] = [], nextQn?: stri
     h("div", { class: "req-col" },
       head,
       field(i.qn + "|text", i.text, { label: "Requirement text", multiline: true, editable: i.editable }, (v, expected) => intent({ type: "setCell", qn: i.qn, field: "text", value: v, expected })),
+      scenariosView(i),
       i.trace ? h("div", { class: "trace-row" }, h("span", { class: "trace", "data-testid": "trace" }, i.trace)) : undefined,
       h("div", { class: "chips" }, sum("Derived from", i.summary.derivedFrom), sum("Derives", i.summary.derives)),
       partsView(i),
@@ -852,6 +858,74 @@ function doItemAction(ctx: ItemCtx, action: MenuAction): void {
 
 /** The constraints, stakeholders and framed concerns of a requirement, with the buttons that add and remove them (D117). */
 const PART_LABELS: Record<RequirementPartVM["part"], string> = { require: "require", assume: "assume", stakeholder: "stakeholder", frame: "frames" };
+/** Why a scenario row is not moved or nested: it stands where it is written, inside its requirement. */
+const SCENARIO_REFUSAL = "A scenario cannot be moved or nested here: it stays inside its requirement. Edit the SysML text to move it.";
+
+/** The verification cases inside a requirement (D274), below its text. A screen reader hears "Scenario" and its number and name. */
+function scenariosView(i: ItemVM): HTMLElement | undefined {
+  if (!i.scenarios?.length) return undefined;
+  const list = h("div", { class: "scenarios", role: "list", "aria-label": `Scenarios of ${i.name || i.qn}`, "data-testid": "scenarios" });
+  for (const s of i.scenarios) {
+    const label = [s.id, s.name].filter(Boolean).join(" ") || s.qn;
+    const evidence = `Method: ${s.methods.length ? s.methods.join(", ") : "none"}${s.test ? ` · Test: ${s.test.path}${s.test.symbol !== undefined ? ` ${s.test.symbol}` : ""}` : ""}`;
+    const row = h("div", { class: "scenario" + (s.methods.length ? "" : " no-method"), role: "listitem", tabindex: "0", "aria-label": `Scenario ${label}`, "data-testid": "scenario", "data-qn": s.qn },
+      h("div", { class: "scenario-head" },
+        h("span", { class: "kind" }, "scenario"),
+        h("span", { class: "id" }, s.id),
+        h("span", { class: "name" }, s.name),
+      ),
+      field(s.qn + "|text", s.text, { label: `Scenario text of ${label}`, multiline: true, editable: s.editable }, (v, expected) => intent({ type: "setCell", qn: s.qn, field: "text", value: v, expected })),
+      h("div", { class: "scenario-evidence", "data-testid": "scenario-evidence" }, evidence),
+    );
+    row.addEventListener("keydown", (ev) => {
+      // The keys that move and nest a requirement. On macOS those of nesting select a word in a text field.
+      const nests = ev.shiftKey && (ev.key === "ArrowLeft" || ev.key === "ArrowRight") && !(/Mac/.test(navigator.platform) && ev.target instanceof HTMLTextAreaElement);
+      if (!ev.altKey || !(ev.key === "ArrowUp" || ev.key === "ArrowDown" || nests)) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      refuse(SCENARIO_REFUSAL);
+    });
+    list.append(row);
+  }
+  return list;
+}
+
+/** Say why something is not done: in the notice line and to a screen reader. */
+function refuse(message: string): void {
+  notice = { level: "error", message };
+  live.say(message);
+  draw();
+}
+
+/** The palette of a scenario row: the moves are there, and refused with their reason. */
+function openScenarioMenu(qn: string, x: number, y: number): void {
+  closeItemMenu();
+  removePalette();
+  itemMenuFocus = (document.activeElement as HTMLElement | null) ?? undefined;
+  const menu = h("div", { class: "item-menu", role: "menu", "data-testid": "item-menu", "aria-label": "Actions of the scenario" });
+  for (const [action, label] of [["move-up", "Move up"], ["move-down", "Move down"], ["nest", "Nest"], ["unnest", "Un-nest"]] as const) {
+    const b = h("button", { type: "button", role: "menuitem", class: "mi", "aria-disabled": "true", "data-testid": "menu-" + action, "data-action": action, title: SCENARIO_REFUSAL, "aria-description": SCENARIO_REFUSAL }, h("span", {}, label));
+    b.addEventListener("click", () => {
+      closeItemMenu(true);
+      refuse(SCENARIO_REFUSAL);
+    });
+    menu.append(b);
+  }
+  menu.addEventListener("keydown", (ev) => {
+    const k = ev as KeyboardEvent;
+    if (k.key !== "ArrowDown" && k.key !== "ArrowUp") return;
+    k.preventDefault();
+    const items = [...menu.querySelectorAll<HTMLButtonElement>("button")];
+    const at = items.indexOf(document.activeElement as HTMLButtonElement);
+    items[(at + (k.key === "ArrowDown" ? 1 : items.length - 1)) % items.length]!.focus();
+  });
+  document.body.append(menu);
+  placeMenu(menu, x, y);
+  itemMenuEl = menu;
+  void qn;
+  menu.querySelector<HTMLButtonElement>("button")?.focus();
+}
+
 function partsView(i: ItemVM): HTMLElement {
   const box = h("div", { class: "req-parts", "data-testid": "req-parts" });
   for (const p of i.parts ?? []) {
@@ -1121,12 +1195,6 @@ function applyLayout(): void {
   const lay = layoutFor(panelWidth());
   root.dataset.layout = lay.mode;
   root.dataset.detail = lay.detail;
-  // Text fields grow with their content; the content wraps differently at another width.
-  for (const ta of document.querySelectorAll<HTMLTextAreaElement>("textarea.cell-edit")) {
-    if (ta.getAttribute("rows") !== "2") continue;
-    ta.style.height = "auto";
-    ta.style.height = ta.scrollHeight + 2 + "px";
-  }
 }
 function setForcedWidth(w: number | undefined): void {
   forcedWidth = w;
