@@ -172,7 +172,7 @@ fn check_reports_each_rule_with_codes_and_exit_codes() {
     let run_id = id_of(&t.0, "physical/model.sysml", "action", "run");
     let helper_id = id_of(&t.0, "physical/model.sysml", "action", "helper");
     let alloc = format!(
-        "package Allocations {{\n    allocation a1 {{\n        @Allocation {{ source = \"{}\"; target = \"{run_id}\"; }}\n    }}\n    allocation a2 {{\n        @Allocation {{ source = \"{}\"; target = \"{helper_id}\"; }}\n    }}\n}}\n",
+        "package Allocations {{\n    allocation a1 {{\n        @Allocation {{ source = \"{}\"; target = \"{run_id}\"; }}\n    }}\n    allocation a2 {{\n        @Allocation {{ source = \"{}\"; target = \"{helper_id}\"; targetPath = \"src/util.rs\"; targetSymbol = \"crate::util::helper\"; }}\n    }}\n}}\n",
         id_of(&t.0, "logical.sysml", "action", "compute"),
         id_of(&t.0, "logical.sysml", "action", "keep"),
     );

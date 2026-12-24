@@ -29,12 +29,7 @@ pub fn run(ws: &Path, check: bool, rebuild: bool) -> Outcome {
         .flat_map(|d| &d.ids)
         .filter(|i| !h.prev_ids.contains(*i))
         .count();
-    let tombstoned = h
-        .sidecar
-        .tombstones
-        .keys()
-        .filter(|i| !h.prev_tombstones.contains(*i))
-        .count();
+    let tombstoned = h.sidecar.tombstones.len();
     let mut ambiguous: Vec<Value> = Vec::new();
     for a in &h.ambiguities {
         for (di, d) in h.project.docs.iter().enumerate() {

@@ -200,9 +200,10 @@ fn infrastructure_globs_exempt_elements() {
 }
 
 #[test]
-fn removed_symbol_is_an_error_naming_symbol_and_path() {
+fn removed_symbol_is_an_error_naming_its_id() {
     let p = Project::new("", LOGICAL);
     full(&p);
+    let helper = p.id("physical/model.sysml", "action", "helper");
     // Remove util.rs and regenerate: helper disappears.
     std::fs::remove_file(p.root().join("src/util.rs")).unwrap();
     std::fs::write(
@@ -221,7 +222,8 @@ fn removed_symbol_is_an_error_naming_symbol_and_path() {
         .unwrap_or_else(|| panic!("{:?}", r.findings));
     assert_eq!(f.severity, Severity::Error);
     assert_eq!(f.file, "allocations.sysml");
-    assert!(f.message.contains("helper"), "{}", f.message);
+    // An allocation with no recorded name is reported by the ID (`hints_name_a_removed_target`).
+    assert!(f.message.contains(&helper), "{}", f.message);
     assert!(f.line > 0);
 }
 

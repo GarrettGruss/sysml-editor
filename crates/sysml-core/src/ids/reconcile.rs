@@ -11,7 +11,7 @@
 //! 3. same kind, name and content hash under a different owner, in any file (move).
 //! 4. positional mapping of didChange edit ranges: not applicable to a whole-workspace
 //!    reconcile (it needs edit ranges); the server may add it later in front of rule 1.
-//! 5. unmatched old entries become tombstones (kept 30 days); unmatched new elements are minted.
+//! 5. unmatched old entries become tombstones (in memory; the ID file drops them); unmatched new elements are minted.
 //!
 //! An entry that rule 1 finds an element for, at any level, is no candidate of rules 2 and 3: a copy
 //! nearer to the root than its original does not take the original's ID.
@@ -19,7 +19,7 @@
 //! Ambiguity (rules 2 and 3 with several candidates on either side) matches none and mints,
 //! and is reported. Tombstones are never matched, so delete and re-create gets a new ID (OQ2).
 
-use super::sidecar::{Entry, Place, Sidecar, Tombstone, TOMBSTONE_TTL_SECS};
+use super::sidecar::{Entry, Place, Sidecar, Tombstone};
 use super::{hash64, mint_id};
 use crate::model::{Element, ElementTree};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -284,10 +284,7 @@ pub(super) fn reconcile_live(
         for &i in &lvl {
             if assigned[i].is_none() {
                 let mut id = mint_id()?;
-                while prev.elements.contains_key(&id)
-                    || prev.tombstones.contains_key(&id)
-                    || taken.contains(&id)
-                {
+                while prev.elements.contains_key(&id) || taken.contains(&id) {
                     id = mint_id()?;
                 }
                 taken.insert(id.clone());
@@ -296,7 +293,7 @@ pub(super) fn reconcile_live(
         }
     }
 
-    // New sidecar: live entries, carried tombstones (aged out after 30 days), new tombstones.
+    // New sidecar: live entries, and the old ones that no element has any more.
     let mut sc = Sidecar::default();
     let mut chains: Vec<Vec<String>> = vec![Vec::new(); news.len()];
     let mut order: Vec<usize> = (0..news.len()).collect();
@@ -322,11 +319,6 @@ pub(super) fn reconcile_live(
                 place: Place(n.el as u32),
             },
         );
-    }
-    for (id, t) in &prev.tombstones {
-        if now.saturating_sub(t.deleted_at) < TOMBSTONE_TTL_SECS && !sc.elements.contains_key(id) {
-            sc.tombstones.insert(id.clone(), t.clone());
-        }
     }
     for (id, e) in &prev.elements {
         if !used.contains(id) {

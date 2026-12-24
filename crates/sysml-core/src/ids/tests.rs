@@ -197,7 +197,7 @@ fn stale_hashes_after_a_pull_give_no_wrong_id() {
 }
 
 #[test]
-fn delete_then_recreate_gets_new_id_and_tombstone() {
+fn delete_then_recreate_gets_a_new_id() {
     let (r1, t1) = run(
         &Sidecar::default(),
         &[("a.sysml", "package P { part def A; part def B; }")],
@@ -217,14 +217,7 @@ fn delete_then_recreate_gets_new_id_and_tombstone() {
         300,
     );
     assert_ne!(old, id_of(&r3, &t3, 0, "A"));
-    assert!(r3.sidecar.tombstones.contains_key(&old));
-    // Tombstones expire after 30 days.
-    let (r4, _) = run(
-        &r3.sidecar,
-        &[("a.sysml", "package P { part def A; part def B; }")],
-        200 + 31 * 86400,
-    );
-    assert!(r4.sidecar.tombstones.is_empty());
+    assert!(r3.sidecar.tombstones.is_empty());
 }
 
 #[test]
@@ -290,21 +283,16 @@ fn sidecar_round_trip_is_byte_stable_in_text_order_one_per_line() {
     assert!(!text.contains(&r2.sidecar.elements.values().next().unwrap().content_hash));
     assert!(text.ends_with("}\n"));
     // One element per line, in the order of the text (P, A, x).
-    let (elements_part, tomb_part) = text.split_once("\"tombstones\"").unwrap();
-    let ids: Vec<&str> = elements_part
+    let ids: Vec<&str> = text
         .lines()
         .filter(|l| l.starts_with("    \"e_"))
         .map(|l| &l[5..l.find("\":").unwrap()])
         .collect();
     assert_eq!(ids, r2.ids[0]);
     assert_eq!(ids.len(), r2.sidecar.elements.len());
-    assert_eq!(
-        tomb_part
-            .lines()
-            .filter(|l| l.starts_with("    \"e_"))
-            .count(),
-        1
-    );
+    // The deleted element (B) has no line.
+    assert_eq!(r2.sidecar.tombstones.len(), 1);
+    assert!(text.ends_with("  },\n  \"tombstones\": {}\n}\n"));
 }
 
 #[test]
@@ -485,11 +473,8 @@ mod split_move {
         assert_eq!(named(&t2, "b", B_WHEEL, "Wheel"), id);
         // Shutdown commits what is still pending.
         t.save(&p, 112, true).unwrap();
-        assert!(Sidecar::load(&p, &dir)
-            .unwrap()
-            .0
-            .tombstones
-            .contains_key(&id));
+        let sc = Sidecar::load(&p, &dir).unwrap().0;
+        assert!(!sc.elements.contains_key(&id));
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
@@ -747,26 +732,17 @@ fn old_file_with_hashes_is_read_and_written_in_the_new_form() {
         })
         .collect();
     old.push_str(&rows.join(",\n"));
-    old.push_str("\n  },\n  \"tombstones\": {}\n}\n");
+    old.push_str("\n  },\n  \"tombstones\": {\n    \"e_000000000001\": {\"contentHash\":\"aa\",\"deletedAt\":5,\"file\":\"a.sysml\",\"kind\":\"part def\",\"ordinal\":0,\"path\":[\"e_x\",\"Gone\"]}\n  }\n}\n");
     std::fs::remove_file(dir.join(".sysml/ids.local.json")).unwrap();
-    std::fs::write(Sidecar::path_for(&dir), old).unwrap();
+    std::fs::write(Sidecar::path_for(&dir), &old).unwrap();
+    // Read line by line (a file in conflict), its deleted elements are left out too.
+    assert_eq!(Sidecar::salvage(&old, &|_| true).0, sc);
     let got = reload(&dir);
     assert_eq!(got, sc, "hashes from the old file are used");
     got.save(&Sidecar::path_for(&dir)).unwrap();
     let text = std::fs::read_to_string(Sidecar::path_for(&dir)).unwrap();
     assert!(!text.contains(&sc.elements.values().next().unwrap().content_hash));
+    assert!(!text.contains("e_000000000001"));
     assert!(dir.join(".sysml/ids.local.json").exists());
-    std::fs::remove_dir_all(&dir).unwrap();
-}
-
-#[test]
-fn tombstone_hash_goes_to_the_local_file_too() {
-    let (dir, sc) = saved("package P { part def A; part def B; }");
-    let (r, _) = run(&sc, &[("a.sysml", "package P { part def B; }")], 5);
-    assert_eq!(r.sidecar.tombstones.len(), 1);
-    r.sidecar.save(&Sidecar::path_for(&dir)).unwrap();
-    let t = std::fs::read_to_string(Sidecar::path_for(&dir)).unwrap();
-    assert!(t.contains("deletedAt"));
-    assert_eq!(reload(&dir), r.sidecar);
     std::fs::remove_dir_all(&dir).unwrap();
 }
