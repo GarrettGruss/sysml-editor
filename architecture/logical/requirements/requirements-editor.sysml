@@ -254,7 +254,7 @@ package ReqRequirementsEditor {
         requirement <'RQE-24'> MatrixStatusAndCoverage {
             doc /* Status SHALL be one of "open", "not satisfied", "partly satisfied", "no verification", "no method", or "covered". "No method" SHALL be a satisfied requirement whose verification cases name no `VerificationMethod`, on themselves or on their definition; it SHALL count as a gap. A requirement whose `StatusInfo` says `open`, on itself or on the nearest owner with a status, SHALL be "open" and SHALL count neither as covered nor as a gap. A child SHALL count its parent's `satisfy` and `verify`, and a requirement definition (with the requirements it owns) SHALL count as satisfied only when every usage of it is satisfied. A coverage summary and filters for the gaps SHALL be shown. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Matrix status and coverage"; }
-            @Status { value = "implemented"; change = "add-sysml-planning"; }
+            @Status { value = "implemented with deviation"; reason = "the statuses \"open\" and \"no method\" are planned in the change add-sysml-planning and not built; the other statuses, the summary and the filters are"; change = "add-sysml-planning"; }
             requirement <'RQE-24.1'> InheritedSatisfy {
                 doc /* WHEN a parent requirement is satisfied and its child has no own `satisfy` THEN the child is not shown as "not satisfied" */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Matrix status and coverage: Inherited satisfy"; }

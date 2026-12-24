@@ -3,10 +3,11 @@ Status: accepted 2026-12-23
 
 ## Context
 
-Every requirement of this project exists twice: in `openspec/specs` and, word for word, in the SysML model of `architecture/`. CI compares the two, so each change of a requirement is written in one and generated into the other. On 2026-12-23 the maintainer decided that the model becomes the only place, with an extension of our own (`sysml-planning`); OpenSpec is not changed or forked. The model needs agreed ways to say that a requirement is planned, why it exists and which issue delivers it. The need and the scope are in issue #1042. Decision numbers continue the shared sequence with D260.
+Until now this project plans its changes with OpenSpec, a tool that keeps requirements and change proposals as Markdown files under `openspec/`. So every requirement exists twice: in `openspec/specs` and, word for word, in the SysML model of `architecture/`. CI compares the two, so each change of a requirement is written in one and generated into the other. On 2026-12-23 the maintainer decided that the model becomes the only place, with an extension of our own (`sysml-planning`); OpenSpec is not changed or forked. The model needs agreed ways to say that a requirement is planned, why it exists and which issue delivers it. The need and the scope are in issue #1042. Decision numbers continue the shared sequence with D260.
 
 Two inputs: the gap analysis of 2026-12-23 (a real change carried through the model), and the trial below.
 
+### The trial
 Scratch copy of `architecture/` with `sysml` 0.14.0 on the command line; VS Code was not used. The 12 requirements of `cli` got one new requirement, one changed requirement (with a scenario changed, one added, one removed), one finished and one dropped.
 
 | Step | Result |
@@ -41,7 +42,6 @@ The first trial wrote a changed text into an attribute `proposedText`. The desig
 - No judgement whether a text, a reason or a test is good.
 - No general model diff (#72) and no own user interface beside the editor.
 - No import from OpenSpec as a product function.
-
 
 ## Decisions
 
@@ -224,7 +224,7 @@ Expected first commands, from the trial; the pilot decides:
 1. `sysml planning list`: used in every review.
 2. `sysml planning check [--since REF]`: 0.14.0 passes several mistakes of the trial table, such as an unknown status word.
 
-Not expected: `finish` (no text has to be moved any more), a comparison of versions (git), `new` (copying the example is as fast), `drop` (git), `show` (the document does it), numbering (#71). A `[planning]` table in `sysml.toml` comes only if two projects need different rules.
+Not expected: `finish` (no text has to be moved any more), a comparison of versions (git), `new` (copying the example is as fast), `drop` (git), `show` (the document does it), numbering (#71). A `[planning]` table in `sysml.toml` comes only if two projects need different rules. How a new project gets the skill is decided in D275.
 
 ### D272: Moving a capability
 Requirements need no type. Scenarios become verification cases (D274), by a script: name, number and text stay, their IDs do not; no `satisfy` points to a scenario. `@SpecRef` and `@Status` go; the 16 "out of scope" and the one "implemented with deviation" keep their reason as an `@Issue`. The generated links from a capability to subsystems go, because they make every new requirement look satisfied. Names stay as they are, since renaming costs IDs or hours, and the title is readable in the name. A dropped or removed number is not used again: `comment retired /* CLI-14 PlanningNew: dropped, #1042 */` in the capability. The file `openspec/specs/<capability>/spec.md` is deleted, not turned into a pointer: `openspec validate` rejects a spec without requirements.
@@ -307,6 +307,19 @@ The file imports `VerificationCases::*` and `Physical::*`; the names of the test
 
 *Rejected:* nested requirements as today (no evidence, and a second element for the test beside each); a verification case beside the requirement or in a package of its own, as in the examples of the standard (far from the rule it explains; still allowed for a case that verifies several requirements); an own `@Test { path; name }` in the scenario (no view knows it).
 
+### D275: `sysml init` installs the planning skill
+Decided by the maintainer on 2026-12-24. A project that starts with `sysml init` can be planned in its model from the first day, without a second command that somebody has to know.
+
+- **What it does:** after `sysml.toml` and the starter model, `sysml init` writes the skill `sysml-planning` and names the file in its answer. "SysML: Initialise Project" in the editor runs the same command, so it does the same.
+- **Where:** in `.claude/skills/` at the root of the git repository that holds the project, or in the project folder when there is none. The skill belongs to the project and is committed, so that everybody who works on it, and every agent, follows the same rules. `sysml skills` without `--local` still installs for one user.
+- **Only this skill.** The others teach the tool and not a way of working; they stay with `sysml skills`.
+- **It never overwrites:** a skill that is there and differs is left as it is, and the answer says so. This is the rule of `sysml skills` today.
+- **Leaving it out:** `sysml init --no-skills`.
+- **A project that exists** already has a manifest, and `sysml init` refuses to run there. Its message names `sysml skills --local`.
+- **The hook:** the command line calls the crate `sysml-planning` after the manifest is written. The core does not know about it (D271).
+- **When:** with the product version of the skill, after the pilot. `sysml init` gives it to every new project, so the rules have to be proven first, and names of this repository have to be out of it.
+
+*Rejected:* only on request, with a flag such as `--planning` (whoever does not know the flag does not get the skill); all skills (copies of what most users have installed for themselves); writing the folders `docs/adr` and `planning` as well (empty folders; the skill creates them when they are needed).
 
 ## Consequences
 
@@ -319,7 +332,6 @@ The file imports `VerificationCases::*` and `Physical::*`; the names of the test
 - **Way back:** until the other capabilities move, `openspec/specs/cli` can be written again from the model by a script. Reasons, decisions and tests would be lost.
 - **Not tried:** everything in VS Code, work by several people, macOS and Windows.
 
-
 ### Questions that were open, and the answers
 All were answered by the maintainer on 2026-12-23.
 
@@ -330,7 +342,6 @@ All were answered by the maintainer on 2026-12-23.
 - **OQ5: When is the pilot over?** *Decided:* with the release of the version after it began, and after at least two changes with an ADR in several pull requests, three small changes and one drop. v0.15.0 has little work on `cli` so far; if the cases do not come, one more small capability joins.
 - **OQ6: May an agent decide and build on it before the maintainer confirms?** *Decided:* yes in a change of one pull request, where the ADR says `proposed` and the deploy pull request lists it; with several, the approval comes first.
 - **OQ7: Do the four schemas in `schemas/` move beside the SysML that points to them?** *Decided:* yes, each with its capability, `cli.schema.json` first. The build of the program then reads files under `architecture/`. The other way: they stay as named exceptions, and only new schemas follow the rule.
-
 
 ### Order of the work
 Conventions and script first; scenarios in document and matrix; `cli` with the skill; the pilot; the other views and the physical check; the result of the pilot and a proposal for the commands; then the other capabilities and the end of OpenSpec, planned in the model. The end of the pilot is a decision of the maintainer: go on, change, or back.

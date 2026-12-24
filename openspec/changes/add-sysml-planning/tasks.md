@@ -8,7 +8,7 @@ Before group 1: v0.14.0 is released. The open questions of `design.md` were answ
 Touches: `architecture/planning/` (new), `architecture/logical/CONVENTIONS.md`, `architecture/README.md`, `architecture/tools/requirements/`.
 - [x] 1.1 In the pull request that brings this change into the deploy branch, because CI runs `h_verify.py` since #1028: bring the requirements of this change into the model, as for every open change: prefix `PLN` for `planning` in `h_spec.py` and `h_verify.py`, map lines, `h_gen.py`. Verify: `h_verify.py` reports 0 problems (until then it stops with "a change adds a capability without a prefix")
 - [x] 1.2 `planning/library.sysml` with `Artifact`; `planning/SYSML_VERSION` (D269, D273). Verify: `sysml check --strict` and `sysml physical check` on `architecture/` report nothing, with the released and with the built `sysml`
-- [x] 1.3 `docs/adr/README.md` with form, status words, numbers and when an ADR is written (at most 60 lines, TBR), and the first one: `docs/adr/1042-sysml-planning.md`, made from `design.md` of this change (D265); need and scope from `proposal.md` go into issue #1042 (D266). Verify: the ADR has every decision D260 to D274 with what was rejected; `design.md` then only points to it
+- [x] 1.3 `docs/adr/README.md` with form, status words, numbers and when an ADR is written (at most 60 lines, TBR), and the first one: `docs/adr/1042-sysml-planning.md`, made from `design.md` of this change (D265); need and scope from `proposal.md` go into issue #1042 (D266). Verify: the ADR has every decision D260 to D275 with what was rejected; `design.md` then only points to it
 - [x] 1.4 A section "Planned work" in the conventions: status words, new, changed and removed requirement, what git is used for (with the commands), issue and `Rationale`, artifact, numbers, scenario, one example of each (D262 to D266, D274). Verify: the examples pass `sysml check --strict` in a scratch project
 
 ## 2. Planning script and CI
@@ -56,7 +56,7 @@ Touches: `crates/sysml-physical/src/check.rs`, `docs/`.
 ## 8. Result of the pilot, and the plan for the commands
 Touches: `architecture/planning/`.
 - [ ] 8.1 Summary for the maintainer: what the notes of group 4 show, which rules and steps go, which commands are needed. Verify: the maintainer decides to go on, to change or to go back
-- [ ] 8.2 Proposal with an ADR, by the skill, for the crate `sysml-planning` with only those commands, the library and skill as part of the product, and the way in from the extension (D271). Verify: `plan.py check` passes and the maintainer approves it
+- [ ] 8.2 Proposal with an ADR, by the skill, for the crate `sysml-planning` with only those commands, the library and skill as part of the product, the way in from the extension (D271), and `sysml init` installing the skill (D275). Verify: `plan.py check` passes and the maintainer approves it
 - Its steps are in its issue, not in this file. When `sysml planning` is released, it replaces `plan.py`.
 
 - [ ] 8.3 Archive this change (`openspec archive`). Verify: `openspec validate --all` lists `planning` among the specs. Groups 9 and 10 follow from a proposal in the model

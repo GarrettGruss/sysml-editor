@@ -68,3 +68,4 @@ L RQE-14 | RenameMove | crates/sysml-core/src/edit/move_member.rs | plan_move_me
 L RQE-21 | RenameMove | crates/sysml-core/src/edit/move_member.rs | plan_move_member | move and nest refused when a name would resolve differently @@ Reorder and nest by dragging
 S RQE-35 | proposed | add-sysml-planning @@ Scenarios in the document
 S RQE-36 | proposed | add-sysml-planning @@ Status and reason in the document
+S RQE-24 | implemented with deviation | the statuses "open" and "no method" are planned in the change add-sysml-planning and not built; the other statuses, the summary and the filters are @@ Matrix status and coverage

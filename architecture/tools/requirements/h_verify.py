@@ -111,6 +111,16 @@ for f in glob.glob(HERE+'/map/*.txt'):
         t=ln.rsplit(' @@ ',1)[1].strip()
         if t!=tid.get(m.group(2),[0,0,None])[2]: print(f'MAP {os.path.basename(f)}:{n} {m.group(2)} is "{tid.get(m.group(2),[0,0,None])[2]}" in ids.tsv, the line says "{t}"');mapbad+=1
 bad+=mapbad
+# the status in the model is the one of the map, and nothing satisfies a requirement that is only proposed
+mstat={}
+for f in glob.glob(HERE+'/map/*.txt'):
+    for m in re.finditer(r'(?m)^S ([A-Z]+-\d+) \| ([^|@]+?) *(?:\||@@)',open(f).read()): mstat[m.group(1)]=m.group(2)
+for f in glob.glob(W+'/architecture/logical/requirements/*.sysml'):
+    t=open(f).read()
+    for rid,name,val in re.findall(r"requirement <'([A-Z]+-\d+)'> (\w+) \{.*?@Status \{ value = \"([^\"]+)\"",t,re.S):
+        if rid.startswith('ARC'): continue   # its map lines name the requirement by title
+        if val!=mstat.get(rid,'implemented'): print(f'STATUS of {rid} is "{val}" in the model and "{mstat.get(rid,"implemented")}" in the map');bad+=1
+        if val=='proposed' and re.search(r'(?m)^\s*satisfy \w+::'+name+r' by ',t): print(f'SATISFY on {rid}, which is only proposed');bad+=1
 nreq=sum(1 for k in exp if re.fullmatch(r'[A-Z]+-\d+',k) and not k.startswith('ARC')); nsc=sum(1 for k in exp if '.' in k); ncap=sum(1 for k in exp if '-' not in k and k!='ARC')
 got={k:x for k,x in got.items() if not k.startswith('ARC')}
 mreq=sum(1 for k in got if re.fullmatch(r'[A-Z]+-\d+',k)); msc=sum(1 for k in got if '.' in k); mcap=sum(1 for k in got if '-' not in k)

@@ -38,9 +38,8 @@ def load_all():
         parts=re.split(r'^## (ADDED|MODIFIED|REMOVED|RENAMED) Requirements\n',t,flags=re.M)
         if cap not in caps:
             pm=re.search(r'## Purpose\n(.*?)\n## ',t,re.S)
-            if pm:
-                caps[cap]=dict(purpose=norm(pm.group(1)),purpose_spec=f'openspec/changes/{change}/specs/{cap}/spec.md',purpose_title='Purpose',reqs=[],spec=f'openspec/changes/{change}/specs/{cap}/spec.md',delta=True)
-            else: caps[cap]=dict(purpose='The goal is 80% less agent effort on layout. The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.',purpose_spec=f'openspec/changes/{change}/proposal.md',purpose_title='Why and New Capabilities',reqs=[],spec=f'openspec/changes/{change}/specs/{cap}/spec.md',delta=True)
+            if not pm: raise SystemExit(f'{d}: a new capability needs a Purpose')
+            caps[cap]=dict(purpose=norm(pm.group(1)),purpose_spec=f'openspec/changes/{change}/specs/{cap}/spec.md',purpose_title='Purpose',reqs=[],spec=f'openspec/changes/{change}/specs/{cap}/spec.md',delta=True)
         for kind,body in zip(parts[1::2],parts[2::2]):
             if kind=='RENAMED' or kind=='REMOVED': raise SystemExit('delta kind not handled: '+kind)
             for a,b,c in parse_reqs(body):
