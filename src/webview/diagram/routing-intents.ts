@@ -57,7 +57,7 @@ const always = () => true;
 /** The intents in priority order. */
 export const ROUTE_INTENTS: readonly RouteIntent[] = [
   { id: "no-collision", priority: 1, description: "The line does not run through a node it does not end at.", reportable: true, applies: always, measure: (r, c, cap) => c.collisions(r, cap) },
-  { id: "no-frame-hugging", priority: 2, description: "The line does not run along the border of a frame it crosses.", reportable: true, applies: always, measure: (r, c) => c.hugs(r) },
+  { id: "no-frame-hugging", priority: 2, description: "The line does not run along the border of a frame it crosses, nor of a node, its own two ends included.", reportable: true, applies: always, measure: (r, c) => c.hugs(r) },
   { id: "no-overlap", priority: 3, description: "The line does not run on top of another line.", reportable: true, applies: always, measure: (r, c) => c.overlap(r) },
   { id: "stay-on-canvas", priority: 4, description: "The line stays among the nodes, not out on the margin of the drawing.", reportable: false, applies: always, measure: (r, c) => c.onMargin(r) },
   { id: "no-straying", priority: 5, description: "The line does not loop far away from its two ends.", reportable: false, applies: always, measure: (r, c) => c.strays(r) },
