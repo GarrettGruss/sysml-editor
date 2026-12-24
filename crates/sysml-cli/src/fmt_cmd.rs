@@ -316,9 +316,6 @@ fn write_with_ids(root: &Path, changed: Vec<Changed>) -> Result<Written, String>
     let sc_path = Sidecar::path_for(root);
     let save = |t: &mut IdTable| {
         let sc = t.settled(now_secs());
-        if std::fs::read_to_string(&sc_path).is_ok_and(|text| text == sc.to_text()) {
-            return Ok(());
-        }
         sc.save(&sc_path)
             .map_err(|e| format!("{}: {e}", sc_path.display()))
     };

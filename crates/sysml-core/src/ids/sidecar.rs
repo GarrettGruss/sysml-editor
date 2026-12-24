@@ -1,4 +1,8 @@
-//! `.sysml/ids.json`: ID -> `{file, path, kind, ordinal, contentHash}`, committed to git.
+//! `.sysml/ids.json`: ID -> `{file, path, kind, ordinal}`, committed to git. The content hashes
+//! (used only to keep an ID across a rename or move made while no server ran) live in the local,
+//! git-ignored `.sysml/ids.local.json`; see [`Sidecar::local_text`]. Each entry still carries
+//! `"contentHash": ""`, a constant, because `sysml` 0.14.0 rejects an entry without the field (it
+//! does not look at `version`); with it an older `sysml` reads the file and matches by name.
 //!
 //! Layout is fixed for clean diffs and merges: keys sorted, one element per line, trailing newline.
 //! `path` is the owner-ID chain followed by the element name (`["e_a", "e_b", "name"]`).
@@ -18,10 +22,33 @@ pub struct Entry {
     pub kind: String,
     /// Index among siblings with the same kind and name (tie-breaker for duplicates).
     pub ordinal: u32,
+    /// Hash of the element's text. Empty when unknown (never in `ids.json`; see the local file).
     pub content_hash: String,
 }
 
 impl Entry {
+    /// What the local hash file records next to a hash: the identity of the entry the hash was
+    /// taken for. A hash is used only for an entry with the same fingerprint.
+    fn fingerprint(&self, id: &str) -> String {
+        let path = self.path.join("\0");
+        let ord = self.ordinal.to_string();
+        let h = super::hash64(
+            &[
+                id.as_bytes(),
+                &[0],
+                self.file.as_bytes(),
+                &[0],
+                path.as_bytes(),
+                &[0],
+                self.kind.as_bytes(),
+                &[0],
+                ord.as_bytes(),
+            ],
+            0xcbf2_9ce4_8422_2325,
+        );
+        format!("{h:016x}")
+    }
+
     pub fn name(&self) -> &str {
         self.path.last().map(String::as_str).unwrap_or("")
     }
@@ -37,7 +64,7 @@ impl Entry {
 
     fn to_value(&self) -> Value {
         json!({"file": self.file, "path": self.path, "kind": self.kind,
-               "ordinal": self.ordinal, "contentHash": self.content_hash})
+               "ordinal": self.ordinal, "contentHash": ""})
     }
 
     fn from_value(v: &Value) -> Option<Entry> {
@@ -51,7 +78,12 @@ impl Entry {
                 .collect::<Option<_>>()?,
             kind: v.get("kind")?.as_str()?.to_string(),
             ordinal: u32::try_from(v.get("ordinal")?.as_u64()?).ok()?,
-            content_hash: v.get("contentHash")?.as_str()?.to_string(),
+            // Files written before 0.15.0 hold the hash; it is used once and not written again.
+            content_hash: v
+                .get("contentHash")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
         })
     }
 }
@@ -137,10 +169,12 @@ impl Sidecar {
             }
             Err(e) => return Err(format!("{}: {e}", path.display())),
         };
-        if let Ok(sc) = Sidecar::from_text(&text) {
+        if let Ok(mut sc) = Sidecar::from_text(&text) {
+            sc.apply_local(path);
             return Ok((sc, vec![]));
         }
-        let (sc, mut warnings) = Sidecar::salvage(&text, &|f| root.join(f).exists());
+        let (mut sc, mut warnings) = Sidecar::salvage(&text, &|f| root.join(f).exists());
+        sc.apply_local(path);
         warnings.insert(
             0,
             format!(
@@ -198,9 +232,92 @@ impl Sidecar {
 
     /// Save atomically: write a unique temp file in the same directory, fsync it, then rename
     /// over the target (retrying a few times on Windows sharing violations).
+    /// Nothing is written for a file whose text is already on disk, so a text edit that changes
+    /// only hashes touches the local file alone. The local hash file is best effort.
     pub fn save(&self, path: &Path) -> std::io::Result<()> {
-        write_atomic(path, self.to_text().as_bytes())
+        let text = self.to_text();
+        if std::fs::read_to_string(path).map_or(true, |t| t != text) {
+            write_atomic(path, text.as_bytes())?;
+        }
+        if let Some(local) = self.local_text() {
+            let lp = local_path(path);
+            if std::fs::read_to_string(&lp).map_or(true, |t| t != local) {
+                let _ = write_atomic(&lp, local.as_bytes());
+                if let Some(dir) = path.parent() {
+                    super::ignore::ensure_ignored(dir);
+                }
+            }
+        }
+        Ok(())
     }
+
+    /// Text of the local hash file: `{"version": 1, "hashes": {ID: [fingerprint, hash]}}`, for
+    /// elements and tombstones with a known hash. `None` when there is none.
+    pub fn local_text(&self) -> Option<String> {
+        let mut m = serde_json::Map::new();
+        let all = self
+            .tombstones
+            .iter()
+            .map(|(id, t)| (id, &t.entry))
+            .chain(self.elements.iter());
+        for (id, e) in all {
+            if !e.content_hash.is_empty() {
+                m.insert(id.clone(), json!([e.fingerprint(id), e.content_hash]));
+            }
+        }
+        if m.is_empty() {
+            return None;
+        }
+        let lines: Vec<String> = m
+            .iter()
+            .map(|(id, v)| format!("    {}: {}", json!(id), v))
+            .collect();
+        Some(format!(
+            "{{\n  \"version\": 1,\n  \"hashes\": {{\n{}\n  }}\n}}\n",
+            lines.join(",\n")
+        ))
+    }
+
+    /// Fill in the hashes of entries that have none from the local file next to `ids_path`. A
+    /// hash is taken only for an entry whose fingerprint (ID, file, path, kind, ordinal) is the
+    /// one it was recorded for; for any other state of the ID file it is ignored. A missing,
+    /// old or damaged local file changes nothing.
+    pub fn apply_local(&mut self, ids_path: &Path) {
+        let Ok(text) = std::fs::read_to_string(local_path(ids_path)) else {
+            return;
+        };
+        let Ok(v) = serde_json::from_str::<Value>(&text) else {
+            return;
+        };
+        if v.get("version").and_then(Value::as_u64) != Some(1) {
+            return;
+        }
+        let Some(m) = v.get("hashes").and_then(Value::as_object) else {
+            return;
+        };
+        let fill = |id: &String, e: &mut Entry| {
+            if !e.content_hash.is_empty() {
+                return;
+            }
+            let rec = m.get(id).and_then(Value::as_array);
+            if let Some([fp, h]) = rec.map(Vec::as_slice) {
+                if fp.as_str() == Some(e.fingerprint(id).as_str()) {
+                    e.content_hash = h.as_str().unwrap_or("").to_string();
+                }
+            }
+        };
+        for (id, e) in self.elements.iter_mut() {
+            fill(id, e);
+        }
+        for (id, t) in self.tombstones.iter_mut() {
+            fill(id, &mut t.entry);
+        }
+    }
+}
+
+/// The local hash file next to `ids.json`.
+pub fn local_path(ids_path: &Path) -> std::path::PathBuf {
+    ids_path.with_file_name("ids.local.json")
 }
 
 /// See [`Sidecar::save`]. No temp file is left behind when it fails.

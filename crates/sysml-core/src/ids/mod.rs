@@ -5,6 +5,7 @@
 //! * [`sidecar`]: the committed `.sysml/ids.json` file (sorted, one element per line).
 //! * [`reconcile`]: keeps IDs across edits by matching new elements to the previous sidecar.
 
+pub mod ignore;
 pub mod live;
 pub mod migrate;
 pub mod reconcile;

@@ -237,8 +237,9 @@ fn sidecar_round_trip_is_byte_stable_sorted_one_per_line() {
     );
     let text = r2.sidecar.to_text();
     let back = Sidecar::from_text(&text).unwrap();
-    assert_eq!(back, r2.sidecar);
+    assert_eq!(back.elements.keys().eq(r2.sidecar.elements.keys()), true);
     assert_eq!(back.to_text(), text);
+    assert!(!text.contains(&r2.sidecar.elements.values().next().unwrap().content_hash));
     assert!(text.ends_with("}\n"));
     // One element per line, sorted by ID.
     let (elements_part, tomb_part) = text.split_once("\"tombstones\"").unwrap();
@@ -270,8 +271,17 @@ fn save_and_load_atomic() {
     );
     let p = Sidecar::path_for(&dir);
     r.sidecar.save(&p).unwrap();
-    let left = std::fs::read_dir(p.parent().unwrap()).unwrap().count();
-    assert_eq!(left, 1, "no temp files left behind");
+    let left = std::fs::read_dir(p.parent().unwrap())
+        .unwrap()
+        .filter(|e| {
+            e.as_ref()
+                .unwrap()
+                .file_name()
+                .to_string_lossy()
+                .ends_with(".tmp")
+        })
+        .count();
+    assert_eq!(left, 0, "no temp files left behind");
     assert_eq!(Sidecar::load(&p, &dir).unwrap().0, r.sidecar);
     std::fs::remove_dir_all(&dir).unwrap();
 }
@@ -594,4 +604,123 @@ mod broken_files {
             assert_eq!(id(t.sidecar(), n), id(&start, n), "{n}");
         }
     }
+}
+
+/// A project folder with `a.sysml` reconciled and saved; returns the folder and the saved sidecar.
+fn saved(src: &str) -> (std::path::PathBuf, Sidecar) {
+    let dir = std::env::temp_dir().join(format!("sysml-ids-{}", mint_id().unwrap()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (r, _) = run(&Sidecar::default(), &[("a.sysml", src)], 0);
+    r.sidecar.save(&Sidecar::path_for(&dir)).unwrap();
+    (dir, r.sidecar)
+}
+
+fn reload(dir: &std::path::Path) -> Sidecar {
+    Sidecar::load(&Sidecar::path_for(dir), dir).unwrap().0
+}
+
+#[test]
+fn ids_file_holds_no_hash_and_a_text_edit_does_not_change_it() {
+    let (dir, sc) = saved("package P { part def A { attribute x; } }");
+    let text = std::fs::read_to_string(Sidecar::path_for(&dir)).unwrap();
+    assert!(!text.contains(&sc.elements.values().next().unwrap().content_hash));
+    let (r2, _) = run(
+        &sc,
+        &[(
+            "a.sysml",
+            "package P { part def A { attribute x : Real; } }",
+        )],
+        1,
+    );
+    assert_ne!(r2.sidecar, sc, "hashes differ");
+    assert_eq!(r2.sidecar.to_text(), sc.to_text());
+    r2.sidecar.save(&Sidecar::path_for(&dir)).unwrap();
+    assert_eq!(
+        std::fs::read_to_string(Sidecar::path_for(&dir)).unwrap(),
+        text
+    );
+    assert_eq!(reload(&dir), r2.sidecar);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn rename_with_editor_closed_keeps_id_with_local_file_and_mints_without() {
+    let (dir, sc) = saved("package P { part def A { attribute x; } }");
+    let renamed = [("a.sysml", "package P { part def B { attribute x; } }")];
+    let a_id = sc
+        .elements
+        .iter()
+        .find(|(_, e)| e.name() == "A")
+        .unwrap()
+        .0
+        .clone();
+    let (r, t) = run(&reload(&dir), &renamed, 1);
+    assert_eq!(id_of(&r, &t, 0, "B"), a_id);
+    std::fs::remove_file(dir.join(".sysml/ids.local.json")).unwrap();
+    let (r, t) = run(&reload(&dir), &renamed, 1);
+    assert_ne!(id_of(&r, &t, 0, "B"), a_id);
+    assert_eq!(r.sidecar.elements.len(), 3);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn damaged_or_foreign_local_file_is_ignored() {
+    let (dir, sc) = saved("package P { part def A; }");
+    let lp = dir.join(".sysml/ids.local.json");
+    std::fs::write(&lp, "{ not json").unwrap();
+    assert!(reload(&dir)
+        .elements
+        .values()
+        .all(|e| e.content_hash.is_empty()));
+    // Hashes recorded for another state of the ID file (here: the entry moved to another file).
+    std::fs::write(&lp, sc.local_text().unwrap()).unwrap();
+    let mut moved = sc.clone();
+    for e in moved.elements.values_mut() {
+        e.file = "b.sysml".into();
+    }
+    std::fs::write(Sidecar::path_for(&dir), moved.to_text()).unwrap();
+    assert!(reload(&dir)
+        .elements
+        .values()
+        .all(|e| e.content_hash.is_empty()));
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn old_file_with_hashes_is_read_and_written_in_the_new_form() {
+    let (dir, sc) = saved("package P { part def A; }");
+    let mut old = String::from("{\n  \"version\": 1,\n  \"elements\": {\n");
+    let rows: Vec<String> = sc
+        .elements
+        .iter()
+        .map(|(id, e)| {
+            format!(
+                "    \"{id}\": {{\"contentHash\":\"{}\",\"file\":\"a.sysml\",\"kind\":\"{}\",\"ordinal\":0,\"path\":{}}}",
+                e.content_hash, e.kind, serde_json::json!(e.path)
+            )
+        })
+        .collect();
+    old.push_str(&rows.join(",\n"));
+    old.push_str("\n  },\n  \"tombstones\": {}\n}\n");
+    std::fs::remove_file(dir.join(".sysml/ids.local.json")).unwrap();
+    std::fs::write(Sidecar::path_for(&dir), old).unwrap();
+    let got = reload(&dir);
+    assert_eq!(got, sc, "hashes from the old file are used");
+    got.save(&Sidecar::path_for(&dir)).unwrap();
+    let text = std::fs::read_to_string(Sidecar::path_for(&dir)).unwrap();
+    assert!(!text.contains(&sc.elements.values().next().unwrap().content_hash));
+    assert!(dir.join(".sysml/ids.local.json").exists());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn tombstone_hash_goes_to_the_local_file_too() {
+    let (dir, sc) = saved("package P { part def A; part def B; }");
+    let (r, _) = run(&sc, &[("a.sysml", "package P { part def B; }")], 5);
+    assert_eq!(r.sidecar.tombstones.len(), 1);
+    r.sidecar.save(&Sidecar::path_for(&dir)).unwrap();
+    let t = std::fs::read_to_string(Sidecar::path_for(&dir)).unwrap();
+    assert!(t.contains("deletedAt"));
+    assert_eq!(reload(&dir), r.sidecar);
+    std::fs::remove_dir_all(&dir).unwrap();
 }
