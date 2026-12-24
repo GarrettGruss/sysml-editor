@@ -26,7 +26,7 @@ package ReqCli {
             verification <'CLI-02.1'> Envelope {
                 doc /* WHEN any command runs with `--format json` THEN stdout holds an object with `schemaVersion`, `command`, `ok`, `data` and `diagnostics` */
                 @VerificationMethod { kind = VerificationMethodKind::test; }
-                @CodeRef { path = "crates/sysml-cli/tests/cli.rs"; symbol = "parse_envelope"; 'language' = "rust"; }
+                @CodeRef { path = "crates/sysml-cli/tests/cli.rs"; symbol = "every_command_answer_validates_against_the_schema"; 'language' = "rust"; }
                 objective {
                     verify MachineReadableOutput;
                 }
@@ -126,7 +126,9 @@ package ReqCli {
         }
         requirement <'CLI-07'> CLIOutputEqualsMCPOutput {
             doc /* With `--format json`, `data` of `rename`, `delete`, `set`, `relate` and `tool` SHALL equal the matching MCP tool's output. `query`, `create` and `validate` SHALL return the CLI-defined result objects in the CLI schema, reporting the same elements, edits and diagnostics as the tools they compose. The CLI SHALL apply the same validation and refusal rules as the tool. */
-            @StatusInfo { status = StatusKind::done; }
+            @StatusInfo { status = StatusKind::open; }
+            @Issue { text = "#1066"; }
+            @Rationale { text = "An agent that uses `sysml query` and the MCP get-element tool gets two names for the kind and a line that is off by one."; }
             verification <'CLI-07.1'> EqualData {
                 doc /* WHEN `sysml rename --format json` and the MCP rename tool run on the same model THEN `data` equals the tool output */
                 @VerificationMethod { kind = VerificationMethodKind::test; }
@@ -137,8 +139,8 @@ package ReqCli {
             }
             verification <'CLI-07.2'> SameFacts {
                 doc /* WHEN `sysml query --qualified-name Vehicle::engine --format json` and the MCP get-element tool run on the same model THEN the element, kind and range they report are identical */
-                @VerificationMethod { kind = VerificationMethodKind::test; }
-                @CodeRef { path = "crates/sysml-cli/tests/parity.rs"; symbol = "query_reports_what_get_element_reports"; 'language' = "rust"; }
+                @StatusInfo { status = StatusKind::open; }
+                @Issue { text = "#1066"; }
                 objective {
                     verify CLIOutputEqualsMCPOutput;
                 }

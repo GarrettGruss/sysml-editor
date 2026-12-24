@@ -37,7 +37,7 @@ fn path_in(reg: &[Box<dyn ProjectInit>], words: &[String]) -> Vec<String> {
 }
 
 /// Examples (description, command) for a command path, longest matching key first.
-/// Those of `<name> init` come from the registry of the extensions, not from the schema.
+/// Those of `<name> init` come from the registry of the extensions; the schema has a copy (tested).
 pub fn examples(words: &[String]) -> Vec<(String, String)> {
     examples_in(&registry(), words)
 }
@@ -229,31 +229,23 @@ mod tests {
         // `mcp` serves stdio and `server` starts a server: only their sub-actions return data.
         let no_json = ["mcp", "mcp install", "server", "skills"];
         for p in &all_paths {
-            // `diagram` only groups subcommands (its help lists them); `diagram migrate` has examples.
-            if p == "diagram" {
-                continue;
-            }
-            // `<name> init` has its examples from the registry; a command that holds nothing but
-            // an init needs none of its own.
-            let group = p.strip_suffix(" init").unwrap_or(p);
-            let ext = registry().iter().any(|e| e.name() == group);
-            if ext && group == p && all.get(p).is_none() {
-                continue;
-            }
-            let list: Vec<(String, String)> = if ext && group != p {
-                examples(&p.split(' ').map(String::from).collect::<Vec<_>>())
-            } else {
-                all.get(p)
-                    .and_then(|e| e.get("const"))
-                    .and_then(Value::as_array)
-                    .unwrap_or_else(|| panic!("no HelpExamples for `{p}`"))
-                    .iter()
-                    .map(|e| {
-                        let s = |k: &str| e[k].as_str().unwrap_or("").to_string();
-                        (s("description"), s("command"))
-                    })
-                    .collect()
-            };
+            let list: Vec<(String, String)> = all
+                .get(p)
+                .and_then(|e| e.get("const"))
+                .and_then(Value::as_array)
+                .unwrap_or_else(|| panic!("no HelpExamples for `{p}`"))
+                .iter()
+                .map(|e| {
+                    let s = |k: &str| e[k].as_str().unwrap_or("").to_string();
+                    (s("description"), s("command"))
+                })
+                .collect();
+            // Help takes the examples of `<name> init` from the registry; the schema publishes them too.
+            assert_eq!(
+                list,
+                examples(&p.split(' ').map(String::from).collect::<Vec<_>>()),
+                "`{p}`: help and schema differ"
+            );
             assert!(
                 (2..=3).contains(&list.len()),
                 "`{p}`: two or three examples"

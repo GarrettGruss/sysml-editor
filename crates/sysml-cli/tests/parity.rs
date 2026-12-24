@@ -429,12 +429,17 @@ fn verbs_write_what_the_mcp_tool_writes() {
         );
         if let Some(e) = &b.error {
             assert_eq!(v["diagnostics"][0]["message"].as_str().unwrap_or(""), e);
+        } else if args[0] != "create" {
+            // `create` has a result object of its own (CreateResult in the CLI schema).
+            assert_eq!(v["data"], b.data, "verb {args:?} and {tool}: data");
         }
         let _ = std::fs::remove_dir_all(&wc);
         let _ = std::fs::remove_dir_all(&wm);
     }
 }
 
+/// The two name the same element at the same place, each in its own form. That the forms are equal
+/// (CLI-07.2) is not true yet: #1066.
 #[test]
 fn query_reports_what_get_element_reports() {
     let wc = ws("q-cli");

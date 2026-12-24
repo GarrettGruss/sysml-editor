@@ -13882,6 +13882,8 @@
     "e_6hgghs46e05b": {"contentHash":"","file":"logical/requirements/cli.sysml","kind":"requirement","ordinal":0,"path":["e_985xm4h33a5d","e_s52rk0j9cf7j","CLIOutputEqualsMCPOutput"]},
     "e_e6s4gac50k5a": {"contentHash":"","file":"logical/requirements/cli.sysml","kind":"doc","ordinal":0,"path":["e_985xm4h33a5d","e_s52rk0j9cf7j","e_6hgghs46e05b",""]},
     "e_yext8t06s6ts": {"contentHash":"","file":"logical/requirements/cli.sysml","kind":"metadata","ordinal":0,"path":["e_985xm4h33a5d","e_s52rk0j9cf7j","e_6hgghs46e05b",""]},
+    "e_w9kww201heg6": {"contentHash":"","file":"logical/requirements/cli.sysml","kind":"metadata","ordinal":1,"path":["e_985xm4h33a5d","e_s52rk0j9cf7j","e_6hgghs46e05b",""]},
+    "e_6ynq5g2bn3mn": {"contentHash":"","file":"logical/requirements/cli.sysml","kind":"metadata","ordinal":2,"path":["e_985xm4h33a5d","e_s52rk0j9cf7j","e_6hgghs46e05b",""]},
     "e_wsem0k18q499": {"contentHash":"","file":"logical/requirements/cli.sysml","kind":"verification","ordinal":0,"path":["e_985xm4h33a5d","e_s52rk0j9cf7j","e_6hgghs46e05b","EqualData"]},
     "e_cbrm8apt67m4": {"contentHash":"","file":"logical/requirements/cli.sysml","kind":"doc","ordinal":0,"path":["e_985xm4h33a5d","e_s52rk0j9cf7j","e_6hgghs46e05b","e_wsem0k18q499",""]},
     "e_zpf8f34zf5a4": {"contentHash":"","file":"logical/requirements/cli.sysml","kind":"metadata","ordinal":0,"path":["e_985xm4h33a5d","e_s52rk0j9cf7j","e_6hgghs46e05b","e_wsem0k18q499",""]},

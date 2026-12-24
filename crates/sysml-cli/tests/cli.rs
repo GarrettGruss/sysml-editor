@@ -1,3 +1,5 @@
+mod schema;
+
 use assert_cmd::Command;
 use serde_json::Value;
 
@@ -175,20 +177,42 @@ fn usage_errors_exit_2() {
     }
 }
 
+/// The help of every command and subcommand ends with the two or three examples of the schema.
 #[test]
 fn help_ends_with_examples() {
-    for (cmd, last) in [
-        (
-            "parse",
-            "sysml parse model/vehicle.sysml --no-libraries --format json",
-        ),
-        ("fmt", "sysml fmt model/parts model/vehicle.sysml"),
-    ] {
-        let out = sysml().args([cmd, "-h"]).output().unwrap();
-        assert_eq!(out.status.code(), Some(0));
+    let schema = schema::schema();
+    let all = schema["$defs"]["HelpExamples"]["properties"]
+        .as_object()
+        .unwrap();
+    assert!(all.contains_key("query"));
+    for (path, entry) in all {
+        let out = sysml().args(path.split(' ')).arg("-h").output().unwrap();
+        assert_eq!(out.status.code(), Some(0), "{path}");
         let s = String::from_utf8(out.stdout).unwrap();
-        assert!(s.contains("\nExamples:\n"), "{s}");
-        assert!(s.trim_end().ends_with(last), "{s}");
+        let (_, shown) = s
+            .split_once("\nExamples:\n")
+            .unwrap_or_else(|| panic!("{path}: no Examples: {s}"));
+        let list = entry["const"].as_array().unwrap();
+        assert!((2..=3).contains(&list.len()), "{path}");
+        let expected: Vec<String> = list
+            .iter()
+            .flat_map(|e| {
+                [
+                    e["description"].as_str().unwrap().to_string(),
+                    e["command"].as_str().unwrap().to_string(),
+                ]
+            })
+            .collect();
+        let lines: Vec<&str> = shown
+            .lines()
+            .map(str::trim)
+            .filter(|l| !l.is_empty())
+            .collect();
+        assert_eq!(lines, expected, "{path}");
+        if path == "query" {
+            assert!(shown.contains("sysml query"), "{shown}");
+            assert!(shown.contains("--format json"), "{shown}");
+        }
     }
 }
 
@@ -329,24 +353,117 @@ fn tool_help_prints_the_argument_schema() {
     assert!(text.contains("\"properties\""), "{text}");
 }
 
-/// Every answer that `--format json` prints, success or failure, validates against the published schema.
+/// Every command prints one JSON object that validates against the published schema, and its data
+/// against the definition of its result. The table runs in order in one small project; a command
+/// that is missing in it fails the test. The answers with a live server are checked in
+/// `discovery.rs` and `mcp_server.rs`.
 #[test]
 fn every_command_answer_validates_against_the_schema() {
-    let schema: Value = serde_json::from_str(include_str!(
-        "../../../architecture/logical/requirements/cli/cli.schema.json"
-    ))
-    .unwrap();
-    let validator = jsonschema::validator_for(&schema).unwrap();
-    let ws = Ws::new("schema");
-    let calls: [&[&str]; 4] = [
-        &["parse", "--format", "json", "--workspace", ws.path()],
-        &["validate", "--format", "json", "--workspace", ws.path()],
-        &["check", "--format", "json", "--workspace", ws.path()],
-        &["parse", "--no-such-flag", "--format", "json"],
-    ];
-    for args in calls {
-        let (_, v) = json_of(args);
-        let errors: Vec<String> = validator.iter_errors(&v).map(|e| e.to_string()).collect();
-        assert!(errors.is_empty(), "{args:?}: {errors:?}\n{v}");
+    let dir = std::env::temp_dir().join(format!("sysml-cli-schema-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let ws = dir.join("p");
+    for (file, text) in [
+        ("dep/sysml.toml", "[project]\nname = \"dep\"\nversion = \"0.1.0\"\n"),
+        ("dep/dep.sysml", "package Dep;\n"),
+        ("p/m.sysml", "package P {\n    part def Vehicle {\n        part engine : Engine;\n    }\n    part def Engine;\n    part def Truck;\n    requirement def R1 {\n        doc /* shall go */\n    }\n}\n"),
+        ("p/src/lib.rs", "pub fn f() {}\n"),
+        ("p/ops.json", r#"[{"tool": "sysml_create_element", "args": {"owner": "P", "kind": "part def", "name": "Wheel"}}]"#),
+        ("p/bad.json", r#"[{"tool": "sysml_delete_element", "args": {"element": "P::Nope"}}]"#),
+        ("p/list.json", r#"[{"path": "d.sysmld", "kind": "general", "root": "P"}]"#),
+    ] {
+        let f = dir.join(file);
+        std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+        std::fs::write(f, text).unwrap();
     }
+    // (command, exit code, definition of its data; "": an answer with `error`)
+    let calls = [
+        ("init --name demo", 0, "InitResult"),
+        ("physical init", 0, "InitResult"),
+        ("planning init", 0, "InitResult"),
+        ("project check", 0, "ProjectResult"),
+        ("parse --tree", 0, "ParseResult"),
+        ("validate", 0, "ValidateResult"),
+        ("check", 0, "CheckResult"),
+        ("index", 0, "IndexResult"),
+        ("query --name Vehicle", 0, "QueryResult"),
+        ("create part wheel --in P::Vehicle", 0, "CreateResult"),
+        (
+            "set --qualified-name P::Vehicle::engine multiplicity=2",
+            0,
+            "ToolResult",
+        ),
+        (
+            "relate specialization --from P::Truck --to P::Vehicle",
+            0,
+            "ToolResult",
+        ),
+        ("rename --qualified-name P::Engine Motor", 0, "ToolResult"),
+        ("delete --qualified-name P::Motor", 1, "ToolResult"),
+        ("delete --qualified-name P::R1", 0, "ToolResult"),
+        ("tool sysml_get_element_tree", 0, "ToolResult"),
+        ("apply --ops ops.json", 0, "CheckResult"),
+        ("apply --ops bad.json", 1, "ApplyFailure"),
+        ("fmt --check", 0, "FormatResult"),
+        ("fmt --stdin", 0, "FormatStdinResult"),
+        ("diagrams init --from list.json", 0, "DiagramsResult"),
+        ("diagrams check", 1, "DiagramsResult"),
+        ("diagrams build", 3, "DiagramsResult"),
+        ("diagrams init --force", 0, "DiagramsResult"),
+        ("diagram check", 0, "DiagramCheckResult"),
+        (
+            "diagram migrate d.sysmld --allow-version-2",
+            0,
+            "DiagramMigrateResult",
+        ),
+        ("add dep --path ../dep", 0, "DependencyResult"),
+        ("lock", 0, "LockResult"),
+        ("sync", 0, "LockResult"),
+        ("tree", 0, "TreeResult"),
+        ("remove dep", 0, "DependencyResult"),
+        ("export --kpar -o out.kpar", 0, "ExportResult"),
+        ("import out.kpar -d ../imported", 0, "ImportResult"),
+        ("physical extract --lang rust", 0, "PhysicalResult"),
+        (
+            "physical allocate P::Truck src/lib.rs::f",
+            0,
+            "PhysicalResult",
+        ),
+        ("physical check", 0, "PhysicalResult"),
+        ("model documents", 0, "ModelResult"),
+        ("mcp install", 0, "McpResult"),
+        ("mcp status", 0, "McpResult"),
+        ("server status", 0, "ServerResult"),
+        ("skills -d ../skills", 0, "SkillsResult"),
+        ("parse nope.sysml", 3, ""),
+        ("parse --no-such-flag", 2, ""),
+        ("server", 2, ""),
+    ];
+    let mut seen = std::collections::BTreeSet::new();
+    for (line, exit, definition) in calls {
+        let out = sysml()
+            .args(line.split(' '))
+            .args(["--format", "json"])
+            .current_dir(&ws)
+            .env_remove("SYSML_SERVER_PID")
+            .write_stdin("part def  A;")
+            .output()
+            .unwrap();
+        let v: Value = serde_json::from_slice(&out.stdout)
+            .unwrap_or_else(|e| panic!("{line}: stdout is not one JSON object: {e}"));
+        assert_eq!(out.status.code(), Some(exit), "{line}: {v}");
+        assert_eq!(v["command"], line.split(' ').next().unwrap(), "{line}");
+        schema::assert_answer(line, &v, (!definition.is_empty()).then_some(definition));
+        seen.insert(v["command"].as_str().unwrap().to_string());
+    }
+    let schema = schema::schema();
+    for c in schema["$defs"]["Envelope"]["properties"]["command"]["enum"]
+        .as_array()
+        .unwrap()
+    {
+        assert!(
+            seen.contains(c.as_str().unwrap()),
+            "{c} is not in the table"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&dir);
 }

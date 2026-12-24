@@ -282,7 +282,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__help {
-        // hash: ead2cd396ef7d370
+        // hash: 5f07312d86bae926
         @CodeRef { path = "crates/sysml-cli/src/help.rs"; symbol = "crates::sysml-cli::help"; 'language' = "rust"; }
         action examples {
             // hash: c59171254b92a984
