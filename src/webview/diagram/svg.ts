@@ -17,7 +17,7 @@ import { LABEL_MARGIN } from "./channel-router.js";
 import { separateOverlaps } from "./line-overlap.js";
 import { drawnCrossings, hopsEnabled, hopsOf, hoppedPath, type Crossing } from "./crossings.js";
 import { endOnSnap, hasFixedSnaps, middleSnap, planSnapSides, putEnd } from "./snap.js";
-import { clean, contains, edgeRoute, endsAlongSide, separateEndLegs, squareEnds, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, labelOnRoute, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs, fanColumns, routeIntentFailures } from "./routing.js";
+import { clean, contains, edgeRoute, endsAlongSide, separateEndLegs, squareEnds, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, labelOnRoute, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs, fanColumns, routeIntentFailures, onBorders } from "./routing.js";
 import { SETBACK, type IntentFailure } from "./routing-intents.js";
 import { SEQ_CTX_HEAD, sequenceContext, sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
@@ -679,10 +679,13 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   const pairKey = (x: VmEdge) => [x.source, x.target].sort().join("\u0000");
   // A changed route must not run through a node it does not end at, nor leave its ends (the same obstacles as edgeRoute).
   const allObstacles = [...vm.nodes.filter((n) => n.shape !== "port" && abs.has(n.id)).map((n) => abs.get(n.id)!), ...vm.nodes.filter((n) => parentIds.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n)), ...loopBoxes.map((l) => l.box)];
+  const leafBoxes = vm.nodes.filter((n) => n.shape !== "port" && !parentIds.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!);
   const okFor = (d: { ends: Box[] }) => {
     const [s, t] = d.ends as [Box, Box];
     const mine = allObstacles.filter((o) => !(contains(o, s) || contains(o, t) || contains(s, o) || contains(t, o)));
-    return (pts: Pt[]) => routeFits(pts, s, t) && !endsAlongSide(pts, s, t) && !mine.some((o) => routeThroughBox(pts, o));
+    // A change does not put a line on a border (issue 1085): it keeps no more of them than the line has now.
+    const edgesOf = [s, t].filter((x) => !contains(s, t) && !contains(t, s)), onBox = [...edgesOf, ...leafBoxes.filter((b) => !contains(s, b) && !contains(t, b) && !contains(b, s) && !contains(b, t))];
+    return (pts: Pt[]) => routeFits(pts, s, t) && !endsAlongSide(pts, s, t) && !mine.some((o) => routeThroughBox(pts, o)) && onBorders(pts, onBox) <= onBorders((d as { pts?: Pt[] }).pts ?? [], onBox);
   };
   // A line pulled straight must not come to lie along the border of a node it passes: it was led round that node (#1073).
   const leaves = vm.nodes.filter((n) => n.shape !== "port" && !parentIds.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!);
