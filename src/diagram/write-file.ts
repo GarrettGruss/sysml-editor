@@ -22,7 +22,12 @@ async function writeTemp(target: string, bytes: Uint8Array): Promise<string> {
 }
 
 /** Replaces `target` (or creates it) atomically. On Windows a rename over a file that is open can fail: retried, then written directly. */
-export async function writeFileAtomic(target: string, bytes: Uint8Array): Promise<void> {
+export async function writeFileAtomic(target: string, bytes: Uint8Array): Promise<void>;
+/** With `mustExist`, a file that is gone (deleted before the write, or while it was prepared) is not created: nothing is written and the result is false (#1040). */
+export async function writeFileAtomic(target: string, bytes: Uint8Array, opts: { mustExist: true }): Promise<boolean>;
+export async function writeFileAtomic(target: string, bytes: Uint8Array, opts?: { mustExist: true }): Promise<boolean | void> {
+  const gone = () => fs.access(target).then(() => false, (e: NodeJS.ErrnoException) => e.code === "ENOENT");
+  if (opts && (await gone())) return false;
   // A rename replaces a file whatever its own permissions are, so a read-only one is refused here.
   await fs.access(target, constants.W_OK).catch((e: NodeJS.ErrnoException) => {
     if (e.code !== "ENOENT") throw new Error(`${path.basename(target)} is read-only (${e.code ?? "no access"}); it was not changed`);
@@ -31,8 +36,10 @@ export async function writeFileAtomic(target: string, bytes: Uint8Array): Promis
   try {
     for (let attempt = 0; ; attempt++) {
       try {
+        // The last look before the rename: a file deleted meanwhile stays deleted.
+        if (opts && (await gone())) return false;
         await fs.rename(tmp, target);
-        return;
+        return opts ? true : undefined;
       } catch (e) {
         const code = (e as NodeJS.ErrnoException).code;
         if ((code === "EPERM" || code === "EBUSY" || code === "EACCES") && process.platform === "win32") {
@@ -41,7 +48,7 @@ export async function writeFileAtomic(target: string, bytes: Uint8Array): Promis
             continue;
           }
           await fs.writeFile(target, bytes);
-          return;
+          return opts ? true : undefined;
         }
         throw e;
       }

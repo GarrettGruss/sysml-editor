@@ -12,3 +12,11 @@ export async function createDiagramFile(uri: vscode.Uri, bytes: Uint8Array): Pro
   if (uri.scheme === "file") await createFileExclusive(uri.fsPath, bytes);
   else await vscode.workspace.fs.writeFile(uri, bytes);
 }
+
+/** Writes the diagram file of a model edit: a file that is gone is not created again (#1040). False when nothing was written. */
+export async function writeExistingDiagramFile(uri: vscode.Uri, bytes: Uint8Array): Promise<boolean> {
+  if (uri.scheme === "file") return writeFileAtomic(uri.fsPath, bytes, { mustExist: true });
+  if (!(await vscode.workspace.fs.stat(uri).then(() => true, () => false))) return false;
+  await vscode.workspace.fs.writeFile(uri, bytes);
+  return true;
+}

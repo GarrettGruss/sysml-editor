@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { modelOf } from "../../../test/support/model.js";
 import { parseDiagram } from "../../shared/diagram-format.js";
 import { resolveDiagram } from "../../diagram/resolve.js";
+import { elementOfRowAddress } from "../../diagram/row-address.js";
 import { buildViewModel } from "../../diagram/view-model.js";
 
 const MODEL = `package P {
@@ -110,5 +111,16 @@ describe("rows that could show or change another element (#1034)", () => {
     expect(comp(q, "require").rows![0]!.qualifiedName).toBe("R::Q::limit");
     const f = await vmOf("package R { item def I; action def F { action pack { item crate : I; } } }", "actionFlow", "R::F", ["R::F::pack"]);
     expect(comp(f, "items").rows![0]!.qualifiedName).toBe("R::F::pack::crate");
+  });
+  it("the entry, do and exit rows and the transitions rows of a state select their element (#1041)", async () => {
+    const v = await vmOf("package R { action def A1; state def S { entry action boot; do action run; exit action stop; state a; state b; transition go first a then b; } }", "stateTransition", "R", ["R::S"]);
+    const n = v.nodes.find((x) => x.shape === "state")!;
+    const acts = n.compartments!.find((c) => c.title === "")!;
+    expect(Object.values(acts.rows ?? {}).map((r) => r.qualifiedName)).toEqual(["R::S::«entry0»", "R::S::«do0»", "R::S::«exit0»"]);
+    const tr = n.compartments!.find((c) => c.title === "transitions");
+    expect(Object.values(tr!.rows ?? {}).map((r) => r.qualifiedName)).toEqual(["R::S::go"]);
+    const ix = await modelOf({ "file:///ws/q.sysml": "package R { state def S { entry action boot; do action run; exit action stop; } }" });
+    expect(elementOfRowAddress(ix, "R::S::«do0»")?.kind).toBe("do");
+    expect(elementOfRowAddress(ix, "R::S::«exit1»")).toBeUndefined();
   });
 });

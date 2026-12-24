@@ -26,7 +26,8 @@ import type { OpFailure, OpResult } from "../model-service/service.js";
 import { commonOwner, type Target } from "../model-service/service.js";
 import { nameProblem, typeCandidates } from "../model-service/support.js";
 import { readSettled } from "./read-settled.js";
-import { createDiagramFile, writeDiagramFile } from "./write-uri.js";
+import { elementOfRowAddress } from "./row-address.js";
+import { createDiagramFile, writeDiagramFile, writeExistingDiagramFile } from "./write-uri.js";
 import { exportWithinLimit, IMAGE_TOO_LARGE, MAX_IMAGE_BYTES, RenderQueue } from "./agent-guards.js";
 import { addElement, addElements, rootProblem } from "./create.js";
 import { copyNodes, pasteNodes, type DiagramClip } from "./clipboard.js";
@@ -533,10 +534,13 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   }
 
   /** Writes the diagram file of an open document; watcher events meanwhile are not taken for external changes. */
-  private async writeOwn(doc: SysmlDiagramDocument, text: string): Promise<void> {
+  private async writeOwn(doc: SysmlDiagramDocument, text: string, existingOnly = false): Promise<boolean> {
     doc.writing++;
     try {
+      // A model edit never makes a diagram file again that was deleted (#1040); the user's own save does.
+      if (existingOnly) return await writeExistingDiagramFile(doc.uri, encoder.encode(text));
       await writeDiagramFile(doc.uri, encoder.encode(text));
+      return true;
     } finally {
       doc.writing--;
       if (doc.writing === 0 && doc.recheck) {
@@ -966,7 +970,12 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           return false;
         }
         try {
-          await this.writeOwn(doc, r.text);
+          if (!(await this.writeOwn(doc, r.text, true))) {
+            // Deleted meanwhile: the change stays in memory, the file is not made again.
+            doc.state.disk = prev.disk;
+            doc.state.raw = prev.raw;
+            return false;
+          }
         } catch (e) {
           doc.state.disk = prev.disk; // the text never landed
           doc.state.raw = prev.raw;
@@ -1111,7 +1120,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (d && !node && id.startsWith("row:")) {
       // A row of a parts compartment (#681): `row:<node id>:<qualified name of the part usage>`; its node's element is the context when the part is inherited.
       const rest = id.slice(4), cut = rest.indexOf(":");
-      const element = cut > 0 ? index.findByQualifiedName(rest.slice(cut + 1))[0] : undefined;
+      const element = cut > 0 ? elementOfRowAddress(index, rest.slice(cut + 1)) : undefined;
       if (!element) return undefined;
       const owner = this.targetOf(doc, rest.slice(0, cut))?.element;
       return owner && isInheritedIn(index, element, owner) ? { element, context: owner } : { element };
@@ -2410,7 +2419,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       if (r.kind === "reloaded") this.rerender(doc);
       else if (r.kind === "write") {
         try {
-          await this.writeOwn(doc, r.text);
+          if (!(await this.writeOwn(doc, r.text, true))) {
+            doc.state.disk = prev.disk; // deleted meanwhile: not made again
+            doc.state.raw = prev.raw;
+          }
         } catch (e) {
           doc.state.disk = prev.disk; // the text never landed
           doc.state.raw = prev.raw;
