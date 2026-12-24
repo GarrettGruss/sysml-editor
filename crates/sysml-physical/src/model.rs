@@ -326,7 +326,7 @@ pub fn extract_files(
         languages.to_vec()
     };
     if langs.is_empty() {
-        return Err("no language given: pass --lang or set `languages` in [physical]".into());
+        return Err("no language given: set `languages` and `roots` in [physical] of sysml.toml, or pass --lang; `sysml physical init` finds them when there is source code (with --force when it wrote the table before)".into());
     }
     let excludes = cfg.excludes();
     let mut exts = Vec::new();
@@ -480,7 +480,7 @@ fn files_matching(root: &Path, pattern: &str) -> Result<Vec<String>, String> {
 
 /// Paths (relative to `root`, `/` separated) that git tracks or that are untracked but not
 /// ignored. `None` when `root` is not in a git work tree or git is unavailable.
-fn git_visible(root: &Path) -> Option<BTreeSet<String>> {
+pub(crate) fn git_visible(root: &Path) -> Option<BTreeSet<String>> {
     let o = std::process::Command::new("git")
         .arg("-C")
         .arg(root)

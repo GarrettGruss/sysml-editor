@@ -654,3 +654,207 @@ fn apply_refuses_to_edit_a_path_dependency() {
         "package P { part t : L::T; }\n"
     );
 }
+
+// ---------------------------------------------------------------- extension inits (D275)
+
+fn git_repo(tag: &str, files: &[(&str, &str)]) -> Tmp {
+    let t = Tmp::new(tag);
+    fs::create_dir_all(t.join(".git")).unwrap();
+    for (p, text) in files {
+        let f = t.join(p);
+        fs::create_dir_all(f.parent().unwrap()).unwrap();
+        fs::write(f, text).unwrap();
+    }
+    t
+}
+
+#[test]
+fn init_without_code_has_no_extensions_and_the_same_files() {
+    let t = Tmp::new("init-nocode");
+    let (code, v, _) = run(&t.0, &["init"]);
+    assert_eq!(code, 0, "{v}");
+    assert_eq!(
+        v["data"]["created"],
+        serde_json::json!(["sysml.toml", "model.sysml"])
+    );
+    assert_eq!(v["data"]["extensions"], serde_json::json!([]));
+    assert!(!fs::read_to_string(t.join("sysml.toml"))
+        .unwrap()
+        .contains("[physical]"));
+}
+
+#[test]
+fn init_writes_physical_for_rust_and_extract_works_unedited() {
+    let t = git_repo(
+        "init-rust",
+        &[
+            ("src/lib.rs", "pub fn run() {}\n"),
+            ("target/x.rs", "fn x() {}\n"),
+        ],
+    );
+    let (code, v, _) = run(&t.0, &["init"]);
+    assert_eq!(code, 0, "{v}");
+    let ext = &v["data"]["extensions"][0];
+    assert_eq!(ext["name"], "physical");
+    assert_eq!(ext["steps"][0]["kind"], "table");
+    assert_eq!(ext["steps"][0]["action"], "update");
+    let text = fs::read_to_string(t.join("sysml.toml")).unwrap();
+    assert!(
+        text.contains("languages = [\"rust\"]") && text.contains("roots = [\"src\"]"),
+        "{text}"
+    );
+    let (code, v, _) = run(&t.0, &["physical", "extract"]);
+    assert_eq!(code, 0, "{v}");
+    assert!(t.join("physical/model.sysml").exists());
+}
+
+#[test]
+fn init_in_a_subfolder_points_source_to_the_repository() {
+    let t = git_repo(
+        "init-sub",
+        &[
+            ("crates/a.rs", "pub fn a() {}\n"),
+            ("web/b.ts", "export const b = 1;\n"),
+            ("tools/c.py", "def c(): pass\n"),
+        ],
+    );
+    let d = t.join("architecture");
+    let (code, v, _) = run(&t.0, &["init", d.to_str().unwrap()]);
+    assert_eq!(code, 0, "{v}");
+    let text = fs::read_to_string(d.join("sysml.toml")).unwrap();
+    assert!(text.contains("source = \"..\""), "{text}");
+    assert!(
+        text.contains("languages = [\"python\", \"typescript\", \"rust\"]"),
+        "{text}"
+    );
+    let (code, v, _) = run(&d, &["physical", "extract"]);
+    assert_eq!(code, 0, "{v}");
+}
+
+#[test]
+fn init_with_and_without_and_dry_run() {
+    let t = git_repo("init-with", &[("src/lib.rs", "pub fn run() {}\n")]);
+    let (code, v, _) = run(&t.0, &["init", "--without", "physical", "--dry-run"]);
+    assert_eq!(code, 0, "{v}");
+    assert_eq!(v["data"]["extensions"], serde_json::json!([]));
+    assert!(!t.join("sysml.toml").exists(), "dry run writes nothing");
+    let (code, v, _) = run(&t.0, &["init", "--without", "physical"]);
+    assert_eq!(code, 0, "{v}");
+    assert!(!fs::read_to_string(t.join("sysml.toml"))
+        .unwrap()
+        .contains("[physical]"));
+    // --with takes one that does not fit: a table to complete, and every command copes with it.
+    let n = git_repo("init-with2", &[("README.md", "x\n")]);
+    let (code, v, _) = run(&n.0, &["init", "--with", "physical"]);
+    assert_eq!(code, 0, "{v}");
+    let steps = &v["data"]["extensions"][0]["steps"];
+    assert_eq!(steps[0]["action"], "update");
+    assert_eq!(steps[1]["kind"], "note");
+    let text = fs::read_to_string(n.join("sysml.toml")).unwrap();
+    assert!(
+        text.contains("# No source code was found") && text.contains("languages = []"),
+        "{text}"
+    );
+    let (code, v, _) = run(&n.0, &["check", "--strict"]);
+    assert_eq!(code, 0, "{v}");
+    assert_eq!(v["diagnostics"][0]["code"], "physical-no-language", "{v}");
+    let (code, v, _) = run(&n.0, &["physical", "check", "--strict"]);
+    assert_eq!(code, 0, "{v}");
+    let (code, v, _) = run(&n.0, &["physical", "extract"]);
+    assert_eq!(code, 2, "{v}");
+    assert!(v["error"].as_str().unwrap().contains("`languages`"), "{v}");
+    assert!(!n.join("physical").exists());
+    // Code comes later: --force writes the table again, and extract works.
+    fs::create_dir_all(n.join("src")).unwrap();
+    fs::write(n.join("src/lib.rs"), "pub fn run() {}\n").unwrap();
+    let (_, v, _) = run(&n.0, &["physical", "init"]);
+    let action = |v: &Value| v["data"]["extensions"][0]["steps"][0]["action"].clone();
+    assert_eq!(action(&v), "differs", "{v}");
+    assert_eq!(fs::read_to_string(n.join("sysml.toml")).unwrap(), text);
+    let (code, v, _) = run(&n.0, &["physical", "init", "--force"]);
+    assert_eq!((code, action(&v)), (0, "replace".into()), "{v}");
+    let (code, v, _) = run(&n.0, &["physical", "extract"]);
+    assert_eq!(code, 0, "{v}");
+    // What a person changed stays, also with --force.
+    let mine = fs::read_to_string(n.join("sysml.toml"))
+        .unwrap()
+        .replace("roots = [\"src\"]", "roots = [\"src\"]\ndepth = \"all\"");
+    fs::write(n.join("sysml.toml"), &mine).unwrap();
+    fs::write(n.join("src/a.py"), "x = 1\n").unwrap();
+    let (code, v, _) = run(&n.0, &["physical", "init", "--force"]);
+    assert_eq!((code, action(&v)), (0, "kept".into()), "{v}");
+    assert_eq!(fs::read_to_string(n.join("sysml.toml")).unwrap(), mine);
+    // An unknown name lists the extensions.
+    let (code, v, _) = run(&n.0, &["init", "--with", "nope"]);
+    assert_eq!(code, 2);
+    assert!(v["error"].as_str().unwrap().contains("physical"), "{v}");
+}
+
+#[test]
+fn init_where_a_manifest_is_names_the_extension_commands() {
+    let t = app("init-names", COMMENTED);
+    let (code, v, _) = run(&t.0, &["init"]);
+    assert_eq!(code, 2);
+    assert!(
+        v["error"].as_str().unwrap().contains("sysml physical init"),
+        "{v}"
+    );
+}
+
+#[test]
+fn physical_init_in_a_project_that_exists_keeps_the_file_and_can_run_again() {
+    let t = git_repo("physinit", &[("src/a.py", "def a(): pass\n")]);
+    fs::write(t.join("sysml.toml"), COMMENTED).unwrap();
+    let (code, v, _) = run(&t.0, &["physical", "init", "--dry-run"]);
+    assert_eq!(code, 0, "{v}");
+    assert_eq!(fs::read_to_string(t.join("sysml.toml")).unwrap(), COMMENTED);
+    let (code, _, _) = run(&t.0, &["physical", "init"]);
+    assert_eq!(code, 0);
+    let text = fs::read_to_string(t.join("sysml.toml")).unwrap();
+    assert!(
+        text.starts_with(COMMENTED) && text.contains("languages = [\"python\"]"),
+        "{text}"
+    );
+    let (code, v, _) = run(&t.0, &["physical", "init"]);
+    assert_eq!(code, 0);
+    assert_eq!(
+        v["data"]["extensions"][0]["steps"][0]["action"],
+        "unchanged"
+    );
+    assert_eq!(fs::read_to_string(t.join("sysml.toml")).unwrap(), text);
+    // No code: the table to complete.
+    let n = app("physinit-none", COMMENTED);
+    let (code, _, _) = run(&n.0, &["physical", "init"]);
+    assert_eq!(code, 0);
+    let text = fs::read_to_string(n.join("sysml.toml")).unwrap();
+    assert!(
+        text.starts_with(COMMENTED) && text.contains("languages = []"),
+        "{text}"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn init_does_not_write_through_a_symbolic_link() {
+    let t = Tmp::new("init-link");
+    let out = t.join("out.toml");
+    let p = t.join("p");
+    fs::create_dir_all(&p).unwrap();
+    // A link that points nowhere yet.
+    std::os::unix::fs::symlink(&out, p.join("sysml.toml")).unwrap();
+    let (code, v, _) = run(&p, &["init"]);
+    assert_eq!(code, 2, "{v}");
+    assert!(!out.exists() && !p.join("model.sysml").exists());
+    fs::write(&out, COMMENTED).unwrap();
+    let (code, v, _) = run(&p, &["physical", "init"]);
+    assert_eq!(code, 2, "{v}");
+    assert_eq!(fs::read_to_string(&out).unwrap(), COMMENTED);
+}
+
+#[test]
+fn an_error_leaves_no_new_folder_behind() {
+    let t = Tmp::new("init-nofolder");
+    let (code, _, _) = run(&t.0, &["init", "new", "--with", "nope"]);
+    assert_eq!(code, 2);
+    assert!(!t.join("new").exists());
+}

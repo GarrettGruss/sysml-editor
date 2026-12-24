@@ -325,15 +325,15 @@ pub trait ProjectInit {
     fn fits(&self, project: &ProjectContext) -> bool;    // run by `sysml init` without being asked?
     fn plan(&self, project: &ProjectContext) -> Result<Vec<InitStep>, InitError>;
 }
-pub enum InitStep { WriteFile { path, text }, AddTable { name, text }, AddDependency { name, range } }
+pub enum InitStep { WriteFile { path, text }, AddTable { name, text }, AddDependency { name, range }, Note(text) }
 ```
 
 - **An extension plans, the core writes.** `plan` returns the steps and writes nothing. So the rules are the same for all: nothing is overwritten, a step that is already done is skipped, `--dry-run` works, the answer lists every file, and with an error in one plan nothing is written at all.
-- **Registration is one line for each extension** in the program that is built (`sysml-cli`), in a fixed order. The commands `sysml <name> init` and the help come from the same list.
+- **Registration is one line for each extension** in the program that is built (`sysml-cli`), in a fixed order. The commands `sysml <name> init` and the help come from the same list; `sysml-cli` adds them to the command line before it is parsed, so a new extension needs no command of its own.
 - **The first two:**
   - `planning` fits every project. It writes the skill `sysml-planning` to `.claude/skills/` at the root of the git repository that holds the project, or in the project folder when there is none. The skill is committed, so that everybody who works on the project, and every agent, follows the same rules.
-  - `physical` fits a project whose repository has source code in a language that it can read. It writes the table `[physical]` with the languages and source folders that it found.
-- **A file that differs** from what the init would write stays as it is, and the answer says so. `--force` on the command of the extension replaces it.
+  - `physical` fits a project whose repository has source code in a language that it can read. It writes the table `[physical]` with the languages and source folders that it found. Asked for without source code (`--with physical`, `sysml physical init`), it writes the table with `languages = []` and comments that say how to complete it.
+- **A file that differs** from what the init would write stays as it is, and the answer says so. `--force` on the command of the extension replaces it. A table of `sysml.toml` is replaced only when an init wrote it and nobody edited it since: its first line holds a fingerprint of its text. A table that a person wrote or edited stays, also with `--force`; to have it written again, remove it.
 - **A project that exists:** `sysml init` still refuses to run where a `sysml.toml` is. Its message names the init commands of the extensions.
 - **The editor:** "SysML: Initialise Project" runs `sysml init` and therefore does the same.
 

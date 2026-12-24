@@ -6,6 +6,8 @@ use sysml_core::{Diagnostic, Position, Severity};
 use toml_edit::{ImDocument, Item};
 
 pub const CODE_PHYSICAL_VALUE: &str = "physical-value";
+/// `languages = []`: the table waits to be filled in (D275).
+pub const CODE_PHYSICAL_NO_LANGUAGE: &str = "physical-no-language";
 
 const KEYS: &[&str] = &[
     "source",
@@ -23,6 +25,7 @@ const KEYS: &[&str] = &[
     "untraced",
     "architecture-check",
 ];
+const NO_LANGUAGE: &str = "`languages` in [physical] is empty, so there is no physical model yet: name rust, typescript or python and the source folders in `roots`, or run `sysml physical init --force` when there is source code";
 const LANGUAGES: &[&str] = &["python", "typescript", "rust"];
 
 /// Granularity of the extracted model (D180).
@@ -253,6 +256,15 @@ pub fn parse_physical(text: &str) -> PhysicalParse {
                     format!("unsupported language `{l}`: use python, typescript or rust"),
                 ));
             }
+        }
+        if v.is_empty() {
+            diagnostics.push(diag(
+                text,
+                span,
+                Severity::Hint,
+                CODE_PHYSICAL_NO_LANGUAGE,
+                NO_LANGUAGE.into(),
+            ));
         }
         cfg.languages = v;
     }

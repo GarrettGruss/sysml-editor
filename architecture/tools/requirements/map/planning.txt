@@ -22,3 +22,4 @@ S PLN-15 | proposed | add-sysml-planning @@ Artifacts that are not SysML
 S PLN-16 | proposed | add-sysml-planning @@ Artifacts stand beside the SysML that uses them
 S PLN-17 | implemented @@ Errors in artifacts
 L PLN-17 | Workflows | .github/workflows/ci.yml | plan.py | plan.py check: Artifact files, folders, JSON contracts; --since: an approved design that changed @@ Errors in artifacts
+S PLN-18 | proposed | add-sysml-planning @@ Planning init installs the skill
