@@ -321,7 +321,7 @@ type Rows = NonNullable<Compartment["rows"]>;
  * and one whose qualified name leads to another element (two features with one name), which Properties would show and change instead.
  */
 function rowFor(m: Element, index: ModelReader, inherited: boolean, readOnly?: (uri: string) => string | undefined): Rows[number] | undefined {
-  const address = rowAddress(m);
+  const address = rowAddress(index, m);
   if (address === undefined || elementOfRowAddress(index, address) !== m) return undefined;
   return { qualifiedName: address, props: propsOf(m, inherited, readOnly?.(m.uri)) };
 }

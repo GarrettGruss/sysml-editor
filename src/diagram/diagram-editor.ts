@@ -58,7 +58,7 @@ import { type ViewModel, buildViewModel } from "./view-model.js";
 import { workspaceSourceMapper } from "./source-mapper.js";
 import { resolveDiagram, resolveReference, shadowedBy } from "./resolve.js";
 import { referenceKey } from "../shared/reference-key.js";
-import { type Edit, DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, refresh, unforceChange } from "./session.js";
+import { type Edit, DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, owedText, refresh, unforceChange } from "./session.js";
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
 import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem, ElementReference } from "../shared/diagram-format.js";
 import { parseDiagram, serializeDiagram, VERSION_2_MESSAGE } from "../shared/diagram-format.js";
@@ -150,6 +150,8 @@ export class SysmlDiagramDocument implements vscode.CustomDocument {
   writing = 0;
   /** Set when a watcher event was skipped during an own write: the file is read once more afterwards. */
   recheck?: () => void;
+  /** Model edits that are in memory but not in the file, because it was deleted (#1040): written when the file comes back as it was. */
+  unwritten: ((d: FileDoc) => FileDoc)[] = [];
   private readonly disposables: vscode.Disposable[] = [];
   /**
    * `key` names the document's panels; it is the URI for a document open in an editor. A `renderOnly` document backs a
@@ -510,6 +512,9 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           return;
         }
         const change = noteExternalChange(doc.state, text);
+        if (change === "ignore" && text === doc.state.disk) await this.writeOwed(doc);
+        // Another content came back (a checkout, a new file): it is taken as it is.
+        else doc.unwritten = [];
         if (change === "reload") this.rerender(doc);
         else if (change === "conflict") {
           void showWarning(`${uri.path.split("/").pop()} changed on disk while it has unsaved changes. Saving will ask whether to overwrite it.`);
@@ -549,6 +554,27 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         again();
       }
     }
+  }
+
+  /** The file is back as it was (its deletion was undone): the model edits made while it was gone go into it now (#1040). */
+  private async writeOwed(doc: SysmlDiagramDocument): Promise<void> {
+    if (!doc.unwritten.length) return;
+    const owed = doc.unwritten;
+    doc.unwritten = [];
+    const text = owedText(doc.state, owed);
+    if (text === undefined) return;
+    const prev = { disk: doc.state.disk, raw: doc.state.raw };
+    doc.state.raw = doc.state.disk = text;
+    let written = false;
+    try {
+      written = await this.writeOwn(doc, text, true);
+    } catch (e) {
+      this.log(`diagram: writing the model edits made while ${doc.uri.path.split("/").pop()} was deleted failed: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    if (written) return;
+    doc.state.disk = prev.disk;
+    doc.state.raw = prev.raw;
+    doc.unwritten = [...owed, ...doc.unwritten];
   }
 
   /** Save a new diagram: create the file at the intended path, or ask for another path when one exists there (never overwrite). */
@@ -618,6 +644,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       throw e;
     }
     s.markSaved();
+    doc.unwritten = [];
   }
 
   async saveCustomDocumentAs(doc: SysmlDiagramDocument, dest: vscode.Uri): Promise<void> {
@@ -638,6 +665,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       return; // the file was deleted meanwhile (#776): keep what is shown, nothing to revert to
     }
     doc.state.load(text);
+    doc.unwritten = [];
     this.rerender(doc);
   }
 
@@ -974,6 +1002,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
             // Deleted meanwhile: the change stays in memory, the file is not made again.
             doc.state.disk = prev.disk;
             doc.state.raw = prev.raw;
+            doc.unwritten.push((d) => (mode === "apply" ? change.apply(d, ctx) : change.revert(d, ctx)));
+            this.rerender(doc);
             return false;
           }
         } catch (e) {
@@ -1122,8 +1152,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       const rest = id.slice(4), cut = rest.indexOf(":");
       const element = cut > 0 ? elementOfRowAddress(index, rest.slice(cut + 1)) : undefined;
       if (!element) return undefined;
-      const owner = this.targetOf(doc, rest.slice(0, cut))?.element;
-      return owner && isInheritedIn(index, element, owner) ? { element, context: owner } : { element };
+      const at = this.targetOf(doc, rest.slice(0, cut));
+      if (at && isInheritedIn(index, element, at.element)) return { element, context: at.element };
+      // A row of a node that is itself inherited, or lies beneath an inherited feature, belongs to that definition too.
+      return at?.context && isInheritedIn(index, element, at.context) ? { element, context: at.context } : { element };
     }
     if (!d || !node) return undefined;
     const element = resolveReference(node, d, index, this.opts(doc));
@@ -1147,6 +1179,11 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const root = d.kind === "general" ? resolveReference({ ref: d.root }, d, index, this.opts(doc)) : undefined;
     if (root?.kind === "use case" && isInheritedIn(index, element, root)) return { element, context: root };
     return { element };
+  }
+
+  /** An action on a row whose element changed in the model since it was selected does nothing, and says so. */
+  private rowGone(doc: SysmlDiagramDocument, id: string): undefined {
+    return id.startsWith("row:") ? this.notice(doc, "The element of the selected row changed in the model meanwhile. Select the row again.") : undefined;
   }
 
   /** Whether a name can be used for a new or renamed element, and the default name of the kind (what the inline input asks before it writes). */
@@ -1529,7 +1566,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       }
       case "rename": {
         const t = this.targetOf(doc, intent.id);
-        if (!t) return;
+        if (!t) return this.rowGone(doc, intent.id);
         const was = elementName(t.element);
         // A label with shorthand (`name :> sub : Type [0..*]`, D109) sets the parts it gives; a plain label is a rename.
         if (typeof intent.name === "string" && looksLikeShorthand(intent.name)) {
@@ -1544,7 +1581,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       }
       case "setProperties": {
         const t = this.targetOf(doc, intent.id);
-        if (!t) return;
+        if (!t) return this.rowGone(doc, intent.id);
         const was = elementName(t.element);
         const r = await actions.report(await actions.service.setProperties(t, intent.changes, origin), "Changed properties");
         if (!r.ok) return this.notice(doc, r.reason);
@@ -1589,7 +1626,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       }
       case "goToDefinition": {
         const t = this.targetOf(doc, intent.id);
-        if (!t) return;
+        if (!t) return this.rowGone(doc, intent.id);
         const r = t.element.nameRange ?? t.element.range;
         const td = await vscode.workspace.openTextDocument(vscode.Uri.parse(t.element.uri));
         logEvent(this.logger, "debug", "editor.open", { cause: "goToDefinition from diagram", qn: t.element.qualifiedName, file: this.rel(t.element.uri) }, doc.logId);
@@ -2422,6 +2459,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           if (!(await this.writeOwn(doc, r.text, true))) {
             doc.state.disk = prev.disk; // deleted meanwhile: not made again
             doc.state.raw = prev.raw;
+            doc.unwritten.push((d) => applyUpdates(d, updates ?? []));
           }
         } catch (e) {
           doc.state.disk = prev.disk; // the text never landed

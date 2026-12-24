@@ -32,7 +32,13 @@ export async function writeFileAtomic(target: string, bytes: Uint8Array, opts?: 
   await fs.access(target, constants.W_OK).catch((e: NodeJS.ErrnoException) => {
     if (e.code !== "ENOENT") throw new Error(`${path.basename(target)} is read-only (${e.code ?? "no access"}); it was not changed`);
   });
-  const tmp = await writeTemp(target, bytes);
+  let tmp: string;
+  try {
+    tmp = await writeTemp(target, bytes);
+  } catch (e) {
+    if (opts && (e as NodeJS.ErrnoException).code === "ENOENT") return false; // its folder went too
+    throw e;
+  }
   try {
     for (let attempt = 0; ; attempt++) {
       try {
@@ -42,6 +48,7 @@ export async function writeFileAtomic(target: string, bytes: Uint8Array, opts?: 
         return opts ? true : undefined;
       } catch (e) {
         const code = (e as NodeJS.ErrnoException).code;
+        if (opts && code === "ENOENT") return false;
         if ((code === "EPERM" || code === "EBUSY" || code === "EACCES") && process.platform === "win32") {
           if (attempt < 5) {
             await wait(20 * (attempt + 1));

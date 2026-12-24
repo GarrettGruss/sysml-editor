@@ -24,6 +24,10 @@ describe("writeFileAtomic after a deletion (#1040)", () => {
     expect(await writeFileAtomic(f, enc("late"), { mustExist: true })).toBe(false);
     expect(readdirSync(dir)).toEqual([]);
   });
+  it("says so too when the whole folder is gone", async () => {
+    expect(await writeFileAtomic(path.join(dir, "no", "gone.sysmld"), enc("late"), { mustExist: true })).toBe(false);
+    expect(readdirSync(dir)).toEqual([]);
+  });
   it("still replaces a file that exists, and a file made again on purpose is written", async () => {
     const f = path.join(dir, "a.sysmld");
     writeFileSync(f, "old");

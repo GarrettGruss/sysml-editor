@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { modelOf } from "../../../test/support/model.js";
 import { parseDiagram } from "../../shared/diagram-format.js";
 import { resolveDiagram } from "../../diagram/resolve.js";
-import { elementOfRowAddress } from "../../diagram/row-address.js";
+import { elementOfRowAddress, rowAddress } from "../../diagram/row-address.js";
 import { buildViewModel } from "../../diagram/view-model.js";
 
 const MODEL = `package P {
@@ -116,11 +116,33 @@ describe("rows that could show or change another element (#1034)", () => {
     const v = await vmOf("package R { action def A1; state def S { entry action boot; do action run; exit action stop; state a; state b; transition go first a then b; } }", "stateTransition", "R", ["R::S"]);
     const n = v.nodes.find((x) => x.shape === "state")!;
     const acts = n.compartments!.find((c) => c.title === "")!;
-    expect(Object.values(acts.rows ?? {}).map((r) => r.qualifiedName)).toEqual(["R::S::«entry0»", "R::S::«do0»", "R::S::«exit0»"]);
+    expect(Object.values(acts.rows ?? {}).map((r) => r.qualifiedName)).toEqual([expect.stringMatching(/^R::S::«entry0\.\w+»$/), expect.stringMatching(/^R::S::«do0\.\w+»$/), expect.stringMatching(/^R::S::«exit0\.\w+»$/)]);
     const tr = n.compartments!.find((c) => c.title === "transitions");
     expect(Object.values(tr!.rows ?? {}).map((r) => r.qualifiedName)).toEqual(["R::S::go"]);
-    const ix = await modelOf({ "file:///ws/q.sysml": "package R { state def S { entry action boot; do action run; exit action stop; } }" });
-    expect(elementOfRowAddress(ix, "R::S::«do0»")?.kind).toBe("do");
-    expect(elementOfRowAddress(ix, "R::S::«exit1»")).toBeUndefined();
+  });
+
+  const S = (body: string) => modelOf({ "file:///ws/q.sysml": `package R { state def S { state a; state b; ${body} } state def T { state a; state b; ${body} } }` });
+  const rowsOf = (ix: Awaited<ReturnType<typeof S>>, owner = "R::S") => ix.findByQualifiedName(owner)[0]!.members.filter((m) => m.kind === "transition").map((m) => rowAddress(ix, m)!);
+  it("the address of an unnamed transition never leads to another one after the model changed (#1041)", async () => {
+    const A = "transition first a then b;", B = "transition first b then a;", C = "transition first a accept go then b;";
+    const [a, b, c] = rowsOf(await S(A + B + C));
+    const kept = await S(A + B + C);
+    expect([a, b, c].map((x) => elementOfRowAddress(kept, x!)!.ends.join())).toEqual(rowsOf(kept).map((x) => elementOfRowAddress(kept, x)!.ends.join()));
+    for (const [text, gone] of [[B + C, [a, b, c]], [A + C, [b, c]], [C + A + B, [a, b, c]], [A.replace("then b", "then a") + B + C, [a]]] as const) {
+      const ix = await S(text);
+      for (const x of gone) expect(elementOfRowAddress(ix, x!), `${x} in ${text}`).toBeUndefined();
+    }
+    // A layout change of the text is no change of the statement; a renamed owner is another address.
+    expect(elementOfRowAddress(await S(A + B.replace("then", "\n  then") + C), b!)?.kind).toBe("transition");
+    expect(elementOfRowAddress(await modelOf({ "file:///ws/q.sysml": `package R { state def S2 { state a; state b; ${A} } }` }), a!)).toBeUndefined();
+  });
+  it("two states with the same rows have their own addresses, and a quoted name may hold `::`", async () => {
+    const ix = await S("transition first a then b;");
+    const s = rowsOf(ix)[0]!, t = rowsOf(ix, "R::T")[0]!;
+    expect(s).not.toBe(t);
+    expect(elementOfRowAddress(ix, t)!.owner!.name).toBe("T");
+    const q = await modelOf({ "file:///ws/q.sysml": "package R { state def 'a::«do0.1»' { do action x; part '«do0.1»'; } }" });
+    const o = q.findByQualifiedName("R::'a::«do0.1»'")[0]!;
+    expect(o.members.map((m) => elementOfRowAddress(q, rowAddress(q, m)!) === m)).toEqual([true, true]);
   });
 });
