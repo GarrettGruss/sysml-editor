@@ -48,6 +48,30 @@
       "h": 46
     },
     {
+      "id": "n15",
+      "ref": "BuildReleaseStructure::PlanningScript",
+      "x": 20,
+      "y": 540,
+      "w": 293,
+      "h": 192
+    },
+    {
+      "id": "n16",
+      "ref": "PhysicalModel::architecture_planning_library_sysml",
+      "x": 511,
+      "y": 581,
+      "w": 230,
+      "h": 46
+    },
+    {
+      "id": "n17",
+      "ref": "PhysicalModel::architecture_tools_plan_py",
+      "x": 511,
+      "y": 667,
+      "w": 177,
+      "h": 46
+    },
+    {
       "id": "n2",
       "ref": "BuildReleaseStructure::Bundling",
       "x": 20,
@@ -93,7 +117,7 @@
       "id": "n5",
       "ref": "BuildReleaseStructure::Workflows",
       "x": 20,
-      "y": 599,
+      "y": 811,
       "w": 253,
       "h": 100,
       "style": {
@@ -107,7 +131,7 @@
       "id": "n6",
       "ref": "PhysicalModel::_github_workflows_ci_yml",
       "x": 471,
-      "y": 712,
+      "y": 752,
       "w": 173,
       "h": 46
     },
@@ -115,7 +139,7 @@
       "id": "n7",
       "ref": "PhysicalModel::_github_workflows_deploy_branch_only_yml",
       "x": 471,
-      "y": 626,
+      "y": 838,
       "w": 280,
       "h": 46
     },
@@ -123,7 +147,7 @@
       "id": "n8",
       "ref": "PhysicalModel::_github_workflows_release_yml",
       "x": 471,
-      "y": 540,
+      "y": 924,
       "w": 205,
       "h": 46
     },
@@ -138,6 +162,30 @@
   ],
   "edges": [],
   "derivedEdges": {
+    "d:allocation:n15:n16": {
+      "points": [
+        {
+          "x": 313,
+          "y": 604
+        },
+        {
+          "x": 511,
+          "y": 604
+        }
+      ]
+    },
+    "d:allocation:n15:n17": {
+      "points": [
+        {
+          "x": 313,
+          "y": 690
+        },
+        {
+          "x": 511,
+          "y": 690
+        }
+      ]
+    },
     "d:allocation:n2:n10": {
       "points": [
         {
@@ -226,15 +274,15 @@
       "points": [
         {
           "x": 147,
-          "y": 699
+          "y": 811
         },
         {
           "x": 147,
-          "y": 735
+          "y": 775
         },
         {
           "x": 471,
-          "y": 735
+          "y": 775
         }
       ]
     },
@@ -242,11 +290,11 @@
       "points": [
         {
           "x": 273,
-          "y": 649
+          "y": 861
         },
         {
           "x": 471,
-          "y": 649
+          "y": 861
         }
       ]
     },
@@ -254,15 +302,15 @@
       "points": [
         {
           "x": 147,
-          "y": 599
+          "y": 911
         },
         {
           "x": 147,
-          "y": 563
+          "y": 947
         },
         {
           "x": 471,
-          "y": 563
+          "y": 947
         }
       ]
     }

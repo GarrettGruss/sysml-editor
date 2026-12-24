@@ -7,6 +7,7 @@
     "logical/requirements/architecture-constraints.sysml",
     "logical/requirements/diagram-editor.sysml",
     "logical/requirements/dodaf-document.sysml",
+    "logical/requirements/planning.sysml",
     "logical/requirements/text-first-authoring.sysml",
     "logical/structure/mcp-server.sysml"
   ],
@@ -15,7 +16,7 @@
       "id": "n1",
       "ref": "McpServerStructure::McpServer",
       "x": 20,
-      "y": 53,
+      "y": 56,
       "w": 253,
       "h": 100
     },
@@ -23,7 +24,7 @@
       "id": "n2",
       "ref": "ReqAgentIntegration::AgentIntegrationCapability",
       "x": 465,
-      "y": 424,
+      "y": 564,
       "w": 254,
       "h": 100
     },
@@ -31,7 +32,7 @@
       "id": "n3",
       "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
       "x": 465,
-      "y": 564,
+      "y": 704,
       "w": 259,
       "h": 100
     },
@@ -58,6 +59,14 @@
       "y": 284,
       "w": 247,
       "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqPlanning::PlanningCapability",
+      "x": 465,
+      "y": 424,
+      "w": 257,
+      "h": 100
     }
   ],
   "edges": [
@@ -75,16 +84,20 @@
       "target": "n2",
       "points": [
         {
-          "x": 257,
-          "y": 153
+          "x": 273,
+          "y": 138
         },
         {
-          "x": 257,
-          "y": 474
+          "x": 305,
+          "y": 138
+        },
+        {
+          "x": 305,
+          "y": 614
         },
         {
           "x": 465,
-          "y": 474
+          "y": 614
         }
       ]
     },
@@ -102,16 +115,20 @@
       "target": "n3",
       "points": [
         {
-          "x": 115,
-          "y": 153
+          "x": 273,
+          "y": 138
         },
         {
-          "x": 115,
-          "y": 648
+          "x": 297,
+          "y": 138
+        },
+        {
+          "x": 297,
+          "y": 720
         },
         {
           "x": 465,
-          "y": 648
+          "y": 720
         }
       ]
     },
@@ -129,16 +146,20 @@
       "target": "n3",
       "points": [
         {
-          "x": 147,
-          "y": 153
+          "x": 273,
+          "y": 154
         },
         {
-          "x": 147,
-          "y": 614
+          "x": 289,
+          "y": 154
+        },
+        {
+          "x": 289,
+          "y": 752
         },
         {
           "x": 465,
-          "y": 614
+          "y": 752
         }
       ]
     },
@@ -157,11 +178,11 @@
       "points": [
         {
           "x": 273,
-          "y": 70
+          "y": 58
         },
         {
           "x": 465,
-          "y": 70
+          "y": 58
         }
       ]
     },
@@ -180,14 +201,14 @@
       "points": [
         {
           "x": 273,
-          "y": 112
+          "y": 90
         },
         {
-          "x": 325,
-          "y": 112
+          "x": 329,
+          "y": 90
         },
         {
-          "x": 325,
+          "x": 329,
           "y": 181
         },
         {
@@ -211,19 +232,50 @@
       "points": [
         {
           "x": 273,
-          "y": 137
+          "y": 106
         },
         {
-          "x": 313,
-          "y": 137
+          "x": 321,
+          "y": 106
         },
         {
-          "x": 313,
+          "x": 321,
           "y": 334
         },
         {
           "x": 465,
           "y": 334
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability",
+          "McpServerStructure::McpServer"
+        ]
+      },
+      "source": "n1",
+      "target": "n7",
+      "points": [
+        {
+          "x": 273,
+          "y": 122
+        },
+        {
+          "x": 313,
+          "y": 122
+        },
+        {
+          "x": 313,
+          "y": 474
+        },
+        {
+          "x": 465,
+          "y": 474
         }
       ]
     }

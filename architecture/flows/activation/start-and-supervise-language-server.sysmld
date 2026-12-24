@@ -12,13 +12,13 @@
       "x": 20,
       "y": 20,
       "w": 1758,
-      "h": 1172
+      "h": 1188
     },
     {
       "id": "n10",
       "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost::restartWithDelay",
       "x": 534,
-      "y": 888,
+      "y": 904,
       "w": 255,
       "h": 100,
       "parent": "n1"
@@ -35,9 +35,9 @@
     {
       "id": "n12",
       "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::cli::publishRecord",
-      "x": 987,
-      "y": 748,
-      "w": 258,
+      "x": 988,
+      "y": 576,
+      "w": 255,
       "h": 100,
       "parent": "n1"
     },
@@ -54,17 +54,17 @@
       "id": "n14",
       "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::languageServer::loadWorkspace",
       "x": 1417,
-      "y": 576,
+      "y": 716,
       "w": 255,
-      "h": 132,
+      "h": 148,
       "parent": "n1"
     },
     {
       "id": "n15",
       "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::languageServer::openSocket",
-      "x": 1417,
-      "y": 748,
-      "w": 254,
+      "x": 1422,
+      "y": 576,
+      "w": 245,
       "h": 100,
       "parent": "n1"
     },
@@ -89,7 +89,7 @@
         "ends": []
       },
       "x": 20,
-      "y": 1065,
+      "y": 777,
       "w": 26,
       "h": 26,
       "parent": "n1"
@@ -107,7 +107,7 @@
       "id": "n3",
       "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::serverCheck",
       "x": 641,
-      "y": 778,
+      "y": 770,
       "w": 40,
       "h": 40,
       "parent": "n1"
@@ -125,7 +125,7 @@
       "id": "n5",
       "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::modeler::seeStatus",
       "x": 129,
-      "y": 1028,
+      "y": 1044,
       "w": 259,
       "h": 100,
       "parent": "n1"
@@ -143,7 +143,7 @@
       "id": "n7",
       "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost::refuseProgram",
       "x": 532,
-      "y": 1028,
+      "y": 1044,
       "w": 258,
       "h": 100,
       "parent": "n1"
@@ -161,7 +161,7 @@
       "id": "n9",
       "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost::watchServer",
       "x": 539,
-      "y": 600,
+      "y": 584,
       "w": 245,
       "h": 84,
       "parent": "n1"
@@ -198,12 +198,12 @@
       "target": "n12",
       "points": [
         {
-          "x": 1437,
-          "y": 818
+          "x": 1442,
+          "y": 646
         },
         {
-          "x": 1265,
-          "y": 818
+          "x": 1263,
+          "y": 646
         }
       ]
     },
@@ -214,20 +214,20 @@
       "target": "n9",
       "points": [
         {
-          "x": 1434,
-          "y": 508
+          "x": 1450,
+          "y": 556
         },
         {
-          "x": 1284,
-          "y": 508
+          "x": 1450,
+          "y": 580
         },
         {
-          "x": 1284,
-          "y": 636
+          "x": 682,
+          "y": 580
         },
         {
-          "x": 804,
-          "y": 636
+          "x": 682,
+          "y": 604
         }
       ]
     },
@@ -246,11 +246,11 @@
       "points": [
         {
           "x": 681,
-          "y": 704
+          "y": 688
         },
         {
           "x": 681,
-          "y": 798
+          "y": 790
         }
       ]
     },
@@ -269,15 +269,15 @@
       "points": [
         {
           "x": 661,
-          "y": 818
+          "y": 810
         },
         {
           "x": 279,
-          "y": 818
+          "y": 810
         },
         {
           "x": 279,
-          "y": 1048
+          "y": 1064
         }
       ]
     },
@@ -296,15 +296,15 @@
       "points": [
         {
           "x": 701,
-          "y": 818
+          "y": 810
         },
         {
           "x": 724,
-          "y": 818
+          "y": 810
         },
         {
           "x": 724,
-          "y": 908
+          "y": 924
         }
       ]
     },
@@ -316,38 +316,11 @@
       "points": [
         {
           "x": 552,
-          "y": 1098
+          "y": 1114
         },
         {
           "x": 408,
-          "y": 1098
-        }
-      ]
-    },
-    {
-      "id": "e17",
-      "locator": {
-        "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
-        "kind": "succession",
-        "ends": [
-          "cli.publishRecord",
-          "done"
-        ]
-      },
-      "source": "n12",
-      "target": "n17",
-      "points": [
-        {
-          "x": 1007,
-          "y": 788
-        },
-        {
-          "x": 53,
-          "y": 788
-        },
-        {
-          "x": 53,
-          "y": 1085
+          "y": 1114
         }
       ]
     },
@@ -366,19 +339,19 @@
       "points": [
         {
           "x": 554,
-          "y": 988
+          "y": 974
         },
         {
           "x": 84,
-          "y": 988
+          "y": 974
         },
         {
           "x": 84,
-          "y": 1098
+          "y": 810
         },
         {
           "x": 66,
-          "y": 1098
+          "y": 810
         }
       ]
     },
@@ -397,15 +370,15 @@
       "points": [
         {
           "x": 149,
-          "y": 1132
+          "y": 1084
         },
         {
           "x": 53,
-          "y": 1132
+          "y": 1084
         },
         {
           "x": 53,
-          "y": 1111
+          "y": 823
         }
       ]
     },
@@ -422,6 +395,91 @@
         {
           "x": 556,
           "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+        "kind": "succession",
+        "ends": [
+          "languageServer.answerInitialize",
+          "languageServer.openSocket"
+        ]
+      },
+      "source": "n13",
+      "target": "n15",
+      "points": [
+        {
+          "x": 1564,
+          "y": 556
+        },
+        {
+          "x": 1564,
+          "y": 596
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+        "kind": "succession",
+        "ends": [
+          "cli.publishRecord",
+          "languageServer.loadWorkspace"
+        ]
+      },
+      "source": "n12",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1136,
+          "y": 696
+        },
+        {
+          "x": 1136,
+          "y": 752
+        },
+        {
+          "x": 1437,
+          "y": 752
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "locator": {
+        "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+        "kind": "succession",
+        "ends": [
+          "languageServer.loadWorkspace",
+          "done"
+        ]
+      },
+      "source": "n14",
+      "target": "n17",
+      "points": [
+        {
+          "x": 1437,
+          "y": 772
+        },
+        {
+          "x": 852,
+          "y": 772
+        },
+        {
+          "x": 852,
+          "y": 756
+        },
+        {
+          "x": 53,
+          "y": 756
+        },
+        {
+          "x": 53,
+          "y": 797
         }
       ]
     },
@@ -506,11 +564,11 @@
         },
         {
           "x": 836,
-          "y": 1068
+          "y": 1084
         },
         {
           "x": 810,
-          "y": 1068
+          "y": 1084
         }
       ]
     },
@@ -543,52 +601,6 @@
         {
           "x": 1434,
           "y": 482
-        }
-      ]
-    },
-    {
-      "id": "e8",
-      "locator": {
-        "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
-        "kind": "succession",
-        "ends": [
-          "languageServer.answerInitialize",
-          "languageServer.loadWorkspace"
-        ]
-      },
-      "source": "n13",
-      "target": "n14",
-      "points": [
-        {
-          "x": 1564,
-          "y": 556
-        },
-        {
-          "x": 1564,
-          "y": 596
-        }
-      ]
-    },
-    {
-      "id": "e9",
-      "locator": {
-        "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
-        "kind": "succession",
-        "ends": [
-          "languageServer.loadWorkspace",
-          "languageServer.openSocket"
-        ]
-      },
-      "source": "n14",
-      "target": "n15",
-      "points": [
-        {
-          "x": 1564,
-          "y": 728
-        },
-        {
-          "x": 1564,
-          "y": 768
         }
       ]
     }

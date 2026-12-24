@@ -11,32 +11,32 @@
       "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
       "x": 20,
       "y": 20,
-      "w": 1955,
-      "h": 1284
+      "w": 1961,
+      "h": 1074
     },
     {
       "id": "n10",
       "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout::pickLayout",
-      "x": 933,
-      "y": 904,
-      "w": 250,
+      "x": 929,
+      "y": 544,
+      "w": 259,
       "h": 148,
       "parent": "n1"
     },
     {
       "id": "n11",
       "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::routing::routeTheLines",
-      "x": 1324,
-      "y": 528,
-      "w": 251,
+      "x": 1323,
+      "y": 168,
+      "w": 259,
       "h": 148,
       "parent": "n1"
     },
     {
       "id": "n12",
       "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::routing::measureBar",
-      "x": 1322,
-      "y": 716,
+      "x": 1326,
+      "y": 356,
       "w": 254,
       "h": 148,
       "parent": "n1"
@@ -44,8 +44,8 @@
     {
       "id": "n13",
       "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::diagramState::keepLayout",
-      "x": 1662,
-      "y": 1092,
+      "x": 1668,
+      "y": 882,
       "w": 243,
       "h": 148,
       "parent": "n1"
@@ -58,7 +58,7 @@
         "ends": []
       },
       "x": 23,
-      "y": 216,
+      "y": 232,
       "w": 20,
       "h": 20,
       "parent": "n1"
@@ -71,34 +71,52 @@
         "ends": []
       },
       "x": 20,
-      "y": 1153,
+      "y": 943,
       "w": 26,
       "h": 26,
       "parent": "n1"
     },
     {
-      "id": "n2",
-      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::barIsMet",
-      "x": 1429,
-      "y": 958,
+      "id": "n16",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::isItGoodEnough",
+      "x": 1433,
+      "y": 598,
       "w": 40,
       "h": 40,
       "parent": "n1"
     },
     {
+      "id": "n17",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout::takeTurns",
+      "x": 936,
+      "y": 380,
+      "w": 245,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n18",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout::carryHandRoutes",
+      "x": 933,
+      "y": 737,
+      "w": 251,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
       "id": "n3",
       "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::modeler::pressAutoLayout",
-      "x": 142,
-      "y": 184,
-      "w": 230,
-      "h": 84,
+      "x": 131,
+      "y": 192,
+      "w": 253,
+      "h": 100,
       "parent": "n1"
     },
     {
       "id": "n4",
       "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::modeler::seeDiagram",
       "x": 128,
-      "y": 1124,
+      "y": 745,
       "w": 258,
       "h": 84,
       "parent": "n1"
@@ -107,7 +125,7 @@
       "id": "n5",
       "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::shell::askLayout",
       "x": 514,
-      "y": 152,
+      "y": 168,
       "w": 260,
       "h": 148,
       "parent": "n1"
@@ -116,7 +134,7 @@
       "id": "n6",
       "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::shell::sendResult",
       "x": 515,
-      "y": 1111,
+      "y": 732,
       "w": 258,
       "h": 110,
       "parent": "n1"
@@ -124,26 +142,17 @@
     {
       "id": "n7",
       "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout::chooseStrategy",
-      "x": 930,
-      "y": 163,
-      "w": 256,
-      "h": 126,
-      "parent": "n1"
-    },
-    {
-      "id": "n8",
-      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout::arrangeGroups",
       "x": 932,
-      "y": 340,
-      "w": 251,
-      "h": 148,
+      "y": 893,
+      "w": 253,
+      "h": 126,
       "parent": "n1"
     },
     {
       "id": "n9",
       "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout::placeNodes",
       "x": 929,
-      "y": 528,
+      "y": 168,
       "w": 258,
       "h": 148,
       "parent": "n1"
@@ -165,33 +174,11 @@
       "points": [
         {
           "x": 63,
-          "y": 246
+          "y": 262
         },
         {
-          "x": 162,
-          "y": 246
-        }
-      ]
-    },
-    {
-      "id": "e10",
-      "locator": {
-        "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
-        "kind": "succession",
-        "ends": [
-          "layout.pickLayout"
-        ]
-      },
-      "source": "n2",
-      "target": "n10",
-      "points": [
-        {
-          "x": 1449,
-          "y": 998
-        },
-        {
-          "x": 1203,
-          "y": 998
+          "x": 151,
+          "y": 262
         }
       ]
     },
@@ -203,15 +190,11 @@
       "points": [
         {
           "x": 953,
-          "y": 998
+          "y": 807
         },
         {
-          "x": 664,
-          "y": 998
-        },
-        {
-          "x": 664,
-          "y": 1131
+          "x": 793,
+          "y": 807
         }
       ]
     },
@@ -223,11 +206,27 @@
       "points": [
         {
           "x": 793,
-          "y": 1186
+          "y": 828
         },
         {
-          "x": 1682,
-          "y": 1186
+          "x": 908,
+          "y": 828
+        },
+        {
+          "x": 908,
+          "y": 1060
+        },
+        {
+          "x": 1644,
+          "y": 1060
+        },
+        {
+          "x": 1644,
+          "y": 996
+        },
+        {
+          "x": 1688,
+          "y": 996
         }
       ]
     },
@@ -239,11 +238,11 @@
       "points": [
         {
           "x": 535,
-          "y": 1186
+          "y": 807
         },
         {
           "x": 406,
-          "y": 1186
+          "y": 807
         }
       ]
     },
@@ -261,20 +260,16 @@
       "target": "n15",
       "points": [
         {
-          "x": 277,
-          "y": 1144
-        },
-        {
-          "x": 277,
-          "y": 1128
+          "x": 148,
+          "y": 828
         },
         {
           "x": 53,
-          "y": 1128
+          "y": 828
         },
         {
           "x": 53,
-          "y": 1173
+          "y": 963
         }
       ]
     },
@@ -292,24 +287,78 @@
       "target": "n15",
       "points": [
         {
-          "x": 1804,
-          "y": 1260
+          "x": 1708,
+          "y": 1050
         },
         {
-          "x": 1804,
-          "y": 1276
+          "x": 1708,
+          "y": 1084
         },
         {
-          "x": 82,
-          "y": 1276
+          "x": 892,
+          "y": 1084
         },
         {
-          "x": 82,
-          "y": 1186
+          "x": 892,
+          "y": 976
         },
         {
           "x": 66,
-          "y": 1186
+          "y": 976
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
+        "kind": "succession",
+        "ends": [
+          "layout.chooseStrategy",
+          "layout.placeNodes"
+        ]
+      },
+      "source": "n7",
+      "target": "n9",
+      "points": [
+        {
+          "x": 952,
+          "y": 932
+        },
+        {
+          "x": 924,
+          "y": 932
+        },
+        {
+          "x": 924,
+          "y": 284
+        },
+        {
+          "x": 949,
+          "y": 284
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
+        "kind": "succession",
+        "ends": [
+          "routing.measureBar",
+          "isItGoodEnough"
+        ]
+      },
+      "source": "n12",
+      "target": "n16",
+      "points": [
+        {
+          "x": 1472.5,
+          "y": 524
+        },
+        {
+          "x": 1472.5,
+          "y": 618
         }
       ]
     },
@@ -320,12 +369,127 @@
       "target": "n5",
       "points": [
         {
-          "x": 392,
-          "y": 246
+          "x": 404,
+          "y": 262
         },
         {
           "x": 534,
-          "y": 246
+          "y": 262
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
+        "kind": "succession",
+        "ends": [
+          "layout.pickLayout"
+        ]
+      },
+      "source": "n16",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1453,
+          "y": 638
+        },
+        {
+          "x": 1208,
+          "y": 638
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
+        "kind": "succession",
+        "ends": [
+          "layout.chooseStrategy"
+        ]
+      },
+      "source": "n16",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1493,
+          "y": 638
+        },
+        {
+          "x": 1516,
+          "y": 638
+        },
+        {
+          "x": 1516,
+          "y": 932
+        },
+        {
+          "x": 1205,
+          "y": 932
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::routedLines",
+      "source": "n11",
+      "target": "n17",
+      "points": [
+        {
+          "x": 1343,
+          "y": 284
+        },
+        {
+          "x": 1228,
+          "y": 284
+        },
+        {
+          "x": 1228,
+          "y": 420
+        },
+        {
+          "x": 1201,
+          "y": 420
+        }
+      ]
+    },
+    {
+      "id": "e23",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::simplerLines",
+      "source": "n17",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1201,
+          "y": 450
+        },
+        {
+          "x": 1346,
+          "y": 450
+        }
+      ]
+    },
+    {
+      "id": "e24",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
+        "kind": "succession",
+        "ends": [
+          "layout.pickLayout",
+          "layout.carryHandRoutes"
+        ]
+      },
+      "source": "n10",
+      "target": "n18",
+      "points": [
+        {
+          "x": 1078,
+          "y": 712
+        },
+        {
+          "x": 1078,
+          "y": 757
         }
       ]
     },
@@ -337,57 +501,11 @@
       "points": [
         {
           "x": 794,
-          "y": 246
+          "y": 262
         },
         {
-          "x": 950,
-          "y": 246
-        }
-      ]
-    },
-    {
-      "id": "e4",
-      "locator": {
-        "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
-        "kind": "succession",
-        "ends": [
-          "layout.chooseStrategy",
-          "layout.arrangeGroups"
-        ]
-      },
-      "source": "n7",
-      "target": "n8",
-      "points": [
-        {
-          "x": 1077.5,
-          "y": 309
-        },
-        {
-          "x": 1077.5,
-          "y": 360
-        }
-      ]
-    },
-    {
-      "id": "e5",
-      "locator": {
-        "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
-        "kind": "succession",
-        "ends": [
-          "layout.arrangeGroups",
-          "layout.placeNodes"
-        ]
-      },
-      "source": "n8",
-      "target": "n9",
-      "points": [
-        {
-          "x": 1077.5,
-          "y": 508
-        },
-        {
-          "x": 1077.5,
-          "y": 548
+          "x": 949,
+          "y": 262
         }
       ]
     },
@@ -399,87 +517,11 @@
       "points": [
         {
           "x": 1207,
-          "y": 622
+          "y": 252
         },
         {
-          "x": 1344,
-          "y": 622
-        }
-      ]
-    },
-    {
-      "id": "e7",
-      "locator": {
-        "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
-        "kind": "succession",
-        "ends": [
-          "routing.routeTheLines",
-          "routing.measureBar"
-        ]
-      },
-      "source": "n11",
-      "target": "n12",
-      "points": [
-        {
-          "x": 1469,
-          "y": 696
-        },
-        {
-          "x": 1469,
-          "y": 736
-        }
-      ]
-    },
-    {
-      "id": "e8",
-      "locator": {
-        "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
-        "kind": "succession",
-        "ends": [
-          "routing.measureBar",
-          "barIsMet"
-        ]
-      },
-      "source": "n12",
-      "target": "n2",
-      "points": [
-        {
-          "x": 1469,
-          "y": 884
-        },
-        {
-          "x": 1469,
-          "y": 978
-        }
-      ]
-    },
-    {
-      "id": "e9",
-      "locator": {
-        "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
-        "kind": "succession",
-        "ends": [
-          "shell.sendResult"
-        ]
-      },
-      "source": "n2",
-      "target": "n6",
-      "points": [
-        {
-          "x": 1489,
-          "y": 998
-        },
-        {
-          "x": 1505,
-          "y": 998
-        },
-        {
-          "x": 1505,
-          "y": 1159
-        },
-        {
-          "x": 793,
-          "y": 1159
+          "x": 1343,
+          "y": 252
         }
       ]
     }

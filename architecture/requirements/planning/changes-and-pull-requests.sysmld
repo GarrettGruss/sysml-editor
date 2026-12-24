@@ -4,13 +4,14 @@
   "root": "ReqPlanning::PlanningCapability",
   "sources": [
     "logical/requirements/planning.sysml",
-    "logical/structure/build-release.sysml"
+    "logical/structure/build-release.sysml",
+    "logical/structure/mcp-server.sysml"
   ],
   "nodes": [
     {
       "id": "n2",
       "ref": "ReqPlanning::PlanningCapability::ChangeInOnePullRequest",
-      "x": 20,
+      "x": 471,
       "y": 20,
       "w": 247,
       "h": 100
@@ -18,57 +19,81 @@
     {
       "id": "n3",
       "ref": "ReqPlanning::PlanningCapability::ChangeInSeveralPullRequests",
-      "x": 287,
-      "y": 20,
+      "x": 471,
+      "y": 160,
       "w": 255,
       "h": 100
     },
     {
       "id": "n4",
       "ref": "ReqPlanning::PlanningCapability::OpenRequirementsNameTheirIssue",
-      "x": 465,
-      "y": 140,
+      "x": 470,
+      "y": 437,
       "w": 283,
       "h": 100
     },
     {
       "id": "n5",
       "ref": "ReqPlanning::PlanningCapability::ReleasedToolForPlanning",
-      "x": 465,
-      "y": 280,
+      "x": 470,
+      "y": 297,
       "w": 259,
       "h": 100
     },
     {
       "id": "n6",
       "ref": "BuildReleaseStructure::Workflows",
-      "x": 20,
-      "y": 157,
+      "x": 25,
+      "y": 280,
       "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "BuildReleaseStructure::PlanningScript",
+      "x": 20,
+      "y": 420,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "McpServerStructure::AgentGuides",
+      "x": 20,
+      "y": 37,
+      "w": 259,
       "h": 100
     }
   ],
   "edges": [
     {
-      "id": "e1",
+      "id": "e10",
       "locator": {
         "owner": "ReqPlanning",
         "kind": "satisfy",
         "ends": [
-          "PlanningCapability::OpenRequirementsNameTheirIssue",
-          "BuildReleaseStructure::Workflows"
+          "PlanningCapability::ReleasedToolForPlanning",
+          "BuildReleaseStructure::PlanningScript"
         ]
       },
-      "source": "n6",
-      "target": "n4",
+      "source": "n7",
+      "target": "n5",
       "points": [
         {
-          "x": 273,
-          "y": 190
+          "x": 278,
+          "y": 453
         },
         {
-          "x": 465,
-          "y": 190
+          "x": 294,
+          "y": 453
+        },
+        {
+          "x": 294,
+          "y": 363
+        },
+        {
+          "x": 470,
+          "y": 363
         }
       ]
     },
@@ -86,16 +111,85 @@
       "target": "n5",
       "points": [
         {
-          "x": 147,
-          "y": 257
-        },
-        {
-          "x": 147,
+          "x": 278,
           "y": 330
         },
         {
-          "x": 465,
+          "x": 470,
           "y": 330
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::ChangeInOnePullRequest",
+          "McpServerStructure::AgentGuides"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 70
+        },
+        {
+          "x": 471,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::ChangeInSeveralPullRequests",
+          "McpServerStructure::AgentGuides"
+        ]
+      },
+      "source": "n8",
+      "target": "n3",
+      "points": [
+        {
+          "x": 150,
+          "y": 137
+        },
+        {
+          "x": 150,
+          "y": 210
+        },
+        {
+          "x": 471,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::OpenRequirementsNameTheirIssue",
+          "BuildReleaseStructure::PlanningScript"
+        ]
+      },
+      "source": "n7",
+      "target": "n4",
+      "points": [
+        {
+          "x": 278,
+          "y": 487
+        },
+        {
+          "x": 470,
+          "y": 487
         }
       ]
     }

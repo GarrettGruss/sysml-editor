@@ -12,13 +12,13 @@
       "x": 20,
       "y": 20,
       "w": 1526,
-      "h": 1032
+      "h": 1188
     },
     {
       "id": "n10",
       "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::server::takeFileEvent",
       "x": 861,
-      "y": 155,
+      "y": 171,
       "w": 257,
       "h": 126,
       "parent": "n1"
@@ -27,7 +27,7 @@
       "id": "n11",
       "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::server::announceModel",
       "x": 860,
-      "y": 324,
+      "y": 340,
       "w": 260,
       "h": 110,
       "parent": "n1"
@@ -36,7 +36,7 @@
       "id": "n12",
       "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::core::readFileAgain",
       "x": 1219,
-      "y": 152,
+      "y": 168,
       "w": 238,
       "h": 132,
       "parent": "n1"
@@ -49,7 +49,7 @@
         "ends": []
       },
       "x": 23,
-      "y": 208,
+      "y": 224,
       "w": 20,
       "h": 20,
       "parent": "n1"
@@ -62,16 +62,25 @@
         "ends": []
       },
       "x": 20,
-      "y": 366,
+      "y": 382,
       "w": 26,
       "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host::tellGroup",
+      "x": 133,
+      "y": 630,
+      "w": 260,
+      "h": 100,
       "parent": "n1"
     },
     {
       "id": "n2",
       "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::unsavedEditsAndNewFile",
       "x": 243,
-      "y": 359,
+      "y": 375,
       "w": 40,
       "h": 40,
       "parent": "n1"
@@ -80,7 +89,7 @@
       "id": "n3",
       "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::userChoice",
       "x": 610,
-      "y": 636,
+      "y": 792,
       "w": 40,
       "h": 40,
       "parent": "n1"
@@ -89,16 +98,16 @@
       "id": "n4",
       "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::modeler::chooseAction",
       "x": 506,
-      "y": 482,
+      "y": 630,
       "w": 248,
-      "h": 84,
+      "h": 100,
       "parent": "n1"
     },
     {
       "id": "n5",
       "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host::checkConflict",
       "x": 134,
-      "y": 168,
+      "y": 184,
       "w": 257,
       "h": 100,
       "parent": "n1"
@@ -107,7 +116,7 @@
       "id": "n6",
       "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host::tellUser",
       "x": 133,
-      "y": 474,
+      "y": 490,
       "w": 260,
       "h": 100,
       "parent": "n1"
@@ -116,7 +125,7 @@
       "id": "n7",
       "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host::showDifference",
       "x": 140,
-      "y": 614,
+      "y": 770,
       "w": 245,
       "h": 84,
       "parent": "n1"
@@ -125,7 +134,7 @@
       "id": "n8",
       "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host::loadDiskText",
       "x": 139,
-      "y": 738,
+      "y": 894,
       "w": 247,
       "h": 100,
       "parent": "n1"
@@ -134,7 +143,7 @@
       "id": "n9",
       "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host::copyModel",
       "x": 133,
-      "y": 878,
+      "y": 1034,
       "w": 259,
       "h": 110,
       "parent": "n1"
@@ -156,15 +165,15 @@
       "points": [
         {
           "x": 53,
-          "y": 228
+          "y": 244
         },
         {
           "x": 53,
-          "y": 212
+          "y": 228
         },
         {
           "x": 154,
-          "y": 212
+          "y": 228
         }
       ]
     },
@@ -182,24 +191,28 @@
       "target": "n14",
       "points": [
         {
-          "x": 650,
-          "y": 656
+          "x": 630,
+          "y": 832
         },
         {
-          "x": 650,
-          "y": 612
+          "x": 612,
+          "y": 832
+        },
+        {
+          "x": 612,
+          "y": 892
         },
         {
           "x": 84,
-          "y": 612
+          "y": 892
         },
         {
           "x": 84,
-          "y": 399
+          "y": 415
         },
         {
           "x": 66,
-          "y": 399
+          "y": 415
         }
       ]
     },
@@ -211,11 +224,11 @@
       "points": [
         {
           "x": 1138,
-          "y": 238
+          "y": 254
         },
         {
           "x": 1239,
-          "y": 238
+          "y": 254
         }
       ]
     },
@@ -227,15 +240,15 @@
       "points": [
         {
           "x": 1358,
-          "y": 304
+          "y": 320
         },
         {
           "x": 1358,
-          "y": 399
+          "y": 415
         },
         {
           "x": 1140,
-          "y": 399
+          "y": 415
         }
       ]
     },
@@ -247,15 +260,15 @@
       "points": [
         {
           "x": 1010,
-          "y": 454
+          "y": 470
         },
         {
           "x": 1010,
-          "y": 953
+          "y": 1109
         },
         {
           "x": 412,
-          "y": 953
+          "y": 1109
         }
       ]
     },
@@ -273,12 +286,20 @@
       "target": "n6",
       "points": [
         {
-          "x": 282.5,
-          "y": 634
+          "x": 160,
+          "y": 812
         },
         {
-          "x": 282.5,
-          "y": 594
+          "x": 132,
+          "y": 812
+        },
+        {
+          "x": 132,
+          "y": 588
+        },
+        {
+          "x": 153,
+          "y": 588
         }
       ]
     },
@@ -297,15 +318,80 @@
       "points": [
         {
           "x": 153,
-          "y": 916
+          "y": 1109
         },
         {
-          "x": 53,
-          "y": 916
+          "x": 24,
+          "y": 1109
         },
         {
-          "x": 53,
-          "y": 412
+          "x": 24,
+          "y": 415
+        },
+        {
+          "x": 40,
+          "y": 415
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+        "kind": "succession",
+        "ends": [
+          "host.tellUser"
+        ],
+        "index": 0
+      },
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 303,
+          "y": 415
+        },
+        {
+          "x": 324,
+          "y": 415
+        },
+        {
+          "x": 324,
+          "y": 510
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+        "kind": "succession",
+        "ends": [
+          "host.tellGroup"
+        ]
+      },
+      "source": "n2",
+      "target": "n15",
+      "points": [
+        {
+          "x": 282.5,
+          "y": 435
+        },
+        {
+          "x": 282.5,
+          "y": 492
+        },
+        {
+          "x": 116,
+          "y": 492
+        },
+        {
+          "x": 116,
+          "y": 668
+        },
+        {
+          "x": 153,
+          "y": 668
         }
       ]
     },
@@ -324,23 +410,105 @@
       "points": [
         {
           "x": 63,
-          "y": 238
+          "y": 254
         },
         {
           "x": 79,
-          "y": 238
+          "y": 254
         },
         {
           "x": 79,
-          "y": 317
+          "y": 333
+        },
+        {
+          "x": 1010,
+          "y": 333
         },
         {
           "x": 1010,
           "y": 317
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::groupNotice",
+      "source": "n15",
+      "target": "n4",
+      "points": [
+        {
+          "x": 413,
+          "y": 700
         },
         {
-          "x": 1010,
-          "y": 301
+          "x": 526,
+          "y": 700
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+        "kind": "succession",
+        "ends": [
+          "host.tellUser"
+        ],
+        "index": 1
+      },
+      "source": "n3",
+      "target": "n6",
+      "points": [
+        {
+          "x": 650,
+          "y": 812
+        },
+        {
+          "x": 650,
+          "y": 764
+        },
+        {
+          "x": 428,
+          "y": 764
+        },
+        {
+          "x": 428,
+          "y": 628
+        },
+        {
+          "x": 396,
+          "y": 628
+        },
+        {
+          "x": 396,
+          "y": 610
+        }
+      ]
+    },
+    {
+      "id": "e24",
+      "locator": {
+        "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+        "kind": "succession",
+        "ends": [
+          "host.loadDiskText",
+          "done"
+        ]
+      },
+      "source": "n8",
+      "target": "n14",
+      "points": [
+        {
+          "x": 159,
+          "y": 932
+        },
+        {
+          "x": 53,
+          "y": 932
+        },
+        {
+          "x": 53,
+          "y": 428
         }
       ]
     },
@@ -359,37 +527,11 @@
       "points": [
         {
           "x": 282.5,
-          "y": 288
+          "y": 304
         },
         {
           "x": 282.5,
-          "y": 379
-        }
-      ]
-    },
-    {
-      "id": "e4",
-      "locator": {
-        "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
-        "kind": "succession",
-        "ends": [
-          "host.tellUser"
-        ]
-      },
-      "source": "n2",
-      "target": "n6",
-      "points": [
-        {
-          "x": 303,
-          "y": 399
-        },
-        {
-          "x": 324,
-          "y": 399
-        },
-        {
-          "x": 324,
-          "y": 494
+          "y": 395
         }
       ]
     },
@@ -408,23 +550,23 @@
       "points": [
         {
           "x": 263,
-          "y": 399
+          "y": 415
         },
         {
           "x": 108,
-          "y": 399
+          "y": 415
         },
         {
           "x": 108,
-          "y": 364
+          "y": 380
         },
         {
           "x": 53,
-          "y": 364
+          "y": 380
         },
         {
           "x": 53,
-          "y": 386
+          "y": 402
         }
       ]
     },
@@ -436,11 +578,15 @@
       "points": [
         {
           "x": 413,
-          "y": 544
+          "y": 560
         },
         {
-          "x": 526,
-          "y": 544
+          "x": 650,
+          "y": 560
+        },
+        {
+          "x": 650,
+          "y": 650
         }
       ]
     },
@@ -459,15 +605,15 @@
       "points": [
         {
           "x": 692,
-          "y": 586
+          "y": 750
         },
         {
           "x": 692,
-          "y": 676
+          "y": 832
         },
         {
           "x": 670,
-          "y": 676
+          "y": 832
         }
       ]
     },
@@ -485,11 +631,11 @@
       "points": [
         {
           "x": 630,
-          "y": 676
+          "y": 832
         },
         {
           "x": 405,
-          "y": 676
+          "y": 832
         }
       ]
     },
@@ -507,15 +653,15 @@
       "points": [
         {
           "x": 650,
-          "y": 696
+          "y": 852
         },
         {
           "x": 650,
-          "y": 780
+          "y": 932
         },
         {
           "x": 406,
-          "y": 780
+          "y": 932
         }
       ]
     }

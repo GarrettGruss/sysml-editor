@@ -5,13 +5,30 @@
   "sources": [
     "logical/requirements/planning.sysml",
     "logical/structure/build-release.sysml",
-    "logical/structure/cli.sysml"
+    "logical/structure/cli.sysml",
+    "logical/structure/extension-host.sysml"
   ],
   "nodes": [
     {
+      "id": "n10",
+      "ref": "BuildReleaseStructure::PlanningScript",
+      "x": 20,
+      "y": 420,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ExtensionHostStructure::RequirementsModel",
+      "x": 21,
+      "y": 280,
+      "w": 257,
+      "h": 100
+    },
+    {
       "id": "n2",
       "ref": "ReqPlanning::PlanningCapability::OneSkillForChangesInTheModel",
-      "x": 272,
+      "x": 20,
       "y": 20,
       "w": 264,
       "h": 100
@@ -19,81 +36,154 @@
     {
       "id": "n3",
       "ref": "ReqPlanning::PlanningCapability::ArtifactsThatAreNotSysML",
-      "x": 20,
-      "y": 20,
+      "x": 470,
+      "y": 297,
       "w": 232,
       "h": 100
     },
     {
       "id": "n4",
       "ref": "ReqPlanning::PlanningCapability::ArtifactsStandBesideTheSysMLThatUsesThem",
-      "x": 556,
-      "y": 20,
+      "x": 470,
+      "y": 437,
       "w": 346,
       "h": 100
     },
     {
       "id": "n5",
       "ref": "ReqPlanning::PlanningCapability::ErrorsInArtifacts",
-      "x": 465,
-      "y": 140,
+      "x": 470,
+      "y": 577,
       "w": 258,
       "h": 100
     },
     {
       "id": "n6",
       "ref": "ReqPlanning::PlanningCapability::PlanningInitInstallsTheSkill",
-      "x": 460,
-      "y": 277,
+      "x": 755,
+      "y": 37,
       "w": 240,
-      "h": 100
-    },
-    {
-      "id": "n7",
-      "ref": "BuildReleaseStructure::Workflows",
-      "x": 20,
-      "y": 140,
-      "w": 253,
       "h": 100
     },
     {
       "id": "n8",
       "ref": "CliStructure::ManifestCommands",
-      "x": 20,
-      "y": 260,
+      "x": 315,
+      "y": 20,
       "w": 248,
       "h": 100
     },
     {
       "id": "n9",
       "ref": "CliStructure::SkillsInstall",
-      "x": 35,
-      "y": 400,
-      "w": 233,
-      "h": 84
+      "x": 304,
+      "y": 160,
+      "w": 259,
+      "h": 100
     }
   ],
   "edges": [
     {
-      "id": "e7",
+      "id": "e10",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::ArtifactsThatAreNotSysML",
+          "BuildReleaseStructure::PlanningScript"
+        ]
+      },
+      "source": "n10",
+      "target": "n3",
+      "points": [
+        {
+          "x": 278,
+          "y": 445
+        },
+        {
+          "x": 416,
+          "y": 445
+        },
+        {
+          "x": 416,
+          "y": 363
+        },
+        {
+          "x": 470,
+          "y": 363
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::ArtifactsThatAreNotSysML",
+          "ExtensionHostStructure::RequirementsModel"
+        ]
+      },
+      "source": "n11",
+      "target": "n3",
+      "points": [
+        {
+          "x": 278,
+          "y": 330
+        },
+        {
+          "x": 470,
+          "y": 330
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::ArtifactsStandBesideTheSysMLThatUsesThem",
+          "BuildReleaseStructure::PlanningScript"
+        ]
+      },
+      "source": "n10",
+      "target": "n4",
+      "points": [
+        {
+          "x": 278,
+          "y": 470
+        },
+        {
+          "x": 470,
+          "y": 470
+        }
+      ]
+    },
+    {
+      "id": "e13",
       "locator": {
         "owner": "ReqPlanning",
         "kind": "satisfy",
         "ends": [
           "PlanningCapability::ErrorsInArtifacts",
-          "BuildReleaseStructure::Workflows"
+          "BuildReleaseStructure::PlanningScript"
         ]
       },
-      "source": "n7",
+      "source": "n10",
       "target": "n5",
       "points": [
         {
-          "x": 273,
-          "y": 190
+          "x": 149,
+          "y": 520
         },
         {
-          "x": 465,
-          "y": 190
+          "x": 149,
+          "y": 627
+        },
+        {
+          "x": 470,
+          "y": 627
         }
       ]
     },
@@ -111,16 +201,16 @@
       "target": "n6",
       "points": [
         {
-          "x": 268,
-          "y": 421
+          "x": 563,
+          "y": 210
         },
         {
-          "x": 580,
-          "y": 421
+          "x": 875,
+          "y": 210
         },
         {
-          "x": 580,
-          "y": 377
+          "x": 875,
+          "y": 137
         }
       ]
     },
@@ -138,12 +228,12 @@
       "target": "n6",
       "points": [
         {
-          "x": 268,
-          "y": 310
+          "x": 563,
+          "y": 70
         },
         {
-          "x": 460,
-          "y": 310
+          "x": 755,
+          "y": 70
         }
       ]
     }

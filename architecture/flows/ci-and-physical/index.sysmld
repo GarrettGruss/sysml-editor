@@ -35,13 +35,13 @@
       "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow",
       "x": 20,
       "y": 306,
-      "w": 257,
-      "h": 390
+      "w": 258,
+      "h": 342
     },
     {
       "id": "n6",
       "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence",
-      "x": 317,
+      "x": 318,
       "y": 306,
       "w": 251,
       "h": 186
@@ -49,10 +49,18 @@
     {
       "id": "n7",
       "ref": "FnCompositeCiAndPhysical::CheckDriftDetail",
-      "x": 317,
-      "y": 532,
+      "x": 609,
+      "y": 306,
       "w": 255,
       "h": 154
+    },
+    {
+      "id": "n8",
+      "ref": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+      "x": 904,
+      "y": 306,
+      "w": 259,
+      "h": 294
     }
   ],
   "edges": [],

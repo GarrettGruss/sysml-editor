@@ -1,0 +1,454 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow",
+  "sources": [
+    "logical/flows/behaviour-and-requirements.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1242,
+      "h": 946
+    },
+    {
+      "id": "n10",
+      "ref": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host::sayWhyNot",
+      "x": 899,
+      "y": 810,
+      "w": 252,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 213,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 839,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::whatToOpen",
+      "x": 1005,
+      "y": 318,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::modeler::clickFile",
+      "x": 122,
+      "y": 181,
+      "w": 253,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::modeler::seeFile",
+      "x": 121,
+      "y": 802,
+      "w": 255,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::page::sendRequest",
+      "x": 498,
+      "y": 168,
+      "w": 251,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host::checkFile",
+      "x": 896,
+      "y": 173,
+      "w": 258,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host::openInEditor",
+      "x": 899,
+      "y": 398,
+      "w": 251,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host::servePage",
+      "x": 895,
+      "y": 522,
+      "w": 260,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host::openInBrowser",
+      "x": 892,
+      "y": 662,
+      "w": 265,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.clickFile"
+        ]
+      },
+      "source": "n11",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 243
+        },
+        {
+          "x": 142,
+          "y": 243
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::openedFile",
+      "source": "n7",
+      "target": "n4",
+      "points": [
+        {
+          "x": 919,
+          "y": 484
+        },
+        {
+          "x": 380,
+          "y": 484
+        },
+        {
+          "x": 380,
+          "y": 822
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::openedPage",
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 912,
+          "y": 764
+        },
+        {
+          "x": 412,
+          "y": 764
+        },
+        {
+          "x": 412,
+          "y": 844
+        },
+        {
+          "x": 396,
+          "y": 844
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::reason",
+      "source": "n10",
+      "target": "n4",
+      "points": [
+        {
+          "x": 919,
+          "y": 872
+        },
+        {
+          "x": 396,
+          "y": 872
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeFile",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n12",
+      "points": [
+        {
+          "x": 141,
+          "y": 872
+        },
+        {
+          "x": 66,
+          "y": 872
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::fileClick",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 395,
+          "y": 243
+        },
+        {
+          "x": 518,
+          "y": 243
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::openRequest",
+      "source": "n5",
+      "target": "n6",
+      "points": [
+        {
+          "x": 769,
+          "y": 243
+        },
+        {
+          "x": 916,
+          "y": 243
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow",
+        "kind": "succession",
+        "ends": [
+          "host.checkFile",
+          "whatToOpen"
+        ]
+      },
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1044.5,
+          "y": 293
+        },
+        {
+          "x": 1044.5,
+          "y": 338
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow",
+        "kind": "succession",
+        "ends": [
+          "host.openInEditor"
+        ]
+      },
+      "source": "n2",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1025,
+          "y": 358
+        },
+        {
+          "x": 1004,
+          "y": 358
+        },
+        {
+          "x": 1004,
+          "y": 418
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow",
+        "kind": "succession",
+        "ends": [
+          "host.openInBrowser"
+        ]
+      },
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1044.5,
+          "y": 378
+        },
+        {
+          "x": 1044.5,
+          "y": 404
+        },
+        {
+          "x": 1180,
+          "y": 404
+        },
+        {
+          "x": 1180,
+          "y": 516
+        },
+        {
+          "x": 892,
+          "y": 516
+        },
+        {
+          "x": 892,
+          "y": 700
+        },
+        {
+          "x": 912,
+          "y": 700
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow",
+        "kind": "succession",
+        "ends": [
+          "host.servePage"
+        ]
+      },
+      "source": "n2",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1065,
+          "y": 358
+        },
+        {
+          "x": 1212,
+          "y": 358
+        },
+        {
+          "x": 1212,
+          "y": 564
+        },
+        {
+          "x": 1175,
+          "y": 564
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow",
+        "kind": "succession",
+        "ends": [
+          "host.sayWhyNot"
+        ]
+      },
+      "source": "n2",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1044.5,
+          "y": 378
+        },
+        {
+          "x": 1044.5,
+          "y": 396
+        },
+        {
+          "x": 1060,
+          "y": 396
+        },
+        {
+          "x": 1060,
+          "y": 388
+        },
+        {
+          "x": 1196,
+          "y": 388
+        },
+        {
+          "x": 1196,
+          "y": 852
+        },
+        {
+          "x": 1171,
+          "y": 852
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow",
+        "kind": "succession",
+        "ends": [
+          "host.servePage",
+          "host.openInBrowser"
+        ]
+      },
+      "source": "n8",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1044.5,
+          "y": 642
+        },
+        {
+          "x": 1044.5,
+          "y": 682
+        }
+      ]
+    }
+  ],
+  "style": {
+    "swimlanes": true
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "BuildReleaseStructure::Release",
+  "sources": [
+    "logical/structure/build-release.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "BuildReleaseStructure::Release",
+      "x": 20,
+      "y": 20,
+      "w": 423,
+      "h": 256
+    },
+    {
+      "id": "n2",
+      "ref": "BuildReleaseStructure::Release::installer",
+      "x": 30,
+      "y": 200,
+      "w": 123,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "BuildReleaseStructure::Release::workflows",
+      "x": 42,
+      "y": 106,
+      "w": 150,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "BuildReleaseStructure::Release::planningScript",
+      "x": 193,
+      "y": 200,
+      "w": 200,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "BuildReleaseStructure::Release::pipelineInstallerChecks",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 112,
+          "y": 172
+        },
+        {
+          "x": 112,
+          "y": 220
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "BuildReleaseStructure::Release::pipelinePlanningRuns",
+      "source": "n3",
+      "target": "n4",
+      "points": [
+        {
+          "x": 212,
+          "y": 149
+        },
+        {
+          "x": 313,
+          "y": 149
+        },
+        {
+          "x": 313,
+          "y": 220
+        }
+      ]
+    }
+  ]
+}
