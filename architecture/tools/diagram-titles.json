@@ -2173,7 +2173,7 @@
  "satisfaction/rust-core-agents-command-line-and-viewing.sysmld": {
   "title": "Rust core: the capabilities it serves (agents, command line and viewing)",
   "kind": "req",
-  "legend": "Which capabilities does Rust core serve in the area agents, command line and viewing?\nRust core also helps to satisfy Accessibility through its leaves (see their requirement views)."
+  "legend": "Which capabilities does Rust core serve in the area agents, command line and viewing?\nRust core also helps to satisfy Accessibility, CLI through its leaves (see their requirement views)."
  },
  "satisfaction/rust-core-requirements-dodaf-and-physical-model.sysmld": {
   "title": "Rust core: the capabilities it serves (requirements, dodaf and physical model)",
@@ -2198,7 +2198,7 @@
  "satisfaction/cli.sysmld": {
   "title": "CLI: the capabilities it serves",
   "kind": "req",
-  "legend": "Which capabilities does CLI serve?\nCLI also helps to satisfy Agent integration, Project servers through its leaves (see their requirement views)."
+  "legend": "Which capabilities does CLI serve?\nCLI also helps to satisfy Agent integration, CLI, Project servers through its leaves (see their requirement views)."
  },
  "satisfaction/sysml-physical.sysmld": {
   "title": "SysML physical: the capabilities it serves",

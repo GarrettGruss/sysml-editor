@@ -245,7 +245,7 @@ package ReqPlanning {
             }
         }
         requirement <'PLN-17'> ErrorsInArtifacts {
-            doc /* The planning check SHALL report as errors: an `Artifact` whose file does not exist or lies outside the repository, two artifacts for one file, a file in the folder of a SysML file that no `Artifact` names, and a contract that is not valid in the format that it names (JSON and JSON Schema). With a base revision it SHALL also report a design with the status `done` whose file changed since then. */
+            doc /* The planning check SHALL report as errors: an `Artifact` whose file does not exist or lies outside the repository, two artifacts for one file, a file in the folder of a SysML file that no `Artifact` names, and a contract that is not valid in the format that it names (JSON and JSON Schema). With a base revision it SHALL also report a design with the status `done` whose file changed since then, unless a commit between the merge base and the head has its `Artifact` as `tbc` with the file as it is now. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Errors in artifacts"; }
             @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PLN-17.1'> RenamedFile {
