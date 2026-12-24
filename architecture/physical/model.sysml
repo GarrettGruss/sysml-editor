@@ -2,7 +2,7 @@
 package PhysicalModel {
     private import Physical::*;
     part _github_workflows_ci_yml {
-        // hash: 28edf2d30bf53e36
+        // hash: 52d236bcbe84572d
         @CodeRef { path = ".github/workflows/ci.yml"; symbol = ".github/workflows/ci.yml"; 'language' = "file"; }
     }
     part _github_workflows_deploy_branch_only_yml {

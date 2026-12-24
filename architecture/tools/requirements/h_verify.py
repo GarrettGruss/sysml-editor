@@ -18,6 +18,9 @@ def blocks(path,text=None):
             sc.append((h.strip(),w(' '.join(lines))))
         res.append((head.strip(),stmt,sc))
     return res
+import h_spec     # only for the question which capability lives in the model; the texts are read again here
+MINE=h_spec.model_caps()     # stops when a file is neither generated nor written by hand
+print('left out, they live in the model:',', '.join(sorted(MINE)) or 'none')
 spec={}   # capability -> (purpose, {requirement title: (statement, {scenario title: text})})
 def add(cap,reqs,purpose):
     spec[cap]=(w(purpose),{h:(st,{sh:sx for sh,sx in sc}) for h,st,sc in reqs})
@@ -33,6 +36,7 @@ for path in sorted(glob.glob(f'{W}/openspec/changes/*/specs/*/spec.md')):
         deltas.setdefault(path.split('/')[-2],[]).append((kind,blocks(None,body)))
 for cap in PRE:
     path=f'{W}/openspec/specs/{cap}/spec.md'
+    if cap in MINE: continue
     if not os.path.exists(path):   # a capability that only an open change has
         assert cap in dpurpose, cap+' has no main spec and no Purpose in a change'
         pur=dpurpose[cap]; reqs=[]
@@ -77,13 +81,16 @@ for cap,(pur,reqs) in spec.items():
             if (cap,f'{rt} :: {sct}') not in known: print(f'SPEC scenario "{rt} :: {sct}" of {cap} has no number in ids.tsv');bad+=1
 r=subprocess.run(['sysml','model','documents','--project',W+'/architecture','--format','json'],capture_output=True,text=True)
 docs=json.loads(r.stdout)['data']['documents']
-got={};dup=[]
+got={};dup=[];seen=set()     # a number is used once, also between a capability in the model and a generated one
 for d in docs:
     if '/logical/requirements/' not in d['uri']: continue
+    hand=os.path.basename(d['uri'])[:-6] in MINE
     for e in d['elements']:
-        if e['kind']=='requirement' and e['shortName']:
+        if e['kind'] in ('requirement','verification') and e['shortName']:
             sid=e['shortName']
-            if sid in got: dup.append(sid)
+            if sid in seen: dup.append(sid)
+            seen.add(sid)
+            if hand or e['kind']!='requirement': continue
             got[sid]=(e['documentation'] or '')
 # the title behind each ID in the model (the SpecRef of the requirement), read from the text of the files
 mtitle={}
@@ -140,6 +147,7 @@ def sub_of(target):
 dbad=0;dn=0
 for f in sorted(glob.glob(A+'/logical/requirements/*.sysml')):
     t=open(f).read()
+    if os.path.basename(f)[:-6] in MINE: continue
     capm=re.search(r"requirement <'[A-Z]+'> (\w+) \{",t)
     if not capm: continue
     cap=capm.group(1)
