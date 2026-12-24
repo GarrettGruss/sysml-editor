@@ -548,6 +548,11 @@ fn describe_element(ctx: &ToolContext, e: Eid) -> Value {
                     json!({"status": status, "from": p.el(from).qualified_name}),
                 );
             }
+        } else if let Some(def) = super::planning_values::open_by_usages(&cx, &idx, e) {
+            m.insert(
+                "inheritedStatus".into(),
+                json!({"status": "open", "from": p.el(def).qualified_name, "reason": "every usage of the definition is open"}),
+            );
         }
         let files: Vec<Value> = super::planning_values::artifacts_of(&cx, &idx, e)
             .into_iter()

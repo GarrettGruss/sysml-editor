@@ -142,7 +142,7 @@
     },
     "methods": [],
     "verifiedBy": [],
-    "status": "not satisfied",
+    "status": "open",
     "editable": true
    },
    {
@@ -354,10 +354,10 @@
    "covered": 1,
    "noVerification": 1,
    "noMethod": 1,
-   "notSatisfied": 2,
+   "notSatisfied": 1,
    "partlySatisfied": 1,
-   "open": 2,
-   "percentCovered": 17
+   "open": 3,
+   "percentCovered": 20
   },
   "attributeColumns": [
    "risk",
@@ -387,6 +387,9 @@
      "derivedFrom": [],
      "derives": []
     },
+    "planning": {
+     "status": "open"
+    },
     "editable": true,
     "number": "1",
     "ownerQn": "Spec",
@@ -394,8 +397,8 @@
     "canMoveUp": false,
     "canMoveDown": true,
     "hasSubject": false,
-    "trace": "Not satisfied yet · Not verified yet",
-    "status": "not satisfied",
+    "trace": "Open: not counted as a gap",
+    "status": "open",
     "parts": []
    },
    {

@@ -111,7 +111,7 @@ export function buildMatrix(index: ModelReader, scope: Element | string, editabl
   for (const u of index.uris()) if (!index.isReadOnly(u)) index.getDocument(u)?.model.roots.forEach(collect);
 
   const openMemo = new Map<Element, boolean>();
-  /** `open` by its own status, else the nearest owner's: not true yet, so neither covered nor a gap (D267). */
+  /** `open` by its own status, else the nearest owner's, else because every usage of the definition is: neither covered nor a gap (D267). */
   const isOpen = (e: Element): boolean => {
     let o = openMemo.get(e);
     if (o === undefined) openMemo.set(e, (o = effectiveStatus(index, e, plan) === "open"));
@@ -314,9 +314,11 @@ export function matrixToMarkdown(rows: readonly MatrixRow[], attributes: readonl
 export function traceLine(r: MatrixRow): string {
   const partly = r.usages && r.usages.satisfied < r.usages.total && r.satisfiedBy.length > 0;
   const list = (l: readonly MatrixLink[]) => names(l).replace(/; /g, ", ");
-  const sat = !r.satisfiedBy.length ? "Not satisfied yet" : partly ? `Partly satisfied (${usagesText(r.usages!, r.satisfiedBy)}) by ${list(r.satisfiedBy)}` : `Satisfied by: ${list(r.satisfiedBy)}`;
+  // An open requirement is not true yet: what is missing is not a gap, so the line does not name it as one (D267).
+  const open = r.status === "open";
+  const sat = !r.satisfiedBy.length ? (open ? undefined : "Not satisfied yet") : partly ? `Partly satisfied (${usagesText(r.usages!, r.satisfiedBy)}) by ${list(r.satisfiedBy)}` : `Satisfied by: ${list(r.satisfiedBy)}`;
   const elsewhere = r.verifiedBy.filter((l) => !l.inside);
-  const ver = !r.verifiedBy.length ? "Not verified yet" : elsewhere.length ? `Verified by: ${list(elsewhere)}` : undefined;
+  const ver = !r.verifiedBy.length ? (open ? undefined : "Not verified yet") : elsewhere.length ? `Verified by: ${list(elsewhere)}` : undefined;
   const gap = r.status === "no method" ? "Verification method missing" : undefined;
-  return [sat, ver, gap].filter((x) => x !== undefined).join(" · ");
+  return [sat, ver, gap].filter((x) => x !== undefined).join(" · ") || (open ? "Open: not counted as a gap" : "");
 }
