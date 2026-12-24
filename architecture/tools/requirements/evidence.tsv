@@ -92,16 +92,16 @@ AGI-05	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/schema.rs
 AGI-06	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	list	1141	sysml_list_diagrams
 AGI-07	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent-service.ts	renderImage	183	PNG image drawn by the webview through the render queue
 AGI-07	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	read	1169	sysml_read_diagram structure
-AGI-08	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	create	2282	sysml_create_diagram
-AGI-09	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	layoutDiagram	477	sysml_layout_diagram
-AGI-09	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	remove	1822	sysml_add_to_diagram and sysml_remove_from_diagram
+AGI-08	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	create	2284	sysml_create_diagram
+AGI-09	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	layoutDiagram	478	sysml_layout_diagram
+AGI-09	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	remove	1824	sysml_add_to_diagram and sysml_remove_from_diagram
 AGI-10	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent-service.ts	edit	226	edits applied at once as one undo step
-AGI-10	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	create	2282	creation writes the file at once
+AGI-10	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	create	2284	creation writes the file at once
 AGI-11	ExtensionHostDiagramStructure::DiagramState	src/diagram/session.ts	DiagramState	27	open diagrams reconcile with the model
 AGI-11	ExtensionHostStructure::ModelMirror	src/client/server-index.ts	changedOnDisk	112	views refresh from model/changed on either channel
 AGI-11	ExtensionHostStructure::ModelTreeView	src/tree/tree-provider.ts	ModelTreeProvider	80	the tree refreshes
 AGI-11	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	RequirementsEditor	77	the requirements editor follows the model
-AGI-12	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	getEditorContext	788	active diagram, pointer element and selection
+AGI-12	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	getEditorContext	789	active diagram, pointer element and selection
 AGI-12	McpServerStructure::AgentTools	src/agent-tools/editor-surfaces.ts	SurfaceTracker	25	SurfaceTracker: the surface selections for sysml_get_editor_context
 AGI-13	McpServerStructure::ToolCallRouter	src/client/tool-routing.ts	refusePlan	124	applies the plan through the same host as GUI edits
 AGI-13	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/write.rs	call	12	write tools return plans of the shared planner
@@ -113,15 +113,15 @@ AGI-16	RustCoreEditStructure::RelationEdits	crates/sysml-core/src/edit/connect.r
 AGI-16	RustCoreEditStructure::RequirementEdits	crates/sysml-core/src/edit/requirements.rs	plan_verify	537	satisfy, verify and derivation text like the editor
 AGI-16	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_tools.rs	create_requirement	81	sysml_create_requirement and the relationships
 AGI-17	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent-service.ts	renderImage	183	PNG for behaviour diagrams
-AGI-17	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	diagramToolDefinitions	851	list, add, remove and layout for the behaviour kinds
+AGI-17	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	diagramToolDefinitions	852	list, add, remove and layout for the behaviour kinds
 AGI-17	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_model.rs	on_diagram	748	behaviour diagram kinds in the diagram model
 AGI-18	RustCoreEditStructure::BehaviourEdits	crates/sysml-core/src/edit/behavior.rs	same	53	the same text as the behaviour diagrams
 AGI-18	RustCoreEditStructure::ModelEditTools	crates/sysml-core/src/tools/behavior_tools.rs	state_action	108	actions, states, successions, transitions and messages
 AGI-19	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	element_tree	223	direction of features in element reads
 AGI-20	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	build_matrix	1903	the verification matrix
-AGI-21	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	showHideMembers	608	format png or svg, show and hide parts, aspects, refusal when untrusted
-AGI-21	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	aspect	1755	apply or clear an aspect
-AGI-21	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	view	1901	show and hide parts and ports
+AGI-21	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	showHideMembers	609	format png or svg, show and hide parts, aspects, refusal when untrusted
+AGI-21	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	aspect	1757	apply or clear an aspect
+AGI-21	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	view	1903	show and hide parts and ports
 AGI-22	McpServerStructure::AgentTools	src/agent-tools/ui-tools.ts	uiToolDefinitions	578	UI-control tools behind the setting and trust
 AGI-22	McpServerStructure::EditorUiDriver	src/agent-ui-driver.ts	UI_CONTROL_SETTING	25	UI_CONTROL_SETTING and the SysML Agent UI log
 AGI-23	McpServerStructure::AgentTools	src/agent-tools/ui-support.ts	isAllowedCommand	26	command allowlist and path rules
@@ -154,7 +154,7 @@ AGI-36	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/find_replace
 AGI-37	RustCoreEditStructure::ModelEditTools	crates/sysml-core/src/tools/edit_tools.rs	redefine_feature	1409	sysml_redefine_feature
 AGI-37	RustCoreEditStructure::RelationEdits	crates/sysml-core/src/edit/redefine.rs	plan_redefine	101	inserts the redefinition into the usage
 AGI-38	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	element_tree	223	relationships and inherited features of an element
-AGI-39	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	shown_in	1300	diagram view state and shown-in
+AGI-39	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	shown_in	1302	diagram view state and shown-in
 AGI-39	RustCoreEditStructure::ModelEditTools	crates/sysml-core/src/tools/package_tools.rs	export_package	43	duplicate, export package, visibility, variations
 AGI-39	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/delete_impact.rs	DeleteImpactReport	56	delete impact
 AGI-39	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	related	821	sysml_related_elements
@@ -163,7 +163,7 @@ AGI-40	RustCoreStructure::Validator	crates/sysml-core/src/validate.rs	spec_rules
 AGI-41	RustCoreEditStructure::BehaviourEdits	crates/sysml-core/src/edit/use_case.rs	is_use_case	9	use case def, use case, actor, subject, include
 AGI-41	RustCoreEditStructure::RelationEdits	crates/sysml-core/src/edit/kinds.rs	relationship_kinds	86	include reported for use case targets
 AGI-42	McpServerStructure::AgentTools	src/agent-tools/editor-surfaces.ts	Surface	8	tree, requirements, text and last surface
-AGI-43	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	readDiagram	243	crossings in sysml_read_diagram
+AGI-43	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	readDiagram	244	crossings in sysml_read_diagram
 AGI-43	ExtensionHostDiagramStructure::DiagramLint	src/diagnostics/diagram-publisher.ts	registerDiagramDiagnostics	14	one edge-crossings warning per diagram in Problems
 AGI-44	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	trackDoubleClick	1707	dblclick gesture of the driver
 AGI-44	DiagramWebviewStructure::WebviewSupport	src/ui-gestures.ts	DiagramGesture	35	the dblclick gesture type
@@ -178,7 +178,7 @@ AGI-47	McpServerStructure::SysmlMcpCommand	crates/sysml-cli/src/mcp.rs	handle	72
 AGI-48	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent-service.ts	noFile	112	a diagram whose file is gone is answered as not existing; unsaved changes are named and kept
 AGI-48	McpServerStructure::ToolCallRouter	src/agent-paths.ts	entryGone	81	gone only when nothing is at the path
 AGI-48	McpServerStructure::ToolCallRouter	src/client/tool-routing.ts	openFiles	58	the open diagrams handed to a call, the deleted ones left out of a read
-AGI-49	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/planning_values.rs	annotations	339	annotation values without quotes and escapes, the about form
+AGI-49	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/planning_values.rs	annotations	339	annotation values without quotes and escapes, the about form
 AGI-49	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	describe_element	443	annotations and attributes in sysml_get_element
 ARC-01	BuildReleaseStructure::Bundling	rust-toolchain.toml	channel	2	the pinned Rust channel
 ARC-01	BuildReleaseStructure::Bundling	tsconfig.json	ES2023	3	the TypeScript build targets a current Node
@@ -204,7 +204,7 @@ ARC-10	RustCoreStructure::RustCore	crates/sysml-core/src/lib.rs	Diagnostic	61	th
 ARC-11	McpServerStructure::McpServer	src/mcp/server.ts	SERVER_INSTRUCTIONS	55	the hosted MCP server for agents
 ARC-11	McpServerStructure::SysmlMcpCommand	crates/sysml-cli/src/mcp.rs	install	844	the bridge an agent starts and registers
 ARC-12	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout.ts	layout	20	layout in the page
-ARC-12	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	planLanes	507	drawing in the page
+ARC-12	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	planLanes	509	drawing in the page
 ARC-13	DiagramWebviewStructure::PageEntry	src/webview/diagram/main.ts	post	34	the page posts its intents to the host
 ARC-13	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/protocol.ts	HostToWebview	138	the messages between the host and the diagram page
 ARC-13	ExtensionHostStructure::EditRequests	src/client/plan-requests.ts	ServerIntent	10	the host forwards edit intents to the language server
@@ -234,7 +234,7 @@ DED-01	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-edi
 DED-01	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	ViewModel	154	the view model drawn from live model data
 DED-02	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/new-diagram.ts	KIND_LABELS	11	kinds offered for a new diagram
 DED-02	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	ViewModel	154	the diagram kinds and their view models
-DED-03	DiagramWebviewStructure::AutoLayout	src/webview/diagram/auto-layout.ts	WholeLayout	9	auto layout
+DED-03	DiagramWebviewStructure::AutoLayout	src/webview/diagram/auto-layout.ts	WholeLayout	11	auto layout
 DED-03	DiagramWebviewStructure::Gestures	src/webview/diagram/interaction.ts	planMove	200	select, move and resize gestures
 DED-03	ExtensionHostDiagramStructure::DiagramState	src/diagram/edits.ts	changed	98	layout edits change only the diagram document
 DED-04	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	ELEMENT_MIME	2034	drop of elements from the tree onto the canvas
@@ -247,7 +247,7 @@ DED-07	DiagramWebviewStructure::AutoLayout	src/webview/diagram/selection-layout.
 DED-08	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/route-edit.ts	RouteHandle	173	orthogonal route editing of stored routes
 DED-09	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/label-on-line.ts	COVER	24	a label that finds no clear place beside its line stands on it
 DED-09	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/labels.ts	LABEL_LINE	7	label position, size and wrapping
-DED-09	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/loops.ts	loopHeight	46	room for the loops and labels on one side of a node
+DED-09	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/loops.ts	loopHeight	52	room for the loops and labels on one side of a node
 DED-10	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.ts	Relation	14	the palette of element and relationship kinds
 DED-10	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/palette.ts	paletteFor	37	kinds valid for the diagram kind
 DED-10	ExtensionHostStructure::ModelService	src/model-service/service.ts	addElement	719	creates the element in the model
@@ -260,13 +260,13 @@ DED-13	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts
 DED-13	ExtensionHostStructure::ModelService	src/model-service/service.ts	refuseIfInherited	666	refusals on inherited features, with the declaring element
 DED-14	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/palette.ts	REQUIREMENTS	19	satisfy, verify and derivation in the Requirements View palette
 DED-14	RustCoreEditStructure::RequirementEdits	crates/sysml-core/src/edit/requirements.rs	plan_derivation	743	the same text as the requirements editor
-DED-15	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	nodeStyle	98	the shapes of action flow nodes
+DED-15	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	nodeStyle	100	the shapes of action flow nodes
 DED-15	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	flowPinEnd	195	Action Flow View: actions, successions, control nodes, flows
-DED-16	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	shapeG	179	state shapes and transition labels
+DED-16	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	shapeG	181	state shapes and transition labels
 DED-16	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	TransitionProps	148	State Transition View
 DED-17	DiagramWebviewStructure::AutoLayout	src/webview/diagram/sequence-layout.ts	messageRows	27	time order of messages
 DED-17	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	ViewModel	154	Sequence View lifelines and messages
-DED-18	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	usecase	156	use case ellipse notation
+DED-18	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	usecase	158	use case ellipse notation
 DED-18	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	USE_CASE_KINDS	233	use cases, subjects, actors and include
 DED-19	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.ts	Tools	85	the Action Flow palette
 DED-19	RustCoreEditStructure::BehaviourEdits	crates/sysml-core/src/edit/behavior.rs	state_action_text	1860	actions, control nodes and successions written to the text
@@ -282,7 +282,7 @@ DED-25	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	drawnRo
 DED-26	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/labels.ts	labelHandleBoxes	55	label boxes
 DED-26	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	markSelectedLines	352	labels drawn above nodes; a label click selects its line
 DED-27	DiagramWebviewStructure::PageEntry	src/webview/diagram/diagram.css	.vscode-high-contrast	34	selection stroke in high contrast themes
-DED-27	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	lineC	103	wide translucent highlight behind a selected line
+DED-27	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	lineC	105	wide translucent highlight behind a selected line
 DED-28	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout-lines.ts	loops	50	labels wrapped and given space, self-loops
 DED-28	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/loops.ts	SelfLoop	19	each self-transition gets its own loop
 DED-29	RustCoreEditStructure::BehaviourEdits	crates/sysml-core/src/edit/behavior.rs	flow_owner	317	dotted path, nearest common ancestor as owner
@@ -308,13 +308,13 @@ DED-40	DiagramWebviewStructure::Keyboard	src/webview/diagram/inline-input.ts	Inl
 DED-40	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.ts	Tool	16	tool ghost with a default name, click places
 DED-41	DiagramWebviewStructure::Keyboard	src/webview/diagram/inline-input.ts	cancel	7	double-click rename, Enter saves, Escape cancels
 DED-41	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/rename.rs	plan_rename	268	the rename with references
-DED-42	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	nodeTooltip	127	description area with ellipsis and tooltip
+DED-42	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	nodeTooltip	129	description area with ellipsis and tooltip
 DED-42	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	documentation	102	the first doc travels in the view model
 DED-43	DiagramWebviewStructure::Keyboard	src/webview/diagram/inline-input.ts	InlineInputOptions	16	multi-line description input
 DED-43	RustCoreEditStructure::PlanCore	crates/sysml-core/src/edit/comment.rs	escape_terminator	14	rewrite or add the doc comment, escape_terminator
 DED-44	DiagramWebviewStructure::Gestures	src/webview/diagram/interaction.ts	canOwn	90	drop onto a node that can own it
 DED-44	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/nest.rs	nest_family	16	nest by drop, move out one level
-DED-45	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	nodeTooltip	127	pins on the border with labels and tooltips
+DED-45	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	nodeTooltip	129	pins on the border with labels and tooltips
 DED-45	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	flowPinEnd	195	parameter pins of an action
 DED-46	DiagramWebviewStructure::Keyboard	src/webview/diagram/menu.ts	drillItems	75	the node command
 DED-46	ExtensionHostDiagramStructure::DiagramState	src/diagram/visibility.ts	applyContent	68	show and hide direct parts and ports
@@ -343,7 +343,7 @@ DED-59	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_m
 DED-60	ExtensionHostDiagramStructure::DiagramState	src/diagram/style.ts	showsContainment	100	showsContainment
 DED-60	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	EdgeStyle	31	derived composition edges for containment
 DED-61	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout-lines.ts	routedTogether	22	edges between the same ends routed apart
-DED-61	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	twin	644	edges between the same two ends fanned 16 px apart
+DED-61	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	twin	649	edges between the same two ends fanned 16 px apart
 DED-61	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	isReferenceUsage	217	interface usage drawn as a connection
 DED-62	DiagramWebviewStructure::AutoLayout	src/webview/diagram/sequence-layout.ts	SEQ_GUARD	24	frames with guards and dashed separators
 DED-62	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	SeqFragment	207	fragments of alternative messages
@@ -389,7 +389,7 @@ DED-84	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/snap.ts	SnapPoin
 DED-85	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	openItemMenu	933	Reset Position and Size menu item
 DED-85	ExtensionHostDiagramStructure::DiagramState	src/diagram/edits.ts	adjustRoute	120	the edit that drops route, label and snaps
 DED-86	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/crossings.ts	Crossing	14	crossings at an angle
-DED-86	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	hoppedPath	326	hops drawn by z-order
+DED-86	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	hoppedPath	328	hops drawn by z-order
 DED-87	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout.ts	lines	170	composition lines start at their compartment row
 DED-88	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/open-phases.ts	OpenPhases	11	open time and the phases in the debug log
 DED-89	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	openInsideTab	2117	opens the diagram
@@ -446,13 +446,13 @@ DED-119	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/commands.ts	t
 DED-120	ExtensionHostDiagramStructure::DiagramState	src/diagram/create.ts	performedSteps	79	steps of part usages the root owns belong to the frame of a new view
 DED-120	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_model.rs	performed_steps	186	the same in the Rust diagram model
 DED-121	DiagramWebviewStructure::Gestures	src/webview/diagram/connect.ts	lineRelation	80	the end of a succession flow joins features, not control nodes
-DED-121	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	drawEdge	319	the line and the label of a succession flow
+DED-121	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	drawEdge	321	the line and the label of a succession flow
 DED-121	ExtensionHostDiagramStructure::DiagramState	src/diagram/relations.ts	relationOf	44	flow, succession flow and message between steps are lines
 DED-121	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	EDGE_STYLES	357	succession flow is the line kind succession-flow
 DED-121	ExtensionHostStructure::ModelReader	src/shared/model/behavior.ts	analyze	306	a flow end through the performing parts is the step
 DED-121	RustCoreEditStructure::BehaviourEdits	crates/sysml-core/src/edit/behavior_model.rs	analyze	645	the same reading in the Rust core
 DED-122	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/label-on-line.ts	labelOnOwnLine	40	a label without room beside its line stands on it
-DED-122	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	drawEdgeLabel	394	label text on a ground that covers no node or arrow head
+DED-122	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	drawEdgeLabel	396	label text on a ground that covers no node or arrow head
 DED-122	DiagramWebviewStructure::Renderer	src/webview/diagram/swimlanes.ts	gapNeeds	124	the gap between lanes is wide enough for the labels
 DED-123	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	addPins	489	a parameter with a pin is not listed again in items
 DED-124	DiagramWebviewStructure::Keyboard	src/webview/diagram/find.ts	findMatches	17	Find still matches the whole path of a type
@@ -463,11 +463,11 @@ DED-126	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.t
 DED-127	DiagramWebviewStructure::Renderer	src/webview/diagram/group-hulls.ts	groupHulls	24	the outline above the fill of the boxes of its members
 DED-128	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/bar.ts	barProblems	34	the bar names lines on one track
 DED-128	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/line-overlap.ts	separateOverlaps	146	a stretch on another line's track moves to a free track
-DED-128	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	buildSvg	488	the separation is the last step of the routes of a drawing
+DED-128	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	buildSvg	490	the separation is the last step of the routes of a drawing
 DED-128	RustCoreStructure::DiagramCheck	crates/sysml-core/src/diagram/check.rs	overlap_pairs	202	the same rule in the Rust check (line-overlap)
 DED-129	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.ts	Tools	85	the Layout group section of the group selected by its outline
 DED-129	DiagramWebviewStructure::Renderer	src/webview/diagram/group-hulls.ts	outlineAt	68	the pointer takes the border of the frame and the outline of a group, the nearest outline first
-DED-130	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	drawFrameAndBanner	1129	the frame text below the title tab, the frame growing upwards
+DED-130	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	drawFrameAndBanner	1134	the frame text below the title tab, the frame growing upwards
 DED-131	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.ts	Tools	85	Properties shows the row's element, or the node with the Documentation field in view
 DED-131	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	rowAt	555	a click on a row or the description selects it
 DED-131	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	compartmentsOf	281	a row for every named element of a compartment
@@ -481,7 +481,7 @@ DFI-04	ExtensionHostStructure::SharedFormat	src/shared/diagram-format.ts	VERSION
 DFI-04	RustCoreStructure::DiagramFile	crates/sysml-core/src/diagram/migrate.rs	migrate_file	821	sysml diagram migrate between versions
 DFI-05	ExtensionHostDiagramStructure::DiagramState	src/diagram/reconcile.ts	removeItem	173	unresolved entries kept, offered for removal or re-link
 DFI-05	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	ShapeKind	25	unresolved node shape
-DFI-06	DiagramWebviewStructure::AutoLayout	src/webview/diagram/auto-layout.ts	wholeLayout	53	nodes without a position are placed, positioned nodes stay
+DFI-06	DiagramWebviewStructure::AutoLayout	src/webview/diagram/auto-layout.ts	wholeLayout	64	nodes without a position are placed, positioned nodes stay
 DFI-06	ExtensionHostStructure::SharedFormat	schemas/sysmld.schema.json	properties	8	published JSON Schema with optional positions
 DFI-07	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/new-diagram.ts	DIAGRAM_EXTENSION	9	New Diagram from a selected element, choosing a kind
 DFI-07	ExtensionHostDiagramStructure::DiagramState	src/diagram/create.ts	diagramKindsFor	41	new diagram pre-populated with the element and its owned members
@@ -489,7 +489,7 @@ DFI-08	RustCoreEditStructure::DiagramSync	crates/sysml-core/src/edit/diagrams.rs
 DFI-08	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/rename.rs	plan_rename	268	rename plan carries the diagram file edits
 DFI-09	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/new-diagram.ts	DIAGRAM_EXTENSION	9	new diagram opens unsaved with the intended path
 DFI-09	ExtensionHostDiagramStructure::DiagramFileIo	src/diagram/write-file.ts	writeTemp	9	save writes at the intended path or asks
-DFI-10	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	create	2282	sysml_create_diagram writes the file at once
+DFI-10	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	create	2284	sysml_create_diagram writes the file at once
 DFI-11	ExtensionHostStructure::SharedFormat	src/shared/diagram-format.ts	sortedKeys	283	legend, hidden compartments and aspects as optional style keys; unknown keys kept
 DFI-11	RustCoreStructure::DiagramFile	crates/sysml-core/src/diagram/mod.rs	write	192	style keys kept on write
 DFI-12	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	exportBackground	45	the whole diagram drawn for export, independent of zoom
@@ -498,7 +498,7 @@ DFI-13	ExtensionHostDiagramStructure::DiagramState	src/diagram/visibility.ts	app
 DFI-13	ExtensionHostStructure::SharedFormat	src/shared/diagram-format.ts	DiagramNode	52	hide, fade, pin, expose, frame, banner, node style
 DFI-14	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/snap.ts	SnapSide	8	snap point side and index of a moved line end
 DFI-14	ExtensionHostStructure::SharedFormat	src/shared/diagram-format.ts	EdgeSnapRef	49	stored snap on a route
-DFI-15	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	hopsEnabled	1032	hops are drawn from the detected crossings, never stored
+DFI-15	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	hopsEnabled	1037	hops are drawn from the detected crossings, never stored
 DLB-01	ExtensionHostStructure::DodafGenerate	resources/dodaf/DoDAF.sysml	ArchitectureDescription	13	the shipped metadata library
 DLB-01	RustCoreEditStructure::DodafTools	crates/sysml-core/src/tools/dodaf.rs	LIBRARY	9	addLibrary: copy without overwriting
 DLB-02	ExtensionHostStructure::DodafPlan	src/dodaf/mapping.ts	ViewMapping	14	selection by metadata, fallback to structure per mapping table
@@ -513,15 +513,15 @@ DLY-01	RustCoreStructure::DiagramList	crates/sysml-core/src/diagram_list.rs	DEFA
 DLY-02	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/crossings.ts	drawnCrossings	115	crossings of every drawn line
 DLY-02	RustCoreStructure::DiagramCheck	crates/sysml-core/src/diagram/check.rs	STALE_ROUTE	16	saved routes counted without the editor
 DLY-03	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout-strategies.ts	TWO_SIDED	16	rules tree, two-sided and hub; best candidate kept
-DLY-03	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	diagramToolDefinitions	851	the layout tool takes only the diagram
+DLY-03	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	diagramToolDefinitions	852	the layout tool takes only the diagram
 DLY-04	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout-score.ts	routedCrossings	10	the same measure for the previous and the new layout
-DLY-04	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	layoutVerdict	168	answers that the layout was kept
+DLY-04	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	layoutVerdict	169	answers that the layout was kept
 DLY-05	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent-service.ts	VsCodeDiagramService	31	closed diagram laid out in a render-only panel and written
 DLY-05	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	needs_editor	36	needs_editor refusal without an editor
 DLY-06	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent-service.ts	editorState	81	the request goes to the open editor
 DLY-06	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	DiagramUi	81	an open diagram changes as one undoable, unsaved step
 DLY-07	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout.ts	placed	423	nodes placed by hand keep their position and size
-DLY-07	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	placed	169	replacePlaced and the count of kept nodes
+DLY-07	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	placed	170	replacePlaced and the count of kept nodes
 DLY-08	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	problem	54	answer with meetsBar, problems and size, without node lists
 DLY-09	RustCoreStructure::DiagramList	crates/sysml-core/src/diagram_list.rs	DiagramList	143	reads and validates diagrams.toml
 DLY-10	CliStructure::DiagramListCommands	crates/sysml-cli/src/diagrams_cmd.rs	build	189	sysml diagrams build
@@ -540,10 +540,13 @@ DLY-16	ExtensionHostDiagramStructure::DiagramState	src/diagram/groups.ts	GroupLa
 DLY-16	RustCoreStructure::DiagramFile	crates/sysml-core/src/diagram/groups.rs	GROUPS_WIN	41	groups kept by an older reader
 DLY-17	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout-groups.ts	COLUMN_GAP	29	columns, tree, radial, stress, grid with fallback to layered
 DLY-17	ExtensionHostDiagramStructure::DiagramLayoutCommands	src/diagram/group-commands.ts	GROUP_COMMANDS	12	Set Group Layout and Set Layout Strategy
-DLY-18	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	layoutSize	208	the size warning and the containers that could split off
+DLY-18	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	layoutSize	209	the size warning and the containers that could split off
 DLY-18	ExtensionHostDiagramStructure::DiagramLint	src/diagram/lint.ts	DEFAULT_MAX_ELEMENTS	10	too-many-elements warning with DEFAULT_MAX_ELEMENTS
 DLY-18	RustCoreStructure::DiagramList	crates/sysml-core/src/diagram_list.rs	DEFAULT_MAX_ELEMENTS	22	max_elements of the list
 DLY-19	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout-size.ts	sizeNeed	20	node size follows its lines
+DLY-21	DiagramWebviewStructure::AutoLayout	src/webview/diagram/auto-layout.ts	isBetter	44	clearly fewer turns win between two layouts
+DLY-21	DiagramWebviewStructure::AutoLayout	src/webview/diagram/route-simplify.ts	simplifyRoutes	158	each line of a layout compared with routes of fewer turns
+DLY-21	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/routing.ts	routeOrthogonal	164	a first route without a fault is compared with routes of fewer bends
 DSW-01	DiagramWebviewStructure::Renderer	src/webview/diagram/swimlanes.ts	LaneFrame	83	planLanes and laneFrames draw one lane per performer with a header
 DSW-01	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/lane-plan.ts	Lane	8	which lane each node is in
 DSW-02	DiagramWebviewStructure::Renderer	src/webview/diagram/swimlanes.ts	planLanes	10	the lane of the root's name, nodes outside the lanes
@@ -558,9 +561,9 @@ DSW-06	ExtensionHostDiagramStructure::DiagramState	src/diagram/edits.ts	applyDia
 DSW-07	ExtensionHostDiagramStructure::DiagramState	src/diagram/create.ts	performsActions	52	lanes on for 2 to 6 performers, off otherwise
 DSW-07	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_model.rs	with_default_lanes	491	lanes on by default for diagrams made by a tool
 DSW-08	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_model.rs	many_performers_note	513	the answer says why lanes are off and suggests splitting
-DSW-09	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	ownerSymbol	304	variant membership line
+DSW-09	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	ownerSymbol	306	variant membership line
 DSW-09	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	variant	296	variants compartment and variant membership line
-DSW-10	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	ownerSymbol	304	portion line
+DSW-10	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	ownerSymbol	306	portion line
 DSW-10	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	Compartment	37	timeslices and snapshots compartments and portion line
 DSW-11	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_model.rs	derivation	99	derived variant and portion lines listed by kind, not stored
 DSW-12	ExtensionHostDiagramStructure::DiagramState	src/diagram/create.ts	stepParent	461	a step added later goes into its nearest shown owning action or the frame
@@ -936,8 +939,8 @@ TFA-05	ExtensionHostStructure::EditRequests	src/client/disk-change-notice.ts	Dis
 TFA-05	McpServerStructure::AgentTools	src/agent-tools/ui-tools.ts	sysmlUiState	114	sysml_ui_state lists the notices
 WVW-01	BuildReleaseStructure::Bundling	scripts/gallery-viewer.ts	buildViewer	14	the page built for the browser
 WVW-01	WebViewerStructure::ViewerPage	src/webview/viewer/main.ts	Drawing	38	read-only page, no editing and no language server
-WVW-02	DiagramWebviewStructure::AutoLayout	src/webview/diagram/auto-layout.ts	wholeLayout	53	the layout code that the viewer runs
-WVW-02	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	drawEdge	319	the drawing code that the viewer runs
+WVW-02	DiagramWebviewStructure::AutoLayout	src/webview/diagram/auto-layout.ts	wholeLayout	64	the layout code that the viewer runs
+WVW-02	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	drawEdge	321	the drawing code that the viewer runs
 WVW-02	MarkdownPreviewStructure::PreviewScript	src/webview/markdown/preview.ts	drawOne	52	the same drawing pipeline as the preview
 WVW-02	WebViewerStructure::ViewerPage	src/webview/viewer/main.ts	draw	362	draws with the diagram page's layout and drawing code, as the preview does
 WVW-03	DiagramWebviewStructure::Renderer	src/webview/diagram/view-input.ts	arrowPan	13	pan and zoom input shared with the viewer

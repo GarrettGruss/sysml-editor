@@ -313,7 +313,7 @@ package RustCoreEditStructure {
 
     #Leaf part def RequirementsTools {
         doc /* The requirements tools and the requirements model they read: a package as a specification document, creating a requirement, the verification matrix and the Markdown export of a requirements package. */
-        @Owns { glob = "crates/sysml-core/src/tools/{requirements_model,requirements_tools}.rs"; }
+        @Owns { glob = "crates/sysml-core/src/tools/{requirements_model,requirements_tools,planning_values}.rs"; }
         port toolRouting : ~ToolRoutingPort;
         port writeToolHelpers : ToolServiceUsePort;
         port toolHandlersEditPlannerCalls : ToolHandlersEditPlannerCallsPort;
