@@ -1440,6 +1440,7 @@ dependencies = [
  "sysml-core",
  "sysml-ls",
  "sysml-physical",
+ "sysml-planning",
  "toml_edit",
  "zip",
 ]
@@ -1491,6 +1492,14 @@ dependencies = [
  "tree-sitter-rust",
  "tree-sitter-typescript",
  "walkdir",
+]
+
+[[package]]
+name = "sysml-planning"
+version = "0.15.0"
+dependencies = [
+ "sysml-core",
+ "tempfile",
 ]
 
 [[package]]

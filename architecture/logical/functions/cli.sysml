@@ -284,5 +284,9 @@ package FnCli {
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }
+        #SystemFunction action def PlanPlanningInit {
+            doc /* Plan the write of the skill sysml-planning to .claude/skills/ at the root of the git repository of the project, and name a copy of the user that differs (sysml planning init, sysml init). */
+            @Code { glob = "crates/sysml-planning/src/*.rs"; }
+        }
     }
 }

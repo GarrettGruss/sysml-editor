@@ -12,7 +12,7 @@ describe("skill bundle", () => {
       expect(s.body.startsWith("---")).toBe(false);
       expect(text).toContain(`description: ${s.description}`);
     }
-    expect(SKILLS.map((s) => s.name)).toEqual(["sysml-dodaf", "sysml-dodaf-reference", "sysml-modeling", "sysml-tutor", "sysml-ui-testing"]);
+    expect(SKILLS.map((s) => s.name)).toEqual(["sysml-dodaf", "sysml-dodaf-reference", "sysml-modeling", "sysml-planning", "sysml-tutor", "sysml-ui-testing"]);
   });
   it("instructions are short and point to the guide", () => {
     expect(SERVER_INSTRUCTIONS.split("\n").length).toBeLessThanOrEqual(15);
