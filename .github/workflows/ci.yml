@@ -66,26 +66,39 @@ jobs:
       # of its own (no extension, no MCP registration). About 30 s.
       - name: Planning check (released sysml)
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          EVENT: ${{ github.event_name }}
+          TARGET: ${{ github.base_ref || github.ref_name }}
+          BEFORE: ${{ github.event.before }}
         run: |
           if [ ! -f architecture/planning/SYSML_VERSION ]; then
             echo "architecture/planning/SYSML_VERSION is absent: skipping the planning check"
             exit 0
           fi
           v=$(cat architecture/planning/SYSML_VERSION)
-          SYSML_VERSION="$v" SYSML_NO_EXTENSION=1 SYSML_INSTALL_DIR="$RUNNER_TEMP/sysml-$v" sh scripts/install.sh
+          SYSML_VERSION="$v" SYSML_NO_EXTENSION=1 SYSML_INSTALL_DIR="$RUNNER_TEMP/sysml-$v" sh scripts/install.sh || {
+            echo "::error::planning check: the release $v of sysml (architecture/planning/SYSML_VERSION) could not be installed, see the message above; nothing was checked"
+            exit 1
+          }
           export SYSML_BIN="$RUNNER_TEMP/sysml-$v/sysml"
-          python3 -m unittest architecture/tools/test_plan.py
-          # The base commit: the base of a pull request, the previous head of a push. The clone is shallow, so
-          # fetch that one commit. A push that creates a branch has no base (all-zero sha), and a force-pushed
-          # one may be gone: then only the checks that need no base run.
+          python3 -B -m unittest architecture/tools/test_plan.py
+          # The history without file contents (1 s): for the merge base, and for a text that goes back to an earlier one.
+          git fetch --no-tags --unshallow --filter=blob:none origin "$GITHUB_SHA"
+          # The base of a pull request is the first parent of the merge commit that is checked out; `base.sha` of the
+          # event can be older. The base of a push is the previous head; a new branch has none (all zeros), and after
+          # a forced push it may be gone. The deploy pull request and `main` are not compared: each of its pull
+          # requests was, and over a whole version a design that was approved again looks like one that was not.
           since=""
-          if [ -n "$BASE_SHA" ] && [ "${BASE_SHA#*[!0]}" != "$BASE_SHA" ] && git fetch --no-tags --depth=1 origin "$BASE_SHA"; then
-            since="$BASE_SHA"
+          if [ "$TARGET" = main ]; then
+            echo "::notice::planning check: a whole version goes into main, so it runs without --since"
+          elif [ "$EVENT" = pull_request ]; then
+            since=$(git rev-parse --verify HEAD^1)
+          elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            since="$BEFORE"
           else
-            echo "::notice::no base commit for the planning check: running it without --since"
+            echo "::notice::planning check: this push has no previous commit to compare with, so it runs without --since"
           fi
-          python3 architecture/tools/plan.py check ${since:+--since "$since"}
+          echo "planning check with $("$SYSML_BIN" --version) from $SYSML_BIN"
+          python3 -B architecture/tools/plan.py check ${since:+--since "$since"}
 
   # D128/#546: `sysml server` listens on a named pipe on Windows; the end-to-end tests run there.
   rust-windows:

@@ -760,13 +760,13 @@ PHM-05	SysmlPhysicalStructure::DriftCheck	crates/sysml-physical/src/check.rs	COD
 PHM-05	SysmlPhysicalStructure::PhysicalConfig	crates/sysml-physical/src/config.rs	infrastructure	20	the infrastructure list that exempts code
 PHM-06	CliStructure::PhysicalCommands	crates/sysml-cli/src/physical_cmd.rs	run	17	exposed through the sysml CLI
 PHM-06	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/tools.rs	is_physical_tool	13	agent tools of the physical crate
-PLN-06	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	78	plan.py check: an open requirement or scenario without @Issue, or with one that is no issue number
-PLN-08	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	78	plan.py check: ADR without status or issue in its name, a decision number twice, a Rationale that names an unknown decision
-PLN-10	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	78	plan.py check: done needs a satisfy, a scenario with a method, and an existing test; --since: no status on a new or changed text
-PLN-11	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	78	plan.py check: status, method and role words and attributes that the libraries do not define
-PLN-12	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	78	plan.py list: open work by issue and proposed ADRs, text and --format md
-PLN-13	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	78	plan.py runs the sysml of SYSML_VERSION on a temporary copy and writes nothing
-PLN-17	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	78	plan.py check: Artifact files, folders, JSON contracts; --since: an approved design that changed
+PLN-06	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	101	plan.py check: an open requirement or scenario without @Issue, or with one that is no issue number
+PLN-08	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	101	plan.py check: ADR without status or issue in its name, a decision number twice, a Rationale that names an unknown decision
+PLN-10	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	101	plan.py check: done needs a satisfy, a scenario with a method, and an existing test; --since: no status on a new or changed text
+PLN-11	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	101	plan.py check: status, method and role words and attributes that the libraries do not define
+PLN-12	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	101	plan.py list: open work by issue and proposed ADRs, text and --format md
+PLN-13	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	101	plan.py runs the sysml of SYSML_VERSION on a temporary copy and writes nothing
+PLN-17	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	101	plan.py check: Artifact files, folders, JSON contracts; --since: an approved design that changed
 PMF-01	RustCoreStructure::Manifest	crates/sysml-core/src/manifest.rs	CODE_MANIFEST_PARSE	45	parse_manifest: [project] name and version
 PMF-01	RustCoreStructure::Scope	crates/sysml-core/src/project.rs	find_project_root	11	nearest project root, files selected by scope
 PMF-02	RustCoreStructure::Manifest	crates/sysml-core/src/manifest.rs	Scope	122	[scope] include and exclude with defaults
