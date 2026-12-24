@@ -18,7 +18,7 @@ The status `open` SHALL say that a requirement, new or with a new text, is not t
 
 #### Scenario: Planned requirement
 - **WHEN** a new requirement is planned
-- **THEN** it stands at its final place in the model with the status `open`, and its scenarios need no status
+- **THEN** it stands at its final place in the model with the status `open`, and its scenarios need neither a status nor a method
 
 #### Scenario: New scenario of a requirement in force
 - **WHEN** a scenario is planned for a requirement in force
@@ -122,15 +122,26 @@ The planning check SHALL report as errors: an ADR without a status or without th
 - **WHEN** a requirement names a decision that does not exist
 - **THEN** the check reports an error that names the requirement
 
+### Requirement: Scenarios are verification cases
+Each scenario of a requirement SHALL be a verification case inside the requirement, with a number, the text WHEN ... THEN ... in `doc` and an objective that verifies the requirement. When it is built it SHALL name its method in `VerificationMethod`, and with the method `test` also the file and the test in `CodeRef`.
+
+#### Scenario: Planned scenario
+- **WHEN** a requirement is planned
+- **THEN** its scenarios can be read below it, and none names a method or a test
+
+#### Scenario: Not an automatic test
+- **WHEN** a scenario is checked by a person with a screen reader
+- **THEN** its method is `demo` or `inspect`, its text says what is done, and it needs no `CodeRef`
+
 ### Requirement: Evidence for done
-The planning check SHALL report an error for a requirement with the status `done` that no element satisfies, or that no verification case verifies, or whose verification case names a file or a test that does not exist. With a base revision it SHALL also report a requirement that is new or whose `doc` changed since then and whose status is neither `open` nor `done`.
+The planning check SHALL report an error for a requirement with the status `done` that no element satisfies, that has no scenario, or that has a scenario without a method, or with the method `test` and a file or a test that does not exist. With a base revision it SHALL also report a requirement that is new or whose `doc` changed since then and whose status is neither `open` nor `done`.
 
 #### Scenario: Done without a test
-- **WHEN** a requirement has the status `done`, a satisfying part and no verification case
-- **THEN** the check reports an error that names the requirement and what is missing
+- **WHEN** a requirement has the status `done`, a satisfying part and two scenarios of which one names no method
+- **THEN** the check reports an error that names the requirement and the scenario
 
 #### Scenario: Test does not exist
-- **WHEN** the verification case names a test that is not in the named file
+- **WHEN** a scenario names a test that is not in the named file
 - **THEN** the check reports an error that names the file and the test
 
 #### Scenario: Status left out

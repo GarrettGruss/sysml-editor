@@ -22,6 +22,7 @@ Scratch copy of `architecture/` with `sysml` 0.14.0 on the command line; VS Code
 | Two branches | Same requirement: conflict in the text. Two requirements: the text merges, `ids.json` conflicts (#1039) |
 | A read-only script of 60 lines over `sysml model documents` | Lists open work with marked words, and compares two states. 6 s on the whole model, 0.6 s on the requirement and planning files |
 | Changed requirement in place: new text in `doc`, status `open`, one scenario deleted, committed (second trial, on the real model) | `check --strict` passes, the requirement keeps its ID, `git diff --word-diff` marks the new words, `git revert` gives back the exact model |
+| All 27 scenarios of `cli` as verification cases inside their requirement (third trial, on the real model) | `check --strict`, `physical check` and `diagrams check` report nothing; a rename of the requirement follows into `verify`. But the document prints only the names of the cases, not WHEN/THEN, and the matrix says "covered" for all 12 requirements although no case names a method or a test |
 | Side effect | `sysml check` and `sysml model documents` write `.sysml/ids.json`. On a temporary copy of the `.sysml` files, a full check takes 2.5 s and writes nothing in the repository |
 
 The first trial wrote a changed text into an attribute `proposedText`. The design no longer has it (D262); its rows stay as a record.
@@ -62,23 +63,11 @@ The words of the standard `StatusKind` are enough; no own enumeration.
 *Rejected:* own words such as `planned` and `implemented` (the present `@Status`; no other tool knows them, and the standard says the same); `done` on all 490 (claims evidence that is not there); `tbc` on all 490 (true, but 490 marks in every document).
 
 ### D261: `done` needs evidence that a check can find
-A requirement with the status `done` has a `satisfy` by a part of its own (not one inherited from the capability), and a `verification` that names an existing file and test. The physical check already proves that the part has code; CI runs the tests. Removing the evidence later is an error too. The gap in this rule is a requirement without any status, so the check compares with the base branch: a requirement that is new or whose text changed must be `open` or `done`.
+A requirement with the status `done` has a `satisfy` by a part of its own (not one inherited from the capability), and at least one scenario; every scenario of it says how it is verified, and one with the method `test` names an existing file and test (D274). The physical check already proves that the part has code; CI runs the tests. Removing the evidence later is an error too. The gap in this rule is a requirement without any status, so the check compares with the base branch: a requirement that is new or whose text changed must be `open` or `done`.
 
-The existing requirements get their test link when their text is next changed, not in one go.
+The scenarios that exist get their test when their requirement is next changed, not in one go.
 
-The test is a standard verification case with the `CodeRef` that `sysml-physical` already has, because the matrix then says `covered` without new code (names invented; the file imports `VerificationCases::*` and `Physical::*`):
-
-```sysml
-satisfy CliCapability::PlanningList by CliStructure::PlanningCommands;
-verification PlanningListTest {
-    doc /* A small project with one open and one built requirement. */
-    @VerificationMethod { kind = VerificationMethodKind::test; }
-    @CodeRef { path = "crates/sysml-cli/tests/planning.rs"; symbol = "planning_list_prints_open_work"; 'language' = "rust"; }
-    objective { verify CliCapability::PlanningList; }
-}
-```
-*Limit:* it proves that a test exists and passes, not that it tests the requirement. That stays with the reviewer.
-*Rejected:* an own `@Test { path; name }` in the scenario: one line instead of six, but no view knows it.
+*Limit:* it proves that a test exists and passes, not that it tests the scenario. That stays with the reviewer.
 
 ### D262: A proposal edits the SysML itself, and git holds the rest
 Decided by the maintainer on 2026-12-23: git is used for versions and differences wherever possible.
@@ -86,7 +75,7 @@ Decided by the maintainer on 2026-12-23: git is used for versions and difference
 | Change | What the proposal does |
 |---|---|
 | New requirement or scenario | It is written at its final place, status `open` |
-| Changed text | `doc` gets the new text, status `open` on the requirement or on the one scenario that changes |
+| Changed text | `doc` gets the new text, status `open` on the requirement, or only on the scenario that changes |
 | Removed | It is deleted, with its links. From then on it is not required; code that has to go is a step in the issue |
 | Replaced | The new ones are written, the old one is deleted; the `Rationale` of the new ones names the decision |
 
@@ -190,7 +179,7 @@ The issue is not in git, and its text can only be commented as a whole. That is 
 | `sysml check` | as any element | as any element |
 | `sysml physical check` | - | no error without code; a warning once it has code |
 | Document, export | "open" in the heading, reason below | - |
-| Matrix | status "open", not in the coverage | - |
+| Matrix | status "open", not in the coverage; a scenario without a method does not cover (D274) | - |
 | Element details for agents | status, reason | status |
 | Generated diagram list | left out until built | left out until built |
 | Gallery, web viewer | as document and matrix | - |
@@ -208,7 +197,7 @@ The core only learns to read standard metadata and declared attribute values. It
 `architecture/planning/SYSML_VERSION` names the release. CI and agents install it with `scripts/install.sh` into a folder of its own; raising it is a pull request. The script copies the `.sysml` files, `sysml.toml` and `sysml.lock` to a temporary folder and works there. So a broken build does not stop planning, and an older `sysml` never rewrites `.sysml/ids.json`, which matters as soon as #1039 changes that file. IDs are given by the `sysml` of the branch in the last step before the commit, as today, because CI checks them with it. If that one fails on a proposal which the released one accepts, it is a bug to report, and the proposal can be merged.
 
 ### D270: One skill
-Kept from OpenSpec: planning writes no code; read the requirements that exist before writing a new one; ask when an ambiguity changes the scope; SHALL, and WHEN/THEN scenarios that can be tested; one behaviour for each requirement, at most 500 characters; say what was rejected; each task says how it is verified and brings its own tests; stop and ask when the work grows, never narrow a requirement in silence; `done` only when all of it is built. Dropped: artifact order, templates and instructions from a program, stores, delta, sync, archive, exploring as a mode of its own.
+Kept from OpenSpec: planning writes no code; read the requirements that exist before writing a new one; ask when an ambiguity changes the scope; SHALL, and WHEN/THEN scenarios that can be tested, usually one for the normal case and one for a failure or a limit; one behaviour for each requirement, at most 500 characters; say what was rejected; each task says how it is verified and brings its own tests; stop and ask when the work grows, never narrow a requirement in silence; `done` only when all of it is built. Dropped: artifact order, templates and instructions from a program, stores, delta, sync, archive, exploring as a mode of its own.
 
 `.claude/skills/sysml-planning/SKILL.md`, at most 900 words (TBR; the six OpenSpec skills have 14,200):
 1. **Choose:** approval first? one pull request or several (D263)? an ADR (D265)? In doubt, ask.
@@ -216,7 +205,7 @@ Kept from OpenSpec: planning writes no code; read the requirements that exist be
 3. **Write:** edit the SysML, one complete example of each: new, changed, removed, artifact; the ADR from the example of D265. Next free number by hand. No earlier text in the model.
 4. **Check and show:** `plan.py check --since`, then the pull request, with the open requirements in its description; the diff shows the texts and the ADR. For several pull requests, the checklist in the issue. Stop. No code.
 5. **Build:** in the same pull request, or one step for each; what to do when the proposal turns out wrong (change SysML and ADR first, and ask again if a text or decision changes).
-6. **Finish:** status, `satisfy`, verification case; remove the `@Issue`, tick the step. No open requirement left: close the issue, leftover steps become a new one.
+6. **Finish:** status, `satisfy`, method and test of each scenario; remove the `@Issue`, tick the step. No open requirement left: close the issue, leftover steps become a new one.
 7. **Drop:** close the pull request, or revert; an ADR that was merged gets the status `dropped`.
 
 ### D271: What becomes product, and which commands
@@ -236,7 +225,7 @@ Expected first commands, from the trial; the pilot decides:
 Not expected: `finish` (no text has to be moved any more), a comparison of versions (git), `new` (copying the example is as fast), `drop` (git), `show` (the document does it), numbering (#71). A `[planning]` table in `sysml.toml` comes only if two projects need different rules.
 
 ### D272: Moving a capability
-Requirements and scenarios need no type. `@SpecRef` and `@Status` go; the 16 "out of scope" and the one "implemented with deviation" keep their reason as an `@Issue`. The generated links from a capability to subsystems go, because they make every new requirement look satisfied. Names stay as they are, since renaming costs IDs or hours, and the title is readable in the name. A dropped or removed number is not used again: `comment retired /* CLI-14 PlanningNew: dropped, #1042 */` in the capability. The file `openspec/specs/<capability>/spec.md` is deleted, not turned into a pointer: `openspec validate` rejects a spec without requirements.
+Requirements need no type. Scenarios become verification cases (D274), by a script: name, number and text stay, their IDs do not; no `satisfy` points to a scenario. `@SpecRef` and `@Status` go; the 16 "out of scope" and the one "implemented with deviation" keep their reason as an `@Issue`. The generated links from a capability to subsystems go, because they make every new requirement look satisfied. Names stay as they are, since renaming costs IDs or hours, and the title is readable in the name. A dropped or removed number is not used again: `comment retired /* CLI-14 PlanningNew: dropped, #1042 */` in the capability. The file `openspec/specs/<capability>/spec.md` is deleted, not turned into a pointer: `openspec validate` rejects a spec without requirements.
 
 ### D273: Files that are not SysML are elements of the type `Artifact`
 A change often needs files that SysML should not hold: the JSON Schema of an answer, an HTML mockup of a page. Each such file has one element that says where it is, what it is for and how it stands; requirements and item definitions point to that element.
@@ -289,6 +278,33 @@ Tried with 0.14.0 on the real `architecture/`: with two artifacts in `cli.sysml`
 
 **Files that exist:** `cli.schema.json` moves to `architecture/logical/requirements/cli/` when `cli` moves into the model, with the code, tests and texts that name it; the other three in `schemas/` move with their capabilities (OQ7). A mockup in `docs/mockups/` moves when a requirement in the model first points to it.
 
+### D274: A scenario is a verification case inside its requirement
+Today the 845 scenarios are nested requirements, so an example of how to check a rule counts as another rule. SysML has an element for it, the verification case: its objective names the requirement that it verifies (maintainer, 2026-12-23).
+
+```sysml
+requirement <'CLI-04'> ExitCodes {
+    doc /* The exit code SHALL tell a script what went wrong. */
+    verification <'CLI-04.1'> UnknownOption {
+        doc /* WHEN an unknown option is given THEN the exit code is 2 */
+        @VerificationMethod { kind = VerificationMethodKind::test; }
+        @CodeRef { path = "crates/sysml-cli/tests/exit.rs"; symbol = "unknown_option_exits_2"; 'language' = "rust"; }
+        objective { verify ExitCodes; }
+    }
+}
+```
+The file imports `VerificationCases::*` and `Physical::*`; the names of the test are invented.
+
+- **One element, two uses:** the scenario says what is expected, and its method and test are the evidence of D261. A planned scenario has no method yet.
+- **Other methods** of the standard are `inspect`, `analyze` and `demo`. They need no `CodeRef`; the text says what is looked at, as for the test with a screen reader.
+- **How many:** at least one. Usually two, the normal case and a failure or a limit. More than four is a sign that the requirement should be split. The number is advice in the skill and no check: 279 of the 495 requirements with scenarios have one, and a rule would bring filler.
+- **WHEN/THEN stays text.** Steps as SysML actions are much work and give nothing that a test does not.
+
+**Two changes in the product come first,** because 0.14.0 would hide the scenarios and praise them:
+1. The document and its export print the text of a verification case that stands inside its requirement, below the requirement, with method and test. The editor can change it there.
+2. The matrix has a status "no method" for a requirement whose verification cases do not say how they verify, on themselves or on their definition. It counts as a gap. It is not "no verification", because a model of somebody else may have a real case without the annotation.
+
+*Rejected:* nested requirements as today (no evidence, and a second element for the test beside each); a verification case beside the requirement or in a package of its own, as in the examples of the standard (far from the rule it explains; still allowed for a case that verifies several requirements); an own `@Test { path; name }` in the scenario (no view knows it).
+
 ## Risks / Trade-offs
 
 - **A planned requirement is read as true** until D267 is built. → Few open requirements in the pilot, none in a gallery entry; D267 comes before the other capabilities.
@@ -302,7 +318,7 @@ Tried with 0.14.0 on the real `architecture/`: with two artifacts in `cli.sysml`
 
 ## Migration Plan
 
-Order in `tasks.md`: conventions, script, `cli` with the skill (groups 1 to 3); pilot (4); views and physical check beside it (5 to 7); result and proposal for the commands (8); the other capabilities (9) and the end of OpenSpec (10), planned in the model and no longer in this change. The end of the pilot is a decision of the maintainer: go on, change, or back.
+Order in `tasks.md`: conventions and script (groups 1 and 2); scenarios in document and matrix (5a); `cli` with the skill (3); pilot (4); the other views and the physical check beside it (5 to 7); result and proposal for the commands (8); the other capabilities (9) and the end of OpenSpec (10), planned in the model and no longer in this change. The end of the pilot is a decision of the maintainer: go on, change, or back.
 
 ## Open Questions (decided)
 

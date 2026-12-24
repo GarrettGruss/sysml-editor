@@ -11,6 +11,7 @@ The model cannot take over today. It has no agreed way to say that a requirement
 - Conventions for planned work in the model: a proposal is a pull request that edits the SysML itself; what is not true yet has the standard status `open` and names its issue.
 - One home for each thing: the plan (need, scope, discussion, steps) in the GitHub issue; the design (decisions and what was rejected) in an ADR (`docs/adr/`); requirements in the model; versions in git.
 - Git holds the earlier texts, shows the differences and undoes a proposal. The model has no second text, there is no delta, no sync and no archive.
+- A WHEN/THEN scenario is a SysML verification case inside its requirement. It names its test, so the scenario is the evidence that the requirement is built.
 - A small library `Planning` with the one word that SysML v2 lacks: `Artifact`.
 - A place and rules for files that are not SysML, such as JSON schemas, HTML mockups and analysis: each has an element with its path, role and status, and stands beside the SysML that points to it.
 - A script that lists what is open and checks the conventions. It runs the last released `sysml`.

@@ -1,6 +1,6 @@
 # Tasks
 
-Each numbered group is one pull request, except group 4, which is a period of normal work. Order: 1 to 4; groups 5 to 7 can run beside the pilot; 8 needs the result of the pilot and ends this change. Groups 9 and 10 are named here for the order, and are planned in the model then.
+Each numbered group is one pull request, except group 4, which is a period of normal work. Order: 1, 2, 5a, 3, 4; groups 5 to 7 can run beside the pilot; 8 needs the result of the pilot and ends this change. Groups 9 and 10 are named here for the order, and are planned in the model then.
 
 Before group 1: v0.14.0 is released. The open questions of `design.md` were answered on 2026-12-23.
 
@@ -8,8 +8,8 @@ Before group 1: v0.14.0 is released. The open questions of `design.md` were answ
 Touches: `architecture/planning/` (new), `architecture/logical/CONVENTIONS.md`, `architecture/README.md`, `architecture/tools/requirements/`.
 - [ ] 1.1 In the pull request that brings this change into the deploy branch, because CI runs `h_verify.py` since #1028: bring the requirements of this change into the model, as for every open change: prefix `PLN` for `planning` in `h_spec.py` and `h_verify.py`, map lines, `h_gen.py`. Verify: `h_verify.py` reports 0 problems (until then it stops with "a change adds a capability without a prefix")
 - [ ] 1.2 `planning/library.sysml` with `Artifact`; `planning/SYSML_VERSION` (D269, D273). Verify: `sysml check --strict` and `sysml physical check` on `architecture/` report nothing, with the released and with the built `sysml`
-- [ ] 1.3 `docs/adr/README.md` with form, status words, numbers and when an ADR is written (at most 60 lines, TBR), and the first one: `docs/adr/1042-sysml-planning.md`, made from `design.md` of this change (D265); need and scope from `proposal.md` go into issue #1042 (D266). Verify: the ADR has every decision D260 to D273 with what was rejected; `design.md` then only points to it
-- [ ] 1.4 A section "Planned work" in the conventions: status words, new, changed and removed requirement, what git is used for (with the commands), issue and `Rationale`, artifact, numbers, one example of each (D262 to D266). Verify: the examples pass `sysml check --strict` in a scratch project
+- [ ] 1.3 `docs/adr/README.md` with form, status words, numbers and when an ADR is written (at most 60 lines, TBR), and the first one: `docs/adr/1042-sysml-planning.md`, made from `design.md` of this change (D265); need and scope from `proposal.md` go into issue #1042 (D266). Verify: the ADR has every decision D260 to D274 with what was rejected; `design.md` then only points to it
+- [ ] 1.4 A section "Planned work" in the conventions: status words, new, changed and removed requirement, what git is used for (with the commands), issue and `Rationale`, artifact, numbers, scenario, one example of each (D262 to D266, D274). Verify: the examples pass `sysml check --strict` in a scratch project
 
 ## 2. Planning script and CI
 Touches: `architecture/tools/plan.py` (new) with tests, `.github/workflows/ci.yml`.
@@ -18,10 +18,15 @@ Touches: `architecture/tools/plan.py` (new) with tests, `.github/workflows/ci.ym
 - [ ] 2.3 The script works on a temporary copy with the `sysml` of `SYSML_VERSION` (D269). Verify: `git status` is empty after each command, in a test
 - [ ] 2.4 CI installs that release with `scripts/install.sh` and runs `plan.py check --since <base>` (`h_verify.py` already runs there since #1028). Verify: a pull request with a requirement without status fails, and is then closed
 
+## 5a. Scenarios in document and matrix, before group 3
+Touches: `crates/sysml-core/src/tools/requirements_model.rs`, the matrix, `src/requirements/`, `src/webview/requirements/`, goldens, `docs/requirements-document.md`.
+- [ ] 5a.1 Document, export and tool answer hold the verification cases inside a requirement with text, method and test; the editor shows and edits them (D274). Verify: golden with one case inside and one in another package; view test; integration test that an edited text is saved
+- [ ] 5a.2 Matrix status "no method", in summary and filters. Verify: unit tests with the method on the case, on its definition and missing; the goldens of the DoDAF example are read again, and each changed row is explained in the pull request
+
 ## 3. `cli` moves, and the skill
 Touches: `architecture/logical/requirements/cli.sysml`, `openspec/specs/cli/` (deleted), `architecture/tools/requirements/`, two diagrams, `.claude/skills/sysml-planning/`, `CLAUDE.md`, `CONTRIBUTING.md`.
 - [ ] 3.1 `h_gen.py`, `h_spec.py` and `h_verify.py` leave out capabilities that live in the model, and print which. Verify: `h_gen.py` leaves `cli.sysml` as it is; `h_verify.py` reports 0 problems for the others
-- [ ] 3.2 Convert `cli.sysml` (D272) and delete `openspec/specs/cli`. Verify: a script finds the 12 requirements and 27 scenarios with unchanged text; no ID of a requirement changes in `ids.json`
+- [ ] 3.2 Convert `cli.sysml` with a script that the other capabilities use later (D272, D274) and delete `openspec/specs/cli`. Verify: the 12 requirements and 27 scenarios have unchanged text and numbers; every scenario is a verification case of its requirement; no ID of a requirement changes in `ids.json`; the matrix shows no requirement of `cli` as "covered" by a case without a test
 - [ ] 3.3 Draw again the two `satisfaction/` diagrams that showed the generated links; `gen_diagram_list.py` leaves out open elements. Verify: `sysml diagrams check --project architecture` has no `FAIL`
 - [ ] 3.4 The skill (D270). Verify: an agent that has only the skill proposes, finishes and drops one invented change of each kind (new, changed, removed) in a scratch clone, and the drop gives back the exact earlier model; `plan.py check` passes after each step
 - [ ] 3.5 `CLAUDE.md` (planning paragraph) and `CONTRIBUTING.md` ("Planning", checks before merging, who may merge a proposal, `docs/adr`): `cli` is planned in the model, everything else in OpenSpec. Verify: the maintainer reviews the wording
