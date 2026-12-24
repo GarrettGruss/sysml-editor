@@ -84,4 +84,65 @@ describe("the name field of an inline rename", () => {
     expect((await metrics(w)).inlineEditor).toBe(false);
     expect(sent.at(-1)).toMatchObject({ intent: { kind: "rename", id: "n1", name: "ShipX" } });
   });
+
+  it("the test gesture for a click elsewhere saves too", async () => {
+    const w = await open();
+    await typing(w);
+    await w.send({ type: "testGesture", requestId: 3, gesture: { kind: "inline", text: "ShipY", end: "blur" } });
+    await w.page.waitForTimeout(150);
+    const sent = await w.sent("model");
+    expect(sent.map((m) => m.intent)).toEqual([{ kind: "rename", id: "n1", name: "ShipY" }]);
+  });
+
+  it("Enter and Escape of an input method neither save nor cancel", async () => {
+    const w = await open();
+    await typing(w);
+    for (const key of ["Enter", "Escape"]) await w.page.locator(".inline-wrap input").evaluate((e, k) => e.dispatchEvent(new KeyboardEvent("keydown", { key: k, isComposing: true, bubbles: true })), key);
+    await w.page.waitForTimeout(100);
+    expect((await metrics(w)).inlineEditor).toBe(true);
+    expect((await w.sent("model")).length).toBe(0);
+  });
+
+  it("Escape saves nothing and Tab saves once; the host knows the open text until then", async () => {
+    const w = await open();
+    await typing(w);
+    expect((await w.sent("draft")).at(-1)).toEqual({ type: "draft", intent: { kind: "rename", id: "n1", name: "ShipX" } });
+    await w.press("Escape");
+    expect(await w.sent("draft", "model")).toEqual([{ type: "draft" }]);
+    await typing(w);
+    await w.press("Tab");
+    await w.page.waitForTimeout(150);
+    const sent = await w.sent("draft", "model");
+    expect(sent.filter((m) => m.type === "model").length).toBe(1);
+    expect(sent.filter((m) => m.type === "draft").at(-1)).toEqual({ type: "draft" });
+  });
+
+  it("opening the name of another node at once saves the first name, once", async () => {
+    const w = await open();
+    await typing(w);
+    await w.send({ type: "testGesture", requestId: 4, gesture: { kind: "dblclick", id: "n2", area: "name" } });
+    await w.page.waitForTimeout(200);
+    expect((await w.sent("model")).map((m) => m.intent)).toEqual([{ kind: "rename", id: "n1", name: "ShipX" }]);
+    expect(await field(w)).toMatchObject({ value: "Frigate", focused: true });
+  });
+
+  it("a click into the frame title saves the name, although the title takes the place of the field in the same press", async () => {
+    const w = await open();
+    await typing(w);
+    await w.page.locator("[data-frame-part]").first().click({ position: { x: 4, y: 4 } });
+    await w.page.waitForTimeout(150);
+    expect((await w.sent("model")).map((m) => m.intent)).toEqual([{ kind: "rename", id: "n1", name: "ShipX" }]);
+  });
+
+  it("says what was typed when the node goes away meanwhile", async () => {
+    const w = await open();
+    await typing(w);
+    const v = vm();
+    v.nodes.shift();
+    await w.send({ type: "render", viewModel: v, generation: 2 });
+    await w.page.waitForTimeout(150);
+    expect((await metrics(w)).inlineEditor).toBe(false);
+    expect(await w.page.getByText("what you typed was not saved: ShipX").count()).toBeGreaterThan(0);
+    expect((await w.sent("model")).length).toBe(0);
+  });
 });
