@@ -40,14 +40,6 @@
       "h": 100
     },
     {
-      "id": "n3",
-      "ref": "ReqCli::CliCapability",
-      "x": 468,
-      "y": 580,
-      "w": 249,
-      "h": 100
-    },
-    {
       "id": "n4",
       "ref": "ReqDiagramLayout::DiagramLayoutCapability",
       "x": 468,
@@ -284,68 +276,6 @@
       ]
     },
     {
-      "id": "e4",
-      "locator": {
-        "owner": "ReqCli",
-        "kind": "satisfy",
-        "ends": [
-          "CliCapability::CLICommands",
-          "CliStructure::Cli"
-        ]
-      },
-      "source": "n1",
-      "target": "n3",
-      "points": [
-        {
-          "x": 276,
-          "y": 634.36
-        },
-        {
-          "x": 378,
-          "y": 634.36
-        },
-        {
-          "x": 378,
-          "y": 632
-        },
-        {
-          "x": 468,
-          "y": 632
-        }
-      ]
-    },
-    {
-      "id": "e5",
-      "locator": {
-        "owner": "ReqCli",
-        "kind": "satisfy",
-        "ends": [
-          "CliCapability",
-          "CliStructure::Cli"
-        ]
-      },
-      "source": "n1",
-      "target": "n3",
-      "points": [
-        {
-          "x": 276,
-          "y": 643.09
-        },
-        {
-          "x": 378,
-          "y": 643.09
-        },
-        {
-          "x": 378,
-          "y": 664
-        },
-        {
-          "x": 468,
-          "y": 664
-        }
-      ]
-    },
-    {
       "id": "e6",
       "locator": {
         "owner": "ReqDiagramLayout",
@@ -472,7 +402,7 @@
   ],
   "frame": {
     "kind": "req",
-    "legend": "Which capabilities does CLI serve?\nCLI also helps to satisfy Agent integration, Project servers through its leaves (see their requirement views).",
+    "legend": "Which capabilities does CLI serve?\nCLI also helps to satisfy Agent integration, CLI, Project servers through its leaves (see their requirement views).",
     "title": "CLI: the capabilities it serves"
   }
 }

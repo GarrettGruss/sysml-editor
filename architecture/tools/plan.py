@@ -21,7 +21,8 @@ Time on architecture/ (88 files): about 8 s, most of it `sysml model documents`.
 
 `--since REF` adds the checks that need an earlier state: a requirement that is new or whose text changed and has
 neither `open` nor `done`; one that lost its status (`open`, `done` or the generated `proposed`); an approved design
-(`done`) whose file changed. The comparison starts at the merge base of REF and HEAD, so work that was merged into
+(`done`) whose file changed, unless a commit between the merge base and HEAD has the Artifact as `tbc` with the file as it
+is now (the approval goes through `tbc`; a shallow clone lacks such a commit, so CI fetches the history of the pull request). The comparison starts at the merge base of REF and HEAD, so work that was merged into
 REF in the meantime is not taken for a change of this branch. The changed files of that state are read by `sysml` too.
 A requirement is the same one when its number or its name and its text are the same, in whatever file and form it
 stands: moving a file, changing a number and converting a generated capability (D272) are no changes of text. A text
@@ -371,6 +372,33 @@ class Base:
         return False
 
 
+def artifact_status(text, name):
+    """The status word of the `item NAME : Artifact { ... }` in a SysML text, or None."""
+    m = re.search(r"\bitem\s+(?:<[^>]*>\s*)?(?:'" + re.escape(name) + r"'|" + re.escape(name) + r")\s*:\s*Artifact\s*\{", text)
+    if not m: return None
+    depth, start = 1, m.end()
+    for kind, v, off in tokens(text[start:]):
+        if kind == 'p' and v == '{': depth += 1
+        elif kind == 'p' and v == '}':
+            depth -= 1
+            if depth == 0:
+                st = assignments(text[start:start + off], 0).get('status')
+                return st[0].split('::')[-1] if st else None
+    return None
+
+
+def approved_since(repo, ref, design, sysml, artifact, now):
+    """Whether some commit between REF and HEAD has the Artifact as `tbc` and the design file as it is now: the
+    approval of a design that changes goes through `tbc` (D273). Only commits that changed one of the two files count."""
+    r = run(['git', '-C', repo, 'rev-list', f'{ref}..HEAD', '--', design, sysml])
+    if r.returncode != 0: return False
+    for c in r.stdout.split():
+        s = git_show(repo, c, sysml)
+        if git_show(repo, c, design) == now and s is not None and artifact_status(s.decode('utf-8', 'replace'), artifact.name) == 'tbc':
+            return True
+    return False
+
+
 # ---------------------------------------------------------------- evidence
 
 RUST_SKIP = re.compile(r'''//[^\n]*|/\*.*?\*/|\bb?r(#*)".*?"\1|"(?:[^"\\]|\\.)*"|'(?:[^'\\\n]|\\[^\n]{1,9}?)[']''', re.S)
@@ -665,10 +693,12 @@ def check(project, repo, since):
                 full = os.path.normpath(os.path.join(project, os.path.dirname(a.doc), vals['path'][0]))
                 if os.path.commonpath([repo, full]) != repo or not os.path.isfile(full): continue
                 rel = os.path.relpath(full, repo).replace(os.sep, '/')
-                b = git_show(repo, base.ref, rel)
-                if b is not None and b != open(full, 'rb').read():
-                    errs.append(Err(real(a.doc), vals['path'][1], a.label, f'the approved design {vals["path"][0]} changed since {since}',
-                                    'Set the status to tbc until the maintainer approves it again'))
+                b, now = git_show(repo, base.ref, rel), open(full, 'rb').read()
+                if b is not None and b != now and not approved_since(repo, base.ref, rel, real(a.doc), a, now):
+                    shallow = run(['git', '-C', repo, 'rev-parse', '--is-shallow-repository']).stdout.strip() == 'true'
+                    errs.append(Err(real(a.doc), vals['path'][1], a.label, f'the approved design {vals["path"][0]} changed since {since}, and no commit of this branch has the Artifact as tbc with the file as it is now',
+                                    'Commit the status `tbc` with the file as it is; when the maintainer has approved it, write `done` in a later commit'
+                                    + ('. This clone is shallow: fetch the commits of the pull request first (git fetch --unshallow)' if shallow else '')))
     summary = f'{len(mine)} requirements and scenarios written by hand, {len(reqs) - len(mine)} generated ones left out; '
     summary += f'compared with {since}' + (f' (merge base {base.ref[:12]})' if base.ref != since else '') if base else 'not compared with a base'
     return sorted(errs, key=lambda x: (x.file, x.line, x.what)), summary

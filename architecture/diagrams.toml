@@ -1687,7 +1687,7 @@ lines = ["satisfy"]
 path = "satisfaction/rust-core-agents-command-line-and-viewing.sysmld"
 kind = "requirements"
 root = "RustCoreStructure::RustCore"
-elements = ["RustCoreStructure::RustCore", "ReqAgentIntegration::AgentIntegrationCapability", "ReqArchitectureConstraints::ArchitectureConstraintsCapability", "ReqCli::CliCapability"]
+elements = ["RustCoreStructure::RustCore", "ReqAgentIntegration::AgentIntegrationCapability", "ReqArchitectureConstraints::ArchitectureConstraintsCapability"]
 lines = ["satisfy"]
 
 [[diagram]]
@@ -1722,7 +1722,7 @@ lines = ["satisfy"]
 path = "satisfaction/cli.sysmld"
 kind = "requirements"
 root = "CliStructure::Cli"
-elements = ["CliStructure::Cli", "ReqArchitectureConstraints::ArchitectureConstraintsCapability", "ReqCli::CliCapability", "ReqDodafDocument::DodafDocumentCapability", "ReqDiagramLayout::DiagramLayoutCapability", "ReqFormatter::FormatterCapability", "ReqLanguageServer::LanguageServerCapability", "ReqPhysicalModel::PhysicalModelCapability", "ReqProjectManifest::ProjectManifestCapability", "ReqTextFirstAuthoring::TextFirstAuthoringCapability"]
+elements = ["CliStructure::Cli", "ReqArchitectureConstraints::ArchitectureConstraintsCapability", "ReqDodafDocument::DodafDocumentCapability", "ReqDiagramLayout::DiagramLayoutCapability", "ReqFormatter::FormatterCapability", "ReqLanguageServer::LanguageServerCapability", "ReqPhysicalModel::PhysicalModelCapability", "ReqProjectManifest::ProjectManifestCapability", "ReqTextFirstAuthoring::TextFirstAuthoringCapability"]
 lines = ["satisfy"]
 
 [[diagram]]

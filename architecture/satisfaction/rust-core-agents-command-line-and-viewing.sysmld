@@ -32,14 +32,6 @@
       "y": 300,
       "w": 259,
       "h": 100
-    },
-    {
-      "id": "n4",
-      "ref": "ReqCli::CliCapability",
-      "x": 469,
-      "y": 20,
-      "w": 249,
-      "h": 100
     }
   ],
   "edges": [
@@ -166,34 +158,11 @@
           "y": 372
         }
       ]
-    },
-    {
-      "id": "e5",
-      "locator": {
-        "owner": "ReqCli",
-        "kind": "satisfy",
-        "ends": [
-          "CliCapability",
-          "RustCoreStructure::RustCore"
-        ]
-      },
-      "source": "n1",
-      "target": "n4",
-      "points": [
-        {
-          "x": 277,
-          "y": 69
-        },
-        {
-          "x": 469,
-          "y": 69
-        }
-      ]
     }
   ],
   "frame": {
     "kind": "req",
-    "legend": "Which capabilities does Rust core serve in the area agents, command line and viewing?\nRust core also helps to satisfy Accessibility through its leaves (see their requirement views).",
+    "legend": "Which capabilities does Rust core serve in the area agents, command line and viewing?\nRust core also helps to satisfy Accessibility, CLI through its leaves (see their requirement views).",
     "title": "Rust core: the capabilities it serves (agents, command line and viewing)"
   }
 }

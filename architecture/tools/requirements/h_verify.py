@@ -18,13 +18,24 @@ def blocks(path,text=None):
             sc.append((h.strip(),w(' '.join(lines))))
         res.append((head.strip(),stmt,sc))
     return res
+def model_caps():
+    """Capabilities that live in the model (D272): a requirements file with requirements and no @SpecRef (written again here, independent of h_spec.py)."""
+    out=set()
+    for f in glob.glob(W+'/architecture/logical/requirements/*.sysml'):
+        t=open(f).read()
+        if re.search(r"(?m)^\s*requirement <'[A-Z]+'>",t) and '@SpecRef' not in t: out.add(os.path.basename(f)[:-6])
+    return out
+MINE=model_caps()&set(PRE)
+print('left out, they live in the model:',', '.join(sorted(MINE)) or 'none')
 spec={}   # capability -> (purpose, {requirement title: (statement, {scenario title: text})})
 def add(cap,reqs,purpose):
     spec[cap]=(w(purpose),{h:(st,{sh:sx for sh,sx in sc}) for h,st,sc in reqs})
     if len({h for h,_,_ in reqs})!=len(reqs): print('DUPLICATE requirement title in',cap)
+MINEBAD=0
 dpurpose={}   # capability that has no main spec yet -> its Purpose, from the change
 deltas={}   # capability -> requirements of changes that are not archived yet: (kind, blocks)
 for path in sorted(glob.glob(f'{W}/openspec/changes/*/specs/*/spec.md')):
+    if path.split('/')[-2] in MINE: print(f'MODEL {path.split("/")[-4]} has a spec for {path.split("/")[-2]}, which lives in the model');MINEBAD=1;continue
     dtext=open(path).read(); pm=re.search(r'(?s)## Purpose\n(.*?)\n## ',dtext)
     if pm: dpurpose[path.split('/')[-2]]=pm.group(1)
     parts=re.split(r'(?m)^## (ADDED|MODIFIED|REMOVED|RENAMED) Requirements\n',dtext)
@@ -33,6 +44,9 @@ for path in sorted(glob.glob(f'{W}/openspec/changes/*/specs/*/spec.md')):
         deltas.setdefault(path.split('/')[-2],[]).append((kind,blocks(None,body)))
 for cap in PRE:
     path=f'{W}/openspec/specs/{cap}/spec.md'
+    if cap in MINE:
+        if os.path.exists(path): print(f'MODEL openspec/specs/{cap} exists, but {cap} lives in the model');MINEBAD=1
+        continue
     if not os.path.exists(path):   # a capability that only an open change has
         assert cap in dpurpose, cap+' has no main spec and no Purpose in a change'
         pur=dpurpose[cap]; reqs=[]
@@ -54,7 +68,7 @@ PRE['architecture-constraints']='ARC'
 table=[l.rstrip('\n').split('\t') for l in open(HERE+'/ids.tsv') if l.strip() and not l.startswith('#')]
 table=[(r+['',''])[:4] for r in table]
 tid={r[0]:r for r in table}
-exp={}; extitle={}; bad=0
+exp={}; extitle={}; bad=MINEBAD
 for p in PRE.values(): pass
 for cap,(pur,reqs) in spec.items():
     exp[PRE[cap]]=pur; extitle[PRE[cap]]={'architecture-constraints':'Architecture constraints'}.get(cap,'Purpose')
@@ -79,7 +93,7 @@ r=subprocess.run(['sysml','model','documents','--project',W+'/architecture','--f
 docs=json.loads(r.stdout)['data']['documents']
 got={};dup=[]
 for d in docs:
-    if '/logical/requirements/' not in d['uri']: continue
+    if '/logical/requirements/' not in d['uri'] or os.path.basename(d['uri'])[:-6] in MINE: continue
     for e in d['elements']:
         if e['kind']=='requirement' and e['shortName']:
             sid=e['shortName']
@@ -140,6 +154,7 @@ def sub_of(target):
 dbad=0;dn=0
 for f in sorted(glob.glob(A+'/logical/requirements/*.sysml')):
     t=open(f).read()
+    if os.path.basename(f)[:-6] in MINE: continue
     capm=re.search(r"requirement <'[A-Z]+'> (\w+) \{",t)
     if not capm: continue
     cap=capm.group(1)

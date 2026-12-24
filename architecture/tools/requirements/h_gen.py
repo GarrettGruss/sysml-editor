@@ -279,6 +279,8 @@ def main():
     rows=[l.split(' | ',1) for l in open(HERE+'/arc.txt').read().split('\n') if l.strip()]
     caps['architecture-constraints']=dict(purpose='The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.',reqs=[(t,x.strip(),[],None) for t,x in rows],spec='CLAUDE.md')
     only=sys.argv[1:]
+    for c in only:
+        if c not in caps: raise SystemExit(f'{c}: nothing to generate (it lives in the model, or it is no capability)')
     os.makedirs(A+'/logical/requirements',exist_ok=True)
     for cap,v in caps.items():
         if only and cap not in only: continue

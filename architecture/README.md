@@ -26,7 +26,7 @@ drift without a failing build. The other scripts under `tools/` are run by hand.
 |---|---|---|
 | `logical/context.sysml`, `structure/`, `functions/`, `interfaces/`, `flows/`, `states/`, `library.sysml` | the logical model | hand |
 | `logical/surfaces/*.sysml` | the inventories (CLI, MCP tools, VS Code, LSP, webview messages, formats) | `tools/gen_surface_*.py` from the code |
-| `logical/requirements/*.sysml` | the requirement trees and `satisfy` links | `tools/requirements/h_gen.py` from `openspec/specs` and `tools/requirements/map/*.txt` (the judgement: status and satisfying leaves) |
+| `logical/requirements/*.sysml` | the requirement trees and `satisfy` links | `tools/requirements/h_gen.py` from `openspec/specs` and `tools/requirements/map/*.txt` (the judgement: status and satisfying leaves); a capability that lives in the model (no `@SpecRef`, today `cli`) is written by hand and left out by the scripts, which print which; `tools/requirements/to_model.py CAPABILITY` moves the next one |
 | `planning/library.sysml`, `planning/SYSML_VERSION` | the library for planned work (the type `Artifact`) and the `sysml` release that planning runs on | hand |
 | `allocations.sysml` | logical elements allocated to code | `tools/alloc.py --apply`; never by hand |
 | `physical/model.sysml` | the code as modules and entry points | `sysml physical extract`; never by hand |

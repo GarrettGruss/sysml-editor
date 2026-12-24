@@ -270,7 +270,7 @@ dependency from CliCapability::PlanningList to cliListAnswerSchema, cliListPageM
 - **Status** as in D260. An artifact that is replaced is deleted; git has it.
 - **A contract that code already reads** changes in the pull request that changes the code, because a build in between would fail. Its diff shows the change. To have it approved first, that pull request starts as a draft with the SysML and the new contract (D263).
 - **How long a file stays:** as long as a requirement or an item definition points to it. Notes and measurements are no artifacts; they stand beside the ADR (D265).
-- **An approved design that changes** in a pull request goes back to `tbc`. The check against the base branch finds it, so no hash is stored.
+- **An approved design that changes** in a pull request goes back to `tbc`. The check against the base branch finds it, so no hash is stored. The check passes when some commit between the merge base and HEAD has the `Artifact` as `tbc` with the file as it is now (so the approval is written in the same pull request, and CI fetches its commits); otherwise it reports the design and says what to do.
 - **Form:** text formats that git can compare; an HTML file holds its styles and pictures itself and loads nothing from the network; no real data of persons; at most 500 KB for each file (TBR).
 - **The check** reports: a path that does not exist or leaves the repository, two elements for one file, a file under `architecture/` in the folder of a SysML file that no element names, a contract that is not valid JSON or JSON Schema when `format` says so.
 

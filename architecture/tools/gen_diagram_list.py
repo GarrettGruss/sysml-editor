@@ -755,6 +755,7 @@ class Gen:
                       [sub.qn] + qs, ['satisfy'], legend=note_others,
                       note=f'{len(qs)} capabilities')
                 s.cap_reached |= set(qs)
+        s.cap_reached |= {capof[rq].qn for rq in sat}     # a capability whose requirements are satisfied has no subsystem view of its own (D272) but is not unsatisfied
         rest = [c for c in s.capabilities() if c.qn not in s.cap_reached]
         if rest:
             leg = '\n'.join(f"{c.d['shortName']}: {first_sentence(s.doc(c), 160)}" for c in rest)
