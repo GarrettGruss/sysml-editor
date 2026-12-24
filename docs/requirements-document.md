@@ -84,7 +84,7 @@ written).
 The matrix status **no method** is a satisfied and verified requirement for which a method is missing: a verification case that stands inside it
 names no `VerificationMethod`, neither on itself nor on its definition, or none of its cases names one. A scenario has to hold, so each one needs a
 method; of the cases that stand elsewhere one with a method is enough. A child that counts the verification of its parent also counts what is missing
-there. A usage counts the verification of its definition in the same way, unless it redefines or adds a constraint, an attribute value or a
+there. A usage counts the verification of its definition in the same way, unless it redefines or subsets another requirement or adds a constraint, a concern, a nested requirement, an attribute value or a
 `doc` of its own (a different claim). It is a gap, has its own filter and legend entry, and is counted as `noMethod` in the summary.
 
 ### The metadata library

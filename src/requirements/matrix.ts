@@ -77,9 +77,17 @@ export function verificationMethodsOf(index: ModelReader, verifier: Element): Ve
   return VERIFICATION_METHODS.filter((m) => out.has(m));
 }
 
-/** Whether a requirement usage redefines or adds a constraint, an attribute value or text of its own; its verification is then not that of its definition. */
+const CLAIM_KINDS = new Set(["doc", "constraint", "require constraint", "require", "assume constraint", "assume", "frame concern", "frame"]);
+
+/**
+ * Whether a requirement usage claims more or something else than its definition: it redefines or subsets another
+ * requirement, or adds a constraint, a concern, a nested requirement, an attribute value or text of its own. Its
+ * verification is then not that of its definition.
+ */
 const hasOwnClaim = (e: Element): boolean =>
-  e.members.some((m) => ["doc", "constraint", "require constraint", "assume constraint"].includes(m.kind) || (m.kind === "attribute" && m.name !== undefined) || (m.kind === "ref" && m.name !== undefined && m.redefines.length > 0));
+  e.redefines.length > 0 ||
+  e.subsets.length > 0 ||
+  e.members.some((m) => CLAIM_KINDS.has(m.kind) || isRequirement(m) || (m.kind === "attribute" && m.name !== undefined) || (m.kind === "ref" && m.name !== undefined && m.redefines.length > 0));
 
 /** Build the matrix of a scope: a package (and everything nested in it) or the documents of a file. */
 export function buildMatrix(index: ModelReader, scope: Element | string, editable: (uri: string) => boolean, rel: Relations = buildRelations(index)): MatrixVM {

@@ -1787,15 +1787,27 @@ fn usage_definitions(cx: &Cx, e: Eid) -> Vec<Eid> {
         .collect()
 }
 
-/// Whether a requirement usage redefines or adds a constraint, an attribute value or text of its
-/// own (members of the kinds below); its verification is then not that of its definition.
+/// Whether a requirement usage claims more or something else than its definition: it redefines or
+/// subsets another requirement, or adds a constraint, a concern, a nested requirement, an attribute
+/// value or text of its own. Its verification is then not that of its definition.
 fn has_own_claim(cx: &Cx, e: Eid) -> bool {
-    cx.members(e).into_iter().any(|m| {
-        matches!(
-            cx.el(m).kind.as_str(),
-            "doc" | "constraint" | "require constraint" | "assume constraint"
-        ) || is_value_feature(cx, m)
-    })
+    let el = cx.el(e);
+    !el.redefines.is_empty()
+        || !el.subsets.is_empty()
+        || cx.members(e).into_iter().any(|m| {
+            matches!(
+                cx.el(m).kind.as_str(),
+                "doc"
+                    | "constraint"
+                    | "require constraint"
+                    | "require"
+                    | "assume constraint"
+                    | "assume"
+                    | "frame concern"
+                    | "frame"
+            ) || cx.is_req(m)
+                || is_value_feature(cx, m)
+        })
 }
 
 fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {

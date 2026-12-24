@@ -806,6 +806,16 @@ const USAGE_VERIFY: &str = r#"package P {
   part p { satisfy u1; satisfy u2; satisfy u3; satisfy u4; satisfy u5; satisfy u6; }
   verification def V { objective { verify D; } }
   verification def W { objective { verify u5; } }
+  constraint def C;
+  requirement <'U7'> u7 : D { require C; }
+  requirement <'U8'> u8 : D { requirement <'U81'> sub; }
+  requirement <'U9'> u9 :>> u2 : D;
+  requirement <'U10'> u10 : D { subject s; }
+  requirement def M { verification m { @VerificationCases::VerificationMethod { kind = VerificationCases::VerificationMethodKind::test; } objective { verify M; } } }
+  requirement <'U11'> u11 : M;
+  requirement def N { verification n { objective { verify N; } } verification n2 { @VerificationCases::VerificationMethod { kind = VerificationCases::VerificationMethodKind::test; } objective { verify N; } } }
+  requirement <'U12'> u12 : N;
+  part p2 { satisfy u7; satisfy u8; satisfy u9; satisfy u10; satisfy u11; satisfy u12; }
 }
 "#;
 
@@ -842,10 +852,16 @@ fn matrix_usage_counts_the_verification_of_its_definition_unless_it_adds_a_claim
     let status = |id: &str| rows.iter().find(|r| r["id"] == id).unwrap()["status"].clone();
     assert_eq!(verified("U1"), [("V".to_string(), Some("D".to_string()))]);
     assert_eq!(status("U1"), "no method");
-    for id in ["U2", "U3", "U4"] {
+    for id in ["U2", "U3", "U4", "U7", "U8", "U81", "U9"] {
         assert!(verified(id).is_empty(), "{id}: {v}");
         assert_eq!(status(id), "no verification", "{id}");
     }
+    let by_def = |l: &str, d: &str| (l.to_string(), Some(d.to_string()));
+    assert_eq!(verified("U10"), [by_def("V", "D")]);
+    assert_eq!(verified("U11"), [by_def("m", "M")]);
+    assert_eq!(status("U11"), "covered");
+    assert_eq!(verified("U12"), [by_def("n", "N"), by_def("n2", "N")]);
+    assert_eq!(status("U12"), "no method");
     assert_eq!(verified("U5"), [("W".to_string(), None)]);
     assert!(verified("U6").is_empty());
 }

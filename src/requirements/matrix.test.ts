@@ -133,6 +133,16 @@ describe("verification matrix", () => {
       part p { satisfy u1; satisfy u2; satisfy u3; satisfy u4; satisfy u5; satisfy u6; }
       verification def V { objective { verify D; } }
       verification def W { objective { verify u5; } }
+      constraint def C;
+      requirement <'U7'> u7 : D { require C; }
+      requirement <'U8'> u8 : D { requirement <'U81'> sub; }
+      requirement <'U9'> u9 :>> u2 : D;
+      requirement <'U10'> u10 : D { subject s; }
+      requirement def M { verification m { @VerificationCases::VerificationMethod { kind = VerificationCases::VerificationMethodKind::test; } objective { verify M; } } }
+      requirement <'U11'> u11 : M;
+      requirement def N { verification n { objective { verify N; } } verification n2 { @VerificationCases::VerificationMethod { kind = VerificationCases::VerificationMethodKind::test; } objective { verify N; } } }
+      requirement <'U12'> u12 : N;
+      part p2 { satisfy u7; satisfy u8; satisfy u9; satisfy u10; satisfy u11; satisfy u12; }
     }`);
     const m = buildMatrix(ix, ix.findByQualifiedName("P")[0]!, () => true);
     const by = (id: string) => m.rows.find((r) => r.id === id)!;
@@ -141,10 +151,14 @@ describe("verification matrix", () => {
     expect(verified("U1")).toEqual([["V", "D"]]);
     expect(by("U1").status).toBe("no method");
     // its own text, attribute value or constraint: a different claim, not verified
-    for (const id of ["U2", "U3", "U4"]) {
+    for (const id of ["U2", "U3", "U4", "U7", "U8", "U81", "U9"]) {
       expect(verified(id)).toEqual([]);
       expect(by(id).status).toBe("no verification");
     }
+    // a subject alone is no claim; a scenario inside the definition counts, and each needs a method
+    expect(verified("U10")).toEqual([["V", "D"]]);
+    expect([verified("U11"), by("U11").status]).toEqual([[["m", "M"]], "covered"]);
+    expect([verified("U12"), by("U12").status]).toEqual([[["n", "N"], ["n2", "N"]], "no method"]);
     // its own verify wins over the definition's
     expect(verified("U5")).toEqual([["W", null]]);
     // a definition nobody verifies gives nothing
