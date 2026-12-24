@@ -59,13 +59,13 @@ import { workspaceSourceMapper } from "./source-mapper.js";
 import { resolveDiagram, resolveReference, shadowedBy } from "./resolve.js";
 import { HostTurns } from "./selection-turns.js";
 import { referenceKey } from "../shared/reference-key.js";
-import { type Edit, DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, owedText, refresh, unforceChange } from "./session.js";
+import { type Edit, DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, owedText, refresh, unforceChange, forceOnText } from "./session.js";
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
 import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem, ElementReference } from "../shared/diagram-format.js";
 import { parseDiagram, serializeDiagram, VERSION_2_MESSAGE } from "../shared/diagram-format.js";
 import { withoutGroupMembers } from "../shared/diagram-groups.js";
 import { baseOf, plannedFollow, structuralChange } from "./planned-change.js";
-import { showError, showInfo, showWarning } from "../ui-messages.js";
+import { reportMessage, showError, showInfo, showWarning } from "../ui-messages.js";
 import { runGestureReportingDrops } from "./gesture-drop.js";
 
 export const VIEW_TYPE = "sysml.diagram";
@@ -263,6 +263,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /** The diagram on show, its drawing or its selection may have changed: the Diagram Outline follows (D197). */
   readonly onDidChangeOutline = this._onOutline.event;
   private readonly docs = new Map<string, SysmlDiagramDocument>();
+  /** The uri a diagram was opened at, to where its file was moved or renamed since: a model edit made for the old path goes there, also when the editor there has closed (#1048). */
+  private readonly moved = new Map<string, string>();
   private readonly panels = new Map<string, Set<Panel>>();
   private readonly pending = new Map<number, Pending>();
   private readonly subs: vscode.Disposable[] = [];
@@ -327,13 +329,26 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     // A tab group with no tab left (closed, or emptied) forgets its Back and Forward entries.
     this.subs.push(vscode.window.tabGroups.onDidChangeTabs(() => this.history.retain(vscode.window.tabGroups.all.filter((g) => g.tabs.length > 0).map((g) => String(g.viewColumn)))));
     // A diagram the user came from is still that diagram after a rename or move of its file or folder (D185).
-    this.subs.push(vscode.workspace.onDidRenameFiles((e) => this.moveOrigins((uri) => {
-      for (const f of e.files) {
-        const old = f.oldUri.toString();
-        if (uri === old || uri.startsWith(old + "/")) return f.newUri.toString() + uri.slice(old.length);
+    this.subs.push(vscode.workspace.onDidRenameFiles((e) => {
+      const renamed = (uri: string): string | undefined => {
+        for (const f of e.files) {
+          const old = f.oldUri.toString();
+          if (uri === old || uri.startsWith(old + "/")) return f.newUri.toString() + uri.slice(old.length);
+        }
+        return undefined;
+      };
+      // A second move goes on from where the first one led, and moving the file back ends it.
+      for (const [key, at] of [...this.moved]) {
+        const to = renamed(at);
+        if (to === key) this.moved.delete(key);
+        else if (to !== undefined) this.moved.set(key, to);
       }
-      return undefined;
-    })));
+      for (const key of this.docs.keys()) {
+        const to = renamed(key);
+        if (to !== undefined && to !== key && !this.moved.has(key)) this.moved.set(key, to);
+      }
+      this.moveOrigins(renamed);
+    }));
     sync();
   }
 
@@ -497,6 +512,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       doc.initialText = pendingText;
     }
     this.docs.set(uri.toString(), doc);
+    this.moved.delete(uri.toString());
     this.syncActive();
     const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(vscode.Uri.joinPath(uri, ".."), uri.path.split("/").pop()!));
     const onDisk = async () => {
@@ -957,11 +973,12 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   /**
    * A change a model edit forces on an open diagram: applied to memory (not dirty, no undo entry) and to the file's last
-   * saved state, which is written at once. Returns whether the file was written.
+   * saved state, which is written at once. Returns whether the file was written. `as` is the uri the change knows the diagram
+   * by when its file was moved since.
    */
-  async forceOpen(doc: SysmlDiagramDocument, change: DiagramChange, mode: "apply" | "revert"): Promise<boolean> {
+  async forceOpen(doc: SysmlDiagramDocument, change: DiagramChange, mode: "apply" | "revert", as = doc.uri.toString()): Promise<boolean> {
     const stat = () => vscode.workspace.fs.stat(doc.uri).then((x) => `${x.mtime}:${x.size}`, () => undefined);
-    const ctx = { uri: doc.uri.toString(), sourceOf: this.opts(doc).sourceOf };
+    const ctx = { uri: as, sourceOf: this.opts(doc).sourceOf };
     if (doc.pending) {
       // No file yet: the change goes into memory only (it is not an edit of the diagram, so the document stays clean).
       const st = doc.state;
@@ -998,6 +1015,16 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         for (const [k, u] of change.createdIn?.() ?? []) doc.state.createdIn.set(k, u);
       }
       doc.state.snapshot = undefined;
+      if (before === undefined) {
+        // The file is not where this editor has it because it was moved or renamed: the edit follows it (#1048).
+        const followed = await this.followMove(doc, change, mode, as);
+        if (followed !== undefined) {
+          doc.state.disk = prev.disk;
+          doc.state.raw = prev.raw;
+          this.rerender(doc);
+          return followed;
+        }
+      }
       if (r.kind === "write") {
         // The file may have changed since it was read: do not overwrite an external change unseen.
         if ((await stat()) !== before) {
@@ -1010,9 +1037,15 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         }
         try {
           if (!(await this.writeOwn(doc, r.text, true))) {
-            // Deleted meanwhile: the change stays in memory, the file is not made again.
             doc.state.disk = prev.disk;
             doc.state.raw = prev.raw;
+            // Moved or renamed meanwhile: the edit follows the file (#1048).
+            const followed = await this.followMove(doc, change, mode, as);
+            if (followed !== undefined) {
+              this.rerender(doc);
+              return followed;
+            }
+            // Deleted meanwhile: the change stays in memory, the file is not made again.
             doc.unwritten.push((d) => (mode === "apply" ? change.apply(d, ctx) : change.revert(d, ctx)));
             this.rerender(doc);
             return false;
@@ -1028,6 +1061,38 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     }
     this.rerender(doc);
     return wrote;
+  }
+
+  /**
+   * Where the diagram file that was at `uri` is now, when it was moved or renamed in VS Code and nothing is at the old path.
+   * Not a place outside the workspace (when it was inside): files there are not edited.
+   */
+  async movedTo(uri: vscode.Uri): Promise<vscode.Uri | undefined> {
+    const at = this.moved.get(uri.toString());
+    if (at === undefined || (await vscode.workspace.fs.stat(uri).then(() => true, () => false))) return undefined;
+    const to = vscode.Uri.parse(at);
+    return vscode.workspace.getWorkspaceFolder(uri) && !vscode.workspace.getWorkspaceFolder(to) ? undefined : to;
+  }
+
+  /**
+   * A model edit for an open diagram whose file was moved: into the editor open at the new path, else into the file as a
+   * closed diagram's is. `undefined` when it was not moved, or the moved file cannot be edited (it is gone too, or no diagram).
+   */
+  private async followMove(doc: SysmlDiagramDocument, change: DiagramChange, mode: "apply" | "revert", as: string): Promise<boolean | undefined> {
+    const to = await this.movedTo(doc.uri);
+    if (!to) return undefined;
+    const open = this.docs.get(to.toString());
+    if (open && open !== doc) return this.forceOpen(open, change, mode, as);
+    try {
+      const text = decoder.decode(await vscode.workspace.fs.readFile(to));
+      if (!parseDiagram(text).ok) return undefined;
+      const ctx = { uri: as, sourceOf: workspaceSourceMapper(to) };
+      const next = forceOnText(text, (d) => (mode === "apply" ? change.apply(d, ctx) : change.revert(d, ctx)));
+      if (next === undefined) return false;
+      return (await writeExistingDiagramFile(to, encoder.encode(next))) ? true : undefined;
+    } catch {
+      return undefined;
+    }
   }
 
   /** One undo entry for a model edit made from this diagram; its undo and redo reverse and repeat text and diagram together. */
@@ -1470,9 +1535,20 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       case "deleteFromModel": {
         const deleted: string[] = [];
         for (const id of intent.ids) {
-          const t = this.targetOf(doc, id);
-          if (!t) continue;
           const was = nameOf(id);
+          let t = this.targetOf(doc, id);
+          if (!t) {
+            // The model may be behind the text for a moment (an edit that was just saved): look again when it has caught up.
+            await actions.service.ready();
+            t = this.targetOf(doc, id);
+          }
+          if (!t) {
+            // Never a delete that asks nothing and does nothing (#1059): say that the model does not know the item.
+            const why = `${was} was not found in the model (it may have been renamed, moved or deleted there), so nothing was deleted. Use Remove from Diagram to take it off the diagram.`;
+            this.notice(doc, why);
+            reportMessage("warning", why); // an agent reads it in sysml_ui_state
+            continue;
+          }
           // An edge (succession, transition, message) is an unnamed statement: always ask, naming its text.
           const r = await actions.delete(t, { origin, ...(intent.impact || d.edges.some((e) => e.id === id) ? { alwaysConfirm: true } : {}) });
           if (r?.ok) deleted.push(was);
