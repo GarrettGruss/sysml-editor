@@ -12,8 +12,8 @@ import { derivationOf } from "./relations.js";
 import { isRequirement } from "../shared/requirement-kind.js";
 import { codeRefField } from "../shared/code-ref.js";
 import { verificationMethodsOf } from "./matrix.js";
-import { artifactsOf, planIndex, planned, type ArtifactInfo, type Planned } from "./planning.js";
-import { attributeValue, declaredAttributes, requirementDefinitionChain } from "./matrix-attributes.js";
+import { artifactsOf, effectiveStatus, ownAttributeValues, planned, planIndex, shownStatus, type ArtifactInfo, type Planned } from "./planning.js";
+import { declaredAttributes, requirementDefinitionChain } from "./matrix-attributes.js";
 import type { VerificationMethod } from "./matrix-shape.js";
 
 const isPackage = (e: Element) => e.kind === "package" || e.kind === "library package";
@@ -35,15 +35,19 @@ export interface Scenario {
   methods: VerificationMethod[];
   /** The test its `@CodeRef` names (read as text; the core does not know the physical library). */
   test?: { path: string; symbol?: string };
-  /** Its own status and reasons (D260: a scenario has its requirement's status unless its own). */
+  /** The word shown for its status: only when it differs from its requirement's (D260). */
+  status?: string;
+  /** Its own reasons. */
   planned: Planned;
 }
 export interface RequirementItem {
   kind: "item";
   info: RequirementInfo;
-  /** Status, rationale and issue of its own `StatusInfo`, `Rationale` and `Issue` (D260). */
+  /** The word shown for its status, its own or the nearest owner's (as in the matrix). */
+  status?: string;
+  /** Its own rationale and issue (D260). */
   planned: Planned;
-  /** Values of the attributes that its types declare, in column order. */
+  /** The values that it gives itself to the attributes its types declare, in column order. */
   attributes: [string, string][];
   /** The items that a `dependency` links to it and that have a `path` and a `role` (D273). */
   artifacts: ArtifactInfo[];
@@ -141,6 +145,7 @@ export function numbered(index: ModelReader, owner: Element, prefix: string, roo
 
 /** The verification cases a requirement owns, in order. */
 export function scenariosOf(index: ModelReader, req: Element): Scenario[] {
+  const ofReq = effectiveStatus(index, req);
   return req.members
     .filter((m) => m.kind === "verification")
     .map((m) => {
@@ -162,31 +167,30 @@ export function scenariosOf(index: ModelReader, req: Element): Scenario[] {
         text: unescapeTerminator(m.documentation ?? ""),
         methods: verificationMethodsOf(index, m),
         ...(test ? { test } : {}),
+        ...word(shownStatus(effectiveStatus(index, m), ofReq, false)),
         planned: planned(index, m),
       };
     });
 }
 
 /** The requirement items owned by `owner`, with the numbers from `nums`; they own requirements in turn. */
+const word = (status: string | undefined): { status?: string } => (status === undefined ? {} : { status });
+
 function itemsOf(index: ModelReader, owner: Element, rel: Relations, nums: Map<Element, string>): RequirementItem[] {
   const out: RequirementItem[] = [];
   for (const m of owner.members) {
     if (!isRequirement(m)) continue;
     const number = nums.get(m) ?? "";
     const info = describeRequirement(m, rel);
+    const own = ownAttributeValues(index, m);
     const label = (e: Element | undefined, fallback: string) => (e ? [e.shortName, e.name].filter(Boolean).join(" ") || fallback : fallback);
     out.push({
       kind: "item",
       info,
       number,
+      ...word(shownStatus(effectiveStatus(index, m), m.owner && effectiveStatus(index, m.owner), true)),
       planned: planned(index, m),
-      attributes: (() => {
-        const chain = requirementDefinitionChain(index, m);
-        return declaredAttributes(chain, m).flatMap((a): [string, string][] => {
-          const v = attributeValue(index, m, chain, a);
-          return v === undefined ? [] : [[a, v]];
-        });
-      })(),
+      attributes: declaredAttributes(requirementDefinitionChain(index, m), m).flatMap((a) => own.filter(([k]) => k === a).slice(0, 1)),
       artifacts: artifactsOf(index, m, planIndex(index)),
       scenarios: scenariosOf(index, m),
       children: itemsOf(index, m, rel, numbered(index, m, number, false)),

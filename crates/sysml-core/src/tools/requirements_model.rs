@@ -3,7 +3,8 @@
 //! `matrix-shape.ts`). The projections are computed from the [`Project`], never stored.
 
 use super::planning_values::{
-    artifacts_of, effective_status, planned, ArtifactInfo, PlanIndex, Planned,
+    artifacts_of, effective_status, own_attribute_values, planned, shown_status, ArtifactInfo,
+    PlanIndex, Planned,
 };
 use crate::edit::{unescape_terminator, Doc, Project};
 use crate::model_api::documentation;
@@ -687,11 +688,14 @@ struct Scenario {
     /// `path` and `symbol` of the `@CodeRef` the case names (read as text; the core does not know
     /// the physical library).
     test: Option<(String, Option<String>)>,
-    /// Its own status and reasons (D260: a scenario has its requirement's status unless its own).
+    /// The word shown for its status: only when it differs from its requirement's (D260).
+    status: Option<String>,
+    /// Its own reasons.
     planned: Planned,
 }
 
 fn scenarios_of(cx: &Cx, req: Eid, plan: &PlanIndex) -> Vec<Scenario> {
+    let of_req = effective_status(cx, plan, req);
     cx.members(req)
         .into_iter()
         .filter(|&m| cx.el(m).kind == "verification")
@@ -717,6 +721,11 @@ fn scenarios_of(cx: &Cx, req: Eid, plan: &PlanIndex) -> Vec<Scenario> {
                 text: unescape_terminator(&cx.documentation(m).unwrap_or_default()),
                 methods: verification_methods_of(cx, m),
                 test,
+                status: shown_status(
+                    effective_status(cx, plan, m).as_deref(),
+                    of_req.as_deref(),
+                    false,
+                ),
                 planned: planned(cx, plan, m),
             }
         })
@@ -725,8 +734,10 @@ fn scenarios_of(cx: &Cx, req: Eid, plan: &PlanIndex) -> Vec<Scenario> {
 
 struct Item {
     info: RequirementInfo,
+    /// The word shown for its status, its own or the nearest owner's (as in the matrix).
+    status: Option<String>,
     planned: Planned,
-    /// Values of the attributes that its types declare, in column order.
+    /// The values that it gives itself to the attributes its types declare, in column order.
     attributes: Vec<(String, String)>,
     artifacts: Vec<ArtifactInfo>,
     scenarios: Vec<Scenario>,
@@ -785,11 +796,19 @@ fn items_of(cx: &Cx, owner: Eid, rel: &Relations, nums: &HashMap<Eid, String>) -
         let number = nums.get(&m).cloned().unwrap_or_default();
         let sub = numbered(cx, &cx.members(m), &number, false);
         let chain = requirement_chain(cx, m);
+        let own = own_attribute_values(cx, m);
         out.push(Item {
+            status: shown_status(
+                effective_status(cx, &rel.plan, m).as_deref(),
+                cx.owner(m)
+                    .and_then(|o| effective_status(cx, &rel.plan, o))
+                    .as_deref(),
+                true,
+            ),
             planned: planned(cx, &rel.plan, m),
             attributes: declared_attributes(cx, &chain, m)
                 .into_iter()
-                .filter_map(|a| attribute_value(cx, m, &chain, &a).map(|v| (a, v)))
+                .filter_map(|a| own.iter().find(|(k, _)| *k == a).cloned())
                 .collect(),
             artifacts: artifacts_of(cx, &rel.plan, m),
             children: items_of(cx, m, rel, &sub),
@@ -960,8 +979,7 @@ fn scenario_lines(sc: &Scenario, out: &mut Vec<String>) {
     out.push(format!(
         "- **{}**{} {}",
         one_line(&head),
-        sc.planned
-            .status
+        sc.status
             .as_ref()
             .map_or(String::new(), |s| format!(" ({})", one_line(s))),
         marker(&sc.qualified_name)
@@ -1018,8 +1036,7 @@ fn item_lines(it: &Item, out: &mut Vec<String>) {
                     },
                     one_line(&head_name),
                     i.kind,
-                    it.planned
-                        .status
+                    it.status
                         .as_ref()
                         .map_or(String::new(), |s| format!(", {}", one_line(s))),
                     marker(&i.qualified_name)
@@ -1078,7 +1095,8 @@ fn item_lines(it: &Item, out: &mut Vec<String>) {
                     let status = a
                         .status
                         .as_ref()
-                        .map_or(String::new(), |s| format!(", {}", one_line(s)));
+                        .and_then(|s| shown_status(Some(s), None, true))
+                        .map_or(String::new(), |s| format!(", {}", one_line(&s)));
                     out.push(format!(
                         "- **{}** ({}{}) {} {}",
                         one_line(&a.name),
@@ -1393,7 +1411,12 @@ pub(super) fn skip_comment(s: &[char], i: usize) -> Option<usize> {
 /// The text of a feature's value (`attribute x : T = 5;`, `attribute :>> x = "a";`): comments
 /// dropped, white space outside strings collapsed, a single string literal unquoted. `None` when the
 /// declaration has no value.
-pub(super) fn feature_value_text(decl: &str) -> Option<String> {
+fn feature_value_text(decl: &str) -> Option<String> {
+    feature_value(decl).map(|(v, _)| v)
+}
+
+/// [`feature_value_text`], and whether the value is a single string literal.
+pub(super) fn feature_value(decl: &str) -> Option<(String, bool)> {
     let s: Vec<char> = decl.chars().collect();
     let mut depth: i64 = 0;
     let mut at: Option<usize> = None;
@@ -1492,10 +1515,10 @@ pub(super) fn feature_value_text(decl: &str) -> Option<String> {
             }
         }
         if single && !out.is_empty() && out.len() >= 2 {
-            return Some(unquote_string(body));
+            return Some((unquote_string(body), true));
         }
     }
-    Some(out)
+    Some((out, false))
 }
 
 pub(super) fn is_attribute(cx: &Cx, m: Eid) -> bool {
@@ -1825,6 +1848,33 @@ struct Sat {
     usages: Option<(usize, usize)>,
 }
 
+/// The usages of each requirement definition, and the requirements that are `open` (own status, else
+/// the nearest owner's).
+#[derive(Default)]
+struct Usages {
+    of: HashMap<Eid, Vec<Eid>>,
+    open: HashSet<Eid>,
+}
+
+impl Usages {
+    /// The usages or children that count for a definition or parent: an open one is not true yet, so
+    /// it neither satisfies it nor leaves it partly satisfied (D267).
+    fn counted(&self, all: &[Eid]) -> Vec<Eid> {
+        all.iter()
+            .copied()
+            .filter(|e| !self.open.contains(e))
+            .collect()
+    }
+
+    /// How many count; all of them when every one is open, so that the row says `0 of n`.
+    fn total(&self, all: &[Eid]) -> usize {
+        match self.counted(all).len() {
+            0 => all.len(),
+            n => n,
+        }
+    }
+}
+
 fn via(links: &[Link], by_label: &str) -> Vec<Link> {
     links
         .iter()
@@ -1852,14 +1902,17 @@ struct Matrix {
 
 fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
     let rel = build_relations(cx);
-    let mut usages_of: HashMap<Eid, Vec<Eid>> = HashMap::new();
+    let mut usages_of = Usages::default();
     cx.walk_all(&mut |e| {
         let el = cx.el(e);
+        if cx.is_req(e) && effective_status(cx, &rel.plan, e).as_deref() == Some("open") {
+            usages_of.open.insert(e);
+        }
         if el.kind == "requirement" {
             for n in &el.type_names {
                 if let Some(def) = cx.resolve(n, cx.owner(e).unwrap_or(e)) {
                     if cx.is_req(def) {
-                        usages_of.entry(def).or_default().push(e);
+                        usages_of.of.entry(def).or_default().push(e);
                     }
                 }
             }
@@ -1891,7 +1944,7 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
         cx: &Cx,
         e: Eid,
         depth: usize,
-        usages_of: &HashMap<Eid, Vec<Eid>>,
+        usages_of: &Usages,
         own: &dyn Fn(Eid) -> Vec<Link>,
         by_label: &dyn Fn(Eid) -> String,
         memo: &mut HashMap<Eid, Sat>,
@@ -1901,7 +1954,7 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
         }
         let mut r = Sat::default();
         let o = own(e);
-        let usages = usages_of.get(&e).cloned().unwrap_or_default();
+        let usages = usages_of.of.get(&e).cloned().unwrap_or_default();
         if !o.is_empty() {
             r = Sat {
                 links: o,
@@ -1910,16 +1963,16 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
         } else if !usages.is_empty() && depth < 20 {
             let mut links = Vec::new();
             let mut ok = 0;
-            for u in &usages {
-                let s = satisfy_of(cx, *u, depth + 1, usages_of, own, by_label, memo);
+            for u in usages_of.counted(&usages) {
+                let s = satisfy_of(cx, u, depth + 1, usages_of, own, by_label, memo);
                 if !s.links.is_empty() {
                     ok += 1;
-                    links.extend(via(&s.links, &by_label(*u)));
+                    links.extend(via(&s.links, &by_label(u)));
                 }
             }
             r = Sat {
                 links,
-                usages: Some((ok, usages.len())),
+                usages: Some((ok, usages_of.total(&usages))),
             };
         } else if let Some(owner) = cx.owner(e).filter(|&o| cx.is_req(o) && depth < 20) {
             let p = satisfy_of(cx, owner, depth + 1, usages_of, own, by_label, memo);
@@ -2004,7 +2057,7 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
         cx: &Cx,
         e: Eid,
         depth: usize,
-        usages_of: &HashMap<Eid, Vec<Eid>>,
+        usages_of: &Usages,
         own: &dyn Fn(Eid) -> Vec<Link>,
         by_label: &dyn Fn(Eid) -> String,
         memo: &mut HashMap<Eid, Sat>,
@@ -2016,7 +2069,7 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
             .collect();
         let mut links: Vec<Link> = Vec::new();
         let mut ok = 0;
-        for &k in &kids {
+        for k in usages_of.counted(&kids) {
             // A child counts as satisfied however it is: own link, usages, or its own children.
             let mut l = satisfy_of(cx, k, 0, usages_of, own, by_label, memo).links;
             if l.is_empty() && depth < 20 {
@@ -2039,7 +2092,7 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
         if ok > 0 {
             Sat {
                 links,
-                usages: Some((ok, kids.len())),
+                usages: Some((ok, usages_of.total(&kids))),
             }
         } else {
             Sat::default()
@@ -2048,7 +2101,7 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
 
     struct W<'x, 'a> {
         cx: &'x Cx<'a>,
-        usages_of: &'x HashMap<Eid, Vec<Eid>>,
+        usages_of: &'x Usages,
         own_sat: &'x dyn Fn(Eid) -> Vec<Link>,
         by_label: &'x dyn Fn(Eid) -> String,
         sat_memo: &'x mut HashMap<Eid, Sat>,
@@ -2104,7 +2157,7 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
                 let full = !sat.links.is_empty() && sat.usages.is_none_or(|(s, t)| s == t);
                 // A requirement that is `open` (its own StatusInfo, else the nearest owner's)
                 // is not true yet: neither covered nor a gap (D267).
-                let open = effective_status(cx, &w.rel.plan, m).as_deref() == Some("open");
+                let open = w.usages_of.open.contains(&m);
                 let status = if open {
                     "open"
                 } else if sat.links.is_empty() {

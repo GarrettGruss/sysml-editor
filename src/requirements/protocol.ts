@@ -60,13 +60,14 @@ export interface ScenarioVM {
   methods: string[];
   /** The test its `@CodeRef` names. */
   test?: { path: string; symbol?: string };
-  /** The word of its own `StatusInfo`, and its `Rationale` and `Issue` texts (D260). Left out when there are none. */
+  /** Its status when it differs from its requirement's, and its `Rationale` and `Issue` texts (D260). Left out when there are none. */
   planning?: PlanningVM;
   editable: boolean;
 }
 
 /** What a requirement or scenario says about how the work on it stands (D260, D267). */
 export interface PlanningVM {
+  /** In words for people ("open", "waits for approval"); left out for the normal case. */
   status?: string;
   rationale?: string[];
   issue?: string[];
@@ -89,9 +90,9 @@ export interface ItemVM {
   name: string;
   text: string;
   summary: { satisfiedBy: string[]; verifiedBy: string[]; derivedFrom: string[]; derives: string[] };
-  /** Its own status word, rationale and issue. Left out when it has none. */
+  /** The word of its status (its own, else the nearest owner's), its rationale and issue. Left out when it has none. */
   planning?: PlanningVM;
-  /** Values of the attributes that its types declare. Left out when there are none. */
+  /** Values that it gives itself to attributes its types declare. Left out when there are none. */
   attributes?: [string, string][];
   /** Files linked to it by a `dependency`. Left out when there are none. */
   artifacts?: ArtifactVM[];

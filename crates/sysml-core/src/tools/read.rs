@@ -540,6 +540,29 @@ fn describe_element(ctx: &ToolContext, e: Eid) -> Value {
         if !notes.is_empty() {
             m.insert("annotations".into(), Value::Array(notes));
         }
+        // The status of an owner holds for an element without one (D260).
+        if let Some((status, from)) = super::planning_values::status_and_source(&cx, &idx, e) {
+            if from != e {
+                m.insert(
+                    "inheritedStatus".into(),
+                    json!({"status": status, "from": p.el(from).qualified_name}),
+                );
+            }
+        }
+        let files: Vec<Value> = super::planning_values::artifacts_of(&cx, &idx, e)
+            .into_iter()
+            .map(|a| {
+                let mut o =
+                    json!({"qualifiedName": a.qualified_name, "role": a.role, "path": a.path});
+                if let Some(s) = a.status {
+                    o["status"] = json!(s);
+                }
+                o
+            })
+            .collect();
+        if !files.is_empty() {
+            m.insert("artifacts".into(), Value::Array(files));
+        }
         let attrs = super::planning_values::own_attribute_values(&cx, e);
         if !attrs.is_empty() {
             m.insert(

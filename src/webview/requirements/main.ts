@@ -605,7 +605,8 @@ function countHidden(i: ItemVM): number {
 function itemView(i: ItemVM, depth = 0, moreAbove: boolean[] = [], nextQn?: string, nest: NestContext = {}): HTMLElement {
   itemCtx.set(i.qn, { item: i, nextQn, nest });
   const sum = (label: string, names: string[]) => (names.length ? h("span", { class: "chip" }, `${label}: ${names.join(", ")}`) : undefined);
-  const isCollapsed = collapsed.has(i.qn) && i.children.length > 0;
+  // The filter for open requirements shows an open one also in a requirement that is collapsed.
+  const isCollapsed = collapsed.has(i.qn) && i.children.length > 0 && !(openOnly && i.children.some(hasOpen));
   const handle = h("span", { class: "drag-handle", "data-testid": "drag-handle", role: "button", tabindex: "0", "aria-haspopup": "menu", "aria-label": `Move ${i.name}`, title: "Drag to move or nest; Enter opens the menu" }, "⋮⋮");
   handle.addEventListener("keydown", (ev) => {
     if (ev.key !== "Enter" && ev.key !== " ") return;
@@ -624,7 +625,7 @@ function itemView(i: ItemVM, depth = 0, moreAbove: boolean[] = [], nextQn?: stri
     field(i.qn + "|id", i.id, { label: "Requirement id", editable: i.editable, className: "id" }, (v, expected) => intent({ type: "setCell", qn: i.qn, field: "id", value: v, expected })),
     field(i.qn + "|name", i.name, { label: "Requirement name", editable: i.editable, className: "name" }, (v, expected) => intent({ type: "setCell", qn: i.qn, field: "name", value: v, expected })),
     h("span", { class: "kind" }, i.defKind),
-    statusMark(i.planning?.status, i.status === "open"),
+    statusMark(i.planning?.status),
     isCollapsed ? h("span", { class: "hidden-count", "data-testid": "hidden-count" }, `${countHidden(i)} hidden`) : undefined,
   );
   head.addEventListener("keydown", (ev) => {
@@ -684,11 +685,10 @@ const documentHasOpen = (d: NonNullable<RequirementsState["document"]>): boolean
 /** True when the requirement or one it owns is open (the filter of the document keeps the owner of an open one). */
 const hasOpen = (i: ItemVM): boolean => i.status === "open" || i.children.some(hasOpen);
 
-/** The mark of a status: a word in a box with a dashed edge, so it does not depend on colour. "Open" is also set when only an owner says so. */
-function statusMark(word: string | undefined, open: boolean): HTMLElement | undefined {
-  const w = word ?? (open ? "open" : undefined);
-  if (w === undefined) return undefined;
-  return h("span", { class: "plan-status" + (w === "open" ? " is-open" : ""), "data-testid": "plan-status", title: w === "open" ? "Open: not true yet; the matrix does not count it" : `Status: ${w}` }, w);
+/** The status in a word beside the kind, so it does not depend on the tint. */
+function statusMark(word: string | undefined, testid = "plan-status"): HTMLElement | undefined {
+  if (word === undefined) return undefined;
+  return h("span", { class: "plan-status", "data-testid": testid, title: word === "open" ? "Open: not true yet; the matrix does not count it" : `Status: ${word}` }, word);
 }
 
 /** The reason and the questions of a requirement or scenario, below its text. */
@@ -698,9 +698,23 @@ function reasonsView(p: PlanningVM | undefined, qn: string): HTMLElement | undef
   return h("div", { class: "plan-reasons", role: "group", "aria-label": `Reason and open questions of ${qn}` }, ...(p.rationale ?? []).map((t) => line("Rationale", t)), ...(p.issue ?? []).map((t) => line("Issue", t)));
 }
 
+/** Requirements whose attribute values are unfolded; kept over a redraw. */
+const attributesOpen = new Set<string>();
+
+/** The attribute values that a requirement gives itself: one quiet line, or a line to unfold when they are many or long (the export has them all). */
 function attributesView(i: ItemVM): HTMLElement | undefined {
-  if (!i.attributes?.length) return undefined;
-  return h("div", { class: "plan-attrs", "data-testid": "item-attributes" }, ...i.attributes.map(([k, v]) => h("span", { class: "chip" }, `${k}: ${v}`)));
+  const values = (i.attributes ?? []).map(([k, v]) => `${k}: ${v}`);
+  if (!values.length) return undefined;
+  const line = values.join(" \u00B7 ");
+  if (values.length <= 3 && line.length <= 100) return h("div", { class: "plan-attrs", "data-testid": "item-attributes" }, line);
+  const box = h("details", { class: "plan-attrs", "data-testid": "item-attributes", ...(attributesOpen.has(i.qn) ? { open: "" } : {}) },
+    h("summary", {}, `${values.length} attribute value${values.length === 1 ? "" : "s"}`),
+    ...values.map((v) => h("div", { class: "plan-line" }, v)));
+  box.addEventListener("toggle", () => {
+    if ((box as HTMLDetailsElement).open) attributesOpen.add(i.qn);
+    else attributesOpen.delete(i.qn);
+  });
+  return box;
 }
 
 /** The files linked to a requirement: a button opens one (text in the editor, a page in the browser). */
@@ -708,9 +722,9 @@ function artifactsView(i: ItemVM): HTMLElement | undefined {
   if (!i.artifacts?.length) return undefined;
   const list = h("ul", { class: "artifacts", "aria-label": `Files of ${i.name || i.qn}`, "data-testid": "artifacts" });
   for (const a of i.artifacts) {
-    const b = h("button", { type: "button", class: "artifact-open", "data-testid": "artifact-open", "data-qn": a.qn, title: `Open ${a.path}` }, a.path);
+    const b = h("button", { type: "button", class: "artifact-open", "data-testid": "artifact-open", "data-qn": a.qn, title: /\.html?$/i.test(a.path) ? "Open in the browser" : "Open in the editor", "aria-label": `Open ${a.path}` }, a.path);
     b.addEventListener("click", () => intent({ type: "openArtifact", qn: i.qn, artifact: a.qn }));
-    list.append(h("li", { class: "artifact" }, h("span", { class: "kind" }, a.role), a.status !== undefined ? h("span", { class: "plan-status" + (a.status === "open" ? " is-open" : ""), "data-testid": "artifact-status" }, a.status) : undefined, h("span", { class: "name" }, a.name), b));
+    list.append(h("li", { class: "artifact" }, h("span", { class: "kind" }, a.role), h("span", { class: "name" }, a.name), b, statusMark(a.status, "artifact-status")));
   }
   return list;
 }
@@ -918,10 +932,10 @@ function scenariosView(i: ItemVM): HTMLElement | undefined {
         h("span", { class: "kind" }, "scenario"),
         h("span", { class: "id" }, s.id),
         h("span", { class: "name" }, s.name),
-        statusMark(s.planning?.status, false),
+        statusMark(s.planning?.status),
       ),
-      reasonsView(s.planning, s.qn),
       field(s.qn + "|text", s.text, { label: `Scenario text of ${label}`, multiline: true, editable: s.editable }, (v, expected) => intent({ type: "setCell", qn: s.qn, field: "text", value: v, expected })),
+      reasonsView(s.planning, s.qn),
       h("div", { class: "scenario-evidence", "data-testid": "scenario-evidence" }, evidence),
     );
     row.addEventListener("keydown", (ev) => {

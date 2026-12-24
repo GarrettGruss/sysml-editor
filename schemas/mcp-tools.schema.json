@@ -157,7 +157,7 @@
       }
     },
     "sysml_get_element": {
-      "description": "Get the details of one SysML v2 element by qualified name (for example VehicleModel::Vehicle): kind, name, short name, types, specializes/subsets/redefines, multiplicity, direction (in, out, inout), `ref: true` for a reference usage (`ref item x : T`), documentation, `expression` (the text of an attribute value, a constraint body or a guard, when it has one), visibility, owner, `metadata` (the names of its annotations, `#Tag` and `@Name`), `annotations` (each annotation that has values, or that is written `metadata X about Y`, with its `name` and `values`: text without quotation marks and escapes, an enumeration literal by its last name, so `@StatusInfo { status = StatusKind::open; }` gives `{ name: StatusInfo, values: { status: open } }`; `about: true` for the `about` form), `attributes` (the attributes that the element gives a value, name to value, in the same form), owned members (name, kind, direction, type), for a usage the `inheritedFeatures` it inherits from its definition (read-only there; sysml_redefine_feature redefines one in the usage), relationship statements it owns (connect, bind, satisfy, ... with their ends, and the `expression` of a guarded succession or transition), `variation: true` on a variation and `variant: true` on a variant (also in the member lists), the file (workspace-relative) and 1-based line range of its declaration, and whether it is read-only standard library content. Use sysml_get_element_tree first to discover qualified names. A package declared in several files returns one entry per declaration. Returns JSON: { elements: [...] }. If nothing matches, an error names the closest existing prefix.",
+      "description": "Get the details of one SysML v2 element by qualified name (for example VehicleModel::Vehicle): kind, name, short name, types, specializes/subsets/redefines, multiplicity, direction (in, out, inout), `ref: true` for a reference usage (`ref item x : T`), documentation, `expression` (the text of an attribute value, a constraint body or a guard, when it has one), visibility, owner, `metadata` (the names of its annotations, `#Tag` and `@Name`), `annotations` (each annotation that has values, or that is written `metadata X about Y`, with its `name` and `values`: text without quotation marks and escapes, an enumeration literal by its last name, so `@StatusInfo { status = StatusKind::open; }` gives `{ name: StatusInfo, values: { status: open } }`; `about: true` for the `about` form), `attributes` (the attributes that the element gives a value, name to value, in the same form), `inheritedStatus` (when it has no `StatusInfo` of its own: the `status` of the nearest owner that has one, and `from`, that owner), `artifacts` (the files that a `dependency` from it names: `role`, `path` from the folder of the SysML file that declares them, `status`), owned members (name, kind, direction, type), for a usage the `inheritedFeatures` it inherits from its definition (read-only there; sysml_redefine_feature redefines one in the usage), relationship statements it owns (connect, bind, satisfy, ... with their ends, and the `expression` of a guarded succession or transition), `variation: true` on a variation and `variant: true` on a variant (also in the member lists), the file (workspace-relative) and 1-based line range of its declaration, and whether it is read-only standard library content. Use sysml_get_element_tree first to discover qualified names. A package declared in several files returns one entry per declaration. Returns JSON: { elements: [...] }. If nothing matches, an error names the closest existing prefix.",
       "readOnly": true,
       "inputSchema": {
         "type": "object",
@@ -259,6 +259,46 @@
                   "type": "object",
                   "additionalProperties": {
                     "type": "string"
+                  }
+                },
+                "inheritedStatus": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "from": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "from"
+                  ]
+                },
+                "artifacts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "qualifiedName": {
+                        "type": "string"
+                      },
+                      "role": {
+                        "type": "string"
+                      },
+                      "path": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "qualifiedName",
+                      "role",
+                      "path"
+                    ]
                   }
                 },
                 "specializes": {
@@ -4545,7 +4585,7 @@
       }
     },
     "sysml_read_requirements_document": {
-      "description": "Read a package as a specification document, the same projection the requirements editor's Document view shows, as Markdown: the title (from a @DocumentRoot annotation, else the package name), a table of contents, numbered sections (1, 1.1, ...; nested packages), their paragraphs (doc and comment text), requirement items (number, id, name with the status word of its `StatusInfo` after the kind, text, then one line each for its `Rationale`, `Issue` and the values of the attributes that its type declares, satisfied by / verified by / derived from, then an \"Artifacts:\" list of the items that a `dependency` from the requirement names and that have a `path` and a `role` (name, role, status, path), then a \"Scenarios:\" list of the verification cases that stand inside the requirement, each with number, name (and its own status word), text, `Rationale:`, `Issue:`, `Method:` and the test that its `@CodeRef` names, and not named a second time under \"Verified by\"; a case that stands elsewhere is only named under \"Verified by\"; requirements nested in a requirement follow their parent, numbered 1, 1.1, 1.1.1 like the matrix) and appendices (packages annotated @Appendix, lettered A, B, ...). Section numbers are generated from the nesting and source order and are not stored in the model. Each heading and each requirement is followed by a marker such as `<!-- qn: VehicleSpec::Performance::accel -->` with the qualified name to pass to the edit tools (sysml_set_element_properties, sysml_create_requirement, sysml_create_relationship, ...). `package` is the qualified name of the root package (a nested package reads just that part; a requirement's qualified name is refused). Output is limited to 60000 characters; the end then says it was truncated. Read-only.",
+      "description": "Read a package as a specification document, the same projection the requirements editor's Document view shows, as Markdown: the title (from a @DocumentRoot annotation, else the package name), a table of contents, numbered sections (1, 1.1, ...; nested packages), their paragraphs (doc and comment text), requirement items (number, id, name, after the kind the word for its status (its `StatusInfo`, else the nearest owner's: `open`; `waits for approval` for tbc; nothing for done, except below an owner that is not done), text, then one line each for its `Rationale`, `Issue` and the values that it gives to attributes its type declares, satisfied by / verified by / derived from, then an \"Artifacts:\" list of the items that a `dependency` from the requirement names and that have a `path` and a `role` (name, role, status, path; a `path` that is a text), then a \"Scenarios:\" list of the verification cases that stand inside the requirement, each with number, name (and its status when it differs from the requirement's), text, `Rationale:`, `Issue:`, `Method:` and the test that its `@CodeRef` names, and not named a second time under \"Verified by\"; a case that stands elsewhere is only named under \"Verified by\"; requirements nested in a requirement follow their parent, numbered 1, 1.1, 1.1.1 like the matrix) and appendices (packages annotated @Appendix, lettered A, B, ...). Section numbers are generated from the nesting and source order and are not stored in the model. Each heading and each requirement is followed by a marker such as `<!-- qn: VehicleSpec::Performance::accel -->` with the qualified name to pass to the edit tools (sysml_set_element_properties, sysml_create_requirement, sysml_create_relationship, ...). `package` is the qualified name of the root package (a nested package reads just that part; a requirement's qualified name is refused). Output is limited to 60000 characters; the end then says it was truncated. Read-only.",
       "readOnly": true,
       "inputSchema": {
         "type": "object",
@@ -4699,7 +4739,7 @@
       }
     },
     "sysml_read_verification_matrix": {
-      "description": "Read the requirements verification matrix of a package, the same rows, columns and status as the requirements editor's Matrix view: one row per requirement, nested and numbered by ownership (1, 1.1, ...; packages are section rows), with satisfied by, verification method, verified by and status. Each attribute declared on the requirements' definitions (`requirement def NasaRequirement { attribute successCriteria : ScalarValues::String; }`) is one more column after those: a requirement's value is its own redefinition (`attribute :>> successCriteria = \"...\";`), else the definition default, else empty; `attributeColumns` lists them in declaration order. The method comes from the standard VerificationMethod metadata on the verification case (@VerificationMethod { kind = VerificationMethodKind::test; }): inspect, analyze, demo or test. Status is `open` (the requirement's `StatusInfo`, or that of the nearest owner that has one, says `open`: it is not true yet, so it counts neither as covered nor as a gap, and `percentCovered` leaves it out), `not satisfied` (no satisfy statement, own or counted from a parent requirement), `partly satisfied` (a requirement definition, or a requirement it owns, whose usages are not all satisfied; `usages` gives satisfied and total), `no verification` (satisfied, no verification case verifies it, own or counted from a parent requirement), `no method` (satisfied and verified, but a verification case that stands inside the requirement names no `VerificationMethod`, on itself or on its definition, or no case at all names one; a gap) or `covered`. The summary counts each status (`noMethod` and `open` too). Satisfaction counted from elsewhere has `via` set. Pass/fail results are not part of the model and not shown. `package` is the qualified name of the package. `format` is `json` (default: summary and rows with qualified names, to pass to the edit tools), `markdown` or `csv` (the editor's export text). `attributes` (optional) lists the attribute columns to show, in that order; omitted shows all, an empty list none. At most 1000 rows. Read-only.",
+      "description": "Read the requirements verification matrix of a package, the same rows, columns and status as the requirements editor's Matrix view: one row per requirement, nested and numbered by ownership (1, 1.1, ...; packages are section rows), with satisfied by, verification method, verified by and status. Each attribute declared on the requirements' definitions (`requirement def NasaRequirement { attribute successCriteria : ScalarValues::String; }`) is one more column after those: a requirement's value is its own redefinition (`attribute :>> successCriteria = \"...\";`), else the definition default, else empty; `attributeColumns` lists them in declaration order. The method comes from the standard VerificationMethod metadata on the verification case (@VerificationMethod { kind = VerificationMethodKind::test; }): inspect, analyze, demo or test. Status is `open` (the requirement's `StatusInfo`, or that of the nearest owner that has one, says `open`: it is not true yet, so it counts neither as covered nor as a gap, and `percentCovered` leaves it out), `not satisfied` (no satisfy statement, own or counted from a parent requirement), `partly satisfied` (a requirement definition, or a requirement it owns, whose usages are not all satisfied; `usages` gives satisfied and total; an open one is left out), `no verification` (satisfied, no verification case verifies it, own or counted from a parent requirement), `no method` (satisfied and verified, but a verification case that stands inside the requirement names no `VerificationMethod`, on itself or on its definition, or no case at all names one; a gap) or `covered`. The summary counts each status (`noMethod` and `open` too). Satisfaction counted from elsewhere has `via` set. Pass/fail results are not part of the model and not shown. `package` is the qualified name of the package. `format` is `json` (default: summary and rows with qualified names, to pass to the edit tools), `markdown` or `csv` (the editor's export text). `attributes` (optional) lists the attribute columns to show, in that order; omitted shows all, an empty list none. At most 1000 rows. Read-only.",
       "readOnly": true,
       "inputSchema": {
         "type": "object",

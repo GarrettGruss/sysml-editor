@@ -16,7 +16,7 @@ use crate::workspace::Workspace;
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-/// Names of the metadata tags (`#Tag`, `@Tag`) `tree` writes, by segment. The tree does not hold
+/// Names of the metadata tags (`#Tag`, `@Tag`) and of the `about` elements `tree` writes, by segment. The tree does not hold
 /// them, yet `model/documents` resolves them.
 fn tag_references(tree: &ElementTree, text: &str) -> Vec<String> {
     let mut out = Vec::new();
@@ -26,6 +26,11 @@ fn tag_references(tree: &ElementTree, text: &str) -> Vec<String> {
         };
         for tag in crate::tools::tag_names(src, &e.kind) {
             out.extend(split_qualified(&tag));
+        }
+        if e.kind == "metadata" {
+            for name in crate::tools::about_names(src) {
+                out.extend(split_qualified(&name));
+            }
         }
     }
     out

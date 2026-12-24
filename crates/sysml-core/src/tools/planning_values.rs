@@ -3,11 +3,11 @@
 //! element (D260, D267, D273). The core does not know the planning library by name.
 //!
 //! An artifact is any element that has the attributes `path` and `role` (declared by its type, or
-//! given by the element itself): the rule needs no library, and a project that names its own
-//! type for files is covered.
+//! given by the element itself), the path as a text in quotation marks: the rule needs no library,
+//! and a project that names its own type for files is covered.
 
 use super::requirements_model::{
-    feature_value_text, ident, is_attribute, is_value_feature, skip_comment, skip_quoted, Cx,
+    feature_value, ident, is_attribute, is_value_feature, skip_comment, skip_quoted, Cx,
 };
 use crate::workspace::Eid;
 use std::collections::{HashMap, HashSet};
@@ -55,20 +55,18 @@ impl PlanIndex {
             let el = cx.el(e);
             let from = cx.owner(e).unwrap_or(e);
             if el.kind == "metadata" {
-                if let Some(h) = head(cx.text(e)) {
-                    for a in h.about {
-                        if let Some(t) = cx.resolve(&a, from) {
-                            about.entry(t).or_default().push(e);
-                        }
+                for a in about_names(cx.text(e)) {
+                    if let Some(t) = cx.resolve(&a, from) {
+                        about.entry(t).or_default().push(e);
                     }
                 }
             } else if el.kind == "dependency" && el.ends.len() >= 2 {
-                if let Some(c) = cx.resolve(&el.ends[0], from) {
-                    for t in &el.ends[1..] {
-                        if let Some(t) = cx.resolve(t, from) {
-                            deps.entry(c).or_default().push(t);
-                        }
-                    }
+                // `dependency from A, B to C, D`: each client before `to` depends on each supplier.
+                let n = clients(&strip_comments(cx.text(e))).clamp(1, el.ends.len() - 1);
+                let (from_ends, to_ends) = el.ends.split_at(n);
+                let to: Vec<Eid> = to_ends.iter().filter_map(|t| cx.resolve(t, from)).collect();
+                for c in from_ends.iter().filter_map(|c| cx.resolve(c, from)) {
+                    deps.entry(c).or_default().extend(&to);
                 }
             }
         });
@@ -83,16 +81,64 @@ struct Head<'a> {
     rest: &'a str,
 }
 
+/// The text without comments (each is one space); strings and quoted names stay.
+fn strip_comments(text: &str) -> String {
+    let s: Vec<char> = text.chars().collect();
+    let mut out = String::new();
+    let mut i = 0;
+    while i < s.len() {
+        if let Some(e) = skip_comment(&s, i) {
+            out.push(' ');
+            i = e + 1;
+        } else if s[i] == '"' || s[i] == '\'' {
+            let e = skip_quoted(&s, i).min(s.len() - 1);
+            out.extend(&s[i..=e]);
+            i = e + 1;
+        } else {
+            out.push(s[i]);
+            i += 1;
+        }
+    }
+    out
+}
+
+/// How many names stand before the `to` of a `dependency` (text without comments).
+fn clients(text: &str) -> usize {
+    let s: Vec<char> = text.chars().collect();
+    let is_word = |c: Option<&char>| c.is_some_and(|c| c.is_alphanumeric() || *c == '_');
+    let (mut n, mut i) = (1, 0);
+    while i < s.len() {
+        match s[i] {
+            '"' | '\'' => i = skip_quoted(&s, i),
+            ',' => n += 1,
+            't' if s.get(i + 1) == Some(&'o')
+                && !is_word(s.get(i + 2))
+                && !(i > 0 && is_word(s.get(i - 1))) =>
+            {
+                return n
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    1
+}
+
+/// One name at the start, plain or in quotation marks (`'my name'`, returned without them).
+fn segment(s: &str) -> Option<(String, &str)> {
+    let s = s.trim_start();
+    if let Some((n, rest)) = ident(s) {
+        return Some((n.to_string(), rest));
+    }
+    let body = s.strip_prefix('\'')?;
+    let end = body.find('\'')?;
+    Some((body[..end].to_string(), &body[end + 1..]))
+}
+
 fn qualified(s: &str) -> Option<(String, &str)> {
-    let (first, mut after) = ident(s.trim_start())?;
-    let mut last = first.to_string();
-    loop {
-        let a = after.trim_start();
-        let Some(a) = a.strip_prefix("::") else { break };
-        let Some((seg, next)) = ident(a.trim_start()) else {
-            break;
-        };
-        last = seg.to_string();
+    let (mut last, mut after) = segment(s)?;
+    while let Some((seg, next)) = after.trim_start().strip_prefix("::").and_then(segment) {
+        last = seg;
         after = next;
     }
     Some((last, after))
@@ -139,8 +185,12 @@ fn head(src: &str) -> Option<Head<'_>> {
         let mut r = r;
         loop {
             let t = r.trim_start();
+            let mut quoted = false;
             let end = t
-                .find(|c: char| c == ',' || c == ';' || c == '{' || c.is_whitespace())
+                .find(|c: char| {
+                    quoted ^= c == '\'';
+                    !quoted && (c == ',' || c == ';' || c == '{' || c.is_whitespace())
+                })
                 .unwrap_or(t.len());
             if end == 0 {
                 break;
@@ -161,19 +211,58 @@ fn head(src: &str) -> Option<Head<'_>> {
 }
 
 /// A value as it is read: a single string without quotes and escapes, an enumeration literal by
-/// its last name (`StatusKind::open` is `open`), anything else as written on one line.
-fn plain(v: String) -> String {
+/// its last name (`StatusKind::open` is `open`), anything else as written on one line. A text keeps
+/// its `::`.
+fn plain((v, quoted): (String, bool)) -> String {
     let t = v.trim();
-    let mut parts = t.split("::");
-    let ok = |s: &str| ident(s).is_some_and(|(i, r)| i.len() == s.len() && r.is_empty());
-    let all: Vec<&str> = parts.by_ref().collect();
-    if all.len() > 1 && all.iter().all(|p| ok(p)) {
-        return all[all.len() - 1].to_string();
+    let ok = |s: &str| ident(s).is_some_and(|(_, r)| r.is_empty());
+    match t.rsplit_once("::") {
+        Some((_, last)) if !quoted && t.split("::").all(ok) => last.to_string(),
+        _ if quoted => v,
+        _ => t.to_string(),
     }
-    t.to_string()
 }
 
-/// `name = value;` statements of a body `{ ... }` (also `attribute :>> name = value;`).
+/// The name that a declaration before its `=` gives a value: `x`, `:>> x`, `attribute x : T`,
+/// `x[1]`, `'my name'`.
+fn declared_name(prefix: &str) -> Option<String> {
+    let s: Vec<char> = prefix.chars().collect();
+    let (mut end, mut i) = (s.len(), 0);
+    while i < s.len() {
+        if s[i] == '\'' {
+            i = skip_quoted(&s, i);
+        } else if s[i] == '['
+            || (s[i] == ':'
+                && s.get(i + 1) != Some(&':')
+                && s.get(i + 1) != Some(&'>')
+                && !(i > 0 && s[i - 1] == ':'))
+        {
+            end = i;
+            break;
+        }
+        i += 1;
+    }
+    let head: String = s[..end].iter().collect();
+    let head = head.trim_end();
+    if let Some(q) = head.strip_suffix('\'') {
+        return q.rfind('\'').map(|i| q[i + 1..].to_string());
+    }
+    let name: String = head
+        .rsplit(|c: char| !(c.is_alphanumeric() || c == '_'))
+        .next()
+        .unwrap_or("")
+        .to_string();
+    (!name.is_empty()).then_some(name)
+}
+
+/// The names after `about` of a `metadata` element, as written.
+pub(crate) fn about_names(text: &str) -> Vec<String> {
+    head(&strip_comments(text))
+        .map(|h| h.about)
+        .unwrap_or_default()
+}
+
+/// `name = value;` statements of a body `{ ... }` without comments (also `attribute :>> name = value;`).
 fn body_values(rest: &str) -> Vec<(String, String)> {
     let Some(body) = rest.strip_prefix('{') else {
         return Vec::new();
@@ -183,11 +272,6 @@ fn body_values(rest: &str) -> Vec<(String, String)> {
     let (mut cur, mut depth, mut i) = (String::new(), 0i32, 0usize);
     while i < s.len() {
         let c = s[i];
-        if let Some(e) = skip_comment(&s, i) {
-            i = e + 1;
-            cur.push(' ');
-            continue;
-        }
         if c == '"' || c == '\'' {
             let e = skip_quoted(&s, i).min(s.len() - 1);
             if depth == 0 {
@@ -198,17 +282,15 @@ fn body_values(rest: &str) -> Vec<(String, String)> {
         }
         match c {
             '{' => depth += 1,
+            '}' if depth == 0 => break,
             '}' => {
-                if depth == 0 {
-                    break;
-                }
                 depth -= 1;
+                // `attribute x = 1 { ... }` ends with its body.
+                if depth == 0 {
+                    stmts.push(std::mem::take(&mut cur));
+                }
             }
-            ';' if depth == 0 => {
-                stmts.push(std::mem::take(&mut cur));
-                i += 1;
-                continue;
-            }
+            ';' if depth == 0 => stmts.push(std::mem::take(&mut cur)),
             _ if depth == 0 => cur.push(c),
             _ => {}
         }
@@ -236,19 +318,16 @@ fn body_values(rest: &str) -> Vec<(String, String)> {
         }
         let Some(eq) = eq else { continue };
         let prefix: String = chars[..eq].iter().collect();
-        let name = prefix
-            .split(|c: char| !(c.is_alphanumeric() || c == '_'))
-            .rfind(|w| !w.is_empty());
-        let (Some(name), Some(v)) = (name, feature_value_text(&format!("{st};"))) else {
-            continue;
-        };
-        out.push((name.to_string(), plain(v)));
+        if let (Some(name), Some(v)) = (declared_name(&prefix), feature_value(&format!("{st};"))) {
+            out.push((name, plain(v)));
+        }
     }
     out
 }
 
 fn meta_of(cx: &Cx, m: Eid) -> Option<Meta> {
-    let h = head(cx.text(m))?;
+    let text = strip_comments(cx.text(m));
+    let h = head(&text)?;
     Some(Meta {
         name: h.name,
         about: !h.about.is_empty(),
@@ -295,13 +374,13 @@ pub(super) fn planned(cx: &Cx, idx: &PlanIndex, e: Eid) -> Planned {
     p
 }
 
-/// The status of `e` itself, else that of the nearest owner that has one.
-pub(super) fn effective_status(cx: &Cx, idx: &PlanIndex, e: Eid) -> Option<String> {
+/// The status of `e` itself, else that of the nearest owner that has one, and who says it.
+pub(super) fn status_and_source(cx: &Cx, idx: &PlanIndex, e: Eid) -> Option<(String, Eid)> {
     let mut cur = Some(e);
     let mut n = 0;
     while let Some(x) = cur {
         if let Some(s) = planned(cx, idx, x).status {
-            return Some(s);
+            return Some((s, x));
         }
         cur = cx.owner(x);
         n += 1;
@@ -310,6 +389,34 @@ pub(super) fn effective_status(cx: &Cx, idx: &PlanIndex, e: Eid) -> Option<Strin
         }
     }
     None
+}
+
+/// The status of `e` itself, else that of the nearest owner that has one.
+pub(super) fn effective_status(cx: &Cx, idx: &PlanIndex, e: Eid) -> Option<String> {
+    status_and_source(cx, idx, e).map(|(s, _)| s)
+}
+
+/// A status in words for people.
+pub(super) fn status_word(status: &str) -> &str {
+    if status == "tbc" {
+        "waits for approval"
+    } else {
+        status
+    }
+}
+
+/// The word that the document shows for a status. `done` is the normal case and says nothing, except
+/// where the owner is not done. `repeat` is false for a scenario: it does not repeat its requirement.
+pub(super) fn shown_status(
+    status: Option<&str>,
+    owner: Option<&str>,
+    repeat: bool,
+) -> Option<String> {
+    let s = status?;
+    if (!repeat && status == owner) || (s == "done" && matches!(owner, None | Some("done"))) {
+        return None;
+    }
+    Some(status_word(s).to_string())
 }
 
 /// The types an element has, nearest first (each once, library types too).
@@ -337,13 +444,14 @@ fn type_chain(cx: &Cx, e: Eid) -> Vec<Eid> {
     out
 }
 
-/// The value that `e` or its types give to the attribute `name`.
-fn value_of(cx: &Cx, e: Eid, chain: &[Eid], name: &str) -> Option<String> {
+/// The value that `e` or its types give to the attribute `name`, and whether it is a text.
+fn value_of(cx: &Cx, e: Eid, chain: &[Eid], name: &str) -> Option<(String, bool)> {
     for d in std::iter::once(e).chain(chain.iter().copied()) {
         for m in cx.members(d) {
             if is_value_feature(cx, m) && cx.el(m).name.as_deref() == Some(name) {
-                if let Some(v) = feature_value_text(cx.text(m)).filter(|v| !v.is_empty()) {
-                    return Some(plain(v));
+                if let Some(v) = feature_value(cx.text(m)).filter(|v| !v.0.is_empty()) {
+                    let quoted = v.1;
+                    return Some((plain(v), quoted));
                 }
             }
         }
@@ -365,7 +473,7 @@ pub(super) fn own_attribute_values(cx: &Cx, e: Eid) -> Vec<(String, String)> {
         .into_iter()
         .filter(|&m| is_value_feature(cx, m))
         .filter_map(|m| {
-            let v = feature_value_text(cx.text(m)).filter(|v| !v.is_empty())?;
+            let v = feature_value(cx.text(m)).filter(|v| !v.0.is_empty())?;
             Some((cx.el(m).name.clone()?, plain(v)))
         })
         .collect()
@@ -379,7 +487,7 @@ pub(super) fn artifacts_of(cx: &Cx, idx: &PlanIndex, e: Eid) -> Vec<ArtifactInfo
         if !(declares(cx, t, &chain, "path") && declares(cx, t, &chain, "role")) {
             continue;
         }
-        let (Some(path), Some(role)) = (
+        let (Some((path, true)), Some((role, _))) = (
             value_of(cx, t, &chain, "path"),
             value_of(cx, t, &chain, "role"),
         ) else {

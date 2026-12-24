@@ -336,7 +336,7 @@ export function requirementsTests(c: Ctx): Test[] {
     ["Document view: a file of a requirement opens in the editor, a page in the browser, and a path outside the workspace is refused (D273)", scenario("ReqArt", async ({ scope, qn }) => {
       const browser: string[] = [];
       api.requirements.setUi({ openExternal: async (u) => { browser.push(u); return true; } });
-      const schema = qn("answerSchema"), mockup = qn("listMockup"), stray = qn("strayFile");
+      const schema = qn("answerSchema"), mockup = qn("listMockup"), stray = qn("strayFile"), gone = qn("goneFile");
       await gesture(scope, { kind: "click", selector: `[data-testid=artifact-open][data-qn="${schema}"]` });
       await eventually(async () => {
         const ed = vscode.window.activeTextEditor;
@@ -350,6 +350,8 @@ export function requirementsTests(c: Ctx): Test[] {
       const before = api.requirements.navigation().length;
       await gesture(scope, { kind: "click", selector: `[data-testid=artifact-open][data-qn="${stray}"]` });
       await eventually(async () => assert.match(String((await api.requirements.metrics(scope)).notice), /leaves the workspace/), "the path outside is refused with the reason");
+      await gesture(scope, { kind: "click", selector: `[data-testid=artifact-open][data-qn="${gone}"]` });
+      await eventually(async () => assert.match(String((await api.requirements.metrics(scope)).notice), /does not exist/), "a missing file is refused with the reason");
       assert.strictEqual(api.requirements.navigation().length, before, "nothing was opened");
     }, {
       view: "document",
@@ -360,8 +362,9 @@ export function requirementsTests(c: Ctx): Test[] {
   item answerSchema : Artifact { attribute :>> path = "art/answer.schema.json"; attribute :>> role = "contract"; }
   item listMockup : Artifact { attribute :>> path = "art/list.html"; attribute :>> role = "design"; }
   item strayFile : Artifact { attribute :>> path = "../../outside.txt"; attribute :>> role = "design"; }
+  item goneFile : Artifact { attribute :>> path = "art/gone.html"; attribute :>> role = "design"; }
   requirement <'R1'> Listed { doc /* The list is shown. */ }
-  dependency from Listed to answerSchema, listMockup, strayFile;
+  dependency from Listed to answerSchema, listMockup, strayFile, goneFile;
 }
 `,
       extra: { "art/answer.schema.json": '{ "type": "object" }\n', "art/list.html": "<html><body>mock</body></html>\n" },

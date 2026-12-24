@@ -1,5 +1,5 @@
 /** The requirements editor: a webview panel with a Table and a Document view of a package or file. */
-import { resolveArtifactPath } from "./artifact-path.js";
+import { leavesByLink, resolveArtifactPath } from "./artifact-path.js";
 import { randomBytes } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import * as vscode from "vscode";
@@ -188,11 +188,23 @@ export class RequirementsEditor implements vscode.Disposable {
       if (!vscode.workspace.isTrusted) return "Files of a requirement are not opened in an untrusted workspace.";
       const r = resolveArtifactPath(a.uri, a.path, (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.toString()));
       if ("error" in r) return r.error;
-      this.navLog.push(`artifact ${r.uri}`);
       const uri = vscode.Uri.parse(r.uri);
       try {
-        if (r.html) await (this.uiOverride.openExternal ? this.uiOverride.openExternal(r.uri) : vscode.env.openExternal(uri));
-        else await vscode.commands.executeCommand("vscode.open", uri, { viewColumn: vscode.ViewColumn.Beside });
+        const stat = await vscode.workspace.fs.stat(uri).then((s) => s, () => undefined);
+        if (!stat) return `The file ${a.path} does not exist. The path starts at the folder of the SysML file.`;
+        if (stat.type & vscode.FileType.Directory) return `${a.path} is a folder, not a file.`;
+        if (uri.scheme === "file" && (await leavesByLink(uri.fsPath, (vscode.workspace.workspaceFolders ?? []).filter((f) => f.uri.scheme === "file").map((f) => f.uri.fsPath)))) {
+          return `The path "${a.path}" is a link that leaves the workspace. Only files of the workspace are opened.`;
+        }
+        this.navLog.push(`artifact ${r.uri}`);
+        if (r.html) {
+          // A browser on this computer cannot read a file of a remote machine (WSL, SSH, container): then the text is shown.
+          const opened = this.uiOverride.openExternal ? await this.uiOverride.openExternal(r.uri) : vscode.env.remoteName === undefined && (await vscode.env.openExternal(uri));
+          if (opened) return undefined;
+          await vscode.window.showTextDocument(uri, { viewColumn: vscode.ViewColumn.Beside });
+          return `The browser could not open ${a.path}${vscode.env.remoteName !== undefined ? `, because the file is on the remote machine (${vscode.env.remoteName})` : ""}. Its text is in the editor.`;
+        }
+        await vscode.commands.executeCommand("vscode.open", uri, { viewColumn: vscode.ViewColumn.Beside });
       } catch (e) {
         return `The file ${a.path} could not be opened: ${e instanceof Error ? e.message : String(e)}`;
       }

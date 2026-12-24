@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import state from "./fixtures/requirements.json";
+import plannedState from "./fixtures/requirements-planned.json";
+import { parseIntent } from "../../src/requirements/intent-guard.js";
 import { closeWebviews, openWebview, type Webview } from "./webview.js";
 
 afterAll(closeWebviews);
@@ -114,47 +116,79 @@ describe("Scenarios inside a requirement (D274)", () => {
 
 describe("Planned work (D260, D267)", () => {
   const ALPHA = "Spec::Calls::Alpha";
-  /** The fixture with Alpha open, a reason and a question, a file of each kind, and the matrix with an open row. */
+  /** The state of `fixtures/planned.sysml` (src/requirements/planning.test.ts keeps the two equal). */
   async function planned(view: "document" | "matrix" = "document"): Promise<Webview> {
-    const st: any = structuredClone(state);
-    const sec = st.document.sections.find((x: any) => x.qn === "Spec::Calls");
-    const a = sec.blocks.find((b: any) => b.qn === ALPHA);
-    a.status = "open";
-    a.planning = { status: "open", rationale: ["The text changes: calls are answered in 5 s (TBR)."], issue: ["Who approves the new limit?"] };
-    a.attributes = [["risk", "high"]];
-    a.artifacts = [
-      { qn: "Spec::answerSchema", name: "answerSchema", role: "contract", path: "cli/answer.schema.json" },
-      { qn: "Spec::listMockup", name: "listMockup", role: "design", status: "tbc", path: "cli/list.html" },
-    ];
-    a.scenarios[0].planning = { status: "open", rationale: ["No test yet."] };
     const w = await openWebview("requirements", { state: { view } });
-    await w.send({ type: "render", state: st, scope: { kind: "package", qualifiedName: "Spec" }, view, generation: 1 });
+    await w.send({ type: "render", state: plannedState, scope: { kind: "package", qualifiedName: "Spec" }, view, generation: 1 });
     await w.page.waitForSelector(view === "document" ? ".item" : "tr[data-kind=requirement]");
     await w.sent();
     return w;
   }
+  const word = (w: Webview, qn: string) => w.page.locator(`.item[data-qn="${qn}"] > .req-block .item-head [data-testid=plan-status]`).allTextContents();
   it("an open requirement says so in words, with its reason and question below the text", async () => {
     const w = await planned();
     const head = w.page.locator(`.item[data-qn="${ALPHA}"] > .req-block`);
     expect(await head.locator("[data-testid=plan-status]").first().textContent()).toBe("open");
-    expect(await head.locator("[data-testid=plan-rationale]").first().textContent()).toContain("calls are answered in 5 s (TBR)");
+    expect(await head.locator("[data-testid=plan-rationale]").first().textContent()).toContain("callers hang up after 5 s");
     expect(await head.locator("[data-testid=plan-issue]").textContent()).toContain("Who approves");
-    expect(await head.locator("[data-testid=item-attributes]").textContent()).toContain("risk: high");
+    expect(await head.locator("[data-testid=item-attributes]").textContent()).toBe("risk: high");
+    expect(await head.locator("[data-testid=artifact-status]").allTextContents()).toEqual(["waits for approval"]);
     expect(w.errors).toEqual([]);
+  });
+  it("a child of an open requirement says open too, a finished one below it says done, and a finished one elsewhere nothing", async () => {
+    const w = await planned();
+    expect(await word(w, `${ALPHA}::Child`)).toEqual(["open"]);
+    expect(await word(w, `${ALPHA}::Built`)).toEqual(["done"]);
+    expect(await word(w, "Spec::Calls::Delta")).toEqual([]);
+    expect(await w.page.locator(".scenario [data-testid=plan-status]").count()).toBe(0);
+  });
+  it("the open mark is quiet: no outline, and the matrix counts the open ones by themselves", async () => {
+    const w = await planned();
+    const css = await w.page.locator(`.item[data-qn="${ALPHA}"] > .req-block`).evaluate((e) => ({ outline: getComputedStyle(e).outlineStyle, border: getComputedStyle(e).borderTopStyle }));
+    expect(css).toEqual({ outline: "none", border: "none" });
+    const m = await planned("matrix");
+    expect(await m.page.locator(`tr[data-qn="${ALPHA}"]`).textContent()).toContain("open");
+    expect(await m.page.locator("body").textContent()).toContain("2 open (not counted)");
+  });
+  it("text, reasons, values, files and trace start at one edge, and the reason of a scenario stands below its text", async () => {
+    const w = await planned();
+    const edges = (sel: string, parts: string[]) => w.page.locator(sel).first().evaluate((root, parts) => parts.map((p) => {
+      const e = root.querySelector(p)!;
+      if (e instanceof HTMLTextAreaElement) { const c = getComputedStyle(e); return e.getBoundingClientRect().left + parseFloat(c.borderLeftWidth) + parseFloat(c.paddingLeft); }
+      const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().left;
+    }), parts);
+    const item = await edges(`.item[data-qn="${ALPHA}"] > .req-block > .req-col`, [":scope > textarea", ":scope > .plan-reasons", ":scope > .plan-attrs", ":scope > .artifacts", ":scope > .trace-row .trace"]);
+    for (const x of item) expect(Math.abs(x - item[0]!), item.join()).toBeLessThan(1);
+    const sc = await edges(".scenario", ["textarea", ".scenario-head", ".plan-reasons", ".scenario-evidence"]);
+    for (const x of sc) expect(Math.abs(x - sc[0]!), sc.join()).toBeLessThan(1);
+    expect(await w.page.locator(".scenario").first().evaluate((e) => [...e.children].map((c) => c.tagName === "TEXTAREA" ? "text" : c.className))).toEqual(["scenario-head", "text", "plan-reasons", "scenario-evidence"]);
+  });
+  it("many attribute values are one line that unfolds, without the default of the definition", async () => {
+    const w = await planned();
+    const box = w.page.locator('.item[data-qn="Spec::Calls::Beta"] [data-testid=item-attributes]');
+    expect(await box.locator("summary").textContent()).toBe("4 attribute values");
+    expect(await box.locator(".plan-line").first().isVisible()).toBe(false);
+    await box.locator("summary").focus(); await w.press("Enter");
+    expect(await box.locator(".plan-line").first().isVisible()).toBe(true);
+    expect(await box.textContent()).not.toContain("Pad 39");
+    expect(await w.page.locator('.item[data-qn="Spec::Calls::Delta"] [data-testid=item-attributes]').count()).toBe(0);
   });
   it("the filter for open requirements keeps the open ones and hides the others", async () => {
     const w = await planned();
     expect(await w.page.locator(".item:visible").count()).toBeGreaterThan(1);
     await w.page.locator("[data-testid=filter-open-only]").click();
-    expect(await w.page.locator(".item:visible").count()).toBe(1);
+    expect(await w.page.locator(".item:visible").evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset.qn))).toEqual([ALPHA, `${ALPHA}::Child`]);
     expect(await w.page.locator("[data-testid=filter-open-only]").getAttribute("aria-pressed")).toBe("true");
     expect(await w.said()).toContain("Only open requirements are shown");
   });
   it("a file opens from the requirement by an intent that names the file, not by its path", async () => {
     const w = await planned();
-    await w.page.locator('[data-testid=artifact-open][data-qn="Spec::listMockup"]').click();
+    const file = w.page.locator('[data-testid=artifact-open][data-qn="Spec::listMockup"]');
+    expect(await file.getAttribute("aria-label")).toBe("Open cli/list.html");
+    await file.focus(); await w.press("Enter");
     const m = await w.sent("intent");
     expect(m[0]!.intent).toEqual({ type: "openArtifact", qn: ALPHA, artifact: "Spec::listMockup" });
+    expect(parseIntent(m[0]!.intent).ok, "the host takes it").toBe(true);
   });
   it("no violation from axe-core in the light, dark and high contrast themes", async () => {
     const w = await planned();
@@ -171,7 +205,7 @@ describe("Planned work (D260, D267)", () => {
       for (const theme of ["dark", "light"]) {
         await w.page.evaluate((t) => { document.body.className = `vscode-${t}`; }, theme);
         await w.page.evaluate(() => window.scrollTo(0, 0));
-        await w.page.screenshot({ path: `${process.env.PLAN_PICTURES}/${view}-${theme}.png`, fullPage: true });
+        await w.page.screenshot({ path: `${process.env.PLAN_PICTURES}/after-${view}-${theme}.png`, fullPage: true });
       }
     }
   });

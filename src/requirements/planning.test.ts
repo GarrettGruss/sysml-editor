@@ -1,18 +1,21 @@
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { describe, expect, test } from "vitest";
 import { modelOf } from "../../test/support/model.js";
 import { buildDocumentModel } from "./document-model.js";
 import { documentToMarkdown } from "./document-markdown.js";
 import { buildMatrix } from "./matrix.js";
 import { buildState } from "./view-model.js";
-import { annotations, artifactsOf, ownAttributeValues, planned } from "./planning.js";
-import { resolveArtifactPath } from "./artifact-path.js";
+import { annotations, artifactsOf, effectiveStatus, ownAttributeValues, planned } from "./planning.js";
+import { leavesByLink, resolveArtifactPath } from "./artifact-path.js";
 
 const URI = "file:///w/pl.sysml";
 // The same model as `PLANNED` in crates/sysml-core/tests/tools_service.rs: both sides give the same text.
 const PLANNED = `package Pl {
     private import ScalarValues::*;
     item def Artifact { attribute path : String; attribute role : String; }
-    requirement def Risky { attribute risk : String; }
+    requirement def Risky { attribute risk : String; attribute other : String = "fallback"; }
     item sch : Artifact {
         attribute :>> path = "a/b.json";
         attribute :>> role = "contract";
@@ -25,7 +28,10 @@ const PLANNED = `package Pl {
         @Issue { text = "Who decides?"; }
         attribute :>> risk = "high";
         verification <'PL-1.1'> Case { doc /* WHEN a THEN b */ @StatusInfo { status = StatusKind::open; } @Rationale { text = "not yet"; } }
+        requirement Kid;
+        requirement Built { @StatusInfo { status = StatusKind::done; } }
     }
+    requirement Finished { @StatusInfo { status = StatusKind::done; } }
     metadata Rationale about New { text = "Second reason."; }
     dependency from New to sch;
     requirement <'PL-2'> Old { doc /* The old text. */ }
@@ -72,9 +78,15 @@ describe("document and matrix show planned work", () => {
     expect(t).toContain("- Rationale: Second reason.");
     expect(t).toContain("- Issue: Who decides?");
     expect(t).toContain("- risk: high");
-    expect(t).toContain("- **sch** (contract, tbc) a/b.json <!-- qn: Pl::sch -->");
-    expect(t).toContain("- **PL-1.1 Case** (open) <!-- qn: Pl::New::Case -->");
+    expect(t).toContain("- **sch** (contract, waits for approval) a/b.json <!-- qn: Pl::sch -->");
+    expect(t).toContain("- **PL-1.1 Case** <!-- qn: Pl::New::Case -->");
     expect(t).toContain("  Rationale: not yet");
+    // A child has the status of its owner; `done` is said only below one that is not done.
+    expect(t).toContain("**Kid** (requirement, open)");
+    expect(t).toContain("**Built** (requirement, done)");
+    expect(t).toContain("**Finished** (requirement) ");
+    // A default stands at the definition that gives it, not at each usage.
+    expect(t.split("- other: fallback").length).toBe(2);
     expect(t).toContain("**PL-2 Old** (requirement) <!-- qn: Pl::Old -->");
     expect(t).not.toContain("Status");
   });
@@ -97,10 +109,10 @@ describe("document and matrix show planned work", () => {
     const s = buildState(ix, { kind: "package", qualifiedName: "Pl" } as never, () => true) as { document?: { blocks: { kind: string; qn?: string; planning?: unknown; artifacts?: unknown; attributes?: unknown; scenarios?: { planning?: unknown }[]; status?: string }[] } };
     const it = s.document!.blocks.find((b) => b.qn === "Pl::New")!;
     expect(it.planning).toEqual({ status: "open", rationale: ['Because "x" and a \\ slash.', "Second reason."], issue: ["Who decides?"] });
-    expect(it.artifacts).toEqual([{ qn: "Pl::sch", name: "sch", role: "contract", status: "tbc", path: "a/b.json" }]);
+    expect(it.artifacts).toEqual([{ qn: "Pl::sch", name: "sch", role: "contract", status: "waits for approval", path: "a/b.json" }]);
     expect(it.attributes).toEqual([["risk", "high"]]);
     expect(it.status).toBe("open");
-    expect(it.scenarios![0]!.planning).toEqual({ status: "open", rationale: ["not yet"] });
+    expect(it.scenarios![0]!.planning).toEqual({ rationale: ["not yet"] });
   });
 });
 
@@ -111,8 +123,123 @@ describe("where an artifact is opened from", () => {
     expect(resolveArtifactPath("file:///w/arch/cli.sysml", "../docs/m.html", roots)).toEqual({ uri: "file:///w/docs/m.html", html: true });
   });
   test("a path outside the workspace, absolute, or with a scheme is refused", () => {
-    for (const p of ["../../etc/passwd", "/etc/passwd", "https://x.test/a.html", "C:\\a.txt", "a/../../../b", ""]) {
+    for (const p of ["../../etc/passwd", "\\\\server\\share", "..\\..\\a", "c:/a.txt", "file:///etc/passwd", "//host/a", "vscode://x/y", "../../w2/a.html", "/etc/passwd", "https://x.test/a.html", "C:\\a.txt", "a/../../../b", ""]) {
       expect(resolveArtifactPath("file:///w/arch/cli.sysml", p, roots), p).toHaveProperty("error");
     }
+  });
+  test("the path is a name, not a URL: an escaped step up is a folder of that name", () => {
+    expect(resolveArtifactPath("file:///w/arch/cli.sysml", "%2e%2e/%2e%2e/a b#1?.html", roots)).toEqual({ uri: "file:///w/arch/%252e%252e/%252e%252e/a%20b%231%3F.html", html: true });
+  });
+  test("two spellings of a Windows drive are one, and each folder of a workspace counts", () => {
+    expect(resolveArtifactPath("file:///C:/w/a.sysml", "b.json", ["file:///c%3A/w"])).toEqual({ uri: "file:///c%3A/w/b.json", html: false });
+    expect(resolveArtifactPath("file:///v/x/a.sysml", "../../w/b.json", ["file:///v", "file:///w"])).toEqual({ uri: "file:///w/b.json", html: false });
+    expect(resolveArtifactPath("vscode-remote://ssh/w/a.sysml", "b.json", ["file:///w"])).toHaveProperty("error");
+  });
+  test.skipIf(process.platform === "win32")("a link that leaves the folders is found; a folder reached through a link is not one", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "art-"));
+    await mkdir(join(dir, "w")); await mkdir(join(dir, "out"));
+    await writeFile(join(dir, "w/in.html"), "x"); await writeFile(join(dir, "out/secret.html"), "x"); await writeFile(join(dir, "w/..name"), "x");
+    await symlink(join(dir, "out/secret.html"), join(dir, "w/link.html")); await symlink(join(dir, "out"), join(dir, "w/sub")); await symlink(join(dir, "w"), join(dir, "ws"));
+    const roots = [join(dir, "ws")];
+    expect(await leavesByLink(join(dir, "ws/in.html"), roots)).toBe(false);
+    expect(await leavesByLink(join(dir, "ws/..name"), roots)).toBe(false);
+    expect(await leavesByLink(join(dir, "ws/link.html"), roots)).toBe(true);
+    expect(await leavesByLink(join(dir, "ws/sub/secret.html"), roots)).toBe(true);
+    await rm(dir, { recursive: true });
+  });
+});
+
+// The same models as `VALUES` and `CAPABILITY` in crates/sysml-core/tests/tools_service.rs.
+const VALUES = `package V {
+    private import ScalarValues::*;
+    enum def Level { low; high; }
+    metadata def Note { attribute text : String; attribute symbol : String; attribute n : Real; attribute 'my key' : String; }
+    item def Artifact { attribute path : String; attribute role : String; }
+    part def Route { attribute path; attribute role : String; }
+    attribute way = 3;
+    part x {
+        /* a comment */ @Note /* another } */ {
+            text = "a \\"quoted\\" text\\nof two lines; with } and = and // no comment";
+            :>> symbol = "crates::core::check";
+            attribute :>> n : Real = 5 [kg];
+            'my key' = "k";
+        }
+        metadata note : Note { text = ("a", "b::c"); n = 2 * (3 + 4); }
+        @StatusInfo { status = StatusKind::tbc; }
+        attribute level : Level = Level::high;
+        attribute quoted = "Level::high";
+        attribute mass = 1.5 [kg];
+        attribute sum = 1 + 2 * 3;
+        attribute empty : String;
+    }
+    part 'a b' { @StatusInfo { status = StatusKind::open; } part inner { part deep; } }
+    metadata Rationale about 'a b'::inner, x { text = "for two"; }
+    item f : Artifact { attribute :>> path = "a.json"; attribute :>> role = "contract"; }
+    item g : Artifact { attribute :>> path = "b.html"; attribute :>> role = "design"; @StatusInfo { status = StatusKind::done; } }
+    part road : Route { attribute :>> path = way; attribute :>> role = "x"; }
+    requirement r1;
+    requirement r2;
+    requirement r3;
+    dependency from r1, r2 to f, g;
+    dependency 'to do' from r3 to road;
+}
+`;
+const CAPABILITY = `package C {
+    requirement def Cap {
+        requirement a;
+        requirement b { @StatusInfo { status = StatusKind::open; } }
+    }
+    requirement group { requirement c : Limit; requirement d : Limit { @StatusInfo { status = StatusKind::open; } } }
+    requirement def Limit;
+    requirement planned { requirement e { @StatusInfo { status = StatusKind::open; } } }
+    part p;
+    satisfy Cap::a by p;
+    satisfy group::c by p;
+    satisfy planned::e by p;
+}
+`;
+
+describe("the page and the tools read the same", () => {
+  test("each kind of value", async () => {
+    const ix = await setup(VALUES);
+    const x = ix.findByQualifiedName("V::x")[0]!;
+    expect(annotations(ix, x).map((a) => [a.name, a.about, Object.fromEntries(a.values)])).toEqual([
+      ["Note", false, { text: 'a "quoted" text\nof two lines; with } and = and // no comment', symbol: "crates::core::check", n: "5 [kg]", "my key": "k" }],
+      ["Note", false, { text: '("a", "b::c")', n: "2 * (3 + 4)" }],
+      ["StatusInfo", false, { status: "tbc" }],
+      ["Rationale", true, { text: "for two" }],
+    ]);
+    expect(Object.fromEntries(ownAttributeValues(ix, x))).toEqual({ level: "high", quoted: "Level::high", mass: "1.5 [kg]", sum: "1 + 2 * 3" });
+    expect(effectiveStatus(ix, ix.findByQualifiedName("V::'a b'::inner::deep")[0]!)).toBe("open");
+    expect(planned(ix, ix.findByQualifiedName("V::'a b'::inner")[0]!).rationale).toEqual(["for two"]);
+  });
+  test("the files of every client of a dependency, and no ordinary part whose path is not a text", async () => {
+    const ix = await setup(VALUES);
+    const files = (qn: string) => artifactsOf(ix, ix.findByQualifiedName(qn)[0]!).map((a) => [a.qualifiedName, a.role, a.path, a.status]);
+    for (const r of ["V::r1", "V::r2"]) expect(files(r)).toEqual([["V::f", "contract", "a.json", undefined], ["V::g", "design", "b.html", "done"]]);
+    expect(files("V::r3")).toEqual([]);
+  });
+  test("an open requirement does not leave its owner or its definition partly satisfied", async () => {
+    const ix = await setup(CAPABILITY);
+    const m = buildMatrix(ix, ix.findByQualifiedName("C")[0]!, () => true);
+    expect(m.rows.map((r) => [r.qn, r.kind === "requirement" && r.status])).toEqual([
+      ["C::Cap", "no verification"], ["C::Cap::a", "no verification"], ["C::Cap::b", "open"],
+      ["C::group", "no verification"], ["C::group::c", "no verification"], ["C::group::d", "open"], ["C::Limit", "no verification"],
+      ["C::planned", "not satisfied"], ["C::planned::e", "open"],
+    ]);
+  });
+  test("the state the page tests draw is that of its model, with one status in document and matrix", async () => {
+    const dir = resolve(import.meta.dirname, "../../test/page/fixtures");
+    const ix = await modelOf({ "file:///w/spec.sysml": await readFile(join(dir, "planned.sysml"), "utf8") });
+    const s = buildState(ix, { kind: "package", qualifiedName: "Spec" });
+    const file = join(dir, "requirements-planned.json");
+    if (process.env["UPDATE_FIXTURE"]) await writeFile(file, JSON.stringify(s, null, 1) + "\n");
+    expect(JSON.parse(JSON.stringify(s))).toEqual(JSON.parse(await readFile(file, "utf8")));
+    const open = s.matrix!.rows.flatMap((r) => (r.kind === "requirement" && r.status === "open" ? [r.qn] : []));
+    const inDocument: string[] = [];
+    const walk = (bs: readonly unknown[]) => { for (const b of bs as { kind: string; qn: string; planning?: { status?: string }; children?: unknown[] }[]) if (b.kind === "item") { if (b.planning?.status === "open") inDocument.push(b.qn); walk(b.children ?? []); } };
+    walk(s.document!.blocks); s.document!.sections.forEach((x) => walk(x.blocks));
+    expect(inDocument).toEqual(open);
+    expect(open).toEqual(["Spec::Calls::Alpha", "Spec::Calls::Alpha::Child"]);
   });
 });
