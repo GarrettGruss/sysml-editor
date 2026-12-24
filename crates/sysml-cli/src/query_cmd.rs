@@ -34,6 +34,15 @@ fn norm(s: &str) -> String {
         .to_lowercase()
 }
 
+/// The facts that `sysml_get_element` also reports, in its form: the kind as written in SysML
+/// (`part def`) and the lines counted from 1 (CLI-07.2). `kind` and `range` stay as they were.
+fn add_facts(v: &mut Value, e: &sysml_core::model::Element) {
+    let (start, end) = sysml_core::tools::element_lines(e);
+    v["keyword"] = json!(e.kind);
+    v["startLine"] = json!(start);
+    v["endLine"] = json!(end);
+}
+
 pub fn run(
     ws: &Path,
     name: Option<&str>,
@@ -105,7 +114,8 @@ pub fn run(
             }
             total += 1;
             if matches.len() < limit {
-                if let Some(v) = headless::element_json_any(&h, di, ei) {
+                if let Some(mut v) = headless::element_json_any(&h, di, ei) {
+                    add_facts(&mut v, e);
                     matches.push(v);
                 }
             }
@@ -137,7 +147,7 @@ pub fn run(
                 }
                 total += 1;
                 if matches.len() < limit {
-                    matches.push(json!({
+                    let mut v = json!({
                         "id": format!("qn:{eq}"),
                         "kind": headless::kind_name(e),
                         "name": e.name,
@@ -145,7 +155,9 @@ pub fn run(
                         "file": f.file,
                         "dependency": true,
                         "range": headless::range_json(&f.text, e.span.start, e.span.end),
-                    }));
+                    });
+                    add_facts(&mut v, e);
+                    matches.push(v);
                 }
             }
         }
@@ -155,12 +167,14 @@ pub fn run(
         .iter()
         .map(|m| {
             format!(
-                "{} {} {} {}:{}",
+                "{} {} ({}) {} {}:{}-{}",
                 m["id"].as_str().unwrap_or(""),
                 m["kind"].as_str().unwrap_or(""),
+                m["keyword"].as_str().unwrap_or(""),
                 m["qualifiedName"].as_str().unwrap_or(""),
                 m["file"].as_str().unwrap_or(""),
-                m["range"]["start"]["line"].as_u64().unwrap_or(0) + 1
+                m["startLine"].as_u64().unwrap_or(0),
+                m["endLine"].as_u64().unwrap_or(0)
             )
         })
         .collect();

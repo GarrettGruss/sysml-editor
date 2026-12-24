@@ -39,8 +39,8 @@ fn str_arg<'a>(a: &'a Value, k: &str) -> Option<&'a str> {
     a.get(k).and_then(Value::as_str)
 }
 
-/// 1-based inclusive line range of an element's declaration.
-fn lines(e: &Element) -> (u32, u32) {
+/// 1-based inclusive line range of an element's declaration (also `startLine`/`endLine` of `sysml query`).
+pub fn lines(e: &Element) -> (u32, u32) {
     let (s, en) = (e.span.start_pos, e.span.end_pos);
     let end = if en.column == 0 && en.line > s.line {
         en.line
@@ -548,6 +548,11 @@ fn describe_element(ctx: &ToolContext, e: Eid) -> Value {
                     json!({"status": status, "from": p.el(from).qualified_name}),
                 );
             }
+        } else if let Some(def) = super::planning_values::open_by_usages(&cx, &idx, e) {
+            m.insert(
+                "inheritedStatus".into(),
+                json!({"status": "open", "from": p.el(def).qualified_name, "reason": "every usage of the definition is open"}),
+            );
         }
         let files: Vec<Value> = super::planning_values::artifacts_of(&cx, &idx, e)
             .into_iter()

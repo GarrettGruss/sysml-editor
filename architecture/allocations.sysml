@@ -149,8 +149,8 @@ package Allocations {
     allocation a_e_1ey38e3f7yj8_14c85b74 {
         @Allocation { source = "e_1ey38e3f7yj8"; targetGlob = "src/webview/diagram/{key-modes,keymap,shortcuts,find,menu,inline-input,names}.ts"; }
     }
-    allocation a_e_1hfdbec3c2qb_33df42a7 {
-        @Allocation { source = "e_1hfdbec3c2qb"; targetGlob = "src/requirements/{commands,controller,editor,document-markdown,intent-guard,artifact-path}.ts"; }
+    allocation a_e_1hfdbec3c2qb_5ad94e61 {
+        @Allocation { source = "e_1hfdbec3c2qb"; targetGlob = "src/requirements/{commands,controller,editor,document-markdown,intent-guard,artifact-path,artifact-server}.ts"; }
     }
     allocation a_e_1jmsdq567kzy_95a615c6 {
         @Allocation { source = "e_1jmsdq567kzy"; target = "e_jgdxkm9b4gzf"; targetPath = "src/diagram/diagram-editor.ts"; targetSymbol = "src/diagram/diagram-editor"; }
@@ -222,7 +222,7 @@ package Allocations {
         @Allocation { source = "e_27tyz01nard7"; target = "e_xnk0vbbgfrh7"; targetPath = "src/webview/requirements/main.ts"; targetSymbol = "src/webview/requirements/main"; }
     }
     allocation a_e_2avt1hnxt7md_bb488648 {
-        @Allocation { source = "e_2avt1hnxt7md"; targetGlob = "src/diagram/{view-model,type-names,protocol,lane-plan,spoken,palette,outline,route-fit,authoring,row-address}.ts"; }
+        @Allocation { source = "e_2avt1hnxt7md"; targetGlob = "src/diagram/{view-model,type-names,protocol,selection-turns,lane-plan,spoken,palette,outline,route-fit,authoring,row-address}.ts"; }
     }
     allocation a_e_2bxdnvxcdqpx_77b0ed7c {
         @Allocation { source = "e_2bxdnvxcdqpx"; targetGlob = "crates/sysml-core/src/edit/{diagrams,list_names}.rs"; }

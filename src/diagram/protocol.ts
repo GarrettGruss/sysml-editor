@@ -135,6 +135,14 @@ export type TestGesture = DiagramGesture | { kind: "relationRow"; text: string }
 /** The choices about the palette and the Properties panel (D199). A panel hidden for lack of room is not a choice. */
 export interface PanelView { paletteHidden?: boolean; propsHidden?: boolean; paletteW?: number; propsW?: number }
 
+/** How many selections each side had made when a message was sent, so that crossing messages have an order (`selection-turns.ts`). */
+export interface Turns {
+  /** Selections the user made in the page. */
+  chosen: number;
+  /** Selections the extension asked the page for. */
+  asked: number;
+}
+
 export type HostToWebview =
   /** The defaults of the view settings `sysml.diagram.zoomDetail` and `sysml.diagram.focusSelected`: sent on `ready` and when a setting changes. A choice made in the view wins. */
   | { type: "viewSettings"; zoomDetail: boolean; focusSelected: boolean }
@@ -155,8 +163,9 @@ export type HostToWebview =
   /**
    * Select nodes. `reveal`: scroll them into view with the smallest pan (no edit, nothing becomes dirty); with no `ids` the whole drawing is
    * fitted instead (Go Up when the node is no longer shown, D186). `focus`: the canvas gets keyboard focus afterwards.
+   * The numbers say what the extension had seen: a page where the user selected something since keeps that (#1075).
    */
-  | { type: "select"; ids: string[]; reveal?: boolean; focus?: boolean }
+  | ({ type: "select"; ids: string[]; reveal?: boolean; focus?: boolean } & Partial<Turns>)
   /**
    * Drill-down state of this panel (D185, D187), sent after the first drawing and whenever diagram files, open diagrams or the model change.
    * Not part of `render`: finding it reads every diagram file once and the drawing must not wait for that.
@@ -392,7 +401,7 @@ export type WebviewToHost =
   | { type: "crossings"; edgeCrossings: number; pairs: CrossingPair[]; intents?: IntentFailureReport[]; /** The bar of the drawing (D217). */ bar?: BarSummary }
   /** `generation` is that of the last render the edit was made on. */
   | { type: "edit"; edit: DiagramEdit; generation?: number }
-  | { type: "selection"; ids: string[]; /** A selected row of a compartment (the qualified name of its element), or the description of the node (#1034). */ row?: string; doc?: true }
+  | ({ type: "selection"; ids: string[]; /** A selected row of a compartment (the qualified name of its element), or the description of the node (#1034). */ row?: string; doc?: true } & Partial<Turns>)
   /** The live region said this (D195); the host keeps the last one for `sysml_ui_state`. */
   | { type: "announced"; text: string }
   /** The node or edge id under the pointer; `id` absent when the pointer left the diagram. Throttled by the webview. */

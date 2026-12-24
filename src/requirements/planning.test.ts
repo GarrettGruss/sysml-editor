@@ -7,8 +7,9 @@ import { buildDocumentModel } from "./document-model.js";
 import { documentToMarkdown } from "./document-markdown.js";
 import { buildMatrix } from "./matrix.js";
 import { buildState } from "./view-model.js";
+import type { BlockVM } from "./protocol.js";
 import { annotations, artifactsOf, effectiveStatus, ownAttributeValues, planned } from "./planning.js";
-import { leavesByLink, resolveArtifactPath } from "./artifact-path.js";
+import { leavesByLink, readInside, resolveArtifactPath } from "./artifact-path.js";
 
 const URI = "file:///w/pl.sysml";
 // The same model as `PLANNED` in crates/sysml-core/tests/tools_service.rs: both sides give the same text.
@@ -99,6 +100,26 @@ describe("document and matrix show planned work", () => {
     expect(m.rows.find((r) => r.id === "M-13")!.status).toBe("open");
     expect(m.summary).toMatchObject({ total: 13, covered: 12, open: 1, notSatisfied: 0, percentCovered: 100 });
   });
+  test("a definition of which every usage is open is open; with some usages open it is not; without usages it stays", async () => {
+    const ix = await setup("package M { requirement def All; requirement def Some; requirement def None; requirement a : All { @StatusInfo { status = StatusKind::open; } } requirement b : All { @StatusInfo { status = StatusKind::open; } } requirement c : Some { @StatusInfo { status = StatusKind::open; } } requirement d : Some; }");
+    const m = buildMatrix(ix, ix.findByQualifiedName("M")[0]!, () => true);
+    const st = (qn: string) => m.rows.find((r) => r.qn === qn)!.status;
+    expect([st("M::All"), st("M::Some"), st("M::None")]).toEqual(["open", "not satisfied", "not satisfied"]);
+    expect(m.summary).toMatchObject({ open: 4, notSatisfied: 3, total: 7 });
+  });
+  test("an open definition is open everywhere, with what it owns; a declared status wins; a cycle is not open", async () => {
+    const o = "{ @StatusInfo { status = StatusKind::open; } }";
+    const ix = await setup(`package M { requirement def All { requirement part1; } requirement def Outer { requirement inner : All; } requirement a : All ${o} requirement b : Outer ${o}
+      requirement def Built { @StatusInfo { status = StatusKind::done; } } requirement c : Built ${o} requirement def Loop { requirement l : Loop; } }`);
+    const s = buildState(ix, { kind: "package", qualifiedName: "M" });
+    const word = new Map<string, [string | undefined, string | undefined, string | undefined]>();
+    const walk = (bs: readonly BlockVM[]) => { for (const b of bs) if (b.kind === "item") { word.set(b.qn, [b.planning?.status, b.status, b.trace]); walk(b.children); } };
+    walk(s.document!.blocks);
+    const open = ["open", "open", "Open: not counted as a gap"];
+    for (const qn of ["M::All", "M::All::part1", "M::Outer", "M::Outer::inner", "M::a"]) expect([qn, ...word.get(qn)!]).toEqual([qn, ...open]);
+    expect(word.get("M::Built")).toEqual([undefined, "not satisfied", "Not satisfied yet · Not verified yet"]);
+    expect(word.get("M::Loop")).toEqual([undefined, "not satisfied", "Not satisfied yet · Not verified yet"]);
+  });
   test("the status comes from the nearest owner that has one", async () => {
     const ix = await setup("package M { package Planned { @StatusInfo { status = StatusKind::open; } requirement <'M-1'> A; requirement <'M-2'> B { @StatusInfo { status = StatusKind::done; } } } }");
     const m = buildMatrix(ix, ix.findByQualifiedName("M")[0]!, () => true);
@@ -145,6 +166,9 @@ describe("where an artifact is opened from", () => {
     expect(await leavesByLink(join(dir, "ws/..name"), roots)).toBe(false);
     expect(await leavesByLink(join(dir, "ws/link.html"), roots)).toBe(true);
     expect(await leavesByLink(join(dir, "ws/sub/secret.html"), roots)).toBe(true);
+    expect(Buffer.from((await readInside(join(dir, "ws/in.html"), roots))!).toString()).toBe("x");
+    expect(await readInside(join(dir, "ws/link.html"), roots)).toBeUndefined();
+    expect(await readInside(join(dir, "ws/sub/secret.html"), roots)).toBeUndefined();
     await rm(dir, { recursive: true });
   });
 });
@@ -239,7 +263,8 @@ describe("the page and the tools read the same", () => {
     const inDocument: string[] = [];
     const walk = (bs: readonly unknown[]) => { for (const b of bs as { kind: string; qn: string; planning?: { status?: string }; children?: unknown[] }[]) if (b.kind === "item") { if (b.planning?.status === "open") inDocument.push(b.qn); walk(b.children ?? []); } };
     walk(s.document!.blocks); s.document!.sections.forEach((x) => walk(x.blocks));
+    // `Planned` is open only because its one usage (Alpha) is.
+    expect(open).toEqual(["Spec::Planned", "Spec::Calls::Alpha", "Spec::Calls::Alpha::Child"]);
     expect(inDocument).toEqual(open);
-    expect(open).toEqual(["Spec::Calls::Alpha", "Spec::Calls::Alpha::Child"]);
   });
 });

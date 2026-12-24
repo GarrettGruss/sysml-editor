@@ -27,6 +27,7 @@ L MTV-19 | ModelEditHost | src/model-service/interactive.ts | ModelActions | Red
 L MTV-20 | ModelEditHost | src/model-service/commands.ts | registerModelCommands | sysml.findReplace with preview @@ Find and Replace in Model
 L MTV-20 | RenameMove | crates/sysml-core/src/edit/find_replace.rs | DocEdit | the planned edits listed before applying @@ Find and Replace in Model
 L MTV-21 | Activation | src/extension.ts | noteTreeSelection | selectInDiagrams: tree selection selects the node in open diagrams @@ Selection follows into open diagrams
+L MTV-21 | DiagramNavigation | src/diagram/selection-follow.ts | SelectionOrder | the newest selection wins, whatever order the events of the tree arrive in @@ Selection follows into open diagrams
 L MTV-22 | ModelTreeView | src/tree/filters.ts | TreeFilters | sysml.tree.* filters and the Libraries category @@ Tree filters and Libraries
 L MTV-23 | ModelTreeView | src/tree/drop.ts | DropMove | move by drop, invalid targets refused @@ Drag and drop move
 L MTV-24 | ModelTreeView | src/tree/related.ts | RelatedGroupKey | structure and Related elements branches @@ Inheritance and structure trees

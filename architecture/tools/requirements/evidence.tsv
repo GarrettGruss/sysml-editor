@@ -720,6 +720,7 @@ MTV-19	ExtensionHostStructure::ModelEditHost	src/model-service/interactive.ts	Mo
 MTV-19	RustCoreEditStructure::RelationEdits	crates/sysml-core/src/edit/redefine.rs	plan_redefine	the redefinition written
 MTV-20	ExtensionHostStructure::ModelEditHost	src/model-service/commands.ts	registerModelCommands	sysml.findReplace with preview
 MTV-20	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/find_replace.rs	DocEdit	the planned edits listed before applying
+MTV-21	ExtensionHostDiagramStructure::DiagramNavigation	src/diagram/selection-follow.ts	SelectionOrder	the newest selection wins, whatever order the events of the tree arrive in
 MTV-21	ExtensionHostStructure::Activation	src/extension.ts	noteTreeSelection	selectInDiagrams: tree selection selects the node in open diagrams
 MTV-22	ExtensionHostStructure::ModelTreeView	src/tree/filters.ts	TreeFilters	sysml.tree.* filters and the Libraries category
 MTV-23	ExtensionHostStructure::ModelService	src/model-service/service.ts	moveMember	the move goes through the model service
