@@ -34,7 +34,7 @@ describe("routing intents (#682)", () => {
   it("relaxes the setback for nodes closer than the threshold, without a failure", () => {
     const a = box(0, 0), b = box(115, 70);
     expect(boxGap(a, b)).toBeLessThan(CLOSE_GAP);
-    const r = [P(100, 30), P(110, 30), P(110, 130), P(120, 130)];
+    const r = [P(100, 30), P(110, 30), P(110, 100), P(115, 100)];
     expect(routeIntentFailures(r, a, b)).toEqual([]);
   });
   it("reports the setback above the threshold, with the shortfall in px", () => {

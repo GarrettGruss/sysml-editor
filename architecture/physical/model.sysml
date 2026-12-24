@@ -7147,7 +7147,7 @@ package PhysicalModel {
         }
     }
     part src_skills_bundle_generated {
-        // hash: 47222c8b41480462
+        // hash: 04d79b4b2f891822
         @CodeRef { path = "src/skills/bundle.generated.ts"; symbol = "src/skills/bundle.generated"; 'language' = "typescript"; }
     }
     part src_skills_instructions {
@@ -7798,7 +7798,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_auto_layout {
-        // hash: d325305f71b1a840
+        // hash: c153030915c92c1d
         @CodeRef { path = "src/webview/diagram/auto-layout.ts"; symbol = "src/webview/diagram/auto-layout"; 'language' = "typescript"; }
         action isBetter {
             // hash: a2aec1c5da08c92d
@@ -8850,7 +8850,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_routing_intents {
-        // hash: 17d301c14976094b
+        // hash: 2e6b906d099a0198
         @CodeRef { path = "src/webview/diagram/routing-intents.ts"; symbol = "src/webview/diagram/routing-intents"; 'language' = "typescript"; }
         action boxGap {
             // hash: 8a47deb9e396640c
@@ -9158,14 +9158,14 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_svg {
-        // hash: 35f704300eab5560
+        // hash: 5cdfca1164e0f0b7
         @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg"; 'language' = "typescript"; }
         action applyNodeStyles {
             // hash: dce45c925aa9fbef
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#applyNodeStyles"; 'language' = "typescript"; }
         }
         action buildSvg {
-            // hash: d6ef7d2b502eb37d
+            // hash: 4fbe488fd970d202
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#buildSvg"; 'language' = "typescript"; }
         }
         action contextHighlightSvg {

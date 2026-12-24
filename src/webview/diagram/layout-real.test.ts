@@ -18,7 +18,7 @@ import { layoutDiagram, type ElkLike } from "./layout.js";
 import { arialMeasure } from "./arial-measure.js";
 import { wholeLayout } from "./auto-layout.js";
 import { loopSpace } from "./loops.js";
-import { routeThroughBox } from "./routing.js";
+import { onBorders, routeThroughBox } from "./routing.js";
 
 const root = join(__dirname, "../../../architecture");
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? (n === ".sysml" || n === "diagrams" ? [] : walk(p)) : [p]; });
@@ -66,5 +66,22 @@ describe("auto layout of the architecture diagrams", () => {
     expect(l.bar.crossings).toBeLessThanOrEqual(6);
     const pts = new Map(l.edges.map((e) => [e.id, e.points]));
     for (const self of vm.edges.filter((e) => e.source === e.target)) for (const e of vm.edges) if (e.source !== e.target) expect(routeThroughBox([...pts.get(e.id)!], loopSpace(pts.get(self.id)!)), e.label).toBe(false);
+  }, 60000);
+
+  // ROUTE_MEASURE (route-measure.test.ts) counts over all of them.
+  it("no line on the border of a box in the diagrams of issue 1085", async () => {
+    for (const file of ["allocation/cli/tooling-commands", "allocation/sysml-physical/operations", "requirements/project-servers/one-model-per-project"]) {
+      const r = parseDiagram(readFileSync(join(root, `${file}.sysmld`), "utf8"));
+      if (!r.ok) throw new Error(file);
+      const vm0 = buildViewModel(r.doc, resolveDiagram(r.doc, ix), ix, undefined, ids);
+      const vm: ViewModel = { ...vm0, nodes: vm0.nodes.map(({ geometry: _g, ...n }) => n), edges: vm0.edges.map(({ points: _p, ...e }) => e) };
+      const l = await wholeLayout(vm, new Map(), new Set(), elk, arialMeasure);
+      const abs = absoluteBoxes(vm, new Map(l.boxes.map((b) => [b.id, b]))), parents = new Set(vm.nodes.map((n) => n.parent));
+      const leaves = vm.nodes.filter((n) => n.shape !== "port" && n.attachedTo === undefined && !parents.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!);
+      expect(l.edges.length).toBeGreaterThan(0);
+      expect(l.edges.filter((e) => onBorders(e.points, leaves) > 0).map((e) => e.id), file).toEqual([]);
+      // One new route that adds crossings is given up, not the search for fewer turns as a whole (42 turns then).
+      if (file.endsWith("one-model-per-project")) { expect(l.bar.turns).toBeLessThanOrEqual(33); expect(l.bar.crossings).toBeLessThanOrEqual(4); }
+    }
   }, 60000);
 });
