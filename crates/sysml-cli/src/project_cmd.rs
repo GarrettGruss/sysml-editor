@@ -8,7 +8,8 @@ use crate::envelope::{EXIT_FINDINGS, EXIT_OK};
 use serde_json::{json, Value};
 use std::path::{Component, Path, PathBuf};
 use sysml_core::init::{
-    dependencies_table, resolve as resolve_init, write_files, ProjectContext, ProjectInit,
+    absolute, confine, dependencies_table, line_ends_of, resolve as resolve_init, write_files,
+    ProjectContext, ProjectInit,
 };
 use sysml_core::lock::{
     check_lock, lock_from_resolution, read_lock, write_lock, CODE_LOCK_STALE, LOCK_FILE,
@@ -219,18 +220,11 @@ pub fn init(
     ext: &InitExtensions,
 ) -> Outcome {
     let dry_run = ext.dry_run;
-    if !dry_run {
-        if let Err(e) = std::fs::create_dir_all(dir) {
-            return io_error(format!("{}: {e}", dir.display()));
-        }
-    }
-    let abs = std::fs::canonicalize(dir).unwrap_or_else(|_| {
-        std::env::current_dir()
-            .map(|c| c.join(dir))
-            .unwrap_or_else(|_| dir.to_path_buf())
-    });
+    // The folder is made by the writer, so that an error leaves nothing behind.
+    let abs = absolute(dir);
     let manifest_path = abs.join(MANIFEST_FILE);
-    if manifest_path.exists() {
+    // A symbolic link that points nowhere is there too.
+    if manifest_path.symlink_metadata().is_ok() {
         return usage(format!(
             "{} already exists; sysml init does not overwrite it. To set up an extension in this project run {}.",
             manifest_path.display(),
@@ -277,7 +271,7 @@ pub fn init(
         Err(e) => return usage(format!("{e}. Nothing was written.")),
     };
     let mut created = vec![MANIFEST_FILE.to_string()];
-    let mut files = vec![(manifest_path, resolved.manifest.clone().unwrap_or(text))];
+    let mut files = Vec::new();
     if existing.is_empty() {
         let pkg = pascal(&name);
         let body = if lib {
@@ -285,10 +279,15 @@ pub fn init(
         } else {
             format!("package {pkg} {{\n    // Model elements go here.\n}}\n")
         };
-        files.push((abs.join("model.sysml"), body));
+        match confine(&ctx, "model.sysml") {
+            Ok(p) => files.push((p, body)),
+            Err(e) => return usage(format!("{e}. Nothing was written.")),
+        }
         created.push("model.sysml".to_string());
     }
     files.extend(resolved.writes.iter().cloned());
+    // Last: while it is missing, `sysml init` can be run again after a failure.
+    files.push((manifest_path, resolved.manifest.clone().unwrap_or(text)));
     if !dry_run {
         if let Err(f) = write_files(&files) {
             return io_error(f.message());
@@ -457,7 +456,7 @@ pub fn add(
             deps.insert(dep, Item::Value(value));
         }
     }
-    let new_text = doc.to_string();
+    let new_text = line_ends_of(&loaded.text, &doc.to_string());
     let data = json!({"dependency": dep, "version": version_text, "path": rel_path});
     let what = match (&rel_path, &version_text) {
         (Some(p), _) => format!("path `{p}`"),

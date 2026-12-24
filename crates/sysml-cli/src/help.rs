@@ -1,14 +1,20 @@
 //! Help renderer: clap's help followed by an Examples section from `HelpExamples`.
 
-use clap::CommandFactory;
+use crate::args::command;
+use crate::extension_init::registry;
 use serde_json::Value;
+use sysml_core::init::ProjectInit;
 
 const SCHEMA: &str = include_str!("../../../schemas/cli.schema.json");
 
 /// Subcommand path from the raw arguments, walked through the clap command tree so that
 /// global flags and their values (`--format json parse -h`) are skipped.
 pub fn path(words: &[String]) -> Vec<String> {
-    let mut cmd = crate::args::Cli::command();
+    path_in(&registry(), words)
+}
+
+fn path_in(reg: &[Box<dyn ProjectInit>], words: &[String]) -> Vec<String> {
+    let mut cmd = command(reg);
     let mut out = Vec::new();
     let mut skip_value = false;
     for w in words {
@@ -31,10 +37,36 @@ pub fn path(words: &[String]) -> Vec<String> {
 }
 
 /// Examples (description, command) for a command path, longest matching key first.
+/// Those of `<name> init` come from the registry of the extensions, not from the schema.
 pub fn examples(words: &[String]) -> Vec<(String, String)> {
+    examples_in(&registry(), words)
+}
+
+fn init_examples(ext: &dyn ProjectInit) -> Vec<(String, String)> {
+    let n = ext.name();
+    vec![
+        (
+            format!("{}, in a project that exists", ext.summary()),
+            format!("sysml {n} init"),
+        ),
+        (
+            "Show what it would write, as JSON".to_string(),
+            format!("sysml {n} init --dry-run --format json"),
+        ),
+    ]
+}
+
+pub fn examples_in(reg: &[Box<dyn ProjectInit>], words: &[String]) -> Vec<(String, String)> {
     let schema: Value = serde_json::from_str(SCHEMA).expect("embedded schema is valid JSON");
     let all = &schema["$defs"]["HelpExamples"]["properties"];
-    let p = path(words);
+    let p = path_in(reg, words);
+    if let [group, sub, ..] = p.as_slice() {
+        if sub == "init" {
+            if let Some(e) = reg.iter().find(|e| e.name() == group) {
+                return init_examples(e.as_ref());
+            }
+        }
+    }
     let p: Vec<&str> = p.iter().map(String::as_str).collect();
     for n in (1..=p.len().min(2)).rev() {
         if let Some(list) = all
@@ -92,7 +124,6 @@ pub fn render(clap_help: &str, words: &[String]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use clap::Parser;
 
     /// Split an example on whitespace, honouring single quotes (no escapes inside them).
     fn split(s: &str) -> Vec<String> {
@@ -155,7 +186,7 @@ mod tests {
         let cmds = schema["$defs"]["Commands"]["properties"]
             .as_object()
             .unwrap();
-        let root = crate::args::Cli::command();
+        let root = command(&registry());
         let mut bad = Vec::new();
         for (name, v) in cmds {
             let usage = v["const"].as_str().unwrap();
@@ -194,7 +225,7 @@ mod tests {
         let schema: Value = serde_json::from_str(SCHEMA).unwrap();
         let all = &schema["$defs"]["HelpExamples"]["properties"];
         let mut all_paths = Vec::new();
-        paths(&crate::args::Cli::command(), "", &mut all_paths);
+        paths(&command(&registry()), "", &mut all_paths);
         // `mcp` serves stdio and `server` starts a server: only their sub-actions return data.
         let no_json = ["mcp", "mcp install", "server", "skills"];
         for p in &all_paths {
@@ -202,22 +233,37 @@ mod tests {
             if p == "diagram" {
                 continue;
             }
-            let list = all
-                .get(p)
-                .and_then(|e| e.get("const"))
-                .and_then(Value::as_array)
-                .unwrap_or_else(|| panic!("no HelpExamples for `{p}`"));
+            // `<name> init` has its examples from the registry; a command that holds nothing but
+            // an init needs none of its own.
+            let group = p.strip_suffix(" init").unwrap_or(p);
+            let ext = registry().iter().any(|e| e.name() == group);
+            if ext && group == p && all.get(p).is_none() {
+                continue;
+            }
+            let list: Vec<(String, String)> = if ext && group != p {
+                examples(&p.split(' ').map(String::from).collect::<Vec<_>>())
+            } else {
+                all.get(p)
+                    .and_then(|e| e.get("const"))
+                    .and_then(Value::as_array)
+                    .unwrap_or_else(|| panic!("no HelpExamples for `{p}`"))
+                    .iter()
+                    .map(|e| {
+                        let s = |k: &str| e[k].as_str().unwrap_or("").to_string();
+                        (s("description"), s("command"))
+                    })
+                    .collect()
+            };
             assert!(
                 (2..=3).contains(&list.len()),
                 "`{p}`: two or three examples"
             );
             let mut json = false;
-            for e in list {
-                let cmd = e["command"].as_str().unwrap();
-                assert!(!e["description"].as_str().unwrap_or("").is_empty(), "{cmd}");
+            for (description, cmd) in &list {
+                assert!(!description.is_empty(), "{cmd}");
                 let words = split(cmd);
                 assert_eq!(words[0], "sysml", "{cmd}");
-                if let Err(err) = crate::args::Cli::try_parse_from(&words) {
+                if let Err(err) = crate::args::parse_from(&registry(), &words) {
                     panic!("example `{cmd}` does not parse: {err}");
                 }
                 json |= words

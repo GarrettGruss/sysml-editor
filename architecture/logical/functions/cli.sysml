@@ -150,8 +150,14 @@ package FnCli {
     package Manifests {
         doc /* Functions of ManifestCommands about manifests. */
         #SystemFunction action def InitProjectCommand {
-            doc /* Create sysml.toml and a starter model, or a manifest for an existing folder (sysml init). */
+            doc /* Create sysml.toml and a starter model, or a manifest for an existing folder, and run the init of every registered extension that fits or is asked for (sysml init). Everything is planned before anything is written, and sysml.toml is written last. */
             @Code { glob = "crates/sysml-cli/src/project_cmd.rs"; symbol = "init"; }
+            in item commandArguments : CommandArguments;
+            out item cliCommandOutcome : CliCommandOutcome;
+        }
+        #SystemFunction action def InitExtensionCommand {
+            doc /* Run the init of one registered extension in a project that has a sysml.toml (sysml NAME init, today sysml physical init). What is done is skipped, and what a person wrote stays. */
+            @Code { glob = "crates/sysml-cli/src/extension_init.rs"; symbol = "run_extension"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }

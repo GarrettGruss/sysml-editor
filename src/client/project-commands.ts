@@ -3,12 +3,16 @@ import { execFile } from "node:child_process";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import { registerCommand } from "../command-events.js";
-import { showError, showInfo } from "../ui-messages.js";
+import { showError, showInfo, showWarning } from "../ui-messages.js";
 import type { RustClient } from "./index.js";
-import { defaultProjectName, initArgs, initExtensionLines } from "./project-options.js";
+import { defaultProjectName, initArgs, initExtensionLines, initFailure } from "./project-options.js";
 
 export function registerProjectCommands(rust: RustClient | undefined): vscode.Disposable {
   return registerCommand("sysml.initProject", async (arg?: unknown) => {
+    if (!vscode.workspace.isTrusted) {
+      void showWarning("Initialise Project is not available in an untrusted workspace.");
+      return undefined;
+    }
     if (!rust) {
       void showError("Initialise SysML Project needs the sysml language server, which is not running.");
       return undefined;
@@ -32,7 +36,7 @@ export function registerProjectCommands(rust: RustClient | undefined): vscode.Di
     const err = await new Promise<string | undefined>((resolve) => {
       execFile(rust.command, initArgs(target, name.trim(), infer.startsWith("Infer")), (e, out, stderr) => {
         added = initExtensionLines(String(out));
-        resolve(e ? String(stderr || e.message).trim() : undefined);
+        resolve(e ? initFailure(String(out), String(stderr), e.message) : undefined);
       });
     });
     if (err) {

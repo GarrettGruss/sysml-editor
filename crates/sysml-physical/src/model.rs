@@ -326,7 +326,7 @@ pub fn extract_files(
         languages.to_vec()
     };
     if langs.is_empty() {
-        return Err("no language given: pass --lang or set `languages` in [physical]".into());
+        return Err("no language given: set `languages` and `roots` in [physical] of sysml.toml, or pass --lang; `sysml physical init` finds them when there is source code (with --force when it wrote the table before)".into());
     }
     let excludes = cfg.excludes();
     let mut exts = Vec::new();

@@ -185,6 +185,17 @@ pub fn run(cli: &Cli) -> i32 {
         Command::Model {
             action: crate::args::ModelAction::Documents { paths, library, .. },
         } => model_documents(&ws, &rebase(paths), *library),
+        Command::ExtensionInit {
+            name,
+            force,
+            dry_run,
+        } => crate::extension_init::run_extension(
+            &crate::extension_init::registry(),
+            &ws,
+            name,
+            *force,
+            *dry_run,
+        ),
         Command::Physical { action } => crate::physical_cmd::run(&ws, &base, action),
         Command::Index { check, rebuild_ids } => crate::index_cmd::run(&ws, *check, *rebuild_ids),
         Command::Query {

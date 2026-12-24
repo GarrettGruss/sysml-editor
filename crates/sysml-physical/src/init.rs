@@ -3,31 +3,35 @@
 
 use crate::config::PhysicalConfig;
 use crate::model::git_visible;
+use std::cell::RefCell;
+use std::path::PathBuf;
 use sysml_core::glob::any_match;
-use sysml_core::init::{InitError, InitStep, ProjectContext, ProjectInit};
+use sysml_core::init::{home, InitError, InitStep, ProjectContext, ProjectInit};
 
-/// Folders that never hold the source of the project.
+/// Folders that never hold the source of the project; so do those whose name starts with a dot.
 const SKIPPED: &[&str] = &[
     "node_modules",
     "target",
-    ".git",
     "dist",
     "build",
     "venv",
-    ".venv",
     "env",
-    ".env",
     "__pycache__",
     "site-packages",
-    ".tox",
 ];
 
+/// Without git the folder is walked; a folder with more entries than this is not a project (a
+/// disk, a folder of downloads), so nothing is guessed from a part of it.
+const WALK_LIMIT: usize = 50_000;
+
 /// What was found: the languages in the order of the config, and the folders (relative to the
-/// repository) that hold code; `.` when code lies at the top.
+/// repository) that hold code; `.` alone when code lies at the top.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Found {
     pub languages: Vec<&'static str>,
     pub roots: Vec<String>,
+    /// Why there was no search.
+    pub not_searched: Option<&'static str>,
 }
 
 fn language_of(path: &str) -> Option<&'static str> {
@@ -35,96 +39,187 @@ fn language_of(path: &str) -> Option<&'static str> {
     let name = path.rsplit('/').next().unwrap_or(path);
     match ext {
         "rs" => Some("rust"),
-        "ts" | "tsx" | "mts" | "cts" if !name.ends_with(".d.ts") => Some("typescript"),
+        "ts" | "tsx" | "mts" | "cts" if !name.contains(".d.") => Some("typescript"),
         "py" => Some("python"),
         _ => None,
     }
 }
 
-fn walk(dir: &std::path::Path, rel: &str, out: &mut Vec<String>) {
-    let Ok(rd) = std::fs::read_dir(dir) else {
-        return;
-    };
-    for e in rd.flatten() {
-        let name = e.file_name().to_string_lossy().into_owned();
-        let Ok(t) = e.file_type() else { continue };
-        let r = if rel.is_empty() {
-            name.clone()
-        } else {
-            format!("{rel}/{name}")
+fn skipped(folder: &str) -> bool {
+    folder.starts_with('.') || SKIPPED.contains(&folder)
+}
+
+/// Files that build or configure the project: at the top they do not make `.` a source folder.
+fn configures(name: &str) -> bool {
+    name.contains(".config.")
+        || name.contains(".setup.")
+        || matches!(
+            name,
+            "build.rs" | "setup.py" | "conftest.py" | "noxfile.py" | "tasks.py"
+        )
+}
+
+/// The source files below `top`; `None` when there are more than `limit` entries.
+fn walk(top: &std::path::Path, limit: usize) -> Option<Vec<String>> {
+    let mut out = Vec::new();
+    let mut seen = 0;
+    let mut todo = vec![(top.to_path_buf(), String::new())];
+    while let Some((dir, rel)) = todo.pop() {
+        let Ok(rd) = std::fs::read_dir(&dir) else {
+            continue;
         };
-        if t.is_dir() {
-            if !SKIPPED.contains(&name.as_str()) {
-                walk(&e.path(), &r, out);
+        for e in rd.flatten() {
+            seen += 1;
+            if seen > limit {
+                return None;
             }
-        } else if t.is_file() {
-            out.push(r);
+            let name = e.file_name().to_string_lossy().into_owned();
+            let Ok(t) = e.file_type() else { continue };
+            let r = if rel.is_empty() {
+                name.clone()
+            } else {
+                format!("{rel}/{name}")
+            };
+            if t.is_dir() {
+                if !skipped(&name) {
+                    todo.push((e.path(), r));
+                }
+            } else if t.is_file() && language_of(&r).is_some() {
+                out.push(r);
+            }
         }
     }
+    Some(out)
 }
 
 /// The source code of the repository: the files git shows (`.gitignore` respected), or a walk
 /// that skips the usual folders when there is no repository. Tests are left out as `extract` does.
 pub fn find(ctx: &ProjectContext) -> Found {
+    find_within(ctx, WALK_LIMIT)
+}
+
+fn find_within(ctx: &ProjectContext, limit: usize) -> Found {
+    let not_searched = |why| Found {
+        not_searched: Some(why),
+        ..Found::default()
+    };
+    if home().as_deref() == Some(ctx.boundary.as_path()) {
+        return not_searched("the home folder is not searched for source code");
+    }
     let mut files: Vec<String> = match git_visible(&ctx.boundary) {
         Some(set) => set.into_iter().collect(),
-        None => {
-            let mut v = Vec::new();
-            walk(&ctx.boundary, "", &mut v);
-            v
-        }
+        None => match walk(&ctx.boundary, limit) {
+            Some(v) => v,
+            None => {
+                return not_searched(
+                    "the folder is not a git repository and has too many files to search for source code",
+                )
+            }
+        },
     };
     let excludes = PhysicalConfig::default().excludes();
+    // The cheap tests first: a large repository has many files that are no source code.
     files.retain(|f| {
-        !f.split('/').any(|c| SKIPPED.contains(&c))
+        language_of(f).is_some()
+            && !f
+                .rsplit_once('/')
+                .is_some_and(|(d, _)| d.split('/').any(skipped))
             && !any_match(&excludes, f)
             && ctx.boundary.join(f).is_file()
     });
+    if files.iter().any(|f| f.contains('/')) {
+        files.retain(|f| f.contains('/') || !configures(f));
+    }
     let mut found = Found::default();
     for lang in ["python", "typescript", "rust"] {
         if files.iter().any(|f| language_of(f) == Some(lang)) {
             found.languages.push(lang);
         }
     }
-    for f in files.iter().filter(|f| language_of(f).is_some()) {
-        let root = f
-            .split_once('/')
-            .map_or(".", |(first, _)| first)
-            .to_string();
-        if !found.roots.contains(&root) {
-            found.roots.push(root);
-        }
+    let mut roots: Vec<String> = files
+        .iter()
+        .map(|f| f.split_once('/').map_or(".", |(first, _)| first).into())
+        .collect();
+    roots.sort();
+    roots.dedup();
+    // `.` covers the folders too.
+    if roots.iter().any(|r| r == ".") {
+        roots = vec![".".into()];
     }
-    found.roots.sort();
+    found.roots = roots;
     found
 }
 
-/// The text of the `[physical]` table for what was found.
+/// The text of the `[physical]` table for what was found; without source code a table with
+/// comments that a person can complete.
 pub fn table_text(ctx: &ProjectContext, found: &Found) -> String {
+    let list = |v: Vec<&str>| {
+        let mut a = toml_edit::Array::new();
+        a.extend(v);
+        a.to_string()
+    };
     let inside = ctx.root_in_boundary();
-    let mut t = String::from(
-        "# Written by `sysml init`; edit freely. Extract with `sysml physical extract`.\n",
-    );
+    let up = vec![".."; inside.split('/').count()].join("/");
+    let mut t = String::new();
+    if found.languages.is_empty() {
+        t.push_str(&format!(
+            "# No source code was found when this was written ({}).\n",
+            found
+                .not_searched
+                .unwrap_or("looked for Rust, TypeScript and Python")
+        ));
+        t.push_str(
+            "# `sysml physical extract` works once `languages` names a language. When there is code, fill in the\n\
+             # values by hand or run `sysml physical init --force`:\n\
+             #   languages  what to read: \"rust\", \"typescript\", \"python\"\n\
+             #   roots      the folders with source code, for example [\"src\", \"crates\"]; \".\" is all of them\n",
+        );
+        if !inside.is_empty() {
+            t.push_str(
+                "#   source     the folder that `roots` start from: here the git repository\n",
+            );
+        }
+    } else {
+        t.push_str("# Edit freely; `sysml physical extract` reads it.\n");
+    }
     if !inside.is_empty() {
-        // The source is the repository, seen from the project folder.
-        let up = vec![".."; inside.split('/').count()].join("/");
         t.push_str(&format!("source = \"{up}\"\n"));
     }
-    let q = |v: Vec<String>| {
-        v.iter()
-            .map(|s| format!("\"{s}\""))
-            .collect::<Vec<_>>()
-            .join(", ")
+    if found.roots.iter().any(|r| r == ".") {
+        // `.` takes in everything that git does not ignore.
+        t.push_str(
+            "extend-exclude = [\"**/build/**\", \"**/venv/**\", \"**/.venv/**\", \"**/site-packages/**\"]\n",
+        );
+    }
+    t.push_str(&format!("languages = {}\n", list(found.languages.clone())));
+    let roots = if found.roots.is_empty() {
+        vec!["."]
+    } else {
+        found.roots.iter().map(String::as_str).collect()
     };
-    t.push_str(&format!(
-        "languages = [{}]\n",
-        q(found.languages.iter().map(|s| s.to_string()).collect())
-    ));
-    t.push_str(&format!("roots = [{}]\n", q(found.roots.clone())));
+    t.push_str(&format!("roots = {}\n", list(roots)));
     t
 }
 
-pub struct PhysicalInit;
+/// The init of this extension. It keeps what it found, because `fits` and `plan` both need it.
+#[derive(Default)]
+pub struct PhysicalInit {
+    found: RefCell<Option<(PathBuf, Found)>>,
+}
+
+impl PhysicalInit {
+    fn find(&self, project: &ProjectContext) -> Found {
+        let mut kept = self.found.borrow_mut();
+        match &*kept {
+            Some((at, f)) if *at == project.boundary => f.clone(),
+            _ => {
+                let f = find(project);
+                *kept = Some((project.boundary.clone(), f.clone()));
+                f
+            }
+        }
+    }
+}
 
 impl ProjectInit for PhysicalInit {
     fn name(&self) -> &'static str {
@@ -134,20 +229,24 @@ impl ProjectInit for PhysicalInit {
         "Write [physical] with the languages and source folders found in the repository"
     }
     fn fits(&self, project: &ProjectContext) -> bool {
-        !find(project).languages.is_empty()
+        !self.find(project).languages.is_empty()
     }
     fn plan(&self, project: &ProjectContext) -> Result<Vec<InitStep>, InitError> {
-        let found = find(project);
-        if found.languages.is_empty() {
-            return Err(InitError(
-                "no source code in Rust, TypeScript or Python found in the repository; write [physical] by hand"
-                    .into(),
-            ));
-        }
-        Ok(vec![InitStep::AddTable {
+        let found = self.find(project);
+        let mut steps = vec![InitStep::AddTable {
             name: "physical".into(),
             text: table_text(project, &found),
-        }])
+        }];
+        if found.languages.is_empty() {
+            steps.push(InitStep::Note(format!(
+                "no source code found{}; the comments in [physical] of sysml.toml say how to fill it in",
+                found
+                    .not_searched
+                    .map(|w| format!(" ({w})"))
+                    .unwrap_or_default()
+            )));
+        }
+        Ok(steps)
     }
 }
 
@@ -207,8 +306,24 @@ mod tests {
             ],
         );
         assert!(find(&none).languages.is_empty());
-        assert!(!PhysicalInit.fits(&none));
-        assert!(PhysicalInit.plan(&none).is_err());
+        let init = PhysicalInit::default();
+        assert!(!init.fits(&none));
+        // Asked for all the same: a table that is valid and can be completed.
+        let steps = init.plan(&none).unwrap();
+        let InitStep::AddTable { text, .. } = &steps[0] else {
+            panic!("{steps:?}")
+        };
+        let p = crate::config::parse_physical(&format!("{}\n[physical]\n{text}", none.manifest));
+        let cfg = p.config.expect("valid");
+        assert!(cfg.languages.is_empty() && cfg.roots == ["."], "{cfg:?}");
+        assert!(p
+            .diagnostics
+            .iter()
+            .all(|d| d.severity == sysml_core::Severity::Hint));
+        for word in ["No source code", "languages", "roots", "--force"] {
+            assert!(text.contains(word), "{text}");
+        }
+        assert!(matches!(steps[1], InitStep::Note(_)));
     }
 
     #[test]
@@ -239,5 +354,38 @@ mod tests {
         let text = table_text(&sub, &found);
         assert!(text.contains("source = \"..\""), "{text}");
         assert!(text.contains("roots = [\"src\"]"), "{text}");
+    }
+
+    #[test]
+    fn several_packages_files_at_the_top_and_hidden_folders() {
+        let several = find(&repo(
+            "several",
+            &[
+                "crates/a/src/lib.rs",
+                "crates/b/src/main.rs",
+                "packages/ui/src/i.tsx",
+                "vite.config.ts",
+                "build.rs",
+                ".github/x.py",
+            ],
+        ));
+        assert_eq!(several.languages, vec!["typescript", "rust"]);
+        assert_eq!(several.roots, ["crates", "packages"]);
+        // Code at the top: `.` alone, since it covers the folders.
+        let top = find(&repo("top", &["main.py", "lib/a.py"]));
+        assert_eq!(top.roots, ["."]);
+        // A name that TOML must escape.
+        let odd = repo("odd", &["a b's/x.rs"]);
+        let text = table_text(&odd, &find(&odd));
+        assert!(text.parse::<toml_edit::DocumentMut>().is_ok(), "{text}");
+    }
+
+    #[test]
+    fn a_folder_with_too_many_files_is_not_guessed_from() {
+        let ctx = repo("many", &["src/a.rs", "src/b.rs", "c/d.rs", "e/f.rs"]);
+        let found = find_within(&ctx, 3);
+        assert!(found.languages.is_empty() && found.not_searched.is_some());
+        assert!(table_text(&ctx, &found).contains("too many files"));
+        assert_eq!(find(&ctx).roots, ["c", "e", "src"]);
     }
 }

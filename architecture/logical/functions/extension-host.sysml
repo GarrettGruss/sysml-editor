@@ -119,7 +119,7 @@ package FnExtensionHost {
             @Code { glob = "src/client/project-options.ts"; }
         }
         #SystemFunction action def InitialiseProjectCommand {
-            doc /* Run sysml init of the bundled binary for a folder (SysML: Initialise Project). */
+            doc /* Run sysml init of the bundled binary for a folder and show what the extensions added, or why it failed (SysML: Initialise Project). Not in an untrusted workspace. */
             @Code { glob = "src/client/project-commands.ts"; }
             out item commandArguments : CommandArguments;
             in item envelope : Envelope;

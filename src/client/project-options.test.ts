@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { workspaceUris } from "../tree/tree-model.js";
 import { rootCandidates } from "../dodaf/command-flow.js";
 import { ServerIndex, type ServerDocumentDto } from "./server-index.js";
-import { layoutNotice, namedProjects, isDependencyUri, affectsServerOptions, bundledLibraries, dependencyFolders, initArgs, initExtensionLines, initializationOptions, resolveLibraryPaths, severalProjects } from "./project-options.js";
+import { layoutNotice, namedProjects, isDependencyUri, affectsServerOptions, bundledLibraries, dependencyFolders, initArgs, initExtensionLines, initFailure, initializationOptions, resolveLibraryPaths, severalProjects } from "./project-options.js";
 
 describe("project options", () => {
   it("passes exclude, library paths, bundled folders and noProject to the server", () => {
@@ -159,5 +159,16 @@ describe("initExtensionLines", () => {
   });
   it("is empty for text that is not the answer", () => {
     expect(initExtensionLines("oops")).toEqual([]);
+    expect(initExtensionLines("null")).toEqual([]);
+    expect(initExtensionLines('{"data":{"extensions":3}}')).toEqual([]);
+  });
+});
+
+describe("initFailure", () => {
+  it("takes the error of the JSON answer, else stderr, else the message", () => {
+    expect(initFailure('{"error":"sysml.toml already exists"}', "", "Command failed")).toBe("sysml.toml already exists");
+    expect(initFailure("", "error: unexpected argument\n", "Command failed")).toBe("error: unexpected argument");
+    expect(initFailure("", "", "spawn sysml ENOENT")).toBe("spawn sysml ENOENT");
+    expect(initFailure("null", "", "m")).toBe("m");
   });
 });

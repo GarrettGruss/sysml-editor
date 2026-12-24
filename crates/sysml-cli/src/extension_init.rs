@@ -1,5 +1,6 @@
 //! The extensions that register an `init` with the core (D275). `registry` is the one list: the
-//! names accepted by `--with`/`--without`, `sysml <name> init` and the help come from it.
+//! names accepted by `--with`/`--without`, the commands `sysml <name> init` with their help and
+//! examples (`args::command`, `help`) and the refusal of `sysml init` come from it.
 
 use crate::check_cmd::{io_error, usage};
 use crate::commands::Outcome;
@@ -7,13 +8,13 @@ use crate::envelope::EXIT_OK;
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use sysml_core::init::{
-    resolve, write_files, ExtensionPlan, ProjectContext, ProjectInit, Resolved, StepAction,
+    confine, resolve, write_files, ExtensionPlan, ProjectContext, ProjectInit, Resolved, StepAction,
 };
 use sysml_core::manifest::MANIFEST_FILE;
 
 /// One line for each extension, in the order they run.
 pub fn registry() -> Vec<Box<dyn ProjectInit>> {
-    vec![Box::new(sysml_physical::init::PhysicalInit)]
+    vec![Box::<sysml_physical::init::PhysicalInit>::default()]
 }
 
 pub fn names(reg: &[Box<dyn ProjectInit>]) -> String {
@@ -96,17 +97,25 @@ pub fn text_of(exts: &[&dyn ProjectInit], r: &Resolved, dry_run: bool) -> Vec<St
     for e in exts {
         out.push(format!("{}: {}", e.name(), e.summary()));
         for s in r.steps.iter().filter(|s| s.extension == e.name()) {
+            if s.kind == "note" {
+                out.push(format!("  {}", s.target));
+                continue;
+            }
             let what = match (&s.action, dry_run) {
                 (StepAction::Create, false) => "created file",
                 (StepAction::Create, true) => "would create file",
-                (StepAction::Replace, false) => "replaced file",
-                (StepAction::Replace, true) => "would replace file",
+                (StepAction::Replace, false) => "replaced",
+                (StepAction::Replace, true) => "would replace",
                 (StepAction::Update, false) => "added to sysml.toml:",
                 (StepAction::Update, true) => "would add to sysml.toml:",
                 (StepAction::Unchanged, _) => "already done:",
                 (StepAction::Differs, _) => {
                     "kept, differs from what init writes (--force replaces it):"
                 }
+                (StepAction::Kept, _) => {
+                    "kept, written or edited by hand (remove it to have it written again):"
+                }
+                (StepAction::Note, _) => "",
             };
             let target = match s.kind {
                 "table" => format!("[{}]", s.target),
@@ -150,17 +159,20 @@ pub fn run_extension(
     let exts: Vec<&dyn ProjectInit> = vec![ext.as_ref()];
     let plans = match plan_all(&ctx, &exts) {
         Ok(p) => p,
-        Err(e) => return usage(e),
+        Err(e) => return usage(format!("{e}. Nothing was written.")),
     };
     let r = match resolve(&ctx, &plans, force) {
         Ok(r) => r,
-        Err(e) => return usage(e.0),
+        Err(e) => return usage(format!("{e}. Nothing was written.")),
     };
-    let mut files: Vec<(PathBuf, String)> = Vec::new();
+    // `sysml.toml` comes last (see `write_files`).
+    let mut files: Vec<(PathBuf, String)> = r.writes.clone();
     if let Some(m) = &r.manifest {
-        files.push((ctx.root.join(MANIFEST_FILE), m.clone()));
+        match confine(&ctx, MANIFEST_FILE) {
+            Ok(p) => files.push((p, m.clone())),
+            Err(e) => return usage(format!("{e}. Nothing was written.")),
+        }
     }
-    files.extend(r.writes.iter().cloned());
     if !dry_run {
         if let Err(f) = write_files(&files) {
             return io_error(f.message());
@@ -297,10 +309,71 @@ mod tests {
         assert_eq!(std::fs::read_dir(&d).unwrap().count(), 0);
     }
 
+    /// `sysml second init` needs nothing but the entry in the registry: command, help, examples.
     #[test]
-    fn a_write_that_fails_halfway_says_what_was_written() {
-        let d = dir("halfway");
-        // `.second` is a file, so the folder of the note cannot be made.
+    fn a_second_extension_has_its_command_and_help_from_the_registry() {
+        use crate::args::{command, parse_from, Command, Format};
+        let r = reg(vec![Box::new(Second)]);
+        let cli = parse_from(
+            &r,
+            [
+                "sysml",
+                "second",
+                "init",
+                "--force",
+                "-n",
+                "--format",
+                "json",
+                "--project",
+                "/p",
+            ],
+        )
+        .unwrap();
+        assert_eq!(cli.format, Format::Json);
+        assert_eq!(cli.workspace, Some(PathBuf::from("/p")));
+        assert_eq!(cli.command.name(), "second");
+        let Command::ExtensionInit {
+            name,
+            force: true,
+            dry_run: true,
+        } = cli.command
+        else {
+            panic!("{:?}", cli.command)
+        };
+        // It runs in a project that exists.
+        let d = dir("second-cmd");
+        std::fs::write(
+            d.join("sysml.toml"),
+            "[project]\nname = \"p\"\nversion = \"0.1.0\"\n",
+        )
+        .unwrap();
+        assert_eq!(run_extension(&r, &d, name, false, false).exit, 0);
+        assert!(d.join(".second/note.txt").exists());
+        // Help: the list of commands, the command and its init; `physical` keeps its own too.
+        let help = |args: &[&str]| parse_from(&r, args).unwrap_err().to_string();
+        assert!(help(&["sysml", "-h"]).contains("second"));
+        assert!(help(&["sysml", "help"]).contains("second"));
+        assert!(help(&["sysml", "second", "-h"]).contains("Write a file"));
+        assert!(help(&["sysml", "second", "init", "-h"]).contains("--force"));
+        let physical = help(&["sysml", "physical", "-h"]);
+        assert!(
+            physical.contains("extract") && physical.contains("init"),
+            "{physical}"
+        );
+        let words = ["second".to_string(), "init".to_string()];
+        assert_eq!(
+            crate::help::examples_in(&r, &words)[0].1,
+            "sysml second init"
+        );
+        assert!(parse_from(&r, ["sysml", "second"]).is_err());
+        assert!(parse_from(&registry(), ["sysml", "second", "init"]).is_err());
+        assert!(commands(&r).contains("`sysml second init`"));
+        command(&r).debug_assert();
+    }
+
+    #[test]
+    fn a_folder_that_cannot_be_made_is_found_before_anything_is_written() {
+        let d = dir("inway");
         std::fs::write(d.join(".second"), "in the way").unwrap();
         let o = crate::project_cmd::init(
             &d,
@@ -309,11 +382,47 @@ mod tests {
             false,
             &opts(reg(vec![Box::new(Second)]), &[], &[]),
         );
+        assert_eq!(o.exit, 2);
+        let e = o.error.unwrap();
+        assert!(
+            e.contains("not a folder") && e.contains("Nothing was written"),
+            "{e}"
+        );
+        assert!(!d.join("sysml.toml").exists() && !d.join("model.sysml").exists());
+    }
+
+    /// `sysml.toml` is written last, so the same command works once the cause is gone.
+    #[cfg(unix)]
+    #[test]
+    fn a_write_that_fails_halfway_says_what_was_written_and_can_be_run_again() {
+        use std::os::unix::fs::PermissionsExt;
+        let mode =
+            |p: &Path, m| std::fs::set_permissions(p, std::fs::Permissions::from_mode(m)).unwrap();
+        let d = dir("halfway");
+        std::fs::create_dir(d.join(".second")).unwrap();
+        mode(&d.join(".second"), 0o555);
+        if std::fs::write(d.join(".second/probe"), "").is_ok() {
+            return; // root may write everywhere
+        }
+        let run = || {
+            crate::project_cmd::init(
+                &d,
+                None,
+                false,
+                false,
+                &opts(reg(vec![Box::new(Second)]), &[], &[]),
+            )
+        };
+        let o = run();
         assert_eq!(o.exit, 3);
         let e = o.error.unwrap();
         assert!(
-            e.contains("written before it") && e.contains("sysml.toml"),
+            e.contains("written before it") && e.contains("model.sysml"),
             "{e}"
         );
+        assert!(!d.join("sysml.toml").exists());
+        mode(&d.join(".second"), 0o755);
+        assert_eq!(run().exit, 0);
+        assert!(d.join("sysml.toml").exists() && d.join(".second/note.txt").exists());
     }
 }

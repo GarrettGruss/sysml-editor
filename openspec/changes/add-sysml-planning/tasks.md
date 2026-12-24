@@ -17,6 +17,7 @@ Touches: `crates/sysml-core` (interface and writer), `crates/sysml-cli` (registr
 - [x] 2a.2 `sysml init` runs the registered extensions that fit, with `--with`, `--without` and `--dry-run`; `sysml <extension> init` runs one in a project that exists. Verify: CLI tests; the JSON answer lists the steps of each extension and agrees with the schema; `sysml init` where a `sysml.toml` is names the init commands
 - [x] 2a.3 `sysml physical init` writes `[physical]` with the languages and source folders that it found. Verify: tests with a Rust, a TypeScript, a Python project, a mixed one and one without code; `sysml physical extract` then works without editing the table
 - [x] 2a.4 The requirements for it in the specs of this change (`project-manifest`, `physical-model`, `planning`) and in the model. Verify: `h_verify.py` reports 0 problems
+- [x] 2a.5 `--with physical` without source code writes a table to complete; `--force` keeps what a person wrote; `sysml <name> init` and its help come from the registry. Verify: CLI tests; the test extension `second` runs as a command with no other change
 
 ## 2. Planning script and CI
 Touches: `architecture/tools/plan.py` (new) with tests, `.github/workflows/ci.yml`.

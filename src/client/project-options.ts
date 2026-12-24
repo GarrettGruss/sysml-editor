@@ -129,11 +129,31 @@ export function initArgs(dir: string, name: string, fromFolder: boolean): string
   return ["init", dir, ...(name ? ["--name", name] : []), ...(fromFolder ? ["--from-folder"] : []), "--format", "json"];
 }
 
+/** Why `sysml init --format json` failed: the `error` of its answer, which a JSON run prints there and not on stderr; else what the process said. */
+export function initFailure(stdout: string, stderr: string, message: string): string {
+  try {
+    const error = (JSON.parse(stdout) as { error?: unknown } | null)?.error;
+    if (typeof error === "string" && error.trim()) return error.trim();
+  } catch {
+    // Not the answer (the binary is missing or crashed): the other texts say why.
+  }
+  return stderr.trim() || message.trim();
+}
+
 /** What the extensions added to the project, from the JSON answer of `sysml init` (D275): one line for each step that changed something. */
 export function initExtensionLines(stdout: string): string[] {
+  const words: Record<string, string> = { create: "wrote", replace: "replaced", update: "added", differs: "kept" };
   try {
-    const exts = (JSON.parse(stdout) as { data?: { extensions?: { name: string; steps: { kind: string; target: string; action: string }[] }[] } }).data?.extensions ?? [];
-    return exts.flatMap((e) => e.steps.filter((s) => s.action !== "unchanged").map((s) => `${e.name}: ${s.action === "differs" ? "kept " : s.action === "update" ? "added " : "wrote "}${s.kind === "table" ? `[${s.target}] to sysml.toml` : s.target}${s.action === "differs" ? " (it differs from what init writes)" : ""}`));
+    const exts = (JSON.parse(stdout) as { data?: { extensions?: { name: string; steps: { kind: string; target: string; action: string }[] }[] } } | null)?.data?.extensions ?? [];
+    return exts.flatMap((e) =>
+      e.steps.flatMap((s) => {
+        if (s.kind === "note") return [`${e.name}: ${s.target}`];
+        const word = words[s.action];
+        if (!word) return [];
+        const target = s.kind === "table" ? `[${s.target}] ${s.action === "update" ? "to" : "in"} sysml.toml` : s.target;
+        return [`${e.name}: ${word} ${target}${s.action === "differs" ? " (it differs from what init writes)" : ""}`];
+      }),
+    );
   } catch {
     return [];
   }

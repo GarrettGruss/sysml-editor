@@ -1130,6 +1130,9 @@ PHM-07.3	physical-model	Planned functions :: No status
 PHM-08	physical-model	Physical init	
 PHM-08.1	physical-model	Physical init :: Project in a subfolder	
 PHM-08.2	physical-model	Physical init :: No code	
+PHM-09	physical-model	Physical table to complete	
+PHM-09.1	physical-model	Physical table to complete :: Empty folder	
+PHM-09.2	physical-model	Physical table to complete :: Code comes later	
 PLN-01	planning	Planning library	
 PLN-01.1	planning	Planning library :: Own requirement type	
 PLN-02	planning	Status of the work on an element	
@@ -1242,6 +1245,11 @@ PMF-17.2	project-manifest	An init writes nothing until every plan is made :: Wri
 PMF-18	project-manifest	An extension is set up in a project that exists	
 PMF-18.1	project-manifest	An extension is set up in a project that exists :: Run again	
 PMF-18.2	project-manifest	An extension is set up in a project that exists :: Manifest exists	
+PMF-19	project-manifest	Forced init keeps what a person wrote	
+PMF-19.1	project-manifest	Forced init keeps what a person wrote :: Edited table	
+PMF-19.2	project-manifest	Forced init keeps what a person wrote :: Table nobody edited	
+PMF-20	project-manifest	Commands of the extensions come from the registry	
+PMF-20.1	project-manifest	Commands of the extensions come from the registry :: Second extension	
 PSV-01	project-servers	One model per project	
 PSV-01.1	project-servers	One model per project :: Same package name in two projects	
 PSV-02	project-servers	Folders without a manifest	

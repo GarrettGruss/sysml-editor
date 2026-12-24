@@ -32,3 +32,6 @@ L PMF-17 | Manifest | crates/sysml-core/src/init.rs | confine | a path stays ins
 L PMF-17 | Manifest | crates/sysml-core/src/init.rs | write_files | the one writer names what was written when a write fails @@ An init writes nothing until every plan is made
 L PMF-18 | ManifestCommands | crates/sysml-cli/src/extension_init.rs | run_extension | sysml NAME init in a project that exists @@ An extension is set up in a project that exists
 L PMF-18 | Manifest | crates/sysml-core/src/init.rs | resolve | steps already done are skipped, a file that differs is kept @@ An extension is set up in a project that exists
+L REQ:Forced init keeps what a person wrote | Manifest | crates/sysml-core/src/init.rs | untouched_table | a table is replaced only while its fingerprint is right
+L REQ:Commands of the extensions come from the registry | Dispatch | crates/sysml-cli/src/args.rs | parse_from | the commands NAME init are added to the command line and handled before the derived parser
+L REQ:Commands of the extensions come from the registry | ManifestCommands | crates/sysml-cli/src/extension_init.rs | registry | the one list of extensions with an init

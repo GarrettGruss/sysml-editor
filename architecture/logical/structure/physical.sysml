@@ -141,7 +141,7 @@ package SysmlPhysicalStructure {
 
     #Leaf part def PhysicalRun {
         doc /* The operations behind extract, allocate and check and the matching agent tools. */
-        @Owns { glob = "crates/sysml-physical/src/{run,tools}.rs"; }
+        @Owns { glob = "crates/sysml-physical/src/{run,tools,init}.rs"; }
         port cliPhysicalCalls : ~CliPhysicalCallsPort;
         port serverPhysicalCalls : ~ServerPhysicalCallsPort;
         port bridgePhysicalCalls : ~BridgePhysicalCallsPort;
@@ -151,6 +151,7 @@ package SysmlPhysicalStructure {
         port fileAccessSysmlPhysical : WorkspaceFileAccessPort;
         port physicalCoreCalls : PhysicalCoreCallsPort;
         perform action extractPhysicalModelToDisk : Running::ExtractPhysicalModelToDisk;
+        perform action planPhysicalInit : Running::PlanPhysicalInit;
         perform action checkPhysicalProject : Running::CheckPhysicalProject;
         perform action answerPhysicalTool : Running::AnswerPhysicalTool;
     }

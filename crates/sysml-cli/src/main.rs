@@ -24,7 +24,6 @@ mod skills_test;
 mod verbs;
 
 use clap::error::ErrorKind;
-use clap::Parser;
 
 fn main() {
     // clap builds the whole command tree on the stack; Windows gives the main thread only 1 MiB, which a debug
@@ -40,7 +39,7 @@ fn main() {
 }
 
 fn run() {
-    let cli = match args::Cli::try_parse() {
+    let cli = match args::parse_from(&extension_init::registry(), std::env::args_os()) {
         Ok(cli) => cli,
         Err(err) => {
             let words: Vec<String> = std::env::args().skip(1).collect();
