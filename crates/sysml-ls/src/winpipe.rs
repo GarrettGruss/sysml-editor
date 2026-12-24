@@ -264,11 +264,46 @@ impl Server {
                 None => self.instance(false)?,
             };
             let h = pipe.0 .0;
-            match overlapped(h, |ov| unsafe { ConnectNamedPipe(h, ov) }) {
-                Ok(_) => return Ok(pipe),
-                Err(e) if e.raw_os_error() == Some(ERROR_PIPE_CONNECTED as i32) => return Ok(pipe),
-                Err(_) => continue,
+            let connected = match overlapped(h, |ov| unsafe { ConnectNamedPipe(h, ov) }) {
+                Ok(_) => true,
+                Err(e) => e.raw_os_error() == Some(ERROR_PIPE_CONNECTED as i32),
+            };
+            if connected {
+                // The next instance is made before this one is handed out, so the pipe never
+                // vanishes between two clients: a client that comes then must not find no pipe
+                // (#1071). A failure here is tried again by the next call.
+                self.pending = self.instance(false).ok();
+                return Ok(pipe);
             }
         }
+    }
+}
+
+/// Whether the process `pid` runs, and when it started (epoch ms), by the handle of the process:
+/// no program is started, so a record of a dead server costs next to nothing. `None` when the
+/// process does not exist.
+pub fn process_info(pid: u32) -> Option<(bool, Option<u64>)> {
+    // SAFETY: the handle is opened and closed here; the out-parameters are plain structs.
+    unsafe {
+        let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        if h.is_null() {
+            // A process of another user exists but cannot be asked.
+            return (GetLastError() == ERROR_ACCESS_DENIED).then_some((true, None));
+        }
+        let mut code = 0u32;
+        let running = GetExitCodeProcess(h, &mut code) != 0 && code == 259; // STILL_ACTIVE
+        let zero = FILETIME {
+            dwLowDateTime: 0,
+            dwHighDateTime: 0,
+        };
+        let (mut created, mut x, mut y, mut z) = (zero, zero, zero, zero);
+        let start = (GetProcessTimes(h, &mut created, &mut x, &mut y, &mut z) != 0).then(|| {
+            let ticks =
+                (u64::from(created.dwHighDateTime) << 32) | u64::from(created.dwLowDateTime);
+            // 100 ns steps since 1601 to ms since 1970.
+            (ticks / 10_000).saturating_sub(11_644_473_600_000)
+        });
+        CloseHandle(h);
+        Some((running, start))
     }
 }

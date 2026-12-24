@@ -419,7 +419,12 @@ struct Bridge {
 
 impl Bridge {
     fn selection(&self) -> Selection {
-        discovery::select(discovery::live_records(&self.ws), self.pid, self.prefer_dev)
+        discovery::find(&self.ws, self.pid, self.prefer_dev)
+    }
+
+    /// Like [`Self::selection`], without waiting for a server that does not answer yet.
+    fn selection_now(&self) -> Selection {
+        discovery::find_with(&self.ws, self.pid, self.prefer_dev, 0, &|| {})
     }
 
     fn call(&mut self, name: &str, args: Value) -> Reply {
@@ -436,7 +441,7 @@ impl Bridge {
             };
         }
         match self.selection() {
-            Selection::Unavailable(msg) => Reply::error(msg),
+            Selection::Unavailable(msg) | Selection::NotAnswering(msg) => Reply::error(msg),
             Selection::One(rec) if rec.socket.is_some() => self.call_server(&rec, name, args),
             // A server without a socket (stdio) cannot be reached; run on disk.
             _ => {
@@ -732,7 +737,7 @@ fn handle(bridge: &mut Bridge, method: &str, params: &Value) -> Result<Value, (i
                 .unwrap_or(PROTOCOL),
             "capabilities": { "tools": { "listChanged": false } },
             "serverInfo": { "name": "sysml-editor", "version": env!("CARGO_PKG_VERSION") },
-            "instructions": instructions(matches!(bridge.selection(), Selection::One(_))),
+            "instructions": instructions(matches!(bridge.selection_now(), Selection::One(_))),
         })),
         "ping" => Ok(json!({})),
         "tools/list" => Ok(tool_list()),
@@ -775,7 +780,8 @@ pub fn serve(ws: &Path, sel: &ServerSel, trust: bool) -> i32 {
         trust,
         link: None,
     };
-    if let Selection::Unavailable(msg) = bridge.selection() {
+    // A server that does not answer yet is no reason to leave: each call looks again.
+    if let Selection::Unavailable(msg) = bridge.selection_now() {
         eprintln!("sysml mcp: {msg}");
         return EXIT_SERVER;
     }

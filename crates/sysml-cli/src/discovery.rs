@@ -96,10 +96,7 @@ fn pid_alive(pid: u32) -> bool {
     }
     #[cfg(windows)]
     {
-        std::process::Command::new("tasklist")
-            .args(["/FI", &format!("PID eq {pid}"), "/NH"])
-            .output()
-            .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).contains(&pid.to_string()))
+        sysml_ls::winpipe::process_info(pid).is_some_and(|(running, _)| running)
     }
 }
 
@@ -118,7 +115,11 @@ fn process_start_ms(pid: u32) -> Option<u64> {
         .ok()?;
     Some(btime * 1000 + ticks * 10)
 }
-#[cfg(not(target_os = "linux"))]
+#[cfg(windows)]
+fn process_start_ms(pid: u32) -> Option<u64> {
+    sysml_ls::winpipe::process_info(pid).and_then(|(_, start)| start)
+}
+#[cfg(not(any(target_os = "linux", windows)))]
 fn process_start_ms(_pid: u32) -> Option<u64> {
     None
 }
@@ -138,16 +139,30 @@ fn parse(text: &str) -> Option<Record> {
     })
 }
 
-/// Live when the pid is alive and the process did not start after the record was written
-/// (pid reuse).
-fn is_live(r: &Record) -> bool {
+/// Whether the process of a record is the server that wrote it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Identity {
+    /// The process is gone, or it started after the record was written (its pid was reused).
+    Dead,
+    /// The process runs and started before the record.
+    Same,
+    /// The process runs; the platform cannot tell when it started.
+    Unknown,
+}
+
+fn identity(r: &Record) -> Identity {
     if !pid_alive(r.pid) {
-        return false;
+        return Identity::Dead;
     }
     match process_start_ms(r.pid) {
-        Some(p) => p <= r.started_ms + 2000,
-        None => true,
+        Some(p) if p <= r.started_ms + 2000 => Identity::Same,
+        Some(_) => Identity::Dead,
+        None => Identity::Unknown,
     }
+}
+
+fn is_live(r: &Record) -> bool {
+    identity(r) != Identity::Dead
 }
 
 fn write_atomic(path: &Path, text: &str) -> std::io::Result<()> {
@@ -200,21 +215,52 @@ pub fn write_record(
     Ok(path)
 }
 
-/// True when the record has no socket or its socket accepts a connection.
-fn socket_accepts(r: &Record) -> bool {
+/// What the socket of a record of a running process says.
+#[derive(Debug)]
+enum Probe {
+    /// No socket, or it takes a connection.
+    Answers,
+    /// There is no server behind it: the socket is gone, or another program holds it.
+    Gone,
+    /// The server may only be late: the connection was not taken or the socket is not there yet.
+    Slow(String),
+}
+
+fn probe(r: &Record, id: Identity) -> Probe {
+    let Some(s) = &r.socket else {
+        return Probe::Answers;
+    };
     #[cfg(unix)]
-    if let Some(s) = &r.socket {
-        return std::os::unix::net::UnixStream::connect(s).is_ok();
+    {
+        use std::io::ErrorKind::{ConnectionRefused, Interrupted, TimedOut, WouldBlock};
+        match std::os::unix::net::UnixStream::connect(s) {
+            Ok(_) => Probe::Answers,
+            Err(e) => match e.kind() {
+                WouldBlock | TimedOut | Interrupted => Probe::Slow(e.to_string()),
+                // A refusal is told from a stale socket file only when the process is surely
+                // the one that wrote the record.
+                ConnectionRefused if id == Identity::Same => Probe::Slow(e.to_string()),
+                _ => Probe::Gone,
+            },
+        }
     }
     #[cfg(windows)]
-    if let Some(s) = &r.socket {
-        return match sysml_ls::winpipe::connect(s, Some(r.pid)) {
-            Ok(_) => true,
-            Err(e) => sysml_ls::winpipe::is_busy(&e),
-        };
+    {
+        match sysml_ls::winpipe::connect(s, Some(r.pid)) {
+            Ok(_) => Probe::Answers,
+            Err(e) if sysml_ls::winpipe::is_busy(&e) => Probe::Answers,
+            // The pipe is served by another process.
+            Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => Probe::Gone,
+            // A pipe that is not there while its server runs is a gap between two instances.
+            Err(e) if id == Identity::Same => Probe::Slow(e.to_string()),
+            Err(_) => Probe::Gone,
+        }
     }
-    let _ = r;
-    true
+    #[cfg(not(any(unix, windows)))]
+    {
+        let _ = (s, id);
+        Probe::Answers
+    }
 }
 
 /// The prefix of a Windows named-pipe path.
@@ -242,10 +288,51 @@ fn canon(p: &Path) -> PathBuf {
     fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf())
 }
 
-/// Read every live record of a workspace; delete records of dead processes. Records whose
-/// `workspace` is another folder (a copied `.sysml/`) are ignored and left in place.
-pub fn live_records(workspace: &Path) -> Vec<Record> {
-    let mut out = Vec::new();
+/// A record that is there but cannot be used yet.
+#[derive(Debug, Clone)]
+pub struct Pending {
+    /// The server's pid, when the record could be read.
+    pub pid: Option<u32>,
+    pub why: String,
+}
+
+/// What a workspace's `.sysml/` holds: servers that answer, and records of servers that may only
+/// be late.
+#[derive(Debug, Default)]
+pub struct Scan {
+    pub live: Vec<Record>,
+    pub pending: Vec<Pending>,
+}
+
+/// A record file that does not parse is left alone for this long: its server may be writing it
+/// (10 s, TBR: a write takes milliseconds).
+const PARTIAL_GRACE: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// How many times a command looks again for a server that does not answer yet, and the pause
+/// between (25 x 200 ms = 5 s, TBR: a server that listens answers at once; a busy editor start
+/// takes a few seconds; an agent waits longer than this for a tool).
+pub const WAIT_TRIES: u32 = 25;
+pub const WAIT_STEP: std::time::Duration = std::time::Duration::from_millis(200);
+
+fn young(path: &Path) -> bool {
+    fs::metadata(path)
+        .and_then(|m| m.modified())
+        .ok()
+        .and_then(|t| t.elapsed().ok())
+        .is_none_or(|age| age < PARTIAL_GRACE)
+}
+
+fn remove_record(path: &Path, r: &Record) {
+    let _ = fs::remove_file(path);
+    remove_socket(r);
+}
+
+/// Read every record of a workspace. A record of a dead process (or of another program that got
+/// its pid) is deleted at once; a record of a running process that does not answer, and a record
+/// that cannot be read yet, are kept and reported as pending. Records whose `workspace` is
+/// another folder (a copied `.sysml/`) are ignored and left in place.
+pub fn scan(workspace: &Path) -> Scan {
+    let mut out = Scan::default();
     let here = canon(workspace);
     let Ok(rd) = fs::read_dir(workspace.join(".sysml")) else {
         return out;
@@ -256,23 +343,53 @@ pub fn live_records(workspace: &Path) -> Vec<Record> {
             continue;
         }
         let path = e.path();
-        match fs::read_to_string(&path).ok().and_then(|t| parse(&t)) {
-            Some(r) if is_live(&r) && socket_accepts(&r) => {
-                if canon(Path::new(&r.workspace)) == here {
-                    out.push(r);
-                }
+        let text = match fs::read_to_string(&path) {
+            Ok(t) => t,
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => continue,
+            // Locked while it is replaced (Windows): not a reason to delete it.
+            Err(err) => {
+                out.pending.push(Pending {
+                    pid: None,
+                    why: format!("{name} cannot be read yet: {err}"),
+                });
+                continue;
             }
-            Some(r) => {
+        };
+        let Some(r) = parse(&text) else {
+            if young(&path) {
+                out.pending.push(Pending {
+                    pid: None,
+                    why: format!("{name} is not complete yet"),
+                });
+            } else {
                 let _ = fs::remove_file(&path);
-                remove_socket(&r);
             }
-            None => {
-                let _ = fs::remove_file(&path);
-            }
+            continue;
+        };
+        let id = identity(&r);
+        if id == Identity::Dead {
+            remove_record(&path, &r);
+            continue;
+        }
+        let ours = canon(Path::new(&r.workspace)) == here;
+        match probe(&r, id) {
+            Probe::Answers if ours => out.live.push(r),
+            Probe::Answers => {}
+            Probe::Gone => remove_record(&path, &r),
+            Probe::Slow(why) if ours => out.pending.push(Pending {
+                pid: Some(r.pid),
+                why,
+            }),
+            Probe::Slow(_) => {}
         }
     }
-    out.sort_by_key(|r| r.pid);
+    out.live.sort_by_key(|r| r.pid);
     out
+}
+
+/// The records of servers that answer.
+pub fn live_records(workspace: &Path) -> Vec<Record> {
+    scan(workspace).live
 }
 
 /// The outcome of choosing a server for a workspace (D137: never guess).
@@ -284,6 +401,59 @@ pub enum Selection {
     One(Record),
     /// Several match and none was chosen, or the chosen pid is not live. The text lists them.
     Unavailable(String),
+    /// A server runs but does not answer (also after waiting); the text says what to do. The
+    /// work is not done on disk.
+    NotAnswering(String),
+}
+
+/// Look for the server of a workspace and choose one ([`select`]). A record of a running server
+/// that does not answer yet is waited for ([`WAIT_TRIES`]); if it still does not answer, the
+/// result is `Unavailable` with what to do, never `None` (which means: work on disk).
+pub fn find(workspace: &Path, pid: Option<u32>, prefer_dev: bool) -> Selection {
+    find_with(workspace, pid, prefer_dev, WAIT_TRIES, &|| {
+        std::thread::sleep(WAIT_STEP)
+    })
+}
+
+/// [`find`] with the number of tries and the pause between them chosen by the caller.
+pub fn find_with(
+    workspace: &Path,
+    pid: Option<u32>,
+    prefer_dev: bool,
+    tries: u32,
+    pause: &dyn Fn(),
+) -> Selection {
+    let mut done = 0;
+    loop {
+        let s = scan(workspace);
+        let found = match pid {
+            Some(p) => s.live.iter().any(|r| r.pid == p),
+            None => !s.live.is_empty(),
+        };
+        let late: Vec<&Pending> = s
+            .pending
+            .iter()
+            .filter(|p| p.pid.is_none() || pid.is_none() || p.pid == pid)
+            .collect();
+        if found || late.is_empty() {
+            return select(s.live, pid, prefer_dev);
+        }
+        if done >= tries {
+            let why: Vec<String> = late
+                .iter()
+                .map(|p| match p.pid {
+                    Some(n) => format!("pid {n}: {}", p.why),
+                    None => p.why.clone(),
+                })
+                .collect();
+            return Selection::NotAnswering(format!(
+                "A SysML server for this workspace is running but does not answer ({}). Nothing was changed and no file was written. Wait a moment and run the command again; if it stays like this, restart the SysML extension or the editor.",
+                why.join("; ")
+            ));
+        }
+        done += 1;
+        pause();
+    }
 }
 
 /// One line per server for listings.
@@ -385,5 +555,164 @@ mod workspace_match_tests {
         fs::write(dir.join(".sysml/server.json"), v).unwrap();
         assert_eq!(live_records(&dir).len(), 1);
         let _ = fs::remove_dir_all(&dir);
+    }
+}
+
+/// #1071: a server that answers late is waited for, one that never answers stops the command with
+/// a message, and a record of nothing alive costs no waiting. The pause between tries is a
+/// closure, so no test sleeps.
+#[cfg(all(test, target_os = "linux"))]
+mod late_server_tests {
+    use super::*;
+    use std::cell::{Cell, RefCell};
+    use std::os::unix::net::UnixListener;
+
+    fn dir(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("sysml-late-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join(".sysml")).unwrap();
+        dir
+    }
+
+    fn record(dir: &Path, pid: u32, started_ms: u64, socket: Option<&Path>) -> PathBuf {
+        let mut v = json!({
+            "pid": pid, "extension": "t", "serverVersion": "0", "startedAt": "x",
+            "startedMs": started_ms, "devHost": false,
+            "workspace": dir.to_string_lossy(), "transport": "stdio",
+        });
+        if let Some(s) = socket {
+            v["socket"] = json!(s.to_string_lossy());
+        }
+        let path = dir.join(".sysml/server.json");
+        fs::write(&path, v.to_string()).unwrap();
+        path
+    }
+
+    /// A process started while another test holds a listener would keep that listener open
+    /// until its `exec`; the two must not overlap.
+    static FORK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    /// A socket file that nobody listens on: a connection is refused.
+    fn stale_socket(dir: &Path) -> PathBuf {
+        let _one = FORK.lock().unwrap_or_else(|e| e.into_inner());
+        let path = dir.join("server.sock");
+        drop(UnixListener::bind(&path).unwrap());
+        path
+    }
+
+    fn no_wait() {
+        panic!("a record of nothing alive must not be waited for");
+    }
+
+    #[test]
+    fn a_server_that_answers_late_is_used() {
+        let d = dir("late");
+        let sock = stale_socket(&d);
+        record(&d, std::process::id(), now_ms(), Some(&sock));
+        let listener = RefCell::new(None);
+        let pauses = Cell::new(0);
+        // The server starts to listen during the second pause.
+        let pause = || {
+            pauses.set(pauses.get() + 1);
+            if pauses.get() == 2 {
+                let _ = fs::remove_file(&sock);
+                *listener.borrow_mut() = Some(UnixListener::bind(&sock).unwrap());
+            }
+        };
+        let got = find_with(&d, None, false, 10, &pause);
+        assert!(matches!(got, Selection::One(_)), "{got:?}");
+        assert_eq!(pauses.get(), 2);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_server_that_never_answers_stops_with_what_to_do_and_keeps_its_record() {
+        let d = dir("never");
+        let sock = stale_socket(&d);
+        let rec = record(&d, std::process::id(), now_ms(), Some(&sock));
+        let pauses = Cell::new(0);
+        let got = find_with(&d, None, false, 3, &|| pauses.set(pauses.get() + 1));
+        let Selection::NotAnswering(msg) = got else {
+            panic!("{got:?}");
+        };
+        assert!(msg.contains("does not answer"), "{msg}");
+        assert!(msg.contains("run the command again"), "{msg}");
+        assert!(msg.contains("no file was written"), "{msg}");
+        assert_eq!(pauses.get(), 3);
+        assert!(rec.exists(), "a running server's record must stay");
+        let names: Vec<_> = fs::read_dir(d.join(".sysml")).unwrap().flatten().collect();
+        assert_eq!(names.len(), 1);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_record_of_a_dead_process_is_removed_without_waiting() {
+        let d = dir("dead");
+        let (pid, mut child) = {
+            let _one = FORK.lock().unwrap_or_else(|e| e.into_inner());
+            let child = std::process::Command::new("true").spawn().unwrap();
+            (child.id(), child)
+        };
+        child.wait().unwrap();
+        let sock = stale_socket(&d);
+        let rec = record(&d, pid, now_ms(), Some(&sock));
+        let got = find_with(&d, None, false, 10, &no_wait);
+        assert!(matches!(got, Selection::None), "{got:?}");
+        assert!(!rec.exists());
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_record_whose_pid_belongs_to_another_program_is_removed_without_waiting() {
+        let d = dir("reused");
+        let sock = stale_socket(&d);
+        // This process exists, but it started long after the record was written.
+        let rec = record(&d, std::process::id(), 1, Some(&sock));
+        let got = find_with(&d, None, false, 10, &no_wait);
+        assert!(matches!(got, Selection::None), "{got:?}");
+        assert!(!rec.exists());
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_record_that_is_half_written_is_kept_and_waited_for() {
+        let d = dir("half");
+        let rec = d.join(".sysml/server.json");
+        fs::write(&rec, r#"{"pid": 12, "extens"#).unwrap();
+        let pauses = Cell::new(0);
+        let got = find_with(&d, None, false, 2, &|| pauses.set(pauses.get() + 1));
+        let Selection::NotAnswering(msg) = got else {
+            panic!("{got:?}");
+        };
+        assert!(msg.contains("not complete yet"), "{msg}");
+        assert_eq!(pauses.get(), 2);
+        assert!(rec.exists());
+        // The server finishes the record while the command waits.
+        let sock = stale_socket(&d);
+        let finish = || {
+            record(&d, std::process::id(), now_ms(), None);
+            let _ = &sock;
+        };
+        let got = find_with(&d, None, false, 2, &finish);
+        assert!(matches!(got, Selection::One(_)), "{got:?}");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn an_old_unreadable_record_is_removed() {
+        let d = dir("old");
+        let rec = d.join(".sysml/server.json");
+        fs::write(&rec, "{").unwrap();
+        let old = SystemTime::now() - std::time::Duration::from_secs(3600);
+        fs::File::options()
+            .write(true)
+            .open(&rec)
+            .unwrap()
+            .set_modified(old)
+            .unwrap();
+        let got = find_with(&d, None, false, 10, &no_wait);
+        assert!(matches!(got, Selection::None), "{got:?}");
+        assert!(!rec.exists());
+        let _ = fs::remove_dir_all(&d);
     }
 }

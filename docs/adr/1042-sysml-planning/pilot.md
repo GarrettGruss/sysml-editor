@@ -27,3 +27,14 @@ One block for each change of a `cli` requirement. The file decides which command
   - CLI-10: `sysml planning -h` had no examples, and those of `planning init` and `physical init` were not in the schema.
   - The acceptance case starts from an empty `architecture/`, where the program no longer compiles without the schema.
 - **For the choice of commands:** nothing here asks for a new one. What helped was to read each scenario beside its test, word by word.
+
+## #1071: a server that answers late is not "no server" (branch `fix/slow-server`)
+
+- **Change:** new requirement CLI-13 (`done`, four scenarios with tests). `discovery.rs` tells a dead record, a late server and an unreadable record apart; commands wait 25 x 200 ms (5 s, TBR) for a late one, then exit 4 (`sysml mcp`: an error per call) and write nothing.
+- **Way:** one pull request with text, code and tests. No existing requirement in `cli.sysml` or OpenSpec (LSP-09 only says dead records are ignored and deleted) said anything against it, so no text changed, one added.
+- **Cause, found in the code:** `live_records` deleted a record (and its socket) whenever the process was not live or the socket did not take a connection, and also when the file could not be read or parsed. So a refused or blocked connection, a read that fails while the file is replaced (Windows), or a pipe that is missing between two clients (the server made the next pipe instance only after handing out the first) removed a running server's record for good. The test waited for the record of the workspace; the project record was written after it. Which of these happened in the CI run cannot be told from the log.
+- **Windows:** `tasklist` text search (slow, and a pid contained in another number counted as alive) is replaced by `OpenProcess`/`GetProcessTimes`, which also detects a reused pid. Not compiled or run here (no mingw); CI `rust-windows` is the check.
+- **`plan.py check`:** found nothing; run at the end.
+- **By hand:** choosing the next number (CLI-13), the satisfy (`HeadlessAccess`, where the evidence comment named `discovery.rs`), the `fmt`/`extract`/`check` order, regenerating the skills bundle. One existing test (`a_record_whose_socket_does_not_accept_is_removed...`) stated the old rule and was changed to a reused pid; nothing pointed from the requirements to it.
+- **Guessed:** where a "TBR" value goes (in the doc text and in a code comment); whether a half-written record is a requirement (it is CLI-13.4); that `sysml mcp` should not exit at start for a late server.
+- **Skill gap:** nothing says how to treat an existing test that encodes the behaviour being changed, or whether a bug fix needs a requirement at all.

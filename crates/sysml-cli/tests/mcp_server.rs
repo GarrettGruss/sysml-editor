@@ -969,3 +969,68 @@ fn a_folder_below_the_workspace_has_the_ids_of_the_workspace() {
     assert!(!sub.join(".sysml").exists());
     ed.stop();
 }
+
+/// #1071: a record of a running process whose socket takes no connection is not "no server". The
+/// command and `sysml mcp` stop with a message that says what to do and write nothing; a record of
+/// a dead process is ignored and the work goes on disk.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_server_that_does_not_answer_is_not_the_same_as_no_server() {
+    use std::os::unix::net::UnixListener;
+    let ws = Ws::new("no-answer");
+    let sock = ws.0.join("stale.sock");
+    drop(UnixListener::bind(&sock).unwrap());
+    let mut alive = Command::new("sleep").arg("120").spawn().unwrap();
+    let ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as u64;
+    let write = |pid: u32| {
+        let rec = json!({
+            "pid": pid, "extension": "t", "serverVersion": "0", "startedAt": "x",
+            "startedMs": ms, "devHost": false, "socket": sock.to_str().unwrap(),
+            "workspace": ws.path(), "transport": "stdio",
+        });
+        std::fs::create_dir_all(ws.0.join(".sysml")).unwrap();
+        std::fs::write(ws.0.join(".sysml/server.json"), rec.to_string()).unwrap();
+    };
+    write(alive.id());
+    let create = || {
+        let out = Command::new(env!("CARGO_BIN_EXE_sysml"))
+            .args(["create", "part", "wheel", "--in", "P", "--format", "json"])
+            .args(["--workspace", ws.path()])
+            .env_remove("SYSML_SERVER_PID")
+            .env_remove("SYSML_WORKSPACE_TRUSTED")
+            .output()
+            .unwrap();
+        (
+            out.status.code().unwrap(),
+            serde_json::from_slice::<Value>(&out.stdout).unwrap_or(Value::Null),
+        )
+    };
+    let (code, v) = create();
+    assert_eq!(code, 4, "{v}");
+    assert!(v.to_string().contains("does not answer"), "{v}");
+    let mut m = Mcp::start(&ws);
+    let r = m.tool(
+        "sysml_create_element",
+        json!({ "owner": "P", "kind": "part def", "name": "Wheel" }),
+    );
+    assert_eq!(r["isError"], true, "{r}");
+    assert!(text(&r).contains("does not answer"), "{r}");
+    drop(m);
+    assert_eq!(std::fs::read_to_string(ws.0.join("a.sysml")).unwrap(), SRC);
+    assert!(
+        ws.0.join(".sysml/server.json").exists(),
+        "the record of a running server stays"
+    );
+    // The process dies: its record is ignored and removed, and the edit goes to the file.
+    alive.kill().unwrap();
+    alive.wait().unwrap();
+    let (code, v) = create();
+    assert_eq!(code, 0, "{v}");
+    assert!(std::fs::read_to_string(ws.0.join("a.sysml"))
+        .unwrap()
+        .contains("wheel"));
+    assert!(!ws.0.join(".sysml/server.json").exists());
+}

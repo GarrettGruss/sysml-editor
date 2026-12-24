@@ -52,7 +52,9 @@ pub(crate) fn server_root(ws: &Path) -> PathBuf {
         if ws.strip_prefix(dir).is_ok_and(headless::excluded) {
             break;
         }
-        if !discovery::live_records(dir).is_empty() {
+        // A server that is late counts: the command then waits for it in this folder.
+        let found = discovery::scan(dir);
+        if !found.live.is_empty() || !found.pending.is_empty() {
             return dir.to_path_buf();
         }
     }
@@ -105,7 +107,7 @@ pub(crate) fn pick_server(
     sel: &ServerSel,
 ) -> Result<Option<(discovery::Record, PathBuf)>, Outcome> {
     let root = server_root(ws);
-    match discovery::select(discovery::live_records(&root), sel.pid, sel.prefer_dev) {
+    match discovery::find(&root, sel.pid, sel.prefer_dev) {
         Selection::None => Ok(None),
         Selection::One(r) if r.socket.is_none() => Err(fail(
             EXIT_SERVER,
@@ -115,7 +117,7 @@ pub(crate) fn pick_server(
             ),
         )),
         Selection::One(r) => Ok(Some((r, root))),
-        Selection::Unavailable(msg) => Err(fail(EXIT_SERVER, msg)),
+        Selection::Unavailable(msg) | Selection::NotAnswering(msg) => Err(fail(EXIT_SERVER, msg)),
     }
 }
 
@@ -124,10 +126,12 @@ pub(crate) fn pick_server(
 /// cannot tell (no socket, or an older version) leaves the disk to be read, with a note.
 pub(crate) fn unsaved(ws: &Path, sel: &ServerSel) -> Result<Option<mcp::Unsaved>, Outcome> {
     let root = server_root(ws);
-    let rec = match discovery::select(discovery::live_records(&root), sel.pid, sel.prefer_dev) {
+    let rec = match discovery::find(&root, sel.pid, sel.prefer_dev) {
         Selection::None => return Ok(None),
         Selection::One(r) => r,
-        Selection::Unavailable(msg) => return Err(fail(EXIT_SERVER, msg)),
+        Selection::Unavailable(msg) | Selection::NotAnswering(msg) => {
+            return Err(fail(EXIT_SERVER, msg))
+        }
     };
     let answer = match rec.socket {
         Some(_) => mcp::unsaved_once(&rec, &root, ws),

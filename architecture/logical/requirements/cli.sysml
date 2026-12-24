@@ -220,6 +220,43 @@ package ReqCli {
                 }
             }
         }
+        requirement <'CLI-13'> ServerAnswersLate {
+            doc /* A command or `sysml mcp` that looks for a server SHALL wait up to 5 s (TBR) for a record whose process runs but whose socket does not answer yet, and then stop with exit 4 and a message that says what to do, without writing files. It SHALL NOT wait for a record of a dead process or of another program with the same process number, and SHALL NOT delete a record it cannot read yet. */
+            @StatusInfo { status = StatusKind::done; }
+            @Rationale { text = "A server that answers late is not the same as no server: working on the files then bypasses an open editor (#874)."; }
+            verification <'CLI-13.1'> LateServer {
+                doc /* WHEN the socket of a running server takes no connection at first and takes one within the wait THEN the command uses that server */
+                @VerificationMethod { kind = VerificationMethodKind::test; }
+                @CodeRef { path = "crates/sysml-cli/src/discovery.rs"; symbol = "a_server_that_answers_late_is_used"; 'language' = "rust"; }
+                objective {
+                    verify ServerAnswersLate;
+                }
+            }
+            verification <'CLI-13.2'> NeverAnswers {
+                doc /* WHEN the socket of a running server takes no connection within the wait THEN `sysml create` exits 4 and `sysml mcp` answers an error, each saying that the server does not answer and to run the command again, and no model file is written */
+                @VerificationMethod { kind = VerificationMethodKind::test; }
+                @CodeRef { path = "crates/sysml-cli/tests/mcp_server.rs"; symbol = "a_server_that_does_not_answer_is_not_the_same_as_no_server"; 'language' = "rust"; }
+                objective {
+                    verify ServerAnswersLate;
+                }
+            }
+            verification <'CLI-13.3'> DeadRecord {
+                doc /* WHEN a record names a process that is gone THEN it is removed and the command goes on without waiting */
+                @VerificationMethod { kind = VerificationMethodKind::test; }
+                @CodeRef { path = "crates/sysml-cli/src/discovery.rs"; symbol = "a_record_of_a_dead_process_is_removed_without_waiting"; 'language' = "rust"; }
+                objective {
+                    verify ServerAnswersLate;
+                }
+            }
+            verification <'CLI-13.4'> HalfWritten {
+                doc /* WHEN a record file holds no complete record THEN it is kept and waited for, and used once it is complete */
+                @VerificationMethod { kind = VerificationMethodKind::test; }
+                @CodeRef { path = "crates/sysml-cli/src/discovery.rs"; symbol = "a_record_that_is_half_written_is_kept_and_waited_for"; 'language' = "rust"; }
+                objective {
+                    verify ServerAnswersLate;
+                }
+            }
+        }
     }
     item cliSchema : Artifact {
         doc /* The exact form of what `sysml` prints with `--format json`: the envelope, the diagnostic, the result of each command and the usage and examples of each command. */
@@ -255,6 +292,7 @@ package ReqCli {
     satisfy CliCapability::CLIOutputEqualsMCPOutput by RustCoreEditStructure::ToolDispatch;
     // evidence when moved: crates/sysml-cli/src/discovery.rs `live_records` (select (pid, prefer_dev, listing) and live_records)
     satisfy CliCapability::ExplicitServerSelection by CliStructure::HeadlessAccess;
+    satisfy CliCapability::ServerAnswersLate by CliStructure::HeadlessAccess;
     // evidence when moved: crates/sysml-cli/src/args.rs `ServerSel` (--pid with SYSML_SERVER_PID, --prefer-dev)
     satisfy CliCapability::ExplicitServerSelection by CliStructure::Dispatch;
     // evidence when moved: crates/sysml-cli/src/server_cmd.rs `status` (status)
