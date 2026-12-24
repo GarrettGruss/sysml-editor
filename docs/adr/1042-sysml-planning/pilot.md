@@ -27,3 +27,13 @@ One block for each change of a `cli` requirement. The file decides which command
   - CLI-10: `sysml planning -h` had no examples, and those of `planning init` and `physical init` were not in the schema.
   - The acceptance case starts from an empty `architecture/`, where the program no longer compiles without the schema.
 - **For the choice of commands:** nothing here asks for a new one. What helped was to read each scenario beside its test, word by word.
+
+## #1066: `sysml query` reports what `sysml_get_element` reports (branch `feat/query-same-facts`)
+
+- **Change:** `query` adds `keyword` (kind as written in SysML), `startLine` and `endLine` (from 1) to each match and to its text form; CLI-07 becomes `done`, CLI-07.2 names the equal fields and its test, a new CLI-07.3 covers `create` and `validate`.
+- **Way:** one pull request with text, code and tests (no approval needed, as the task said). The skill's "stop before code" did not apply.
+- **`plan.py check`:** found nothing, run once at the end (needed `SYSML_BIN=~/.cache/sysml-0.14.0/sysml`). It would not have found the real problem below.
+- **CLI-07, command by command:** `rename`, `delete`, `set`, `relate`: `data` equal, tested (CLI-07.1; also a refusal). `tool`: tested for each tool. `query`: was untrue, now true for the named fields. `create` and `validate`: nothing tested them against the tools; the old test skipped `create`'s data. Their reports differ in form (diagnostics 0-based with `code` against 1-based `problems`; `changes` against `filesChanged`) but state the same facts, so a test was added and CLI-07.3 says exactly which. `validate` and the tool were not byte-equal, so "equal" is only true for the facts.
+- **By hand:** regenerating `bundle.generated.ts` after editing the skill; `fmt`, `check`, `physical extract`, `physical check` in the brief's order; the hint `format-drift` on `physical/model.sysml` stays.
+- **Guessed:** whether to add the fields to every `Element` or to `query` only (query only; the schema marks them optional). Whether a third scenario was allowed to make a requirement true (yes, it is the only way to make "all of its text true").
+- **Skill gap:** nothing says what to do when a requirement names several commands and only some are tested: check each, add a scenario or keep it `open`.

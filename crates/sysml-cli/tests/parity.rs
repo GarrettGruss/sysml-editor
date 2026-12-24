@@ -438,10 +438,11 @@ fn verbs_write_what_the_mcp_tool_writes() {
     }
 }
 
-/// The two name the same element at the same place, each in its own form. That the forms are equal
-/// (CLI-07.2) is not true yet: #1066.
+/// CLI-07.2: for one element `sysml query` and `sysml_get_element` report equal `qualifiedName`,
+/// `file`, the kind as written in SysML (`keyword` against `kind`) and `startLine`/`endLine`;
+/// `kind` (the type name) and `range` (counted from 0) of `query` stay as they were.
 #[test]
-fn query_reports_what_get_element_reports() {
+fn query_and_get_element_report_the_same_facts() {
     let wc = ws("q-cli");
     let wm = ws("q-mcp");
     let (code, v) = cli(&wc, &["query", "--qualified-name", "P::Vehicle"]);
@@ -455,21 +456,76 @@ fn query_reports_what_get_element_reports() {
         &json!({"qualifiedName": "P::Vehicle"}),
     );
     assert!(b.error.is_none(), "{:?}", b.error);
-    // The same element, in the form of each surface: kind as the type name or the keyword,
-    // the range 0-based or as 1-based lines.
     let e = &b.data["elements"][0];
     assert_eq!(found["qualifiedName"], e["qualifiedName"], "{found} {e}");
     assert_eq!(found["file"], e["file"], "{found} {e}");
+    assert_eq!(found["keyword"], e["kind"], "{found} {e}");
+    assert_eq!(found["keyword"], "part def");
+    assert_eq!(found["startLine"], e["startLine"], "{found} {e}");
+    assert_eq!(found["endLine"], e["endLine"], "{found} {e}");
+    // Nothing that was there changed.
     assert_eq!(found["kind"], "PartDefinition");
-    assert_eq!(e["kind"], "part def");
     assert_eq!(
         found["range"]["start"]["line"].as_u64().unwrap() + 1,
-        e["startLine"].as_u64().unwrap()
+        found["startLine"].as_u64().unwrap()
     );
+    let _ = std::fs::remove_dir_all(&wc);
+    let _ = std::fs::remove_dir_all(&wm);
+}
+
+/// CLI-07.3: `create` and `validate` have result objects of their own; they report the same
+/// element, the same files edited and the same diagnostics as the tools they compose.
+#[test]
+fn create_and_validate_report_what_the_tools_report() {
+    let wc = ws("cv-cli");
+    let wm = ws("cv-mcp");
+    // A name that does not resolve gives a diagnostic on both sides.
+    for w in [&wc, &wm] {
+        std::fs::write(
+            w.join("bad.sysml"),
+            "package Bad {\n    part z : Missing;\n}\n",
+        )
+        .unwrap();
+    }
+    let mut m = Mcp::spawn(&wm);
+
+    let (code, v) = cli(&wc, &["validate"]);
+    assert_eq!(code, 0);
+    let b = via_mcp(&mut m, &wm, "sysml_validate", &json!({}));
+    let ours = v["diagnostics"].as_array().unwrap();
+    let theirs = b.data["problems"].as_array().unwrap();
+    assert!(!theirs.is_empty(), "the model must have a diagnostic");
+    assert_eq!(ours.len(), theirs.len(), "{ours:?} {theirs:?}");
+    for (o, t) in ours.iter().zip(theirs) {
+        assert_eq!(o["message"], t["message"]);
+        assert_eq!(o["severity"], t["severity"]);
+        assert_eq!(o["file"], t["file"]);
+        // 0-based in the CLI diagnostic object, 1-based in the tool.
+        assert_eq!(o["range"]["start"]["line"].as_u64().unwrap() + 1, t["line"]);
+    }
+
+    let (code, v) = cli(&wc, &["create", "part", "wheel", "--in", "P::Vehicle"]);
+    assert_eq!(code, 0);
+    let b = via_mcp(
+        &mut m,
+        &wm,
+        "sysml_create_element",
+        &json!({"owner": "P::Vehicle", "kind": "part", "name": "wheel"}),
+    );
+    assert!(b.error.is_none(), "{:?}", b.error);
     assert_eq!(
-        found["range"]["end"]["line"].as_u64().unwrap() + 1,
-        e["endLine"].as_u64().unwrap()
+        v["data"]["element"]["qualifiedName"],
+        b.data["created"]["qualifiedName"]
     );
+    let files: Vec<&Value> = v["data"]["changes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| &c["file"])
+        .collect();
+    let tool_files: Vec<&Value> = b.data["filesChanged"].as_array().unwrap().iter().collect();
+    assert_eq!(files, tool_files);
+    assert_eq!(snapshot(&wc), b.files);
     let _ = std::fs::remove_dir_all(&wc);
     let _ = std::fs::remove_dir_all(&wm);
 }
