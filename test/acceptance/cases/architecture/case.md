@@ -6,7 +6,7 @@ Acceptance case for #591. The output is committed in `architecture/` and checked
 
 This repository at the deploy branch head: `crates/`, `src/`, `scripts/`, `package.json`, `schemas/`, `openspec/specs/`, `README.md`, `docs/`, `.github/workflows/`. The model describes the system as it is built, not as specified.
 
-For a rerun the builders start from an empty `architecture/` (only `sysml.toml` with its `[physical]` settings is given) and do not read the committed model, its git history or the gallery: the run shows what the tool and its skills produce, not how well an old model is patched. The committed model is compared with the result afterwards.
+For a rerun the builders start from an empty `architecture/` (only `sysml.toml` with its `[physical]` settings is given) and do not read the committed model, its git history or the gallery (the requirements of a capability that lives in the model are given to them as Markdown, see below): the run shows what the tool and its skills produce, not how well an old model is patched. The committed model is compared with the result afterwards.
 
 Scope: the shipped system and its build and release tooling. Tests (unit, cargo, integration, acceptance) are out of scope (maintainer decision, 2026-12-18).
 
@@ -47,7 +47,8 @@ Traceability
 - `sysml check --strict --project architecture`: 0 errors, 0 warnings
 
 Requirements (decomposition and satisfaction)
-- source: every requirement in `openspec/specs/*/spec.md` and, for a capability that lives in the model (today `cli`), in `architecture/logical/requirements/<capability>.sysml` (its scenarios are verification cases, not nested requirements), plus the delta specs of the changes not yet archived (`openspec/changes/*/specs/`, with ADDED, MODIFIED, REMOVED and RENAMED applied); each OpenSpec requirement appears exactly once
+- source: every requirement in `openspec/specs/*/spec.md` and, for a capability that lives in the model (today `cli`), in the Markdown file that the orchestrator exports for the builders (below), plus the delta specs of the changes not yet archived (`openspec/changes/*/specs/`, with ADDED, MODIFIED, REMOVED and RENAMED applied); each requirement appears exactly once
+- export, before `architecture/` is emptied, one file for each capability that `h_verify.py` prints as living in the model: `sysml export requirements ReqCli --format md --project architecture | grep -v '^- Satisfied by:' > <run folder>/requirements-source/cli.md`. It holds numbers, names, texts and scenarios. The builders get this file and never the `.sysml` file: that one also holds the `satisfy` links and the code behind them, which the run has to find itself. Its path and the requirement name are the reference to the source
 - decomposition: one capability requirement per capability (its text is the spec's Purpose) → one requirement per `### Requirement:` (its text is the requirement statement, SHALL kept) → one acceptance-criterion requirement per `#### Scenario:` (its text is the WHEN/THEN); each has an ID as short name (`<CAP>-NN`, `<CAP>-NN.k`) and a reference to its source (spec path and requirement title)
 - status: a requirement whose change is not implemented yet (open tasks, or no code) is marked proposed with the change named; a test, acceptance-tooling or process requirement is marked out of scope (tests are outside this model); neither needs a satisfy link
 - satisfaction: every implemented requirement is satisfied (`satisfy ... by ...`) by the leaf components, or the subsystem for a cross-cutting requirement (with the reason in a comment), whose code implements it; acceptance criteria are covered through their parent

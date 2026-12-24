@@ -17,7 +17,7 @@ drift without a failing build. The other scripts under `tools/` are run by hand.
    the subsystem.
 4. `logical/flows/` and `logical/states/`: user flows with swimlanes and the state machines.
 5. `logical/surfaces/`: every command, tool, setting, message and file format by its real name, each traced to a function.
-6. `logical/requirements/`: every OpenSpec requirement with the leaves that satisfy it; one that is not built yet has the status `proposed` and no leaves.
+6. `logical/requirements/`: every requirement (from OpenSpec, or written here: section 14 of the conventions) with the leaves that satisfy it; one that is not built yet has the status `proposed` and no leaves.
 7. `logical/CONVENTIONS.md`: names, stereotypes, ports, size limits, the views of the top level, how to add a tool, command,
    CLI command or diagram message, and (section 14) how planned work is written.
 

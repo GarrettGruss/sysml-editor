@@ -19,13 +19,8 @@ def pascal(t):
     if n[0].isdigit(): n='N'+n
     return n
 RESERVED={'flow','interface','state','entry','render','end','exit','do','part','port','item','action','event','first','then','accept','send','message','verify','return','include','import','alias','allocate','assert','assign','assume','bind','calc','case','comment','connect','constraint','decide','default','dependency','derived','doc','else','expose','false','filter','for','fork','frame','from','hastype','if','in','inout','join','language','loop','merge','metadata','multiplicity','out','package','perform','private','protected','public','readonly','ref','rep','require','requirement','satisfy','selector','snapshot','specializes','subject','succession','then','timeslice','to','transition','true','until','use','variant','variation','view','viewpoint','when','while','xor','not','or','and','all','abstract','attribute','concern','connection','enum','individual','occurrence','objective','stakeholder','actor','analysis','binding','body','class','classifier','conjugate','conjugates','conjugation','datatype','disjoining','disjoint','differences','expr','feature','featured','featuring','function','inv','inverse','inverting','istype','member','namespace','new','nonunique','of','ordered','redefines','redefinition','references','step','struct','subclassifier','subset','subsets','subtype','super','type','typed','typing','unions','usage','var','abstract','by','chains','crosses','intersects','istype','portion','standard','terminate','effect','then','def','exhibit','expression','flows','library','bind','variant','event','individual','locale','metaclass','metadata','multiplicity','predicate','result','succession','typed','view','verification','verify','use'}
-WORDED={'DED-43','RQE-13','RQE-13.1'}
 NOTE_ESC="A comment cannot hold a star followed by a slash, so where the source text has them here a backslash stands between them."
 NOTE_WORDS="A comment cannot hold a star followed by a slash; in this text 'star-slash' names that pair and 'star-backslash-slash' names the pair with a backslash between."
-def doc_text(rid,t):
-    if rid in WORDED:
-        return t.replace('`*\\/`','`star-backslash-slash`').replace('`*/`','`star-slash`')
-    return t.replace('*/','*\\/')
 def qstr(s): return s.replace('\\','\\\\').replace('"','\\"')
 def leaf_index():
     idx={}

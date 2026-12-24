@@ -390,7 +390,7 @@ def artifact_status(text, name):
 def approved_since(repo, ref, design, sysml, artifact, now):
     """Whether some commit between REF and HEAD has the Artifact as `tbc` and the design file as it is now: the
     approval of a design that changes goes through `tbc` (D273). Only commits that changed one of the two files count."""
-    r = run(['git', '-C', repo, 'rev-list', f'{ref}..HEAD', '--', design, sysml])
+    r = run(['git', '-C', repo, 'rev-list', '--full-history', f'{ref}..HEAD', '--', design, sysml])
     if r.returncode != 0: return False
     for c in r.stdout.split():
         s = git_show(repo, c, sysml)
