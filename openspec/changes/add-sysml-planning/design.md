@@ -304,14 +304,14 @@ Tried with 0.14.0 on the real `architecture/`: with two artifacts in `cli.sysml`
 
 Order in `tasks.md`: conventions, script, `cli` with the skill (groups 1 to 3); pilot (4); views and physical check beside it (5 to 7); result and proposal for the commands (8); the other capabilities (9) and the end of OpenSpec (10), planned in the model and no longer in this change. The end of the pilot is a decision of the maintainer: go on, change, or back.
 
-## Open Questions
+## Open Questions (decided)
 
-For the maintainer; the tasks use the default until they decide otherwise.
+All are decided: the maintainer accepted the defaults on 2026-12-23.
 
-- **OQ1: May tests be named in the model?** On 2026-12-18 tests were ruled out of it. Without them `done` rests on the reviewer. *Default:* yes, only for requirements that are finished or changed from the pilot on.
-- **OQ2: Does work in several pull requests need the maintainer's approval, although agents may merge into deploy branches?** *Default:* yes. For one pull request only when the maintainer or the agent asks for it.
-- **OQ3: Does a pure wording correction need the test link too?** *Default:* yes in the pilot; if it was in the way more than twice, the check gets an exception.
+- **OQ1: May tests be named in the model?** On 2026-12-18 tests were ruled out of it. Without them `done` rests on the reviewer. *Decided:* yes, only for requirements that are finished or changed from the pilot on.
+- **OQ2: Does work in several pull requests need the maintainer's approval, although agents may merge into deploy branches?** *Decided:* yes. For one pull request only when the maintainer or the agent asks for it.
+- **OQ3: Does a pure wording correction need the test link too?** *Decided:* yes in the pilot; if it was in the way more than twice, the check gets an exception.
 - **OQ4** is decided: a changed requirement has the status `open`, and its earlier text is in git (D262, maintainer, 2026-12-23).
-- **OQ5: When is the pilot over?** *Default:* with the release of the version after it began, and after at least two changes with an ADR in several pull requests, three small changes and one drop. v0.15.0 has little work on `cli` so far; if the cases do not come, one more small capability joins.
-- **OQ6: May an agent decide and build on it before the maintainer confirms?** *Default:* yes in a change of one pull request, where the ADR says `proposed` and the deploy pull request lists it; with several, the approval comes first.
-- **OQ7: Do the four schemas in `schemas/` move beside the SysML that points to them?** *Default:* yes, each with its capability, `cli.schema.json` first. The build of the program then reads files under `architecture/`. The other way: they stay as named exceptions, and only new schemas follow the rule.
+- **OQ5: When is the pilot over?** *Decided:* with the release of the version after it began, and after at least two changes with an ADR in several pull requests, three small changes and one drop. v0.15.0 has little work on `cli` so far; if the cases do not come, one more small capability joins.
+- **OQ6: May an agent decide and build on it before the maintainer confirms?** *Decided:* yes in a change of one pull request, where the ADR says `proposed` and the deploy pull request lists it; with several, the approval comes first.
+- **OQ7: Do the four schemas in `schemas/` move beside the SysML that points to them?** *Decided:* yes, each with its capability, `cli.schema.json` first. The build of the program then reads files under `architecture/`. The other way: they stay as named exceptions, and only new schemas follow the rule.

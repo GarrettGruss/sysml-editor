@@ -2,7 +2,7 @@
 
 Each numbered group is one pull request, except group 4, which is a period of normal work. Order: 1 to 4; groups 5 to 7 can run beside the pilot; 8 needs the result of the pilot and ends this change. Groups 9 and 10 are named here for the order, and are planned in the model then.
 
-Before group 1: v0.14.0 is released, and OQ1 and OQ2 of `design.md` are answered.
+Before group 1: v0.14.0 is released. The open questions of `design.md` were answered on 2026-12-23.
 
 ## 1. Conventions and library
 Touches: `architecture/planning/` (new), `architecture/logical/CONVENTIONS.md`, `architecture/README.md`, `architecture/tools/requirements/`.
