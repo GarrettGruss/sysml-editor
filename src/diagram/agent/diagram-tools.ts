@@ -3,7 +3,8 @@ import { projectNameOf, projectOf, readerFor, readerOfProject, type ModelReader 
 import { isLibraryUri } from "../../shared/model/library-uri.js";
 import { type Element } from "../../shared/model/types.js";
 import { addElements, createDiagram, leftOutAnswer, notPlaced, sharedLines } from "../create.js";
-import { describeDiagram } from "../describe.js";
+import { describeDiagram, describedElement } from "../describe.js";
+import { elementOfRowAddress, isUnnamedRow } from "../row-address.js";
 import { applyDiagramStyle, removeItems } from "../edits.js";
 import { swimlanesAnswer } from "../lanes.js";
 import { DIAGRAM_KINDS, type DiagramDocument, type DiagramKind } from "../../shared/diagram-format.js";
@@ -777,11 +778,18 @@ function surfaceFields(ctx: ToolContext, svc: DiagramService): Record<string, un
   };
 }
 
+/** The element of a selected row: its qualified name, or for a state action or transition without a name what addresses it in the other tools (#1041). */
+function selectedRow(node: string, row: string, index: ModelReader): Record<string, unknown> {
+  if (!isUnnamedRow(row)) return { node, element: { qualifiedName: row } };
+  const el = elementOfRowAddress(index, row);
+  return el ? { node, element: describedElement(el, index) } : { node, resolved: false };
+}
+
 const getEditorContext: ToolDefinition = {
   name: "sysml_get_editor_context",
   description:
     "Read what the user is looking at in the diagram editor right now: the active diagram, the node or line under the pointer, the selected elements and the other open diagrams. " +
-    "`focused` says whether that diagram is in the active tab; when the user is elsewhere (for example in the chat) it is the diagram they last used that is still visible. Use it to resolve \"this\", \"here\" or \"the selected part\" in the user's request. Returns JSON { activeDiagram: { path, kind, root, focused } | null, hovered: item | null, selected: item[], selectedPart?: { node, element?: { qualifiedName } | description: true }, openDiagrams: string[] }. " +
+    "`focused` says whether that diagram is in the active tab; when the user is elsewhere (for example in the chat) it is the diagram they last used that is still visible. Use it to resolve \"this\", \"here\" or \"the selected part\" in the user's request. Returns JSON { activeDiagram: { path, kind, root, focused } | null, hovered: item | null, selected: item[], selectedPart?: { node, element?: { qualifiedName } | { kind, locator, fingerprint } | description: true }, openDiagrams: string[] }. " +
     "`activeDiagram` is null when no diagram is visible (then `hovered` is null and `selected` is empty). Each item is { id, type: node | edge, element?, resolved } as in sysml_read_diagram (a line the view derives from the model, such as typing or composition, has `derived: true` with its relationship and end node ids instead of an element; a parameter pin drawn from the model has `pin: true`, `derived: true`, `attachedTo` and the parameter's element): " +
     "`id` is the diagram node or edge id; `element` has the qualified name (or, for an unnamed statement such as a succession, a locator) to use with the other tools. " +
     "`selectedPart` is set when the user selected one row of a compartment (its element) or the description of the node, which then is the only `selected` item. `hovered` is cleared when the pointer leaves the diagram or the diagram is hidden. `openDiagrams` lists the other diagrams open in editors. " +
@@ -811,7 +819,7 @@ const getEditorContext: ToolDefinition = {
       activeDiagram: { path: c.path, kind: c.doc.kind, root: c.doc.root, focused: st.active.focused },
       hovered: st.active.hover !== undefined ? item(st.active.hover) : null,
       selected: st.active.selection.map(item),
-      ...(st.active.row && st.active.selection.length === 1 ? { selectedPart: st.active.row.row !== undefined ? { node: st.active.selection[0], element: { qualifiedName: st.active.row.row } } : { node: st.active.selection[0], description: true } } : {}),
+      ...(st.active.row && st.active.selection.length === 1 ? { selectedPart: st.active.row.row !== undefined ? selectedRow(st.active.selection[0]!, st.active.row.row, scoped(ctx, c.sourceOf)) : { node: st.active.selection[0], description: true } } : {}),
       openDiagrams,
       ...more,
     });

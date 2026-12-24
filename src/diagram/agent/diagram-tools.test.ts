@@ -1,3 +1,4 @@
+import { rowAddress } from "../row-address.js";
 import { describe, expect, it } from "vitest";
 import { modelOf } from "../../../test/support/model.js";
 import type { ServerIndex } from "../../../src/client/server-index.js";
@@ -306,6 +307,24 @@ describe("sysml_get_editor_context", () => {
     if (!e) return;
     diagrams.editor = { active: { path: "ports-general.sysmld", focused: true, hover: e.id, selection: [] }, open: [] };
     expect((await ok(ctx, "sysml_get_editor_context")).hovered).toMatchObject({ id: e.id, type: "edge" });
+  });
+});
+
+describe("sysml_get_editor_context, a selected row", () => {
+  it("names the element, or gives the locator of a state action or transition without a name, never the row address (#1041)", async () => {
+    const { ctx, diagrams } = await setup();
+    const index = await modelOf({ "file:///w/s.sysml": "package R { state def S { do action run; state a; state b; transition first a then b; } }" });
+    const rowed = { ...ctx, index: index as unknown as ToolContext["index"] };
+    const part = async (row: string) => {
+      diagrams.editor = { active: { path: "ports-general.sysmld", focused: true, selection: ["n1"], row: { row } }, open: [] };
+      return (await ok(rowed, "sysml_get_editor_context")).selectedPart;
+    };
+    expect(await part("R::S::a")).toEqual({ node: "n1", element: { qualifiedName: "R::S::a" } });
+    const members = index.findByQualifiedName("R::S")[0]!.members;
+    const at = (kind: string) => rowAddress(index, members.find((m) => m.kind === kind)!)!;
+    expect(await part(at("transition"))).toMatchObject({ node: "n1", element: { kind: "transition", locator: { owner: "R::S", kind: "transition" }, fingerprint: expect.any(String) } });
+    expect(await part(at("do"))).toMatchObject({ node: "n1", element: { kind: "do", locator: { owner: "R::S", kind: "do" } } });
+    expect(await part("R::S::«do0.0»")).toEqual({ node: "n1", resolved: false });
   });
 });
 

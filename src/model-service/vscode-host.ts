@@ -11,7 +11,7 @@ import type { DiagramFiles } from "../diagram/commands.js";
 import { parseDiagram } from "../shared/diagram-format.js";
 import { forceOnText } from "../diagram/session.js";
 import { workspaceSourceMapper } from "../diagram/source-mapper.js";
-import { writeDiagramFile } from "../diagram/write-uri.js";
+import { writeExistingDiagramFile } from "../diagram/write-uri.js";
 import { uriKey } from "../uri-key.js";
 import type { ModelReader } from "../shared/model/reader.js";
 import type { DiagramChange } from "./diagram-changes.js";
@@ -255,7 +255,7 @@ export class VsCodeModelHost implements ModelHost {
     if (now === undefined) return "gone";
     if (now !== text) {
       if (now !== expect) return "changed";
-      await writeDiagramFile(u, encoder.encode(text));
+      if (!(await writeExistingDiagramFile(u, encoder.encode(text)))) return "gone";
     }
     // The index holds diagrams; a list is not one.
     if (!isDiagramList(uri)) this.files.index.set(uri, text);
@@ -319,7 +319,10 @@ export class VsCodeModelHost implements ModelHost {
         const ctx = { uri: key, sourceOf: workspaceSourceMapper(uri) };
         const next = forceOnText(text, (d) => (mode === "apply" ? change.apply(d, ctx) : change.revert(d, ctx)));
         if (next !== undefined) {
-          await writeDiagramFile(uri, encoder.encode(next));
+          if (!(await writeExistingDiagramFile(uri, encoder.encode(next)))) {
+            this.files.index.delete(key); // removed since it was read (#1040)
+            continue;
+          }
           this.files.index.set(key, next);
           written.push(key);
           closed.push({ uri: key, before: text, after: next });

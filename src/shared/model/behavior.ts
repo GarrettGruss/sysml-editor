@@ -214,6 +214,8 @@ export interface TransitionInfo {
 export interface StateAction {
   kind: "entry" | "do" | "exit";
   text: string;
+  /** The declaration the line stands for. */
+  element: Element;
 }
 
 export interface Analysis {
@@ -499,7 +501,7 @@ export function stateActions(index: ModelReader, state: Element): StateAction[] 
     const cut = s.search(/[{;]/);
     if (cut >= 0) s = s.slice(0, cut);
     s = s.replace(/\s+/g, " ").trim();
-    if (s) out.push({ kind: m.kind, text: s });
+    if (s) out.push({ kind: m.kind, text: s, element: m });
   }
   return out;
 }
