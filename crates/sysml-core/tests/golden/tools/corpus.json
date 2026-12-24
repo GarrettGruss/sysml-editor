@@ -6951,7 +6951,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -14750,7 +14751,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -16550,7 +16552,10 @@
       "file": "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds.sysml",
       "startLine": 32,
       "endLine": 34,
-      "readOnly": false
+      "readOnly": false,
+      "attributes": {
+       "info": "info1"
+      }
      }
     ]
    }
@@ -21507,7 +21512,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -22497,7 +22503,16 @@
       "file": "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/ExternalShapeRefExample.sysml",
       "startLine": 18,
       "endLine": 23,
-      "readOnly": false
+      "readOnly": false,
+      "annotations": [
+       {
+        "name": "ExternalShapeRef",
+        "values": {
+         "purpose": "highLoD",
+         "shapeIri": "file:/detailed-geometry/LEMS-250W_BatteryHousing_Example.step"
+        }
+       }
+      ]
      }
     ]
    }
@@ -22544,7 +22559,12 @@
       "file": "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/ExternalShapeRefExample.sysml",
       "startLine": 25,
       "endLine": 29,
-      "readOnly": false
+      "readOnly": false,
+      "attributes": {
+       "height": "90[mm]",
+       "length": "140[mm]",
+       "width": "148[mm]"
+      }
      }
     ]
    }
@@ -27208,7 +27228,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -28312,7 +28333,11 @@
       "file": "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysml",
       "startLine": 11,
       "endLine": 11,
-      "readOnly": false
+      "readOnly": false,
+      "attributes": {
+       "exponent": "1",
+       "quantity": "isq.L"
+      }
      }
     ]
    }
@@ -32056,7 +32081,7 @@
     "note": "The .sysml files were changed and saved. The user can undo the edit in one step with Ctrl+Z."
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysml": "package AnalysisIndividualExample {\n    private import ScalarValues::*;\n    private import Quantities::*;\n    private import ISQ::*;\n    private import USCustomaryUnits::*;\n    \n\tpackage VehicleQuantities {\n\t    private import MeasurementReferences::*;\n\t    \n\t    attribute def DistancePerVolumeUnit :> DerivedUnit {\n\t    \tprivate attribute distancePF: QuantityPowerFactor[1] { :>> quantity = isq.L; :>> exponent = 1; }\n\t        private attribute volumePF: QuantityPowerFactor[1] { :>> quantity = isq.L; :>> exponent = -3; }\n\t        attribute :>> quantityDimension { :>> quantityPowerFactors = (distancePF, volumePF); }\n\t    }\n\n\t    attribute def DistancePerVolumeValue :> ScalarQuantityValue {\n\t        :>> num : Real;\n\t        :>> mRef : DistancePerVolumeUnit;\n\t    }\n\t    \n\t    attribute gallon : VolumeUnit = 231.0 * 'in' ** 3;\n\t    attribute mpg : DistancePerVolumeUnit = 'mi' / gallon;\n\t    attribute hp : PowerUnit = 745.7[SI::W];\n\t}\n\t\n\tpackage VehicleModel {\n\t    public import VehicleQuantities::*;\n\t    \n\t    part def Vehicle {\n\t    \tattribute power :> ISQ::power;\n\t    }\n\t    \n\t    part def Engine {\n\t    \tattribute peakPower :> ISQ::power;\n\t    \tattribute fuelEfficiency : Real;\n\t    }\n\t    \n\t    part vehicle_c1 : Vehicle {\n\t    \tattribute :>> power = engine.peakPower;\n\t    \tpart engine : Engine[1];\n\t    }\n\t}\n\t\n\tpackage FuelEconomyAnalysisModel {\n\t    private import VehicleModel::*;\n\t    private import SequenceFunctions::size;\n\t    private import SampledFunctions::SampledFunction;\n\t    private import SampledFunctions::SamplePair;\n\t    private import ControlFunctions::forAll;\n\t    private import AnalysisIndividualExample::IndividualAnalysisModel::fuelEconomyAnalysis_1;\n\t    \n\t    action def FuelConsumption {\n\t\t\tin power : PowerValue[*];\n\t\t\tout fuelEconomy : DistancePerVolumeValue;\n\t\t}\n\t\t\n\t\tanalysis def FuelEconomyAnalysis {\n\t\t\tsubject vehicle: Vehicle;\n\n\t\t    action fuelConsumption : FuelConsumption {\n\t\t    \tin power = vehicle.power;\n\t\t        out fuelEconomy : DistancePerVolumeValue;\n\t        }\n\t        \n\t\t\treturn calculatedFuelEconomy : DistancePerVolumeValue =\n\t\t\t\tfuelConsumption.fuelEconomy;\t        \n\t\t    connect calculatedFuelEconomy to fuelEconomyAnalysis_1;\n\t    }\n\t}\n\t\n\tpackage IndividualAnalysisModel {\n\t\tprivate import VehicleModel::*;\n\t\tprivate import FuelEconomyAnalysisModel::*;\n\t\t\n\t\tindividual part def Vehicle_1 :> Vehicle;\n\t\tindividual part def Engine_1 :> Engine;\n\t\t\n\t\tindividual analysis def FuelEconomyAnalysis_1 :> FuelEconomyAnalysis;\n\t\tindividual action def FuelConsumption_1 :> FuelConsumption;\n\t\t\n\t\tindividual analysis fuelEconomyAnalysis_1 : FuelEconomyAnalysis_1 {\n\t\t\tsubject vehicle : Vehicle_1 :> vehicle_c1 {\n\t\t\t\tindividual part :>> engine : Engine_1 {\n\t\t\t\t\tattribute :>> peakPower = 200[hp];\n\t\t\t\t\tattribute :>> fuelEfficiency = 0.4;\n\t\t\t\t}\n\t\t\t}\n\t\t\tindividual action :>> fuelConsumption : FuelConsumption_1 {\n\t\t\t\tsnapshot :>> done :> fuelConsumption {\n\t\t\t\t\tout :>> fuelEconomy = 35[mph];\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t\n\t}\n\t\n}"
+    "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysml": "package AnalysisIndividualExample {\n    private import ScalarValues::*;\n    private import Quantities::*;\n    private import ISQ::*;\n    private import USCustomaryUnits::*;\n    \n\tpackage VehicleQuantities {\n\t    private import MeasurementReferences::*;\n\t    \n\t    attribute def DistancePerVolumeUnit :> DerivedUnit {\n\t    \tprivate attribute distancePF: QuantityPowerFactor[1] { :>> quantity = isq.L; :>> exponent = 1; }\n\t        private attribute volumePF: QuantityPowerFactor[1] { :>> quantity = isq.L; :>> exponent = -3; }\n\t        attribute :>> quantityDimension { :>> quantityPowerFactors = (distancePF, volumePF); }\n\t    }\n\n\t    attribute def DistancePerVolumeValue :> ScalarQuantityValue {\n\t        :>> num : Real;\n\t        :>> mRef : DistancePerVolumeUnit;\n\t    }\n\t    \n\t    attribute gallon : VolumeUnit = 231.0 * 'in' ** 3;\n\t    attribute mpg : DistancePerVolumeUnit = 'mi' / gallon;\n\t    attribute hp : PowerUnit = 745.7[SI::W];\n\t}\n\t\n\tpackage VehicleModel {\n\t    public import VehicleQuantities::*;\n\t    \n\t    part def Vehicle {\n\t    \tattribute power :> ISQ::power;\n\t    }\n\t    \n\t    part def Engine {\n\t    \tattribute peakPower :> ISQ::power;\n\t    \tattribute fuelEfficiency : Real;\n\t    }\n\t    \n\t    part vehicle_c1 : Vehicle {\n\t    \tattribute :>> power = engine.peakPower;\n\t    \tpart engine : Engine[1];\n\t    }\n\t}\n\t\n\tpackage FuelEconomyAnalysisModel {\n\t    private import VehicleModel::*;\n\t    private import SequenceFunctions::size;\n\t    private import SampledFunctions::SampledFunction;\n\t    private import SampledFunctions::SamplePair;\n\t    private import ControlFunctions::forAll;\n\t    private import AnalysisIndividualExample::IndividualAnalysisModel::fuelEconomyAnalysis_1;\n\t    \n\t    action def FuelConsumption {\n\t\t\tin power : PowerValue[*];\n\t\t\tout fuelEconomy : DistancePerVolumeValue;\n\t\t}\n\t\t\n\t\tanalysis def FuelEconomyAnalysis {\n\t\t\tsubject vehicle: Vehicle;\n\n\t\t    action fuelConsumption : FuelConsumption {\n\t\t    \tin power = vehicle.power;\n\t\t        out fuelEconomy : DistancePerVolumeValue;\n\t        }\n\t        \n\t\t\treturn calculatedFuelEconomy : DistancePerVolumeValue =\n\t\t\t\tfuelConsumption.fuelEconomy;\t        \n\t\t\tconnect calculatedFuelEconomy to fuelEconomyAnalysis_1;\n\t    }\n\t}\n\t\n\tpackage IndividualAnalysisModel {\n\t\tprivate import VehicleModel::*;\n\t\tprivate import FuelEconomyAnalysisModel::*;\n\t\t\n\t\tindividual part def Vehicle_1 :> Vehicle;\n\t\tindividual part def Engine_1 :> Engine;\n\t\t\n\t\tindividual analysis def FuelEconomyAnalysis_1 :> FuelEconomyAnalysis;\n\t\tindividual action def FuelConsumption_1 :> FuelConsumption;\n\t\t\n\t\tindividual analysis fuelEconomyAnalysis_1 : FuelEconomyAnalysis_1 {\n\t\t\tsubject vehicle : Vehicle_1 :> vehicle_c1 {\n\t\t\t\tindividual part :>> engine : Engine_1 {\n\t\t\t\t\tattribute :>> peakPower = 200[hp];\n\t\t\t\t\tattribute :>> fuelEfficiency = 0.4;\n\t\t\t\t}\n\t\t\t}\n\t\t\tindividual action :>> fuelConsumption : FuelConsumption_1 {\n\t\t\t\tsnapshot :>> done :> fuelConsumption {\n\t\t\t\t\tout :>> fuelEconomy = 35[mph];\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t\n\t}\n\t\n}"
    }
   },
   {
@@ -32107,7 +32132,7 @@
     "note": "The .sysml files were changed and saved. The user can undo the edit in one step with Ctrl+Z."
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysml": "package AnalysisIndividualExample {\n    private import ScalarValues::*;\n    private import Quantities::*;\n    private import ISQ::*;\n    private import USCustomaryUnits::*;\n    \n\tpackage VehicleQuantities {\n\t    private import MeasurementReferences::*;\n\t    \n\t    attribute def DistancePerVolumeUnit :> DerivedUnit {\n\t    \tprivate attribute distancePF: QuantityPowerFactor[1] { :>> quantity = isq.L; :>> exponent = 1; }\n\t        private attribute volumePF: QuantityPowerFactor[1] { :>> quantity = isq.L; :>> exponent = -3; }\n\t        attribute :>> quantityDimension { :>> quantityPowerFactors = (distancePF, volumePF); }\n\t    }\n\n\t    attribute def DistancePerVolumeValue :> ScalarQuantityValue {\n\t        :>> num : Real;\n\t        :>> mRef : DistancePerVolumeUnit;\n\t    }\n\t    \n\t    attribute gallon : VolumeUnit = 231.0 * 'in' ** 3;\n\t    attribute mpg : DistancePerVolumeUnit = 'mi' / gallon;\n\t    attribute hp : PowerUnit = 745.7[SI::W];\n\t}\n\t\n\tpackage VehicleModel {\n\t    public import VehicleQuantities::*;\n\t    \n\t    part def Vehicle {\n\t    \tattribute power :> ISQ::power;\n\t    }\n\t    \n\t    part def Engine {\n\t    \tattribute peakPower :> ISQ::power;\n\t    \tattribute fuelEfficiency : Real;\n\t    }\n\t    \n\t    part vehicle_c1 : Vehicle {\n\t    \tattribute :>> power = engine.peakPower;\n\t    \tpart engine : Engine[1];\n\t    }\n\t}\n\t\n\tpackage FuelEconomyAnalysisModel {\n\t    private import VehicleModel::*;\n\t    private import SequenceFunctions::size;\n\t    private import SampledFunctions::SampledFunction;\n\t    private import SampledFunctions::SamplePair;\n\t    private import ControlFunctions::forAll;\n\t    \n\t    action def FuelConsumption {\n\t\t\tin power : PowerValue[*];\n\t\t\tout fuelEconomy : DistancePerVolumeValue;\n\t\t}\n\t\t\n\t\tanalysis def FuelEconomyAnalysis {\n\t\t\tsubject vehicle: Vehicle;\n\n\t\t    action fuelConsumption : FuelConsumption {\n\t\t    \tin power = vehicle.power;\n\t\t        out fuelEconomy : DistancePerVolumeValue;\n\t        }\n\t        \n\t\t\treturn calculatedFuelEconomy : DistancePerVolumeValue =\n\t\t\t\tfuelConsumption.fuelEconomy;\t        \n\t\t    flow from calculatedFuelEconomy to fuelEconomyAnalysis_1;\n\t    }\n\t}\n\t\n\tpackage IndividualAnalysisModel {\n\t\tprivate import VehicleModel::*;\n\t\tprivate import FuelEconomyAnalysisModel::*;\n\t\t\n\t\tindividual part def Vehicle_1 :> Vehicle;\n\t\tindividual part def Engine_1 :> Engine;\n\t\t\n\t\tindividual analysis def FuelEconomyAnalysis_1 :> FuelEconomyAnalysis;\n\t\tindividual action def FuelConsumption_1 :> FuelConsumption;\n\t\t\n\t\tindividual analysis fuelEconomyAnalysis_1 : FuelEconomyAnalysis_1 {\n\t\t\tsubject vehicle : Vehicle_1 :> vehicle_c1 {\n\t\t\t\tindividual part :>> engine : Engine_1 {\n\t\t\t\t\tattribute :>> peakPower = 200[hp];\n\t\t\t\t\tattribute :>> fuelEfficiency = 0.4;\n\t\t\t\t}\n\t\t\t}\n\t\t\tindividual action :>> fuelConsumption : FuelConsumption_1 {\n\t\t\t\tsnapshot :>> done :> fuelConsumption {\n\t\t\t\t\tout :>> fuelEconomy = 35[mph];\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t\n\t}\n\t\n}"
+    "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysml": "package AnalysisIndividualExample {\n    private import ScalarValues::*;\n    private import Quantities::*;\n    private import ISQ::*;\n    private import USCustomaryUnits::*;\n    \n\tpackage VehicleQuantities {\n\t    private import MeasurementReferences::*;\n\t    \n\t    attribute def DistancePerVolumeUnit :> DerivedUnit {\n\t    \tprivate attribute distancePF: QuantityPowerFactor[1] { :>> quantity = isq.L; :>> exponent = 1; }\n\t        private attribute volumePF: QuantityPowerFactor[1] { :>> quantity = isq.L; :>> exponent = -3; }\n\t        attribute :>> quantityDimension { :>> quantityPowerFactors = (distancePF, volumePF); }\n\t    }\n\n\t    attribute def DistancePerVolumeValue :> ScalarQuantityValue {\n\t        :>> num : Real;\n\t        :>> mRef : DistancePerVolumeUnit;\n\t    }\n\t    \n\t    attribute gallon : VolumeUnit = 231.0 * 'in' ** 3;\n\t    attribute mpg : DistancePerVolumeUnit = 'mi' / gallon;\n\t    attribute hp : PowerUnit = 745.7[SI::W];\n\t}\n\t\n\tpackage VehicleModel {\n\t    public import VehicleQuantities::*;\n\t    \n\t    part def Vehicle {\n\t    \tattribute power :> ISQ::power;\n\t    }\n\t    \n\t    part def Engine {\n\t    \tattribute peakPower :> ISQ::power;\n\t    \tattribute fuelEfficiency : Real;\n\t    }\n\t    \n\t    part vehicle_c1 : Vehicle {\n\t    \tattribute :>> power = engine.peakPower;\n\t    \tpart engine : Engine[1];\n\t    }\n\t}\n\t\n\tpackage FuelEconomyAnalysisModel {\n\t    private import VehicleModel::*;\n\t    private import SequenceFunctions::size;\n\t    private import SampledFunctions::SampledFunction;\n\t    private import SampledFunctions::SamplePair;\n\t    private import ControlFunctions::forAll;\n\t    \n\t    action def FuelConsumption {\n\t\t\tin power : PowerValue[*];\n\t\t\tout fuelEconomy : DistancePerVolumeValue;\n\t\t}\n\t\t\n\t\tanalysis def FuelEconomyAnalysis {\n\t\t\tsubject vehicle: Vehicle;\n\n\t\t    action fuelConsumption : FuelConsumption {\n\t\t    \tin power = vehicle.power;\n\t\t        out fuelEconomy : DistancePerVolumeValue;\n\t        }\n\t        \n\t\t\treturn calculatedFuelEconomy : DistancePerVolumeValue =\n\t\t\t\tfuelConsumption.fuelEconomy;\t        \n\t\t\tflow from calculatedFuelEconomy to fuelEconomyAnalysis_1;\n\t    }\n\t}\n\t\n\tpackage IndividualAnalysisModel {\n\t\tprivate import VehicleModel::*;\n\t\tprivate import FuelEconomyAnalysisModel::*;\n\t\t\n\t\tindividual part def Vehicle_1 :> Vehicle;\n\t\tindividual part def Engine_1 :> Engine;\n\t\t\n\t\tindividual analysis def FuelEconomyAnalysis_1 :> FuelEconomyAnalysis;\n\t\tindividual action def FuelConsumption_1 :> FuelConsumption;\n\t\t\n\t\tindividual analysis fuelEconomyAnalysis_1 : FuelEconomyAnalysis_1 {\n\t\t\tsubject vehicle : Vehicle_1 :> vehicle_c1 {\n\t\t\t\tindividual part :>> engine : Engine_1 {\n\t\t\t\t\tattribute :>> peakPower = 200[hp];\n\t\t\t\t\tattribute :>> fuelEfficiency = 0.4;\n\t\t\t\t}\n\t\t\t}\n\t\t\tindividual action :>> fuelConsumption : FuelConsumption_1 {\n\t\t\t\tsnapshot :>> done :> fuelConsumption {\n\t\t\t\t\tout :>> fuelEconomy = 35[mph];\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t\n\t}\n\t\n}"
    }
   },
   {
@@ -32714,7 +32739,7 @@
     "note": "The .sysml files were changed and saved. The user can undo the edit in one step with Ctrl+Z."
    },
    "texts": {
-    "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysml": "package AnalysisIndividualExample {\n    private import ScalarValues::*;\n    private import Quantities::*;\n    private import ISQ::*;\n    private import USCustomaryUnits::*;\n    \n\tpackage VehicleQuantities {\n\t    private import MeasurementReferences::*;\n\t    \n\t    attribute def DistancePerVolumeUnit :> DerivedUnit {\n\t    \tprivate attribute distancePF: QuantityPowerFactor[1] { :>> quantity = isq.L; :>> exponent = 1; }\n\t        private attribute volumePF: QuantityPowerFactor[1] { :>> quantity = isq.L; :>> exponent = -3; }\n\t        attribute :>> quantityDimension { :>> quantityPowerFactors = (distancePF, volumePF); }\n\t    }\n\n\t    attribute def DistancePerVolumeValue :> ScalarQuantityValue {\n\t        :>> num : Real;\n\t        :>> mRef : DistancePerVolumeUnit;\n\t    }\n\t    \n\t    attribute gallon : VolumeUnit = 231.0 * 'in' ** 3;\n\t    attribute mpg : DistancePerVolumeUnit = 'mi' / gallon;\n\t    attribute hp : PowerUnit = 745.7[SI::W];\n\t}\n\t\n\tpackage VehicleModel {\n\t    public import VehicleQuantities::*;\n\t    \n\t    part def Vehicle {\n\t    \tattribute power :> ISQ::power;\n\t    }\n\t    \n\t    part def Engine {\n\t    \tattribute peakPower :> ISQ::power;\n\t    \tattribute fuelEfficiency : Real;\n\t    }\n\t    \n\t    part vehicle_c1 : Vehicle {\n\t    \tattribute :>> power = engine.peakPower;\n\t    \tpart engine : Engine[1];\n\t    }\n\t}\n\t\n\tpackage FuelEconomyAnalysisModel {\n\t    private import VehicleModel::*;\n\t    private import SequenceFunctions::size;\n\t    private import SampledFunctions::SampledFunction;\n\t    private import SampledFunctions::SamplePair;\n\t    private import ControlFunctions::forAll;\n\t    \n\t    action def FuelConsumption {\n\t\t\tin power : PowerValue[*];\n\t\t\tout fuelEconomy : DistancePerVolumeValue;\n\t\t}\n\t\t\n\t\tanalysis def FuelEconomyAnalysis {\n\t\t\tsubject vehicle: Vehicle;\n\n\t\t    action fuelConsumption : FuelConsumption {\n\t\t    \tin power = vehicle.power;\n\t\t        out fuelEconomy : DistancePerVolumeValue;\n\t        }\n\t        \n\t\t\treturn calculatedFuelEconomy : DistancePerVolumeValue =\n\t\t\t\tfuelConsumption.fuelEconomy;\t        \n\t\t    calculatedFuelEconomy_copy : DistancePerVolumeValue =\n\t\t    \tfuelConsumption.fuelEconomy;\n\t    }\n\t}\n\t\n\tpackage IndividualAnalysisModel {\n\t\tprivate import VehicleModel::*;\n\t\tprivate import FuelEconomyAnalysisModel::*;\n\t\t\n\t\tindividual part def Vehicle_1 :> Vehicle;\n\t\tindividual part def Engine_1 :> Engine;\n\t\t\n\t\tindividual analysis def FuelEconomyAnalysis_1 :> FuelEconomyAnalysis;\n\t\tindividual action def FuelConsumption_1 :> FuelConsumption;\n\t\t\n\t\tindividual analysis fuelEconomyAnalysis_1 : FuelEconomyAnalysis_1 {\n\t\t\tsubject vehicle : Vehicle_1 :> vehicle_c1 {\n\t\t\t\tindividual part :>> engine : Engine_1 {\n\t\t\t\t\tattribute :>> peakPower = 200[hp];\n\t\t\t\t\tattribute :>> fuelEfficiency = 0.4;\n\t\t\t\t}\n\t\t\t}\n\t\t\tindividual action :>> fuelConsumption : FuelConsumption_1 {\n\t\t\t\tsnapshot :>> done :> fuelConsumption {\n\t\t\t\t\tout :>> fuelEconomy = 35[mph];\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t\n\t}\n\t\n}"
+    "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysml": "package AnalysisIndividualExample {\n    private import ScalarValues::*;\n    private import Quantities::*;\n    private import ISQ::*;\n    private import USCustomaryUnits::*;\n    \n\tpackage VehicleQuantities {\n\t    private import MeasurementReferences::*;\n\t    \n\t    attribute def DistancePerVolumeUnit :> DerivedUnit {\n\t    \tprivate attribute distancePF: QuantityPowerFactor[1] { :>> quantity = isq.L; :>> exponent = 1; }\n\t        private attribute volumePF: QuantityPowerFactor[1] { :>> quantity = isq.L; :>> exponent = -3; }\n\t        attribute :>> quantityDimension { :>> quantityPowerFactors = (distancePF, volumePF); }\n\t    }\n\n\t    attribute def DistancePerVolumeValue :> ScalarQuantityValue {\n\t        :>> num : Real;\n\t        :>> mRef : DistancePerVolumeUnit;\n\t    }\n\t    \n\t    attribute gallon : VolumeUnit = 231.0 * 'in' ** 3;\n\t    attribute mpg : DistancePerVolumeUnit = 'mi' / gallon;\n\t    attribute hp : PowerUnit = 745.7[SI::W];\n\t}\n\t\n\tpackage VehicleModel {\n\t    public import VehicleQuantities::*;\n\t    \n\t    part def Vehicle {\n\t    \tattribute power :> ISQ::power;\n\t    }\n\t    \n\t    part def Engine {\n\t    \tattribute peakPower :> ISQ::power;\n\t    \tattribute fuelEfficiency : Real;\n\t    }\n\t    \n\t    part vehicle_c1 : Vehicle {\n\t    \tattribute :>> power = engine.peakPower;\n\t    \tpart engine : Engine[1];\n\t    }\n\t}\n\t\n\tpackage FuelEconomyAnalysisModel {\n\t    private import VehicleModel::*;\n\t    private import SequenceFunctions::size;\n\t    private import SampledFunctions::SampledFunction;\n\t    private import SampledFunctions::SamplePair;\n\t    private import ControlFunctions::forAll;\n\t    \n\t    action def FuelConsumption {\n\t\t\tin power : PowerValue[*];\n\t\t\tout fuelEconomy : DistancePerVolumeValue;\n\t\t}\n\t\t\n\t\tanalysis def FuelEconomyAnalysis {\n\t\t\tsubject vehicle: Vehicle;\n\n\t\t    action fuelConsumption : FuelConsumption {\n\t\t    \tin power = vehicle.power;\n\t\t        out fuelEconomy : DistancePerVolumeValue;\n\t        }\n\t        \n\t\t\treturn calculatedFuelEconomy : DistancePerVolumeValue =\n\t\t\t\tfuelConsumption.fuelEconomy;\t        \n\t\t\tcalculatedFuelEconomy_copy : DistancePerVolumeValue =\n\t\t\t\tfuelConsumption.fuelEconomy;\n\t    }\n\t}\n\t\n\tpackage IndividualAnalysisModel {\n\t\tprivate import VehicleModel::*;\n\t\tprivate import FuelEconomyAnalysisModel::*;\n\t\t\n\t\tindividual part def Vehicle_1 :> Vehicle;\n\t\tindividual part def Engine_1 :> Engine;\n\t\t\n\t\tindividual analysis def FuelEconomyAnalysis_1 :> FuelEconomyAnalysis;\n\t\tindividual action def FuelConsumption_1 :> FuelConsumption;\n\t\t\n\t\tindividual analysis fuelEconomyAnalysis_1 : FuelEconomyAnalysis_1 {\n\t\t\tsubject vehicle : Vehicle_1 :> vehicle_c1 {\n\t\t\t\tindividual part :>> engine : Engine_1 {\n\t\t\t\t\tattribute :>> peakPower = 200[hp];\n\t\t\t\t\tattribute :>> fuelEfficiency = 0.4;\n\t\t\t\t}\n\t\t\t}\n\t\t\tindividual action :>> fuelConsumption : FuelConsumption_1 {\n\t\t\t\tsnapshot :>> done :> fuelConsumption {\n\t\t\t\t\tout :>> fuelEconomy = 35[mph];\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t\n\t}\n\t\n}"
    }
   },
   {
@@ -34244,7 +34269,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -34309,7 +34335,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -34374,7 +34401,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -41859,7 +41887,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -41924,7 +41953,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -43229,7 +43259,10 @@
       "file": "fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/Vehicles.sysml",
       "startLine": 25,
       "endLine": 34,
-      "readOnly": false
+      "readOnly": false,
+      "attributes": {
+       "mass": "1000 [kg]"
+      }
      }
     ]
    }
@@ -43305,7 +43338,10 @@
       "file": "fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/Vehicles.sysml",
       "startLine": 27,
       "endLine": 29,
-      "readOnly": false
+      "readOnly": false,
+      "attributes": {
+       "mass": "100 [kg]"
+      }
      }
     ]
    }
@@ -43381,7 +43417,10 @@
       "file": "fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/Vehicles.sysml",
       "startLine": 31,
       "endLine": 33,
-      "readOnly": false
+      "readOnly": false,
+      "attributes": {
+       "mass": "50 [kg]"
+      }
      }
     ]
    }
@@ -48510,7 +48549,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -54943,7 +54983,8 @@
      "noMethod": 0,
      "notSatisfied": 14,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": [
      {
@@ -56759,7 +56800,10 @@
       "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml",
       "startLine": 34,
       "endLine": 36,
-      "readOnly": false
+      "readOnly": false,
+      "attributes": {
+       "payload": "s"
+      }
      }
     ]
    }
@@ -61770,7 +61814,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -62807,7 +62852,11 @@
       "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/CalculationTest.sysml",
       "startLine": 1,
       "endLine": 30,
-      "readOnly": false
+      "readOnly": false,
+      "attributes": {
+       "masses1": "(vehicles as VehiclePart).m",
+       "masses2": "(vehicles as vehicle).m"
+      }
      }
     ]
    }
@@ -68582,7 +68631,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -76634,7 +76684,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -83161,7 +83212,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -90344,7 +90396,8 @@
      "noMethod": 0,
      "notSatisfied": 3,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": [
      {
@@ -97511,7 +97564,8 @@
      "noMethod": 0,
      "notSatisfied": 2,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": [
      {
@@ -99916,7 +99970,10 @@
       "file": "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysml",
       "startLine": 2,
       "endLine": 319,
-      "readOnly": false
+      "readOnly": false,
+      "attributes": {
+       "ampere hour": "A*h"
+      }
      }
     ]
    }
@@ -100231,7 +100288,11 @@
       "file": "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysml",
       "startLine": 184,
       "endLine": 193,
-      "readOnly": false
+      "readOnly": false,
+      "attributes": {
+       "motL": "0.2[H]",
+       "motR": "4['Ω']"
+      }
      }
     ]
    }
@@ -106213,7 +106274,8 @@
      "noMethod": 0,
      "notSatisfied": 4,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": [
      {
@@ -114056,7 +114118,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -114121,7 +114184,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -114186,7 +114250,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -116102,7 +116167,15 @@
       "file": "test/fixtures/requirements/verification-matrix.sysml",
       "startLine": 30,
       "endLine": 33,
-      "readOnly": false
+      "readOnly": false,
+      "annotations": [
+       {
+        "name": "VerificationMethod",
+        "values": {
+         "kind": "test"
+        }
+       }
+      ]
      }
     ]
    }
@@ -122246,7 +122319,8 @@
      "noMethod": 0,
      "notSatisfied": 6,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": [
      {
@@ -122390,7 +122464,8 @@
      "noMethod": 1,
      "notSatisfied": 2,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": [
      {
@@ -122519,7 +122594,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -124488,7 +124564,19 @@
       "file": "test/fixtures/dodaf-example/Rescue.sysml",
       "startLine": 1,
       "endLine": 81,
-      "readOnly": false
+      "readOnly": false,
+      "annotations": [
+       {
+        "name": "ArchitectureDescription",
+        "values": {
+         "dateCreated": "2026-01-10",
+         "dateModified": "2026-02-01",
+         "purpose": "Show how an incident is received, dispatched and resolved",
+         "scope": "One regional rescue service",
+         "viewpointName": "Search and rescue"
+        }
+       }
+      ]
      }
     ]
    }
@@ -124525,7 +124613,15 @@
       "file": "test/fixtures/dodaf-example/Rescue.sysml",
       "startLine": 19,
       "endLine": 19,
-      "readOnly": false
+      "readOnly": false,
+      "annotations": [
+       {
+        "name": "Vision",
+        "values": {
+         "text": "No call is left waiting."
+        }
+       }
+      ]
      }
     ]
    }
@@ -124887,7 +124983,11 @@
       "file": "test/fixtures/dodaf-example/Rescue.sysml",
       "startLine": 68,
       "endLine": 72,
-      "readOnly": false
+      "readOnly": false,
+      "attributes": {
+       "id": "ISO 22320",
+       "title": "Emergency management"
+      }
      }
     ]
    }
@@ -130631,7 +130731,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -134807,7 +134908,17 @@
       "file": "test/fixtures/run12/model.sysml",
       "startLine": 1,
       "endLine": 242,
-      "readOnly": false
+      "readOnly": false,
+      "annotations": [
+       {
+        "name": "ArchitectureDescription",
+        "values": {
+         "dateModified": "2026-12-02",
+         "purpose": "Describe how the emergency dispatch enterprise receives 911 calls and dispatches responders to incidents.",
+         "scope": "Public safety answering point, dispatch center and field responders for one county."
+        }
+       }
+      ]
      }
     ]
    }
@@ -141422,7 +141533,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": [
      {
@@ -152642,7 +152754,19 @@
       "file": "test/fixtures/run13/model.sysml",
       "startLine": 1,
       "endLine": 264,
-      "readOnly": false
+      "readOnly": false,
+      "annotations": [
+       {
+        "name": "ArchitectureDescription",
+        "values": {
+         "dateCreated": "2026-12-02",
+         "dateModified": "2026-12-02",
+         "purpose": "Describe how an emergency dispatch system takes 911 calls and sends responders to incidents.",
+         "scope": "Public safety answering point, dispatch center and field responders for one jurisdiction.",
+         "viewpointName": "Emergency Dispatch Architect"
+        }
+       }
+      ]
      }
     ]
    }
@@ -153198,7 +153322,10 @@
       "file": "test/fixtures/run13/model.sysml",
       "startLine": 244,
       "endLine": 247,
-      "readOnly": false
+      "readOnly": false,
+      "attributes": {
+       "id": "NENA-STA-010"
+      }
      }
     ]
    }
@@ -159307,7 +159434,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": [
      {
@@ -179530,7 +179658,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -179595,7 +179724,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -179660,7 +179790,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -187639,7 +187770,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -187704,7 +187836,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -187769,7 +187902,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -191027,7 +191161,7 @@
     "note": "The .sysml files were changed and saved. The user can undo the edit in one step with Ctrl+Z."
    },
    "texts": {
-    "test/fixtures/workspace-basic/interaction.sysml": "package Ordering {\n  item def Order;\n  item def Receipt;\n  item def Shipment;\n\n  part def Customer;\n  part def Shop;\n  part def Warehouse;\n\n  occurrence def OrderInteraction {\n    ref part customer : Customer;\n    ref part shop : Shop;\n    ref part warehouse : Warehouse;\n\n    message placeOrder of Order from customer to shop;\n    \n    then message sendReceipt of Receipt from shop to customer;\n  }\n}\n"
+    "test/fixtures/workspace-basic/interaction.sysml": "package Ordering {\n  item def Order;\n  item def Receipt;\n  item def Shipment;\n\n  part def Customer;\n  part def Shop;\n  part def Warehouse;\n\n  occurrence def OrderInteraction {\n    ref part customer : Customer;\n    ref part shop : Shop;\n    ref part warehouse : Warehouse;\n\n    message placeOrder of Order from customer to shop;\n    then message sendReceipt of Receipt from shop to customer;\n  }\n}\n"
    }
   },
   {
@@ -196409,7 +196543,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -196474,7 +196609,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -196539,7 +196675,8 @@
      "noMethod": 0,
      "notSatisfied": 0,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": []
    }
@@ -202024,7 +202161,8 @@
      "noMethod": 0,
      "notSatisfied": 5,
      "partlySatisfied": 2,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": [
      {
@@ -202320,7 +202458,8 @@
      "noMethod": 0,
      "notSatisfied": 1,
      "partlySatisfied": 0,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": [
      {
@@ -202414,7 +202553,8 @@
      "noMethod": 0,
      "notSatisfied": 5,
      "partlySatisfied": 2,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": [
      {
@@ -202690,7 +202830,8 @@
      "noMethod": 0,
      "notSatisfied": 5,
      "partlySatisfied": 2,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": [
      {
@@ -202944,7 +203085,8 @@
      "noMethod": 0,
      "notSatisfied": 5,
      "partlySatisfied": 2,
-     "percentCovered": 0
+     "percentCovered": 0,
+     "open": 0
     },
     "rows": [
      {

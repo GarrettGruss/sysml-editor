@@ -5,7 +5,7 @@ Map lines (fields separated by ' | '):
   C ID | comment             a // comment above the satisfy lines of ID
 For architecture-constraints the ID is ARC:<Key> (Key = PascalCase of the title), never a position.
 The leaf of a link is the leaf that owns the path today (so moves of code are followed); the generator stops if a name is not unique.
-Writes the requirement files and evidence.tsv (next to this script) (requirement, leaf, path, symbol, line, note)."""
+Writes the requirement files and evidence.tsv (next to this script) (requirement, leaf, path, symbol, note; no line numbers, they conflict in every pull request)."""
 import re,os,sys,glob,json
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE); sys.path.insert(0,os.path.dirname(HERE))
 from h_spec import *
@@ -256,7 +256,7 @@ def gen(cap,v,idx,evid):
                 req_targets.setdefault(rid,set()).add(target)
                 line=f'    satisfy {capname}::{rname} by {target};'
                 if line not in sat: sat.append(line)
-                evid.append((rid,target,path,sym,str(ln),note))
+                evid.append((rid,target,path,sym,note))
         elif status in('implemented','implemented with deviation'): sat.append(f'    // NO LINK YET: {rid}')
         if status in('implemented','implemented with deviation'): countable+=1
     L.append('    }')
@@ -284,7 +284,7 @@ def main():
     if not only:
         evid.sort(key=lambda e:(natkey(e[0]) if re.match(r'[A-Z]+-\d+',e[0]) else ('ZZZ',0,0),e[1],e[2],e[3]))
         save_ids(IDROWS)
-        open(EVID,'w').write('requirement\tleaf\tpath\tsymbol\tline\tnote\n'+''.join('\t'.join(e)+'\n' for e in evid))
+        open(EVID,'w').write('requirement\tleaf\tpath\tsymbol\tnote\n'+''.join('\t'.join(e)+'\n' for e in evid))
     for p in PROBLEMS: print('PROBLEM',p)
     print('written',len(caps) if not only else only,'links',len(evid),'problems',len(PROBLEMS))
 main()

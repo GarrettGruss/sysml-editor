@@ -64,7 +64,7 @@ sysml fmt FILE --project architecture --check         # every hand-written file 
 ```
 The scripts check names, not meaning. A change of behaviour in the code (what a command, tool or message now does) makes a `doc`, a flow step or an
 inventory table (`RUNS`, `EXITS` in `tools/gen_surface_cli.py`) untrue without any script failing. After a change of the code, read the diff of the code
-since the last commit of the model (`git diff COMMIT HEAD -- crates src schemas scripts`), search the model for the file and function names and the
+since the last commit of the model (`git diff COMMIT HEAD -- crates src schemas scripts architecture/logical/requirements/*/*.json`), search the model for the file and function names and the
 words of the user, and correct the `doc` of the function (and its `@Code` doors), the flow that uses it and the table of the inventory script. A new duty
 with its own entry point is a new function (section 13 of the conventions).
 

@@ -22,7 +22,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__args {
-        // hash: f2ae7a17ccadc77c
+        // hash: d4c3f311211bc47d
         @CodeRef { path = "crates/sysml-cli/src/args.rs"; symbol = "crates::sysml-cli::args"; 'language' = "rust"; }
         action command {
             // hash: 0de553842caacfa4
@@ -114,7 +114,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__envelope {
-        // hash: 12a60a627b3a632f
+        // hash: e2636eced6146502
         @CodeRef { path = "crates/sysml-cli/src/envelope.rs"; symbol = "crates::sysml-cli::envelope"; 'language' = "rust"; }
         action build {
             // hash: a8a3534f30af2485
@@ -282,7 +282,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__help {
-        // hash: 4ef7677756066125
+        // hash: 5f07312d86bae926
         @CodeRef { path = "crates/sysml-cli/src/help.rs"; symbol = "crates::sysml-cli::help"; 'language' = "rust"; }
         action examples {
             // hash: c59171254b92a984
@@ -735,7 +735,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__behavior {
-        // hash: 53f6ee7ee9debc89
+        // hash: 28d3689eb92a42d6
         @CodeRef { path = "crates/sysml-core/src/edit/behavior.rs"; symbol = "crates::sysml-core::edit::behavior"; 'language' = "rust"; }
         action dependents_of {
             // hash: da203acb94c9789e
@@ -786,7 +786,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/edit/behavior.rs"; symbol = "crates::sysml-core::edit::behavior::plan_add_transition"; 'language' = "rust"; }
         }
         action plan_delete_behavior {
-            // hash: eae3a01bd9872e2d
+            // hash: 94aa14af87d84d43
             @CodeRef { path = "crates/sysml-core/src/edit/behavior.rs"; symbol = "crates::sysml-core::edit::behavior::plan_delete_behavior"; 'language' = "rust"; }
         }
         action plan_reconnect {
@@ -1015,18 +1015,22 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__decl {
-        // hash: b0678399ec5e633a
+        // hash: c173b348928238b8
         @CodeRef { path = "crates/sysml-core/src/edit/decl.rs"; symbol = "crates::sysml-core::edit::decl"; 'language' = "rust"; }
         action attached_start {
             // hash: 41e686d7a5ae74c8
             @CodeRef { path = "crates/sysml-core/src/edit/decl.rs"; symbol = "crates::sysml-core::edit::decl::attached_start"; 'language' = "rust"; }
         }
+        action copy_start {
+            // hash: a92f00f365ed7049
+            @CodeRef { path = "crates/sysml-core/src/edit/decl.rs"; symbol = "crates::sysml-core::edit::decl::copy_start"; 'language' = "rust"; }
+        }
         action decl_start {
-            // hash: 24d6c95bf68a5b31
+            // hash: 57ac9b0c02833663
             @CodeRef { path = "crates/sysml-core/src/edit/decl.rs"; symbol = "crates::sysml-core::edit::decl::decl_start"; 'language' = "rust"; }
         }
         action decl_start_with {
-            // hash: af4f25715969152c
+            // hash: 65e6d73f9c531884
             @CodeRef { path = "crates/sysml-core/src/edit/decl.rs"; symbol = "crates::sysml-core::edit::decl::decl_start_with"; 'language' = "rust"; }
         }
         action declaration_tokens {
@@ -1037,9 +1041,17 @@ package PhysicalModel {
             // hash: f1eae71bd2f7aee1
             @CodeRef { path = "crates/sysml-core/src/edit/decl.rs"; symbol = "crates::sysml-core::edit::decl::find_runs"; 'language' = "rust"; }
         }
+        action member_start {
+            // hash: 24d6c95bf68a5b31
+            @CodeRef { path = "crates/sysml-core/src/edit/decl.rs"; symbol = "crates::sysml-core::edit::decl::member_start"; 'language' = "rust"; }
+        }
         action siblings_of {
             // hash: 6906dd081f134d0b
             @CodeRef { path = "crates/sysml-core/src/edit/decl.rs"; symbol = "crates::sysml-core::edit::decl::siblings_of"; 'language' = "rust"; }
+        }
+        action then_start {
+            // hash: b43e3d5a7727901d
+            @CodeRef { path = "crates/sysml-core/src/edit/decl.rs"; symbol = "crates::sysml-core::edit::decl::then_start"; 'language' = "rust"; }
         }
     }
     part crates__sysml_core__edit__delete {
@@ -1163,15 +1175,15 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__direction {
-        // hash: 559acb95020f33ea
+        // hash: 3441830fe1659dfa
         @CodeRef { path = "crates/sysml-core/src/edit/direction.rs"; symbol = "crates::sysml-core::edit::direction"; 'language' = "rust"; }
         action plan_set_direction {
-            // hash: 91042f2e02b9646e
+            // hash: 8d36c01499909364
             @CodeRef { path = "crates/sysml-core/src/edit/direction.rs"; symbol = "crates::sysml-core::edit::direction::plan_set_direction"; 'language' = "rust"; }
         }
     }
     part crates__sysml_core__edit__duplicate {
-        // hash: 021dc05412931099
+        // hash: 315ee98befbe813f
         @CodeRef { path = "crates/sysml-core/src/edit/duplicate.rs"; symbol = "crates::sysml-core::edit::duplicate"; 'language' = "rust"; }
         action duplicate_owner_problem {
             // hash: 3cff2d311b253b9e
@@ -1271,7 +1283,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit {
-        // hash: 67d72380fa767f88
+        // hash: ef0bfa4e560b6736
         @CodeRef { path = "crates/sysml-core/src/edit/mod.rs"; symbol = "crates::sysml-core::edit"; 'language' = "rust"; }
         action file_name {
             // hash: 789be00c2bebbd5d
@@ -1291,7 +1303,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__move_member {
-        // hash: a504d17c8c191883
+        // hash: 806df773aeb78d2c
         @CodeRef { path = "crates/sysml-core/src/edit/move_member.rs"; symbol = "crates::sysml-core::edit::move_member"; 'language' = "rust"; }
         action plan_move_member {
             // hash: c6cd094120fbf39f
@@ -1319,7 +1331,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__props {
-        // hash: 84fedd16a09f9a57
+        // hash: b8ad0712e9563ac2
         @CodeRef { path = "crates/sysml-core/src/edit/props.rs"; symbol = "crates::sysml-core::edit::props"; 'language' = "rust"; }
         action plan_set_multiplicity {
             // hash: 8006f11c1e806520
@@ -1330,7 +1342,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/edit/props.rs"; symbol = "crates::sysml-core::edit::props::plan_set_short_name"; 'language' = "rust"; }
         }
         action plan_set_visibility {
-            // hash: 6c517d8e31ba176c
+            // hash: b6428363d285b0dd
             @CodeRef { path = "crates/sysml-core/src/edit/props.rs"; symbol = "crates::sysml-core::edit::props::plan_set_visibility"; 'language' = "rust"; }
         }
     }
@@ -1743,7 +1755,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__engine {
-        // hash: 691dde8f4c513e7d
+        // hash: e21a034d798c8784
         @CodeRef { path = "crates/sysml-core/src/engine.rs"; symbol = "crates::sysml-core::engine"; 'language' = "rust"; }
     }
     part crates__sysml_core__format {
@@ -1839,7 +1851,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__ids {
-        // hash: 28d9921e553b2ed7
+        // hash: 2ead518a3b25746a
         @CodeRef { path = "crates/sysml-core/src/ids/mod.rs"; symbol = "crates::sysml-core::ids"; 'language' = "rust"; }
         action encode60 {
             // hash: 737e904f8549d0ee
@@ -2075,7 +2087,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__model_api {
-        // hash: 203555eed0bb9ea1
+        // hash: 151e617fcd591a4e
         @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api"; 'language' = "rust"; }
         action description {
             // hash: 2666e905e806dc85
@@ -2090,7 +2102,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api::documents"; 'language' = "rust"; }
         }
         action documents_without {
-            // hash: 5d9fd58ed5c41760
+            // hash: c0c721accd83f007
             @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api::documents_without"; 'language' = "rust"; }
         }
         action element {
@@ -2479,7 +2491,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__diagram_tools {
-        // hash: ea9a043a6be614df
+        // hash: e723245c516a6b20
         @CodeRef { path = "crates/sysml-core/src/tools/diagram_tools.rs"; symbol = "crates::sysml-core::tools::diagram_tools"; 'language' = "rust"; }
         action active_aspect {
             // hash: e8292dabe5819c05
@@ -2763,7 +2775,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools {
-        // hash: 03e22258eae2f2ae
+        // hash: 8fbf93a11998a956
         @CodeRef { path = "crates/sysml-core/src/tools/mod.rs"; symbol = "crates::sysml-core::tools"; 'language' = "rust"; }
         action call {
             // hash: d8a4c291087a9976
@@ -2806,8 +2818,48 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/tools/package_tools.rs"; symbol = "crates::sysml-core::tools::package_tools::call"; 'language' = "rust"; }
         }
     }
+    part crates__sysml_core__tools__planning_values {
+        // hash: 6d1fc56d2e5cb0c2
+        @CodeRef { path = "crates/sysml-core/src/tools/planning_values.rs"; symbol = "crates::sysml-core::tools::planning_values"; 'language' = "rust"; }
+        action about_names {
+            // hash: b3c6cf9530c6546b
+            @CodeRef { path = "crates/sysml-core/src/tools/planning_values.rs"; symbol = "crates::sysml-core::tools::planning_values::about_names"; 'language' = "rust"; }
+        }
+        action annotations {
+            // hash: fed0863201a0f717
+            @CodeRef { path = "crates/sysml-core/src/tools/planning_values.rs"; symbol = "crates::sysml-core::tools::planning_values::annotations"; 'language' = "rust"; }
+        }
+        action artifacts_of {
+            // hash: 7482830335c7c2fd
+            @CodeRef { path = "crates/sysml-core/src/tools/planning_values.rs"; symbol = "crates::sysml-core::tools::planning_values::artifacts_of"; 'language' = "rust"; }
+        }
+        action effective_status {
+            // hash: 8f99a9a67e9ae12c
+            @CodeRef { path = "crates/sysml-core/src/tools/planning_values.rs"; symbol = "crates::sysml-core::tools::planning_values::effective_status"; 'language' = "rust"; }
+        }
+        action own_attribute_values {
+            // hash: 89e1f8852fdf1857
+            @CodeRef { path = "crates/sysml-core/src/tools/planning_values.rs"; symbol = "crates::sysml-core::tools::planning_values::own_attribute_values"; 'language' = "rust"; }
+        }
+        action planned {
+            // hash: a5945047ca803fdd
+            @CodeRef { path = "crates/sysml-core/src/tools/planning_values.rs"; symbol = "crates::sysml-core::tools::planning_values::planned"; 'language' = "rust"; }
+        }
+        action shown_status {
+            // hash: 2d8ccfd1a65dd40e
+            @CodeRef { path = "crates/sysml-core/src/tools/planning_values.rs"; symbol = "crates::sysml-core::tools::planning_values::shown_status"; 'language' = "rust"; }
+        }
+        action status_and_source {
+            // hash: 35ce5420f09d0a20
+            @CodeRef { path = "crates/sysml-core/src/tools/planning_values.rs"; symbol = "crates::sysml-core::tools::planning_values::status_and_source"; 'language' = "rust"; }
+        }
+        action status_word {
+            // hash: 77425dee408aa867
+            @CodeRef { path = "crates/sysml-core/src/tools/planning_values.rs"; symbol = "crates::sysml-core::tools::planning_values::status_word"; 'language' = "rust"; }
+        }
+    }
     part crates__sysml_core__tools__read {
-        // hash: a1834d8d8977b9a9
+        // hash: 6c7a9b0e773e2e19
         @CodeRef { path = "crates/sysml-core/src/tools/read.rs"; symbol = "crates::sysml-core::tools::read"; 'language' = "rust"; }
         action call {
             // hash: 76a5646280bcbaa4
@@ -2823,10 +2875,10 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__requirements_model {
-        // hash: 175f78135f73af98
+        // hash: e72a5039802aa7ea
         @CodeRef { path = "crates/sysml-core/src/tools/requirements_model.rs"; symbol = "crates::sysml-core::tools::requirements_model"; 'language' = "rust"; }
         action build_relations {
-            // hash: eb16c7ebb67a2c0e
+            // hash: fda97860e533bdff
             @CodeRef { path = "crates/sysml-core/src/tools/requirements_model.rs"; symbol = "crates::sysml-core::tools::requirements_model::build_relations"; 'language' = "rust"; }
         }
         action document_markdown {
@@ -2837,9 +2889,37 @@ package PhysicalModel {
             // hash: b18a3886496946da
             @CodeRef { path = "crates/sysml-core/src/tools/requirements_model.rs"; symbol = "crates::sysml-core::tools::requirements_model::export_markdown"; 'language' = "rust"; }
         }
+        action feature_value {
+            // hash: 79ba12602901d1ec
+            @CodeRef { path = "crates/sysml-core/src/tools/requirements_model.rs"; symbol = "crates::sysml-core::tools::requirements_model::feature_value"; 'language' = "rust"; }
+        }
+        action ident {
+            // hash: f5ee454a16bbfef2
+            @CodeRef { path = "crates/sysml-core/src/tools/requirements_model.rs"; symbol = "crates::sysml-core::tools::requirements_model::ident"; 'language' = "rust"; }
+        }
+        action is_attribute {
+            // hash: 0fd8e936df14e3b8
+            @CodeRef { path = "crates/sysml-core/src/tools/requirements_model.rs"; symbol = "crates::sysml-core::tools::requirements_model::is_attribute"; 'language' = "rust"; }
+        }
+        action is_value_feature {
+            // hash: 997232a985f4fff8
+            @CodeRef { path = "crates/sysml-core/src/tools/requirements_model.rs"; symbol = "crates::sysml-core::tools::requirements_model::is_value_feature"; 'language' = "rust"; }
+        }
         action matrix_text {
             // hash: 63c695d33c96da27
             @CodeRef { path = "crates/sysml-core/src/tools/requirements_model.rs"; symbol = "crates::sysml-core::tools::requirements_model::matrix_text"; 'language' = "rust"; }
+        }
+        action skip_comment {
+            // hash: 9efb51562ac5b0d4
+            @CodeRef { path = "crates/sysml-core/src/tools/requirements_model.rs"; symbol = "crates::sysml-core::tools::requirements_model::skip_comment"; 'language' = "rust"; }
+        }
+        action skip_quoted {
+            // hash: 4112ef33bd82d0aa
+            @CodeRef { path = "crates/sysml-core/src/tools/requirements_model.rs"; symbol = "crates::sysml-core::tools::requirements_model::skip_quoted"; 'language' = "rust"; }
+        }
+        action unquote_string {
+            // hash: 0ab581951040a979
+            @CodeRef { path = "crates/sysml-core/src/tools/requirements_model.rs"; symbol = "crates::sysml-core::tools::requirements_model::unquote_string"; 'language' = "rust"; }
         }
     }
     part crates__sysml_core__tools__requirements_tools {
@@ -3479,7 +3559,7 @@ package PhysicalModel {
         @CodeRef { path = "src/agent-tools/tools.ts"; symbol = "src/agent-tools/tools"; 'language' = "typescript"; }
     }
     part src_agent_tools_types {
-        // hash: 8f8b59725fa5c533
+        // hash: c15702cca0599383
         @CodeRef { path = "src/agent-tools/types.ts"; symbol = "src/agent-tools/types"; 'language' = "typescript"; }
     }
     part src_agent_tools_ui_driver {
@@ -3928,11 +4008,11 @@ package PhysicalModel {
         }
     }
     part src_diagram_agent_service {
-        // hash: 150f05290fb18500
+        // hash: 2b9ce65d9b9183a9
         @CodeRef { path = "src/diagram/agent-service.ts"; symbol = "src/diagram/agent-service"; 'language' = "typescript"; }
     }
     part src_diagram_agent_diagram_tools {
-        // hash: b60fc6beb1534020
+        // hash: 5c8d3f6e0c3bfe0c
         @CodeRef { path = "src/diagram/agent/diagram-tools.ts"; symbol = "src/diagram/agent/diagram-tools"; 'language' = "typescript"; }
         action barLine {
             // hash: 276949d457d13212
@@ -3963,7 +4043,7 @@ package PhysicalModel {
             @CodeRef { path = "src/diagram/agent/diagram-tools.ts"; symbol = "src/diagram/agent/diagram-tools#layoutVerdict"; 'language' = "typescript"; }
         }
         action savedCrossings {
-            // hash: b0ba486293a80672
+            // hash: bc5d39ce573d65f5
             @CodeRef { path = "src/diagram/agent/diagram-tools.ts"; symbol = "src/diagram/agent/diagram-tools#savedCrossings"; 'language' = "typescript"; }
         }
         action validateDiagramPath {
@@ -4220,7 +4300,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_diagram_editor {
-        // hash: 2e4c0e5524ba98d8
+        // hash: 0fc7436035645959
         @CodeRef { path = "src/diagram/diagram-editor.ts"; symbol = "src/diagram/diagram-editor"; 'language' = "typescript"; }
     }
     part src_diagram_diagram_index {
@@ -4606,7 +4686,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_protocol {
-        // hash: 74a56556fff456a8
+        // hash: f747764cb8c90898
         @CodeRef { path = "src/diagram/protocol.ts"; symbol = "src/diagram/protocol"; 'language' = "typescript"; }
         action draggedOf {
             // hash: 5cc9692bc3103e43
@@ -5991,11 +6071,23 @@ package PhysicalModel {
         }
     }
     part src_model_service_vscode_host {
-        // hash: b6832faacaf5ad70
+        // hash: eecaa1e8061e366c
         @CodeRef { path = "src/model-service/vscode-host.ts"; symbol = "src/model-service/vscode-host"; 'language' = "typescript"; }
         action showFailure {
             // hash: 74a8de4e46ef02ba
             @CodeRef { path = "src/model-service/vscode-host.ts"; symbol = "src/model-service/vscode-host#showFailure"; 'language' = "typescript"; }
+        }
+    }
+    part src_requirements_artifact_path {
+        // hash: f1fc9586b498a575
+        @CodeRef { path = "src/requirements/artifact-path.ts"; symbol = "src/requirements/artifact-path"; 'language' = "typescript"; }
+        action leavesByLink {
+            // hash: 482df1f0563aa6a1
+            @CodeRef { path = "src/requirements/artifact-path.ts"; symbol = "src/requirements/artifact-path#leavesByLink"; 'language' = "typescript"; }
+        }
+        action resolveArtifactPath {
+            // hash: 96b2e59482aae757
+            @CodeRef { path = "src/requirements/artifact-path.ts"; symbol = "src/requirements/artifact-path#resolveArtifactPath"; 'language' = "typescript"; }
         }
     }
     part src_requirements_commands {
@@ -6023,7 +6115,7 @@ package PhysicalModel {
         }
     }
     part src_requirements_controller {
-        // hash: 7efc400d647c8ae4
+        // hash: 888168e3180ef0f4
         @CodeRef { path = "src/requirements/controller.ts"; symbol = "src/requirements/controller"; 'language' = "typescript"; }
         action countContents {
             // hash: abc561d94e322f19
@@ -6031,7 +6123,7 @@ package PhysicalModel {
         }
     }
     part src_requirements_document_markdown {
-        // hash: 554e7989730f42b0
+        // hash: 3ea6d958afc00ab2
         @CodeRef { path = "src/requirements/document-markdown.ts"; symbol = "src/requirements/document-markdown"; 'language' = "typescript"; }
         action documentToMarkdown {
             // hash: 3f2e5feeec10cd7e
@@ -6039,7 +6131,7 @@ package PhysicalModel {
         }
     }
     part src_requirements_document_model {
-        // hash: f6344f32ebf86107
+        // hash: a0dde6481b16b439
         @CodeRef { path = "src/requirements/document-model.ts"; symbol = "src/requirements/document-model"; 'language' = "typescript"; }
         action annotationsOf {
             // hash: f7d8e32e85097476
@@ -6062,7 +6154,7 @@ package PhysicalModel {
             @CodeRef { path = "src/requirements/document-model.ts"; symbol = "src/requirements/document-model#numbered"; 'language' = "typescript"; }
         }
         action scenariosOf {
-            // hash: b5ab4358750c8a19
+            // hash: b622ae00bd7819a9
             @CodeRef { path = "src/requirements/document-model.ts"; symbol = "src/requirements/document-model#scenariosOf"; 'language' = "typescript"; }
         }
         action sectionLabel {
@@ -6071,7 +6163,7 @@ package PhysicalModel {
         }
     }
     part src_requirements_editor {
-        // hash: 50235b4f9df1eb70
+        // hash: 9e9e0c71ce4d5e7d
         @CodeRef { path = "src/requirements/editor.ts"; symbol = "src/requirements/editor"; 'language' = "typescript"; }
         action scopeKey {
             // hash: 6e09f52dd5338e88
@@ -6099,10 +6191,10 @@ package PhysicalModel {
         }
     }
     part src_requirements_intent_guard {
-        // hash: b69ec65f42e7bfb0
+        // hash: e4d11e8378aae1e8
         @CodeRef { path = "src/requirements/intent-guard.ts"; symbol = "src/requirements/intent-guard"; 'language' = "typescript"; }
         action parseIntent {
-            // hash: 0368f07d459321e5
+            // hash: a53ef607afdc3bdb
             @CodeRef { path = "src/requirements/intent-guard.ts"; symbol = "src/requirements/intent-guard#parseIntent"; 'language' = "typescript"; }
         }
     }
@@ -6135,7 +6227,7 @@ package PhysicalModel {
         }
     }
     part src_requirements_matrix_attributes {
-        // hash: f1c227d3f7886bc1
+        // hash: a81296cf50a52689
         @CodeRef { path = "src/requirements/matrix-attributes.ts"; symbol = "src/requirements/matrix-attributes"; 'language' = "typescript"; }
         action attributeValue {
             // hash: 38092947ddb4af40
@@ -6145,8 +6237,12 @@ package PhysicalModel {
             // hash: f03acb3d2b59c7b5
             @CodeRef { path = "src/requirements/matrix-attributes.ts"; symbol = "src/requirements/matrix-attributes#declaredAttributes"; 'language' = "typescript"; }
         }
+        action featureValue {
+            // hash: 4fe8332d8f5781e3
+            @CodeRef { path = "src/requirements/matrix-attributes.ts"; symbol = "src/requirements/matrix-attributes#featureValue"; 'language' = "typescript"; }
+        }
         action featureValueText {
-            // hash: c9b0ae4cae11edb6
+            // hash: c4b0debd42e7445e
             @CodeRef { path = "src/requirements/matrix-attributes.ts"; symbol = "src/requirements/matrix-attributes#featureValueText"; 'language' = "typescript"; }
         }
         action requirementDefinitionChain {
@@ -6159,10 +6255,10 @@ package PhysicalModel {
         }
     }
     part src_requirements_matrix_shape {
-        // hash: 31e391f632bdfa5d
+        // hash: 0210e9de4358924a
         @CodeRef { path = "src/requirements/matrix-shape.ts"; symbol = "src/requirements/matrix-shape"; 'language' = "typescript"; }
         action filterRows {
-            // hash: 1e112c48964e2085
+            // hash: 4b217a38c331ea7a
             @CodeRef { path = "src/requirements/matrix-shape.ts"; symbol = "src/requirements/matrix-shape#filterRows"; 'language' = "typescript"; }
         }
         action tableRows {
@@ -6175,14 +6271,14 @@ package PhysicalModel {
         }
     }
     part src_requirements_matrix {
-        // hash: dbb58b265ec5dda4
+        // hash: 782c74a59e6fceb4
         @CodeRef { path = "src/requirements/matrix.ts"; symbol = "src/requirements/matrix"; 'language' = "typescript"; }
         action attributeHeader {
             // hash: 7982592ecfe32f86
             @CodeRef { path = "src/requirements/matrix.ts"; symbol = "src/requirements/matrix#attributeHeader"; 'language' = "typescript"; }
         }
         action buildMatrix {
-            // hash: d8c78733ab7d7520
+            // hash: 1ebfe029afb75828
             @CodeRef { path = "src/requirements/matrix.ts"; symbol = "src/requirements/matrix#buildMatrix"; 'language' = "typescript"; }
         }
         action matrixToCsv {
@@ -6198,7 +6294,7 @@ package PhysicalModel {
             @CodeRef { path = "src/requirements/matrix.ts"; symbol = "src/requirements/matrix#rowCells"; 'language' = "typescript"; }
         }
         action summarize {
-            // hash: b1927e837e15cdc9
+            // hash: 091691b928c7a103
             @CodeRef { path = "src/requirements/matrix.ts"; symbol = "src/requirements/matrix#summarize"; 'language' = "typescript"; }
         }
         action traceLine {
@@ -6210,8 +6306,44 @@ package PhysicalModel {
             @CodeRef { path = "src/requirements/matrix.ts"; symbol = "src/requirements/matrix#verificationMethodsOf"; 'language' = "typescript"; }
         }
     }
+    part src_requirements_planning {
+        // hash: c19143607437140d
+        @CodeRef { path = "src/requirements/planning.ts"; symbol = "src/requirements/planning"; 'language' = "typescript"; }
+        action annotations {
+            // hash: 1de77971fc4efc88
+            @CodeRef { path = "src/requirements/planning.ts"; symbol = "src/requirements/planning#annotations"; 'language' = "typescript"; }
+        }
+        action artifactsOf {
+            // hash: 8dafe2301a3451e3
+            @CodeRef { path = "src/requirements/planning.ts"; symbol = "src/requirements/planning#artifactsOf"; 'language' = "typescript"; }
+        }
+        action effectiveStatus {
+            // hash: 8034a5c08a6d9975
+            @CodeRef { path = "src/requirements/planning.ts"; symbol = "src/requirements/planning#effectiveStatus"; 'language' = "typescript"; }
+        }
+        action ownAttributeValues {
+            // hash: 4ef7104bc3ff5f45
+            @CodeRef { path = "src/requirements/planning.ts"; symbol = "src/requirements/planning#ownAttributeValues"; 'language' = "typescript"; }
+        }
+        action planIndex {
+            // hash: a2f6939944f2b62b
+            @CodeRef { path = "src/requirements/planning.ts"; symbol = "src/requirements/planning#planIndex"; 'language' = "typescript"; }
+        }
+        action planned {
+            // hash: 35c4b37d46b929a1
+            @CodeRef { path = "src/requirements/planning.ts"; symbol = "src/requirements/planning#planned"; 'language' = "typescript"; }
+        }
+        action shownStatus {
+            // hash: 3fe0824f7235b5f5
+            @CodeRef { path = "src/requirements/planning.ts"; symbol = "src/requirements/planning#shownStatus"; 'language' = "typescript"; }
+        }
+        action statusWord {
+            // hash: 1a829991bf4995d4
+            @CodeRef { path = "src/requirements/planning.ts"; symbol = "src/requirements/planning#statusWord"; 'language' = "typescript"; }
+        }
+    }
     part src_requirements_protocol {
-        // hash: 716b1314c6f47dec
+        // hash: fc640b06e997d26b
         @CodeRef { path = "src/requirements/protocol.ts"; symbol = "src/requirements/protocol"; 'language' = "typescript"; }
         action cellFieldKey {
             // hash: 2b75329aa5f08e1d
@@ -6279,7 +6411,7 @@ package PhysicalModel {
         }
     }
     part src_requirements_view_model {
-        // hash: 53454216577eca80
+        // hash: ca07520a178d349f
         @CodeRef { path = "src/requirements/view-model.ts"; symbol = "src/requirements/view-model"; 'language' = "typescript"; }
         action buildState {
             // hash: 4e4445abd813de83
@@ -6943,7 +7075,7 @@ package PhysicalModel {
         }
     }
     part src_skills_bundle_generated {
-        // hash: a2b00e2da7040984
+        // hash: b9b75e4b30bb1d1b
         @CodeRef { path = "src/skills/bundle.generated.ts"; symbol = "src/skills/bundle.generated"; 'language' = "typescript"; }
     }
     part src_skills_instructions {
@@ -7594,10 +7726,10 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_auto_layout {
-        // hash: 78bb88d6bcb3da2f
+        // hash: 86f3529246bd0a9c
         @CodeRef { path = "src/webview/diagram/auto-layout.ts"; symbol = "src/webview/diagram/auto-layout"; 'language' = "typescript"; }
         action isBetter {
-            // hash: 774dc5391de1b1af
+            // hash: a2aec1c5da08c92d
             @CodeRef { path = "src/webview/diagram/auto-layout.ts"; symbol = "src/webview/diagram/auto-layout#isBetter"; 'language' = "typescript"; }
         }
         action maxCandidates {
@@ -7605,15 +7737,15 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/diagram/auto-layout.ts"; symbol = "src/webview/diagram/auto-layout#maxCandidates"; 'language' = "typescript"; }
         }
         action wholeLayout {
-            // hash: 68decae0996e5a51
+            // hash: dd3bd7b6295c1e57
             @CodeRef { path = "src/webview/diagram/auto-layout.ts"; symbol = "src/webview/diagram/auto-layout#wholeLayout"; 'language' = "typescript"; }
         }
     }
     part src_webview_diagram_bar {
-        // hash: 2c4b18619fdcf360
+        // hash: e6dd9cac2cb5a0eb
         @CodeRef { path = "src/webview/diagram/bar.ts"; symbol = "src/webview/diagram/bar"; 'language' = "typescript"; }
         action barProblems {
-            // hash: 1368f05e2ff30065
+            // hash: c1f5dcc8eafe66f0
             @CodeRef { path = "src/webview/diagram/bar.ts"; symbol = "src/webview/diagram/bar#barProblems"; 'language' = "typescript"; }
         }
     }
@@ -8314,7 +8446,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_loops {
-        // hash: 82e91d03144c4c8d
+        // hash: 55bab9eb77c7a9c0
         @CodeRef { path = "src/webview/diagram/loops.ts"; symbol = "src/webview/diagram/loops"; 'language' = "typescript"; }
         action labelSize {
             // hash: 283570cd46c097e3
@@ -8331,6 +8463,10 @@ package PhysicalModel {
         action loopSidesFor {
             // hash: 738738fea27837dc
             @CodeRef { path = "src/webview/diagram/loops.ts"; symbol = "src/webview/diagram/loops#loopSidesFor"; 'language' = "typescript"; }
+        }
+        action loopSpace {
+            // hash: 340571d24ac693b3
+            @CodeRef { path = "src/webview/diagram/loops.ts"; symbol = "src/webview/diagram/loops#loopSpace"; 'language' = "typescript"; }
         }
         action planSelfLoops {
             // hash: d60b5185f4eeb314
@@ -8589,6 +8725,30 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/diagram/route-edit.ts"; symbol = "src/webview/diagram/route-edit#staleRoute"; 'language' = "typescript"; }
         }
     }
+    part src_webview_diagram_route_simplify {
+        // hash: 0af443e13266bdd7
+        @CodeRef { path = "src/webview/diagram/route-simplify.ts"; symbol = "src/webview/diagram/route-simplify"; 'language' = "typescript"; }
+        action labelFaults {
+            // hash: febd455b86db87f1
+            @CodeRef { path = "src/webview/diagram/route-simplify.ts"; symbol = "src/webview/diagram/route-simplify#labelFaults"; 'language' = "typescript"; }
+        }
+        action nearParallel {
+            // hash: f0433cdd0d6697bd
+            @CodeRef { path = "src/webview/diagram/route-simplify.ts"; symbol = "src/webview/diagram/route-simplify#nearParallel"; 'language' = "typescript"; }
+        }
+        action simplifyRoutes {
+            // hash: 0a1651ef833e43b0
+            @CodeRef { path = "src/webview/diagram/route-simplify.ts"; symbol = "src/webview/diagram/route-simplify#simplifyRoutes"; 'language' = "typescript"; }
+        }
+        action simplifySteps {
+            // hash: d3d1dc6381f9c372
+            @CodeRef { path = "src/webview/diagram/route-simplify.ts"; symbol = "src/webview/diagram/route-simplify#simplifySteps"; 'language' = "typescript"; }
+        }
+        action turnsOf {
+            // hash: 69cd0e6db995c067
+            @CodeRef { path = "src/webview/diagram/route-simplify.ts"; symbol = "src/webview/diagram/route-simplify#turnsOf"; 'language' = "typescript"; }
+        }
+    }
     part src_webview_diagram_routing_intents {
         // hash: 17d301c14976094b
         @CodeRef { path = "src/webview/diagram/routing-intents.ts"; symbol = "src/webview/diagram/routing-intents"; 'language' = "typescript"; }
@@ -8610,11 +8770,15 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_routing {
-        // hash: b324c5d5a640ef69
+        // hash: dfe338e16a2013f4
         @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing"; 'language' = "typescript"; }
         action alongBorder {
             // hash: 9002b8c55ffd82d4
             @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#alongBorder"; 'language' = "typescript"; }
+        }
+        action anchor {
+            // hash: 7e0b0284e606460e
+            @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#anchor"; 'language' = "typescript"; }
         }
         action attachToHeader {
             // hash: 79c96d905ec05529
@@ -8636,6 +8800,10 @@ package PhysicalModel {
             // hash: 7bd0c84b4f86e13c
             @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#cornerClear"; 'language' = "typescript"; }
         }
+        action crossCount {
+            // hash: 08b057960bfeae17
+            @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#crossCount"; 'language' = "typescript"; }
+        }
         action crowdsLabels {
             // hash: f68bdaba66b80380
             @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#crowdsLabels"; 'language' = "typescript"; }
@@ -8655,6 +8823,10 @@ package PhysicalModel {
         action generalizationTree {
             // hash: 4d34ceb26e405c63
             @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#generalizationTree"; 'language' = "typescript"; }
+        }
+        action intentSetup {
+            // hash: d77ff5f7823e6712
+            @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#intentSetup"; 'language' = "typescript"; }
         }
         action labelOnRoute {
             // hash: 2b48ac00c8a0c088
@@ -8684,6 +8856,10 @@ package PhysicalModel {
             // hash: e3c79b61a2004a66
             @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#overlapsWith"; 'language' = "typescript"; }
         }
+        action path {
+            // hash: a0e7569725e2f4fb
+            @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#path"; 'language' = "typescript"; }
+        }
         action pickEdge {
             // hash: 9abab716cbab3ef2
             @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#pickEdge"; 'language' = "typescript"; }
@@ -8707,6 +8883,10 @@ package PhysicalModel {
         action runsOnTop {
             // hash: 225157b46cd3fa2c
             @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#runsOnTop"; 'language' = "typescript"; }
+        }
+        action segmentsCross {
+            // hash: 4a82215abf1585cd
+            @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#segmentsCross"; 'language' = "typescript"; }
         }
         action separateChannels {
             // hash: 5b8c2f4b49640f55
@@ -8874,14 +9054,14 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_svg {
-        // hash: 8e219074b88159ee
+        // hash: 04b3e4a1cc85a139
         @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg"; 'language' = "typescript"; }
         action applyNodeStyles {
             // hash: dce45c925aa9fbef
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#applyNodeStyles"; 'language' = "typescript"; }
         }
         action buildSvg {
-            // hash: d111017783748038
+            // hash: 2dc3ad459a1c2285
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#buildSvg"; 'language' = "typescript"; }
         }
         action contextHighlightSvg {
@@ -9058,7 +9238,7 @@ package PhysicalModel {
         }
     }
     part src_webview_requirements_doc_menu {
-        // hash: da5cf34ce9cb013d
+        // hash: 5a98b1ab350eac98
         @CodeRef { path = "src/webview/requirements/doc-menu.ts"; symbol = "src/webview/requirements/doc-menu"; 'language' = "typescript"; }
         action gutterCells {
             // hash: 33ea90efee966f58
@@ -9081,7 +9261,7 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/requirements/doc-menu.ts"; symbol = "src/webview/requirements/doc-menu#removeDerivationLabel"; 'language' = "typescript"; }
         }
         action statusClass {
-            // hash: dfa79e23d2220cc7
+            // hash: fe4b215eccd9b15e
             @CodeRef { path = "src/webview/requirements/doc-menu.ts"; symbol = "src/webview/requirements/doc-menu#statusClass"; 'language' = "typescript"; }
         }
     }
@@ -9106,11 +9286,11 @@ package PhysicalModel {
         }
     }
     part src_webview_requirements_main {
-        // hash: 320039b3253b2f60
+        // hash: dad2a409108c0d87
         @CodeRef { path = "src/webview/requirements/main.ts"; symbol = "src/webview/requirements/main"; 'language' = "typescript"; }
     }
     part src_webview_requirements_matrix_view {
-        // hash: 1ee0e83dc91ce08d
+        // hash: 3be8c4127bea6121
         @CodeRef { path = "src/webview/requirements/matrix-view.ts"; symbol = "src/webview/requirements/matrix-view"; 'language' = "typescript"; }
         action filterAnnouncement {
             // hash: 9285535d472fea86
@@ -9125,7 +9305,7 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/requirements/matrix-view.ts"; symbol = "src/webview/requirements/matrix-view#matrixView"; 'language' = "typescript"; }
         }
         action summaryText {
-            // hash: b0ce62f76757bfa4
+            // hash: cef4e0c0221257f7
             @CodeRef { path = "src/webview/requirements/matrix-view.ts"; symbol = "src/webview/requirements/matrix-view#summaryText"; 'language' = "typescript"; }
         }
     }
@@ -10567,6 +10747,10 @@ package PhysicalModel {
     /* import edge */
     dependency import_crates__sysml_core__tools__package_tools_to_crates__sysml_core__tools__service from crates__sysml_core__tools__package_tools to crates__sysml_core__tools__service;
     /* import edge */
+    dependency import_crates__sysml_core__tools__planning_values_to_crates__sysml_core__tools__requirements_model from crates__sysml_core__tools__planning_values to crates__sysml_core__tools__requirements_model;
+    /* import edge */
+    dependency import_crates__sysml_core__tools__planning_values_to_crates__sysml_core__workspace from crates__sysml_core__tools__planning_values to crates__sysml_core__workspace;
+    /* import edge */
     dependency import_crates__sysml_core__tools__read_to_crates__sysml_core__edit from crates__sysml_core__tools__read to crates__sysml_core__edit;
     /* import edge */
     dependency import_crates__sysml_core__tools__read_to_crates__sysml_core__edit__behavior_model from crates__sysml_core__tools__read to crates__sysml_core__edit__behavior_model;
@@ -10590,6 +10774,8 @@ package PhysicalModel {
     dependency import_crates__sysml_core__tools__requirements_model_to_crates__sysml_core__model_api from crates__sysml_core__tools__requirements_model to crates__sysml_core__model_api;
     /* import edge */
     dependency import_crates__sysml_core__tools__requirements_model_to_crates__sysml_core__resolve from crates__sysml_core__tools__requirements_model to crates__sysml_core__resolve;
+    /* import edge */
+    dependency import_crates__sysml_core__tools__requirements_model_to_crates__sysml_core__tools__planning_values from crates__sysml_core__tools__requirements_model to crates__sysml_core__tools__planning_values;
     /* import edge */
     dependency import_crates__sysml_core__tools__requirements_model_to_crates__sysml_core__workspace from crates__sysml_core__tools__requirements_model to crates__sysml_core__workspace;
     /* import edge */
@@ -12407,6 +12593,8 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_requirements_controller_to_src_model_service_service from src_requirements_controller to src_model_service_service;
     /* import edge */
+    dependency import_src_requirements_controller_to_src_requirements_planning from src_requirements_controller to src_requirements_planning;
+    /* import edge */
     dependency import_src_requirements_controller_to_src_requirements_protocol from src_requirements_controller to src_requirements_protocol;
     /* import edge */
     dependency import_src_requirements_controller_to_src_requirements_relations from src_requirements_controller to src_requirements_relations;
@@ -12429,9 +12617,15 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_requirements_document_markdown_to_src_requirements_document_model from src_requirements_document_markdown to src_requirements_document_model;
     /* import edge */
+    dependency import_src_requirements_document_markdown_to_src_requirements_planning from src_requirements_document_markdown to src_requirements_planning;
+    /* import edge */
     dependency import_src_requirements_document_model_to_src_requirements_matrix from src_requirements_document_model to src_requirements_matrix;
     /* import edge */
+    dependency import_src_requirements_document_model_to_src_requirements_matrix_attributes from src_requirements_document_model to src_requirements_matrix_attributes;
+    /* import edge */
     dependency import_src_requirements_document_model_to_src_requirements_matrix_shape from src_requirements_document_model to src_requirements_matrix_shape;
+    /* import edge */
+    dependency import_src_requirements_document_model_to_src_requirements_planning from src_requirements_document_model to src_requirements_planning;
     /* import edge */
     dependency import_src_requirements_document_model_to_src_requirements_queries from src_requirements_document_model to src_requirements_queries;
     /* import edge */
@@ -12454,6 +12648,8 @@ package PhysicalModel {
     dependency import_src_requirements_editor_to_src_model_service_interactive from src_requirements_editor to src_model_service_interactive;
     /* import edge */
     dependency import_src_requirements_editor_to_src_model_service_service from src_requirements_editor to src_model_service_service;
+    /* import edge */
+    dependency import_src_requirements_editor_to_src_requirements_artifact_path from src_requirements_editor to src_requirements_artifact_path;
     /* import edge */
     dependency import_src_requirements_editor_to_src_requirements_controller from src_requirements_editor to src_requirements_controller;
     /* import edge */
@@ -12493,6 +12689,8 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_requirements_matrix_to_src_requirements_matrix_shape from src_requirements_matrix to src_requirements_matrix_shape;
     /* import edge */
+    dependency import_src_requirements_matrix_to_src_requirements_planning from src_requirements_matrix to src_requirements_planning;
+    /* import edge */
     dependency import_src_requirements_matrix_to_src_requirements_queries from src_requirements_matrix to src_requirements_queries;
     /* import edge */
     dependency import_src_requirements_matrix_to_src_shared_model_reader from src_requirements_matrix to src_shared_model_reader;
@@ -12500,6 +12698,12 @@ package PhysicalModel {
     dependency import_src_requirements_matrix_to_src_shared_model_types from src_requirements_matrix to src_shared_model_types;
     /* import edge */
     dependency import_src_requirements_matrix_to_src_shared_requirement_kind from src_requirements_matrix to src_shared_requirement_kind;
+    /* import edge */
+    dependency import_src_requirements_planning_to_src_requirements_matrix_attributes from src_requirements_planning to src_requirements_matrix_attributes;
+    /* import edge */
+    dependency import_src_requirements_planning_to_src_shared_model_reader from src_requirements_planning to src_shared_model_reader;
+    /* import edge */
+    dependency import_src_requirements_planning_to_src_shared_model_types from src_requirements_planning to src_shared_model_types;
     /* import edge */
     dependency import_src_requirements_protocol_to_src_requirements_configurations_shape from src_requirements_protocol to src_requirements_configurations_shape;
     /* import edge */
@@ -12532,6 +12736,8 @@ package PhysicalModel {
     dependency import_src_requirements_view_model_to_src_requirements_document_model from src_requirements_view_model to src_requirements_document_model;
     /* import edge */
     dependency import_src_requirements_view_model_to_src_requirements_matrix from src_requirements_view_model to src_requirements_matrix;
+    /* import edge */
+    dependency import_src_requirements_view_model_to_src_requirements_planning from src_requirements_view_model to src_requirements_planning;
     /* import edge */
     dependency import_src_requirements_view_model_to_src_requirements_protocol from src_requirements_view_model to src_requirements_protocol;
     /* import edge */
@@ -12832,6 +13038,10 @@ package PhysicalModel {
     dependency import_src_webview_diagram_auto_layout_to_src_webview_diagram_layout from src_webview_diagram_auto_layout to src_webview_diagram_layout;
     /* import edge */
     dependency import_src_webview_diagram_auto_layout_to_src_webview_diagram_layout_strategies from src_webview_diagram_auto_layout to src_webview_diagram_layout_strategies;
+    /* import edge */
+    dependency import_src_webview_diagram_auto_layout_to_src_webview_diagram_route_simplify from src_webview_diagram_auto_layout to src_webview_diagram_route_simplify;
+    /* import edge */
+    dependency import_src_webview_diagram_auto_layout_to_src_webview_diagram_routing from src_webview_diagram_auto_layout to src_webview_diagram_routing;
     /* import edge */
     dependency import_src_webview_diagram_auto_layout_to_src_webview_diagram_svg from src_webview_diagram_auto_layout to src_webview_diagram_svg;
     /* import edge */
@@ -13168,6 +13378,20 @@ package PhysicalModel {
     dependency import_src_webview_diagram_route_edit_to_src_webview_diagram_routing_intents from src_webview_diagram_route_edit to src_webview_diagram_routing_intents;
     /* import edge */
     dependency import_src_webview_diagram_route_edit_to_src_webview_diagram_snap from src_webview_diagram_route_edit to src_webview_diagram_snap;
+    /* import edge */
+    dependency import_src_webview_diagram_route_simplify_to_src_diagram_view_model from src_webview_diagram_route_simplify to src_diagram_view_model;
+    /* import edge */
+    dependency import_src_webview_diagram_route_simplify_to_src_webview_diagram_geometry from src_webview_diagram_route_simplify to src_webview_diagram_geometry;
+    /* import edge */
+    dependency import_src_webview_diagram_route_simplify_to_src_webview_diagram_label_on_line from src_webview_diagram_route_simplify to src_webview_diagram_label_on_line;
+    /* import edge */
+    dependency import_src_webview_diagram_route_simplify_to_src_webview_diagram_loops from src_webview_diagram_route_simplify to src_webview_diagram_loops;
+    /* import edge */
+    dependency import_src_webview_diagram_route_simplify_to_src_webview_diagram_routing from src_webview_diagram_route_simplify to src_webview_diagram_routing;
+    /* import edge */
+    dependency import_src_webview_diagram_route_simplify_to_src_webview_diagram_routing_intents from src_webview_diagram_route_simplify to src_webview_diagram_routing_intents;
+    /* import edge */
+    dependency import_src_webview_diagram_route_simplify_to_src_webview_diagram_snap from src_webview_diagram_route_simplify to src_webview_diagram_snap;
     /* import edge */
     dependency import_src_webview_diagram_routing_intents_to_src_webview_diagram_geometry from src_webview_diagram_routing_intents to src_webview_diagram_geometry;
     /* import edge */
@@ -14113,13 +14337,19 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__decl_attached_start_to_crates__sysml_core__edit__text_starts_own_line from crates__sysml_core__edit__decl::attached_start to crates__sysml_core__edit__text::starts_own_line;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_crates__sysml_core__edit__decl_decl_start_to_crates__sysml_core__edit__decl_decl_start_with from crates__sysml_core__edit__decl::decl_start to crates__sysml_core__edit__decl::decl_start_with;
+    dependency call_crates__sysml_core__edit__decl_copy_start_to_crates__sysml_core__edit__decl_member_start from crates__sysml_core__edit__decl::copy_start to crates__sysml_core__edit__decl::member_start;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__edit__decl_decl_start_to_crates__sysml_core__edit__decl_member_start from crates__sysml_core__edit__decl::decl_start to crates__sysml_core__edit__decl::member_start;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__edit__decl_decl_start_to_crates__sysml_core__edit__decl_then_start from crates__sysml_core__edit__decl::decl_start to crates__sysml_core__edit__decl::then_start;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__decl_declaration_tokens_to_crates__sysml_core__edit__decl_decl_start_with from crates__sysml_core__edit__decl::declaration_tokens to crates__sysml_core__edit__decl::decl_start_with;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__decl_declaration_tokens_to_crates__sysml_core__edit__text_is_code from crates__sysml_core__edit__decl::declaration_tokens to crates__sysml_core__edit__text::is_code;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__decl_find_runs_to_crates__sysml_core__lexer_lex from crates__sysml_core__edit__decl::find_runs to crates__sysml_core__lexer::lex;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__edit__decl_member_start_to_crates__sysml_core__edit__decl_decl_start_with from crates__sysml_core__edit__decl::member_start to crates__sysml_core__edit__decl::decl_start_with;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__delete_delete_edit_to_crates__sysml_core__edit__decl_attached_start from crates__sysml_core__edit__delete::delete_edit to crates__sysml_core__edit__decl::attached_start;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -14201,9 +14431,9 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__diagrams_without_items_to_crates__sysml_core__edit__diagrams_source_of from crates__sysml_core__edit__diagrams::without_items to crates__sysml_core__edit__diagrams::source_of;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_crates__sysml_core__edit__direction_plan_set_direction_to_crates__sysml_core__edit__decl_decl_start from crates__sysml_core__edit__direction::plan_set_direction to crates__sysml_core__edit__decl::decl_start;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__direction_plan_set_direction_to_crates__sysml_core__edit__decl_declaration_tokens from crates__sysml_core__edit__direction::plan_set_direction to crates__sysml_core__edit__decl::declaration_tokens;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__edit__direction_plan_set_direction_to_crates__sysml_core__edit__decl_member_start from crates__sysml_core__edit__direction::plan_set_direction to crates__sysml_core__edit__decl::member_start;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__direction_plan_set_direction_to_crates__sysml_core__edit_refuse from crates__sysml_core__edit__direction::plan_set_direction to crates__sysml_core__edit::refuse;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -14399,7 +14629,7 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__props_plan_set_short_name_to_crates__sysml_core__edit_refuse from crates__sysml_core__edit__props::plan_set_short_name to crates__sysml_core__edit::refuse;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_crates__sysml_core__edit__props_plan_set_visibility_to_crates__sysml_core__edit__decl_decl_start from crates__sysml_core__edit__props::plan_set_visibility to crates__sysml_core__edit__decl::decl_start;
+    dependency call_crates__sysml_core__edit__props_plan_set_visibility_to_crates__sysml_core__edit__decl_member_start from crates__sysml_core__edit__props::plan_set_visibility to crates__sysml_core__edit__decl::member_start;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__props_plan_set_visibility_to_crates__sysml_core__edit_refuse from crates__sysml_core__edit__props::plan_set_visibility to crates__sysml_core__edit::refuse;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -15245,9 +15475,31 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__tools__package_tools_call_to_crates__sysml_core__tools__behavior_tools_guard from crates__sysml_core__tools__package_tools::call to crates__sysml_core__tools__behavior_tools::guard;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__tools__planning_values_artifacts_of_to_crates__sysml_core__tools__planning_values_planned from crates__sysml_core__tools__planning_values::artifacts_of to crates__sysml_core__tools__planning_values::planned;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__tools__planning_values_effective_status_to_crates__sysml_core__tools__planning_values_status_and_source from crates__sysml_core__tools__planning_values::effective_status to crates__sysml_core__tools__planning_values::status_and_source;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__tools__planning_values_own_attribute_values_to_crates__sysml_core__tools__requirements_model_feature_value from crates__sysml_core__tools__planning_values::own_attribute_values to crates__sysml_core__tools__requirements_model::feature_value;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__tools__planning_values_own_attribute_values_to_crates__sysml_core__tools__requirements_model_is_value_feature from crates__sysml_core__tools__planning_values::own_attribute_values to crates__sysml_core__tools__requirements_model::is_value_feature;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__tools__planning_values_planned_to_crates__sysml_core__tools__planning_values_annotations from crates__sysml_core__tools__planning_values::planned to crates__sysml_core__tools__planning_values::annotations;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__tools__planning_values_shown_status_to_crates__sysml_core__tools__planning_values_status_word from crates__sysml_core__tools__planning_values::shown_status to crates__sysml_core__tools__planning_values::status_word;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__tools__planning_values_status_and_source_to_crates__sysml_core__tools__planning_values_planned from crates__sysml_core__tools__planning_values::status_and_source to crates__sysml_core__tools__planning_values::planned;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__tools__read_call_to_crates__sysml_core__model_api_validate from crates__sysml_core__tools__read::call to crates__sysml_core__model_api::validate;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__tools__read_rel_path_eid_to_crates__sysml_core__tools_rel_path from crates__sysml_core__tools__read::rel_path_eid to crates__sysml_core__tools::rel_path;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__tools__requirements_model_feature_value_to_crates__sysml_core__tools__requirements_model_skip_comment from crates__sysml_core__tools__requirements_model::feature_value to crates__sysml_core__tools__requirements_model::skip_comment;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__tools__requirements_model_feature_value_to_crates__sysml_core__tools__requirements_model_skip_quoted from crates__sysml_core__tools__requirements_model::feature_value to crates__sysml_core__tools__requirements_model::skip_quoted;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__tools__requirements_model_feature_value_to_crates__sysml_core__tools__requirements_model_unquote_string from crates__sysml_core__tools__requirements_model::feature_value to crates__sysml_core__tools__requirements_model::unquote_string;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__tools__requirements_model_is_value_feature_to_crates__sysml_core__tools__requirements_model_is_attribute from crates__sysml_core__tools__requirements_model::is_value_feature to crates__sysml_core__tools__requirements_model::is_attribute;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__tools__requirements_tools_call_to_crates__sysml_core__tools__behavior_tools_guard from crates__sysml_core__tools__requirements_tools::call to crates__sysml_core__tools__behavior_tools::guard;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -16877,6 +17129,12 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_document_model_scenariosOf_to_src_requirements_matrix_verificationMethodsOf from src_requirements_document_model::scenariosOf to src_requirements_matrix::verificationMethodsOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_requirements_document_model_scenariosOf_to_src_requirements_planning_effectiveStatus from src_requirements_document_model::scenariosOf to src_requirements_planning::effectiveStatus;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_requirements_document_model_scenariosOf_to_src_requirements_planning_planned from src_requirements_document_model::scenariosOf to src_requirements_planning::planned;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_requirements_document_model_scenariosOf_to_src_requirements_planning_shownStatus from src_requirements_document_model::scenariosOf to src_requirements_planning::shownStatus;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_document_model_scenariosOf_to_src_shared_code_ref_codeRefField from src_requirements_document_model::scenariosOf to src_shared_code_ref::codeRefField;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_document_model_scenariosOf_to_src_shared_terminator_unescapeTerminator from src_requirements_document_model::scenariosOf to src_shared_terminator::unescapeTerminator;
@@ -16886,6 +17144,8 @@ package PhysicalModel {
     dependency call_src_requirements_markdown_parseMarkdown_to_src_requirements_markdown_parseInline from src_requirements_markdown::parseMarkdown to src_requirements_markdown::parseInline;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_matrix_attributes_attributeValue_to_src_requirements_matrix_attributes_featureValueText from src_requirements_matrix_attributes::attributeValue to src_requirements_matrix_attributes::featureValueText;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_requirements_matrix_attributes_featureValueText_to_src_requirements_matrix_attributes_featureValue from src_requirements_matrix_attributes::featureValueText to src_requirements_matrix_attributes::featureValue;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_matrix_attributes_requirementDefinitionChain_to_src_shared_model_library_uri_isLibraryUri from src_requirements_matrix_attributes::requirementDefinitionChain to src_shared_model_library_uri::isLibraryUri;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -16903,6 +17163,10 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_matrix_buildMatrix_to_src_requirements_matrix_verificationMethodsOf from src_requirements_matrix::buildMatrix to src_requirements_matrix::verificationMethodsOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_requirements_matrix_buildMatrix_to_src_requirements_planning_effectiveStatus from src_requirements_matrix::buildMatrix to src_requirements_planning::effectiveStatus;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_requirements_matrix_buildMatrix_to_src_requirements_planning_planIndex from src_requirements_matrix::buildMatrix to src_requirements_planning::planIndex;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_matrix_buildMatrix_to_src_requirements_queries_buildRelations from src_requirements_matrix::buildMatrix to src_requirements_queries::buildRelations;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_matrix_buildMatrix_to_src_shared_requirement_kind_isRequirement from src_requirements_matrix::buildMatrix to src_shared_requirement_kind::isRequirement;
@@ -16912,6 +17176,24 @@ package PhysicalModel {
     dependency call_src_requirements_matrix_matrixToMarkdown_to_src_requirements_matrix_rowCells from src_requirements_matrix::matrixToMarkdown to src_requirements_matrix::rowCells;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_matrix_traceLine_to_src_requirements_matrix_shape_usagesText from src_requirements_matrix::traceLine to src_requirements_matrix_shape::usagesText;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_requirements_planning_annotations_to_src_requirements_planning_planIndex from src_requirements_planning::annotations to src_requirements_planning::planIndex;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_requirements_planning_artifactsOf_to_src_requirements_planning_planIndex from src_requirements_planning::artifactsOf to src_requirements_planning::planIndex;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_requirements_planning_artifactsOf_to_src_requirements_planning_planned from src_requirements_planning::artifactsOf to src_requirements_planning::planned;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_requirements_planning_effectiveStatus_to_src_requirements_planning_planIndex from src_requirements_planning::effectiveStatus to src_requirements_planning::planIndex;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_requirements_planning_effectiveStatus_to_src_requirements_planning_planned from src_requirements_planning::effectiveStatus to src_requirements_planning::planned;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_requirements_planning_ownAttributeValues_to_src_requirements_matrix_attributes_featureValue from src_requirements_planning::ownAttributeValues to src_requirements_matrix_attributes::featureValue;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_requirements_planning_planned_to_src_requirements_planning_annotations from src_requirements_planning::planned to src_requirements_planning::annotations;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_requirements_planning_planned_to_src_requirements_planning_planIndex from src_requirements_planning::planned to src_requirements_planning::planIndex;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_requirements_planning_shownStatus_to_src_requirements_planning_statusWord from src_requirements_planning::shownStatus to src_requirements_planning::statusWord;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_requirements_queries_buildRelations_to_src_requirements_relations_allDerivations from src_requirements_queries::buildRelations to src_requirements_relations::allDerivations;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -17793,7 +18075,17 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_route_edit_snapRouteEnds_to_src_webview_diagram_snap_putEnd from src_webview_diagram_route_edit::snapRouteEnds to src_webview_diagram_snap::putEnd;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_route_simplify_labelFaults_to_src_webview_diagram_routing_boxRouteDist from src_webview_diagram_route_simplify::labelFaults to src_webview_diagram_routing::boxRouteDist;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_route_simplify_simplifyRoutes_to_src_webview_diagram_route_simplify_simplifySteps from src_webview_diagram_route_simplify::simplifyRoutes to src_webview_diagram_route_simplify::simplifySteps;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_route_simplify_simplifySteps_to_src_webview_diagram_route_simplify_turnsOf from src_webview_diagram_route_simplify::simplifySteps to src_webview_diagram_route_simplify::turnsOf;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_route_simplify_simplifySteps_to_src_webview_diagram_routing_crossCount from src_webview_diagram_route_simplify::simplifySteps to src_webview_diagram_routing::crossCount;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_routing_attachToHeader_to_src_webview_diagram_routing_clean from src_webview_diagram_routing::attachToHeader to src_webview_diagram_routing::clean;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_routing_crossCount_to_src_webview_diagram_routing_segmentsCross from src_webview_diagram_routing::crossCount to src_webview_diagram_routing::segmentsCross;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_routing_edgeRoute_to_src_diagram_route_fit_contains from src_webview_diagram_routing::edgeRoute to src_diagram_route_fit::contains;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -17825,15 +18117,29 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_routing_fanColumns_to_src_webview_diagram_routing_cornerClear from src_webview_diagram_routing::fanColumns to src_webview_diagram_routing::cornerClear;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_routing_fanColumns_to_src_webview_diagram_routing_crossCount from src_webview_diagram_routing::fanColumns to src_webview_diagram_routing::crossCount;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_routing_intentSetup_to_src_diagram_route_fit_contains from src_webview_diagram_routing::intentSetup to src_diagram_route_fit::contains;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_routing_intentSetup_to_src_diagram_route_fit_routeThroughBox from src_webview_diagram_routing::intentSetup to src_diagram_route_fit::routeThroughBox;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_routing_intentSetup_to_src_webview_diagram_routing_alongBorder from src_webview_diagram_routing::intentSetup to src_webview_diagram_routing::alongBorder;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_routing_intentSetup_to_src_webview_diagram_routing_overlapsWith from src_webview_diagram_routing::intentSetup to src_webview_diagram_routing::overlapsWith;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_routing_labelOnRoute_to_src_diagram_route_fit_segmentThroughBox from src_webview_diagram_routing::labelOnRoute to src_diagram_route_fit::segmentThroughBox;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_routing_mazeRoute_to_src_diagram_route_fit_contains from src_webview_diagram_routing::mazeRoute to src_diagram_route_fit::contains;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_routing_mazeRoute_to_src_webview_diagram_routing_anchor from src_webview_diagram_routing::mazeRoute to src_webview_diagram_routing::anchor;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_routing_mazeRoute_to_src_webview_diagram_routing_clean from src_webview_diagram_routing::mazeRoute to src_webview_diagram_routing::clean;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_routing_moveOffDividers_to_src_webview_diagram_routing_cornerClear from src_webview_diagram_routing::moveOffDividers to src_webview_diagram_routing::cornerClear;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_routing_overlapsWith_to_src_webview_diagram_routing_collinearOverlap from src_webview_diagram_routing::overlapsWith to src_webview_diagram_routing::collinearOverlap;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_routing_routeIntentFailures_to_src_webview_diagram_routing_intentSetup from src_webview_diagram_routing::routeIntentFailures to src_webview_diagram_routing::intentSetup;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_routing_routeIntentFailures_to_src_webview_diagram_routing_intents_failedIntents from src_webview_diagram_routing::routeIntentFailures to src_webview_diagram_routing_intents::failedIntents;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -17851,6 +18157,10 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_routing_separateEndLegs_to_src_webview_diagram_routing_collinearOverlap from src_webview_diagram_routing::separateEndLegs to src_webview_diagram_routing::collinearOverlap;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_routing_separateEndLegs_to_src_webview_diagram_routing_crossCount from src_webview_diagram_routing::separateEndLegs to src_webview_diagram_routing::crossCount;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_routing_separateHeads_to_src_webview_diagram_routing_anchor from src_webview_diagram_routing::separateHeads to src_webview_diagram_routing::anchor;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_routing_snapEnds_to_src_diagram_route_fit_contains from src_webview_diagram_routing::snapEnds to src_diagram_route_fit::contains;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_routing_spreadEnds_to_src_webview_diagram_routing_clean from src_webview_diagram_routing::spreadEnds to src_webview_diagram_routing::clean;
@@ -17860,6 +18170,8 @@ package PhysicalModel {
     dependency call_src_webview_diagram_routing_squareEnds_to_src_webview_diagram_routing_clean from src_webview_diagram_routing::squareEnds to src_webview_diagram_routing::clean;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_routing_squareEnds_to_src_webview_diagram_routing_collinearOverlap from src_webview_diagram_routing::squareEnds to src_webview_diagram_routing::collinearOverlap;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_routing_uncrossLegs_to_src_webview_diagram_routing_segmentsCross from src_webview_diagram_routing::uncrossLegs to src_webview_diagram_routing::segmentsCross;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_scene_buildScene_to_src_webview_diagram_geometry_absoluteBoxes from src_webview_diagram_scene::buildScene to src_webview_diagram_geometry::absoluteBoxes;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

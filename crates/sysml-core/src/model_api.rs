@@ -529,7 +529,10 @@ pub fn documents_without(
                             (true, Some(o)) => Eid { doc: slot, el: o as u32 },
                             _ => me,
                         };
-                        for n in src.map(|s| crate::tools::tag_names(s, &e.kind)).unwrap_or_default() {
+                        // So does what `metadata X about A, B` names.
+                        let tags = src.map(|s| crate::tools::tag_names(s, &e.kind)).unwrap_or_default();
+                        let about = src.filter(|_| e.kind == "metadata").map(crate::tools::about_names);
+                        for n in tags.into_iter().chain(about.unwrap_or_default()) {
                             if resolved.contains_key(&n) {
                                 continue;
                             }

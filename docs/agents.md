@@ -10,7 +10,7 @@ VS Code is open on that workspace.
 | --- | --- |
 | `sysml_list_files` | List the workspace `.sysml` files, their root packages and whether each has syntax errors. |
 | `sysml_get_element_tree` | Browse the element hierarchy (default depth limit; request a subtree by qualified name). |
-| `sysml_get_element` | Details of one element: kind, type, multiplicity, documentation, members, relationships, file and lines. |
+| `sysml_get_element` | Details of one element: kind, type, multiplicity, documentation, annotation values (`annotations`) and attribute values (`attributes`), members, relationships, file and lines. |
 | `sysml_related_elements` | The elements an element's declaration refers to (`references`) and the elements whose declarations refer to it (`referencedBy`), each with its `via` (type, specializes, subsets, redefines, references, end, alias, import). Read-only. |
 | `sysml_shown_in` | The diagrams (path and node id) and tables (a requirement's package table) that show an element. Read-only. |
 | `sysml_validate` | Syntax errors, unresolved names and nine core SysML v2 specification rules (see below), with file and line, for one file or the whole workspace. A rule problem also carries `rule` and `element`. |
@@ -315,7 +315,8 @@ The Matrix view's row actions (the right-click palette: Sub-requirement, Satisfi
 by ownership (packages are section rows), each requirement with `satisfiedBy`, `methods`, `verifiedBy` and `status`. The method is
 read from the standard `@VerificationMethod { kind = VerificationMethodKind::test; }` metadata on the verification case
 (`inspect`, `analyze`, `demo`, `test`). A child requirement counts the `satisfy` of its parent (and of a usage of its owning
-definition); such links carry `via`. Pass/fail results are not part of the model and not shown. `format: "markdown"` or `"csv"` returns
+definition); such links carry `via`. A requirement usage also counts the `verify` of its definition (`via` names the
+definition), unless it redefines or subsets another requirement or adds a constraint, a concern, a nested requirement, an attribute value or a `doc` of its own: then it is a different claim. Pass/fail results are not part of the model and not shown. `format: "markdown"` or `"csv"` returns
 the editor's export text.
 
 `sysml_create_requirement` and the `verify` and `derivation` kinds of `sysml_create_relationship` go through the same

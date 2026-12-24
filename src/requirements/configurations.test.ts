@@ -83,7 +83,7 @@ describe("the setVariant intent", () => {
     await host.addDocument(URI, MODEL);
     const service = new ModelService(host);
     const ui = { confirm: async () => true, pickOne: async () => undefined, pickMany: async () => undefined, pickVerification: async () => undefined, inputName: async () => undefined, report: () => {} };
-    const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => {}, goToText: () => {}, showInDiagram: () => {} }, () => "P::config");
+    const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => {}, goToText: () => {}, showInDiagram: () => {}, openArtifact: async () => undefined }, () => "P::config");
     const row = (path: string) => buildState(host.index, { kind: "configurations", qualifiedName: "P::config" }).configurations!.rows.find((r) => r.path === path)!;
     return { host, ctl, row };
   }

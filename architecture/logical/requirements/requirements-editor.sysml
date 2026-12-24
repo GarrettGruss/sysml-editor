@@ -252,12 +252,16 @@ package ReqRequirementsEditor {
             }
         }
         requirement <'RQE-24'> MatrixStatusAndCoverage {
-            doc /* Status SHALL be one of "open", "not satisfied", "partly satisfied", "no verification", "no method", or "covered". "No method" SHALL be a satisfied and verified requirement that has a verification case inside it which names no `VerificationMethod`, on itself or on its definition, or of whose verification cases none names one; it SHALL count as a gap. A requirement whose `StatusInfo` says `open`, on itself or on the nearest owner with a status, SHALL be "open" and SHALL count neither as covered nor as a gap. A child SHALL count its parent's `satisfy` and `verify`, and a requirement definition (with the requirements it owns) SHALL count as satisfied only when every usage of it is satisfied. A coverage summary and filters for the gaps SHALL be shown. */
+            doc /* Status SHALL be one of "open", "not satisfied", "partly satisfied", "no verification", "no method", or "covered". "No method" SHALL be a satisfied and verified requirement that has a verification case inside it which names no `VerificationMethod`, on itself or on its definition, or of whose verification cases none names one; it SHALL count as a gap. A requirement whose `StatusInfo` says `open`, on itself or on the nearest owner with a status, SHALL be "open" and SHALL count neither as covered nor as a gap. A child SHALL count its parent's `satisfy` and `verify`, a requirement usage SHALL count the `verify` of its definition unless it redefines or subsets another requirement or adds a constraint, a concern, a nested requirement, an attribute value or text of its own (then it is a different claim), and a requirement definition (with the requirements it owns) SHALL count as satisfied only when every usage of it is satisfied. A coverage summary and filters for the gaps SHALL be shown. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Matrix status and coverage"; }
-            @Status { value = "implemented with deviation"; reason = "the status \"open\" is planned in the change add-sysml-planning and not built; the other statuses (with \"no method\"), the summary and the filters are"; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'RQE-24.1'> InheritedSatisfy {
                 doc /* WHEN a parent requirement is satisfied and its child has no own `satisfy` THEN the child is not shown as "not satisfied" */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Matrix status and coverage: Inherited satisfy"; }
+            }
+            requirement <'RQE-24.6'> VerificationOfTheDefinition {
+                doc /* WHEN a verification case verifies requirement definition `D`, usage `u1 : D` has no content of its own and usage `u2 : D` has its own `doc` THEN `u1` is shown as verified by the case, and `u2` as "no verification" */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Matrix status and coverage: Verification of the definition"; }
             }
             requirement <'RQE-24.2'> FilterGaps {
                 doc /* WHEN the user filters for "no verification" THEN only those rows are shown */
@@ -398,7 +402,7 @@ package ReqRequirementsEditor {
         requirement <'RQE-36'> StatusAndReasonInTheDocument {
             doc /* The document view and its Markdown export SHALL show, for each requirement that has them, the status of its `StatusInfo`, the text of its `Rationale` and `Issue`, and the values of the attributes that its type declares. A requirement that has none of them SHALL look as before. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Status and reason in the document"; }
-            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'RQE-36.1'> PlannedRequirement {
                 doc /* WHEN a requirement has the status `open` and a rationale THEN its heading says "open" and the reason stands below its text, in the editor and in the exported file */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Status and reason in the document: Planned requirement"; }
@@ -479,10 +483,14 @@ package ReqRequirementsEditor {
     satisfy RequirementsEditorCapability::ScenariosInTheDocument by ExtensionHostStructure::RequirementsHost;
     satisfy RequirementsEditorCapability::ScenariosInTheDocument by RequirementsWebviewStructure::RequirementsPage;
     satisfy RequirementsEditorCapability::ScenariosInTheDocument by RustCoreEditStructure::RequirementsTools;
-    // derived from 27 of 35 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy RequirementsEditorCapability::StatusAndReasonInTheDocument by ExtensionHostStructure::RequirementsModel;
+    satisfy RequirementsEditorCapability::StatusAndReasonInTheDocument by ExtensionHostStructure::RequirementsHost;
+    satisfy RequirementsEditorCapability::StatusAndReasonInTheDocument by RustCoreEditStructure::RequirementsTools;
+    satisfy RequirementsEditorCapability::StatusAndReasonInTheDocument by RequirementsWebviewStructure::RequirementsPage;
+    // derived from 28 of 36 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
     satisfy RequirementsEditorCapability by ExtensionHostStructure::ExtensionHost;
-    // derived from 23 of 35 requirements (leaves of RequirementsWebview satisfy them); not a judgement of its own
+    // derived from 24 of 36 requirements (leaves of RequirementsWebview satisfy them); not a judgement of its own
     satisfy RequirementsEditorCapability by RequirementsWebviewStructure::RequirementsWebview;
-    // derived from 13 of 35 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    // derived from 14 of 36 requirements (leaves of RustCore satisfy them); not a judgement of its own
     satisfy RequirementsEditorCapability by RustCoreStructure::RustCore;
 }

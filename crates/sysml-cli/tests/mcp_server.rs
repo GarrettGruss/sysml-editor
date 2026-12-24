@@ -1,6 +1,8 @@
 //! End to end (design D128, D137): a real `sysml server --stdio` driven by a fake editor on stdio
 //! that answers the reverse requests, and `sysml mcp` reaching it over the discovery socket.
 
+mod schema;
+
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
@@ -760,6 +762,7 @@ fn diagrams_build_goes_to_the_editor_that_is_open_on_the_project() {
     // The editor's answer is printed as it is, and the exit code says the bar was missed.
     assert_eq!(c, 1, "{v}");
     assert_eq!(v["data"]["lines"].as_array().unwrap().len(), 2, "{v}");
+    schema::assert_answer("diagrams build", &v, Some("DiagramsResult"));
     let seen = ed.reverse_seen.lock().unwrap().clone();
     let call = seen
         .iter()

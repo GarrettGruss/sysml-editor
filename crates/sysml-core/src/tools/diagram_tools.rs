@@ -1285,12 +1285,14 @@ fn saved_crossings(doc: &Value, lines: &HashSet<String>) -> Value {
         }
     }
     let pairs = crate::diagram::check::crossing_pairs(&routes);
+    // The turns of the saved routes (issue 1037).
+    let turns: usize = routes.iter().map(|(_, p)| p.len().saturating_sub(2)).sum();
     let listed: Vec<Value> = pairs
         .iter()
         .take(200)
         .map(|(a, b)| json!({"a": a, "b": b, "aId": a, "bId": b}))
         .collect();
-    let mut out = json!({"count": pairs.len(), "lines": listed, "measuredWhileOpen": false, "source": "saved routes"});
+    let mut out = json!({"count": pairs.len(), "turns": turns, "lines": listed, "measuredWhileOpen": false, "source": "saved routes"});
     if routed < lines.len() {
         out["note"] = json!(format!("partly measured: only {routed} of {} lines have a stored route, and the count covers those alone. Open the diagram in the editor to measure all its crossings.", lines.len()));
     }
@@ -2614,6 +2616,10 @@ mod frame_tests {
         ]});
         let all = saved_crossings(&two, &ids(&["e1", "e2"]));
         assert_eq!(all["count"], 1);
+        // Two straight lines have no turn; a route with two bends has two (issue 1037).
+        assert_eq!(all["turns"], 0);
+        let bent = json!({"edges": [{"id": "e1", "points": [{"x": 0, "y": 0}, {"x": 0, "y": 5}, {"x": 9, "y": 5}, {"x": 9, "y": 10}]}]});
+        assert_eq!(saved_crossings(&bent, &ids(&["e1"]))["turns"], 2);
         assert_eq!(all["measuredWhileOpen"], false);
         assert!(all.get("note").is_none());
         // Some lines have a route: the count says which it covers.

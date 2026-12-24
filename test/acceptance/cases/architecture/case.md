@@ -4,9 +4,9 @@ Acceptance case for #591. The output is committed in `architecture/` and checked
 
 ## Starting input
 
-This repository at the deploy branch head: `crates/`, `src/`, `scripts/`, `package.json`, `schemas/`, `openspec/specs/`, `README.md`, `docs/`, `.github/workflows/`. The model describes the system as it is built, not as specified.
+This repository at the deploy branch head: `crates/`, `src/`, `scripts/`, `package.json`, `schemas/`, `architecture/logical/requirements/cli/cli.schema.json`, `openspec/specs/`, `README.md`, `docs/`, `.github/workflows/`. The model describes the system as it is built, not as specified.
 
-For a rerun the builders start from an empty `architecture/` (only `sysml.toml` with its `[physical]` settings is given) and do not read the committed model, its git history or the gallery (the requirements of a capability that lives in the model are given to them as Markdown, see below): the run shows what the tool and its skills produce, not how well an old model is patched. The committed model is compared with the result afterwards.
+For a rerun the builders start from an empty `architecture/` (only `sysml.toml` with its `[physical]` settings is given, and the contract files that the build reads, today `logical/requirements/cli/cli.schema.json`: without it `sysml` does not compile) and do not read the committed model, its git history or the gallery (the requirements of a capability that lives in the model are given to them as Markdown, see below): the run shows what the tool and its skills produce, not how well an old model is patched. The committed model is compared with the result afterwards.
 
 Scope: the shipped system and its build and release tooling. Tests (unit, cargo, integration, acceptance) are out of scope (maintainer decision, 2026-12-18).
 

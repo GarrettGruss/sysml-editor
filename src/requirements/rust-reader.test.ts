@@ -84,7 +84,7 @@ describe("the requirements controller", () => {
       new ModelService(host),
       host.index,
       { confirm: async () => true, pickOne: async () => undefined, pickMany: async () => undefined, pickVerification: async () => undefined, inputName: async () => undefined, report: () => {} },
-      { revealInTree: () => {}, goToText: () => {}, showInDiagram: () => {} },
+      { revealInTree: () => {}, goToText: () => {}, showInDiagram: () => {}, openArtifact: async () => undefined },
       () => "Spec",
     );
     const r = await ctl.handle({ type: "setCell", qn: "Spec::massLimit", field: "name", value: "massCap", expected: "massLimit" });
