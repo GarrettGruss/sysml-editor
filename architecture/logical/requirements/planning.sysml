@@ -33,7 +33,7 @@ package ReqPlanning {
         requirement <'PLN-03'> AProposalEditsTheModelItself {
             doc /* A proposal SHALL be a pull request that changes the SysML in place: a new requirement at its final place, a new text in `doc`, a removed requirement deleted. What is not true yet SHALL have the status `open`. The model SHALL NOT hold an earlier or a later text beside the present one; earlier texts, differences and undoing SHALL come from git. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "A proposal edits the model itself"; }
-            @Status { value = "out of scope"; reason = "Process rule: how a change is made; the skill sysml-planning tells an agent, and plan.py check --since enforces the status of new and changed text. No code of its own."; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PLN-03.1'> ChangedText {
                 doc /* WHEN a proposal changes a requirement in force THEN its `doc` holds the new text, its status is `open`, its number, links and ID stay, and the diff of the pull request shows the old and the new text */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "A proposal edits the model itself: Changed text"; }
@@ -54,7 +54,7 @@ package ReqPlanning {
         requirement <'PLN-04'> ChangeInOnePullRequest {
             doc /* A change that fits one pull request SHALL have text, code and test in the same pull request, and its requirements are `done` when it is merged. When it needs approval first, the pull request SHALL start with only the SysML and its artifacts, and code SHALL follow after the approval. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Change in one pull request"; }
-            @Status { value = "out of scope"; reason = "Process rule: what a pull request holds; no shipped code."; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PLN-04.1'> SmallChange {
                 doc /* WHEN a pull request changes the behaviour behind one requirement THEN its diff holds the old and the new text of the requirement, the code and the test */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Change in one pull request: Small change"; }
@@ -67,7 +67,7 @@ package ReqPlanning {
         requirement <'PLN-05'> ChangeInSeveralPullRequests {
             doc /* Work that needs more than one pull request SHALL start with one that contains only the proposal: the changed SysML, its artifacts and the ADR if there is one. The maintainer SHALL approve it, and its merge accepts it. The issue SHALL hold the plan: the need, what is not part of it, and the steps as a checklist, each with the way it is verified. The repository SHALL NOT hold a list of steps. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Change in several pull requests"; }
-            @Status { value = "out of scope"; reason = "Process rule: how work in several pull requests starts; no shipped code."; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PLN-05.1'> AcceptedProposal {
                 doc /* WHEN the maintainer has approved the proposal and it is merged THEN the changed SysML and its ADR, if there is one, are in the deploy branch, and everything that is not true yet has the status `open` */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Change in several pull requests: Accepted proposal"; }
@@ -285,6 +285,10 @@ package ReqPlanning {
     }
     satisfy PlanningCapability::PlanningLibrary by BuildReleaseStructure::PlanningScript;
     satisfy PlanningCapability::StatusOfTheWorkOnAnElement by BuildReleaseStructure::PlanningScript;
+    satisfy PlanningCapability::AProposalEditsTheModelItself by McpServerStructure::AgentGuides;
+    satisfy PlanningCapability::AProposalEditsTheModelItself by BuildReleaseStructure::PlanningScript;
+    satisfy PlanningCapability::ChangeInOnePullRequest by McpServerStructure::AgentGuides;
+    satisfy PlanningCapability::ChangeInSeveralPullRequests by McpServerStructure::AgentGuides;
     satisfy PlanningCapability::OpenRequirementsNameTheirIssue by BuildReleaseStructure::PlanningScript;
     satisfy PlanningCapability::ArchitectureDecisionRecords by BuildReleaseStructure::PlanningScript;
     satisfy PlanningCapability::ErrorsInDecisionRecords by BuildReleaseStructure::PlanningScript;
@@ -301,6 +305,8 @@ package ReqPlanning {
     satisfy PlanningCapability::ErrorsInArtifacts by BuildReleaseStructure::PlanningScript;
     satisfy PlanningCapability::PlanningInitInstallsTheSkill by CliStructure::SkillsInstall;
     satisfy PlanningCapability::PlanningInitInstallsTheSkill by CliStructure::ManifestCommands;
-    // derived from 12 of 14 requirements (leaves of BuildRelease satisfy them); not a judgement of its own
+    // derived from 13 of 17 requirements (leaves of BuildRelease satisfy them); not a judgement of its own
     satisfy PlanningCapability by BuildReleaseStructure::BuildRelease;
+    // derived from 3 of 17 requirements (leaves of McpServer satisfy them); not a judgement of its own
+    satisfy PlanningCapability by McpServerStructure::McpServer;
 }

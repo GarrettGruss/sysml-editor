@@ -38,7 +38,7 @@ package FlowProjectManifest {
         }
         part cli : Cli {
             perform action createManifest : FnCli::Manifests::InitProjectCommand {
-                doc /* sysml init plans the init of every extension that fits (physical, which adds the [physical] table found from the code and the library file, and planning, which adds the planning skill), as --with and --without allow and --dry-run only shows. When all plans hold it writes the starter model, the extension files and, last, sysml.toml; it writes nothing and refuses when a manifest is already there or a plan fails. */
+                doc /* sysml init plans the init of every extension that fits (physical, which adds the [physical] table found from the code and the library file, and planning, which adds the planning skill), unless --without leaves one out; --dry-run only shows what would be written. When all plans hold it writes the starter model, the extension files and, last, sysml.toml; it writes nothing and refuses when a manifest is already there or a plan fails. */
             }
             perform action addDependency : FnCli::Manifests::ChangeDependencyCommand {
                 doc /* sysml add checks the name and the version range and puts the dependency into the text of sysml.toml in memory, keeping the comments around the key. */
@@ -303,10 +303,10 @@ package FlowProjectManifest {
         }
         part extensionHost : ExtensionHost {
             perform action askForSeparateModels : FnExtensionHost::Server::PassServerOptions {
-                doc /* The extension tells the server at its start to keep one model for each project, unless the setting sysml.project.separateModels is off. */
+                doc /* The extension looks for at least two projects (workspace folders with a sysml.toml, or nested ones below a folder without one) and then tells the server at its start to keep one model for each, unless the setting sysml.project.separateModels is off or sysml.project.ignoreManifest is on. */
             }
             perform action readProjects : FnExtensionHost::Server::ReadServerProjects {
-                doc /* The extension asks which projects the workspace holds and keeps the folders of their dependencies as read-only library content. */
+                doc /* The extension, which has asked the server for its projects, takes the list and keeps the folders of their dependencies as read-only library content. */
             }
             perform action keepIndexPerProject : FnExtensionHost::Mirror::DivideModelByProject {
                 doc /* With several projects the extension keeps one index for each project over one set of library documents. */
@@ -320,7 +320,7 @@ package FlowProjectManifest {
                 doc /* The server takes the options, turns each folder into the project that holds it and builds one model for each. */
             }
             perform action listProjects : FnLanguageServer::Serving::ListProjects {
-                doc /* The server answers the list of projects and the folders of their dependencies. */
+                doc /* When the models are there the server answers the question of the extension with the list of projects and the folders of their dependencies. */
             }
         }
         part rustCore : RustCore {
@@ -412,12 +412,12 @@ package FlowProjectManifest {
                 doc /* The server answers one workspace edit for the files of all the projects. */
             }
             perform action refuseRename : FnLanguageServer::Serving::RenameSymbol {
-                doc /* The server answers an error that names the project that cannot follow. */
+                doc /* The server answers an error that names the project that cannot follow and says why. */
             }
         }
         part rustCore : RustCore {
             perform action planRename : FnRustCoreEdit::Refactoring::PlanRename {
-                doc /* The core plans the rename in the declaring project and refuses when a name would then resolve to something else. */
+                doc /* The core plans the rename in the declaring project; when a name would then resolve to something else it refuses, and the rename ends there with that reason, before any dependent project is looked at. */
             }
             perform action planInDependents : FnRustCoreEdit::Refactoring::PlanFollowDependents {
                 doc /* The core plans the same rename in each dependent project, in order of dependency, and refuses the whole change naming the project that cannot follow. */

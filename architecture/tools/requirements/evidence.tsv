@@ -756,6 +756,10 @@ PHM-09	SysmlPhysicalStructure::PhysicalConfig	crates/sysml-physical/src/config.r
 PHM-09	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/init.rs	table_text	the table with comments when there is no source code
 PLN-01	BuildReleaseStructure::PlanningScript	architecture/planning/library.sysml	Artifact	the library Planning with the item type Artifact; status, reason and issue are the standard ones
 PLN-02	BuildReleaseStructure::PlanningScript	architecture/tools/plan.py	STATUS_WORDS	plan.py check knows the words open and done, and takes the status of a nested requirement from its owner
+PLN-03	BuildReleaseStructure::PlanningScript	architecture/tools/plan.py	--since	plan.py check --since: new or changed text without the status open or done is an error
+PLN-03	McpServerStructure::AgentGuides	src/skills/sysml-planning/SKILL.md	The proposal is the edited SysML in a pull request	the skill sysml-planning, which this repository follows: edit the SysML at its final place, open for what is not true yet, git keeps the versions
+PLN-04	McpServerStructure::AgentGuides	src/skills/sysml-planning/SKILL.md	One pull request (usual) or several?	the skill sysml-planning, sections 1 and 4 to 6: a draft pull request with only the proposal, no code before the approval, then code and tests in it, status done
+PLN-05	McpServerStructure::AgentGuides	src/skills/sysml-planning/SKILL.md	the first holds only the proposal, its merge accepts it	the skill sysml-planning, section 1: the first pull request holds only the proposal, its merge accepts it, the issue lists the steps, each with its test
 PLN-06	BuildReleaseStructure::PlanningScript	architecture/tools/plan.py	ISSUE	plan.py check: an open requirement or scenario without @Issue, or with one that is no issue number
 PLN-07	BuildReleaseStructure::PlanningScript	architecture/tools/plan.py	adrs	plan.py list prints the decision records that are proposed; docs/adr holds the records
 PLN-08	BuildReleaseStructure::PlanningScript	architecture/tools/plan.py	adrs	plan.py check: ADR without status or issue in its name, a decision number twice, a Rationale that names an unknown decision

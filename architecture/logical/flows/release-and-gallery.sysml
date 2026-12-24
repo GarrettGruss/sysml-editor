@@ -368,7 +368,7 @@ package FlowReleaseAndGallery {
                 doc /* The page selects the node, says what it is and shows its details as text. */
             }
             perform action workOutLevels : FnWebViewer::Data::NavigateViewerLevels {
-                doc /* The page reads from the manifest which diagrams lie inside the node, and where the reader came from. */
+                doc /* The page reads from the manifest which diagrams lie inside the node, and where the reader came from. With none it selects the node and says that no diagram is inside it; its details stay on the screen. */
             }
             perform action openInside : FnWebViewer::Viewer::OpenViewerLevel {
                 doc /* The page opens the diagram inside the node, with a chooser when there are several, writes the new address into the history and gives the view model of that diagram to the drawing code. */

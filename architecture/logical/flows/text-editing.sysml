@@ -463,7 +463,7 @@ package FlowTextEditing {
         perform action steps : KeepEditsWhenFileChangesOnDiskFlow;
     }
     #UserFlow action def KeepEditsWhenFileChangesOnDiskFlow {
-        doc /* Two things happen at once: the server reads the file again, keeping the editor text of an open file with unsaved edits; and the extension compares the file with the open text and, on a real conflict, tells the user and waits for the choice, never overwriting the edits. Files that changed together, as in a git checkout, share one notice that offers Review One by One and Keep Mine. */
+        doc /* Two things happen at once: the server reads the file again, keeping the editor text of an open file with unsaved edits; and the extension compares the file with the open text and, on a real conflict, tells the user and waits for the choice, never overwriting the edits. Several files with unsaved edits that changed together, as in a git checkout, share one notice that offers Review One by One and Keep Mine. */
         part modeler : Context::Modeler {
             perform action chooseAction {
                 doc /* The modeler reads the notice and chooses one of its buttons (Compare, Keep Mine, Use the File on Disk, or for a notice of several files Review One by One and Keep Mine), or ignores it. */
@@ -477,7 +477,7 @@ package FlowTextEditing {
                 doc /* The extension tells the user once, without a dialog that blocks, and offers Compare, Keep Mine and Use the File on Disk. */
             }
             perform action tellGroup : FnExtensionHost::Requests::NotifyDiskChange {
-                doc /* For several files changed together the extension tells the user once, naming the first three, and offers Review One by One and Keep Mine; Review One by One then shows the notice of each file in turn. */
+                doc /* For several files with unsaved edits that changed together the extension tells the user once, naming the first three, and offers Review One by One and Keep Mine; Review One by One then shows the notice of each file in turn. */
             }
             perform action showDifference : FnExtensionHost::Requests::NotifyDiskChange {
                 doc /* Compare opens the file on disk beside the editor text; nothing is changed. */
@@ -502,8 +502,8 @@ package FlowTextEditing {
                 doc /* The core replaces the text of that file and refreshes the indexes it touches. */
             }
         }
-        attribute editsAreUnsaved : Boolean;
-        attribute severalFilesChanged : Boolean;
+        attribute oneFileConflicts : Boolean;
+        attribute severalFilesConflict : Boolean;
         attribute reviewChosen : Boolean;
         attribute compareChosen : Boolean;
         attribute useDiskChosen : Boolean;
@@ -511,8 +511,8 @@ package FlowTextEditing {
         first start then server.takeFileEvent;
         first host.checkConflict then unsavedEditsAndNewFile;
         decide unsavedEditsAndNewFile;
-        if editsAreUnsaved then host.tellUser;
-        if severalFilesChanged then host.tellGroup;
+        if oneFileConflicts then host.tellUser;
+        if severalFilesConflict then host.tellGroup;
         else done;
         succession flow notice of ContextInterfaces::ScreenUpdate from host.tellUser to modeler.chooseAction {
             @Via { interfaceName = "modelerWorkbench"; }
@@ -542,6 +542,7 @@ package FlowTextEditing {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         first host.showDifference then host.tellUser;
+        first host.loadDiskText then done;
         first host.copyModel then done;
     }
 }

@@ -576,6 +576,11 @@
   "kind": "act",
   "legend": "The modeler exports the requirements of a package as one Markdown document with numbers and a table of contents, for people who do not use the editor, and picks the file.  Cancelling the file dialog asks for nothing and writes nothing."
  },
+ "flows/requirements-and-behaviour/open-file-of-requirement.sysmld": {
+  "title": "Flow: Open file of requirement",
+  "kind": "act",
+  "legend": "The modeler opens a file that is linked to a requirement, such as a JSON schema or an HTML mockup, from the requirements document: a page in the browser, also from a remote window, any other file in VS Code."
+ },
  "flows/requirements-and-behaviour/edit-state-machine-from-diagram.sysmld": {
   "title": "Flow: Edit state machine from diagram",
   "kind": "act",
@@ -615,6 +620,11 @@
   "title": "Sequence: Check architecture drift in CI",
   "kind": "sd",
   "legend": "The build pipeline of this repository fails a change when the architecture model no longer matches the code: a changed structure, a model with problems, a function or code without allocation, or a code dependency without an interface."
+ },
+ "flows/ci-and-physical/check-diagrams-and-plans-in-ci.sysmld": {
+  "title": "Flow: Check diagrams and plans in CI",
+  "kind": "act",
+  "legend": "After the drift checks the build pipeline of this repository fails a change whose listed diagrams, requirement texts or planned work are not in order."
  },
  "flows/ci-and-physical/detail-check-drift.sysmld": {
   "title": "Detail of a step: Check drift",
@@ -879,7 +889,7 @@
  "flows/ci-and-physical/index.sysmld": {
   "title": "CI and physical: flows",
   "kind": "bdd",
-  "legend": "Which flows are there for ci and physical?\nThe flows of the build pipeline and of the physical model: the check that runs without an editor, the update of the physical model, the record of an allocation, and the drift check that fails a change."
+  "legend": "Which flows are there for ci and physical?\nThe flows of the build pipeline and of the physical model: the check that runs without an editor, the update of the physical model, the record of an allocation, and the checks of this repository that fail a change: drift first, then diagrams, requirement texts and planned work."
  },
  "flows/diagram-authoring/index-drawing-and-arranging.sysmld": {
   "title": "Diagram authoring: drawing and arranging",
@@ -909,7 +919,7 @@
  "flows/requirements-and-behaviour/index.sysmld": {
   "title": "Requirements and behaviour: flows",
   "kind": "bdd",
-  "legend": "Which flows are there for requirements and behaviour?\nThe flows of the requirements editor (create, trace, matrix, Markdown export) and of the behaviour diagrams (state machine, action flow, sequence)."
+  "legend": "Which flows are there for requirements and behaviour?\nThe flows of the requirements editor (create, trace, matrix, Markdown export, opening a linked file) and of the behaviour diagrams (state machine, action flow, sequence)."
  },
  "flows/text-editing/index.sysmld": {
   "title": "Text editing: flows",
@@ -2172,12 +2182,12 @@
  "requirements/planning/library-status-and-proposals.sysmld": {
   "title": "Planning: library, status and proposals",
   "kind": "req",
-  "legend": "What is required about library, status and proposals (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-03 A proposal edits the model itself: not satisfied by a part (out of scope: Process rule: how a change is made; the skill sysml-planning tells an agent, and plan.py check --since enforces the status of new and changed text. No code of its own.)."
+  "legend": "What is required about library, status and proposals (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it."
  },
  "requirements/planning/changes-and-pull-requests.sysmld": {
   "title": "Planning: changes and pull requests",
   "kind": "req",
-  "legend": "What is required about changes and pull requests (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-04 Change in one pull request: not satisfied by a part (out of scope: Process rule: what a pull request holds; no shipped code.).\nPLN-05 Change in several pull requests: not satisfied by a part (out of scope: Process rule: how work in several pull requests starts; no shipped code.)."
+  "legend": "What is required about changes and pull requests (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it."
  },
  "requirements/planning/decision-records-and-evidence.sysmld": {
   "title": "Planning: decision records and evidence",

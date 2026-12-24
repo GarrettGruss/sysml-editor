@@ -2,9 +2,13 @@ S PLN-01 | implemented @@ Planning library
 L PLN-01 | PlanningScript | architecture/planning/library.sysml | Artifact | the library Planning with the item type Artifact; status, reason and issue are the standard ones @@ Planning library
 S PLN-02 | implemented @@ Status of the work on an element
 L PLN-02 | PlanningScript | architecture/tools/plan.py | STATUS_WORDS | plan.py check knows the words open and done, and takes the status of a nested requirement from its owner @@ Status of the work on an element
-S PLN-03 | out of scope | Process rule: how a change is made; the skill sysml-planning tells an agent, and plan.py check --since enforces the status of new and changed text. No code of its own. @@ A proposal edits the model itself
-S PLN-04 | out of scope | Process rule: what a pull request holds; no shipped code. @@ Change in one pull request
-S PLN-05 | out of scope | Process rule: how work in several pull requests starts; no shipped code. @@ Change in several pull requests
+S PLN-03 | implemented @@ A proposal edits the model itself
+L PLN-03 | AgentGuides | src/skills/sysml-planning/SKILL.md | The proposal is the edited SysML in a pull request | the skill sysml-planning, which this repository follows: edit the SysML at its final place, open for what is not true yet, git keeps the versions @@ A proposal edits the model itself
+L PLN-03 | PlanningScript | architecture/tools/plan.py | --since | plan.py check --since: new or changed text without the status open or done is an error @@ A proposal edits the model itself
+S PLN-04 | implemented @@ Change in one pull request
+L PLN-04 | AgentGuides | src/skills/sysml-planning/SKILL.md | One pull request (usual) or several? | the skill sysml-planning, sections 1 and 4 to 6: a draft pull request with only the proposal, no code before the approval, then code and tests in it, status done @@ Change in one pull request
+S PLN-05 | implemented @@ Change in several pull requests
+L PLN-05 | AgentGuides | src/skills/sysml-planning/SKILL.md | the first holds only the proposal, its merge accepts it | the skill sysml-planning, section 1: the first pull request holds only the proposal, its merge accepts it, the issue lists the steps, each with its test @@ Change in several pull requests
 S PLN-06 | implemented @@ Open requirements name their issue
 L PLN-06 | PlanningScript | architecture/tools/plan.py | ISSUE | plan.py check: an open requirement or scenario without @Issue, or with one that is no issue number @@ Open requirements name their issue
 S PLN-07 | implemented @@ Architecture decision records

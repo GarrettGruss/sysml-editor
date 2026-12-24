@@ -58,8 +58,8 @@ package FlowPlanning {
             perform action showDifference {
                 doc /* The pull request shows the old and the new text of each requirement as a diff and holds the discussion. */
             }
-            perform action mergeProposal {
-                doc /* An approved proposal is merged into the deploy branch with everything that is not true yet marked open. */
+            perform action acceptProposal {
+                doc /* For work in one pull request, the usual case, the approved draft stays open and takes the code next. For work in several, the proposal is merged into the deploy branch, which accepts it, with everything that is not true yet marked open. */
             }
             perform action closeProposal {
                 doc /* A declined proposal is closed, so the model never had it. */
@@ -82,9 +82,9 @@ package FlowPlanning {
         first buildRelease.runPlanningCheckInCi then maintainer.decideOnProposal;
         decide approval;
         first maintainer.decideOnProposal then approval;
-        first approval if proposalIsApproved then gitHub.mergeProposal;
+        first approval if proposalIsApproved then gitHub.acceptProposal;
         first approval if not proposalIsApproved then gitHub.closeProposal;
-        first gitHub.mergeProposal then done;
+        first gitHub.acceptProposal then done;
         first gitHub.closeProposal then done;
     }
 
@@ -96,11 +96,11 @@ package FlowPlanning {
         perform action steps : FinishOrDropChangeFlow;
     }
     #UserFlow action def FinishOrDropChangeFlow {
-        doc /* The agent writes code and tests, then in the pull request that makes a requirement true changes its status to done, removes its issue, links the part that satisfies it and names the method of each scenario with the test. The physical check proves that the part has code and the planning check proves the evidence. After the merge the work can still be dropped: one pull request reverts it with git, the decision record gets the status dropped and the planning check passes on the earlier text. */
+        doc /* The agent writes code and tests, then in the pull request that makes a requirement true changes its status to done, removes its issue, links the part that satisfies it and names the method of each scenario with the test. The physical check proves that the part has code and the planning check proves the evidence. Work that is dropped before the merge ends with its pull request closed. After the merge it can still be dropped: one pull request reverts it with git, the decision record gets the status dropped and the planning check passes on the earlier text. */
         attribute workIsDropped : Boolean;
         part aiAgent : Context::AiAgent {
             perform action buildWithTests {
-                doc /* The agent writes the code and its tests; when the proposal proves wrong it first changes the SysML and asks again, and never narrows a requirement in silence. */
+                doc /* After the approval the agent marks the decision record accepted and an approved design done, then writes the code and its tests, in the same pull request or one step in each; when the proposal proves wrong it first changes the SysML and asks again, and never narrows a requirement in silence. */
             }
             perform action markDone {
                 doc /* The agent sets the status done, removes the issue, links the satisfying part with sysml relate, and gives each scenario its method and, for a test, the file and the name of the test. */
@@ -115,10 +115,10 @@ package FlowPlanning {
             }
         }
         part buildRelease : BuildRelease {
-            perform action checkEvidenceInCi : FnBuildRelease::Planning::CheckPlannedWork {
+            perform action checkEvidenceInCi : FnBuildRelease::Pipelines::RunPlanningCheckInCi {
                 doc /* The workflow runs plan.py check against the base of the pull request: done without a satisfying part, a scenario without a method or a test that does not exist is an error, and so is an open requirement that lost its status without evidence. */
             }
-            perform action checkRevertInCi : FnBuildRelease::Planning::CheckPlannedWork {
+            perform action checkRevertInCi : FnBuildRelease::Pipelines::RunPlanningCheckInCi {
                 doc /* The same check passes on the reverted text, because dropped work gets its earlier text back and needs no status; a text that goes back to one in the history of the file is found there. */
             }
         }

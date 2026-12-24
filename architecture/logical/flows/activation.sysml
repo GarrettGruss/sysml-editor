@@ -65,7 +65,7 @@ package FlowActivation {
                 doc /* After the socket and its record are there, the server loads the files of the workspace folders and indexes them; this can take seconds for a large workspace, and the record is written again with the projects it found. */
             }
             perform action openSocket : FnLanguageServer::Sockets::ListenOnLocalSocket {
-                doc /* Before it loads any file, the server opens a socket for the user only (a named pipe with a time limit on Windows), on which sysml mcp and the command line reach it and wait for the model. */
+                doc /* Before it loads any file, the server opens a socket for the user only (a named pipe on Windows), on which sysml mcp and the command line reach it and wait for the model. */
             }
         }
         first start then modeler.openWindow;
@@ -83,7 +83,6 @@ package FlowActivation {
             @Via { interfaceName = "cliServerCalls"; }
         }
         first languageServer.answerInitialize then languageServer.openSocket;
-        first languageServer.openSocket then languageServer.loadWorkspace;
         succession flow socketListens of ServerListening from languageServer.openSocket to cli.publishRecord {
             @Via { interfaceName = "cliServerCalls"; }
         }
@@ -100,7 +99,8 @@ package FlowActivation {
         succession flow messageShown of ContextInterfaces::ScreenUpdate from extensionHost.refuseProgram to modeler.seeStatus {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        first cli.publishRecord then done;
+        first cli.publishRecord then languageServer.loadWorkspace;
+        first languageServer.loadWorkspace then done;
         first extensionHost.restartWithDelay then done;
         first modeler.seeStatus then done;
     }

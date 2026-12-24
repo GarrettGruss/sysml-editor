@@ -485,6 +485,12 @@ root = "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow"
 exclude-lines = ["flow"]
 
 [[diagram]]
+path = "flows/requirements-and-behaviour/open-file-of-requirement.sysmld"
+kind = "actionFlow"
+root = "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
 path = "flows/requirements-and-behaviour/edit-state-machine-from-diagram.sysmld"
 kind = "actionFlow"
 root = "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow"
@@ -530,6 +536,12 @@ exclude-lines = ["flow"]
 path = "flows/ci-and-physical/seq-check-architecture-drift-in-ci.sysmld"
 kind = "sequence"
 root = "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence"
+
+[[diagram]]
+path = "flows/ci-and-physical/check-diagrams-and-plans-in-ci.sysmld"
+kind = "actionFlow"
+root = "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow"
+exclude-lines = ["flow"]
 
 [[diagram]]
 path = "flows/ci-and-physical/detail-check-drift.sysmld"
@@ -842,7 +854,7 @@ lines = []
 path = "flows/ci-and-physical/index.sysmld"
 kind = "general"
 root = "FlowCiAndPhysical"
-elements = ["FlowCiAndPhysical::CheckArchitectureDriftInCiFlow", "FlowCiAndPhysical::CheckModelInCiFlow", "FlowCiAndPhysical::RecordAllocationToCodeFlow", "FlowCiAndPhysical::UpdatePhysicalModelFlow", "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence", "FnCompositeCiAndPhysical::CheckDriftDetail"]
+elements = ["FlowCiAndPhysical::CheckArchitectureDriftInCiFlow", "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow", "FlowCiAndPhysical::CheckModelInCiFlow", "FlowCiAndPhysical::RecordAllocationToCodeFlow", "FlowCiAndPhysical::UpdatePhysicalModelFlow", "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence", "FnCompositeCiAndPhysical::CheckDriftDetail"]
 lines = []
 
 [[diagram]]
@@ -884,7 +896,7 @@ lines = []
 path = "flows/requirements-and-behaviour/index.sysmld"
 kind = "general"
 root = "FlowRequirementsAndBehaviour"
-elements = ["FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow", "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow", "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow", "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow", "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow", "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow", "FlowRequirementsAndBehaviour::TraceRequirementFlow", "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence"]
+elements = ["FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow", "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow", "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow", "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow", "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow", "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow", "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow", "FlowRequirementsAndBehaviour::TraceRequirementFlow", "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence"]
 lines = []
 
 [[diagram]]
@@ -1662,14 +1674,14 @@ lines = ["satisfy"]
 path = "requirements/planning/library-status-and-proposals.sysmld"
 kind = "requirements"
 root = "ReqPlanning::PlanningCapability"
-elements = ["ReqPlanning::PlanningCapability::PlanningLibrary", "ReqPlanning::PlanningCapability::StatusOfTheWorkOnAnElement", "ReqPlanning::PlanningCapability::AProposalEditsTheModelItself", "ReqPlanning::PlanningCapability::OpenWork", "BuildReleaseStructure::PlanningScript"]
+elements = ["ReqPlanning::PlanningCapability::PlanningLibrary", "ReqPlanning::PlanningCapability::StatusOfTheWorkOnAnElement", "ReqPlanning::PlanningCapability::AProposalEditsTheModelItself", "ReqPlanning::PlanningCapability::OpenWork", "BuildReleaseStructure::PlanningScript", "McpServerStructure::AgentGuides"]
 lines = ["satisfy"]
 
 [[diagram]]
 path = "requirements/planning/changes-and-pull-requests.sysmld"
 kind = "requirements"
 root = "ReqPlanning::PlanningCapability"
-elements = ["ReqPlanning::PlanningCapability::ChangeInOnePullRequest", "ReqPlanning::PlanningCapability::ChangeInSeveralPullRequests", "ReqPlanning::PlanningCapability::OpenRequirementsNameTheirIssue", "ReqPlanning::PlanningCapability::ReleasedToolForPlanning", "BuildReleaseStructure::PlanningScript", "BuildReleaseStructure::Workflows"]
+elements = ["ReqPlanning::PlanningCapability::ChangeInOnePullRequest", "ReqPlanning::PlanningCapability::ChangeInSeveralPullRequests", "ReqPlanning::PlanningCapability::OpenRequirementsNameTheirIssue", "ReqPlanning::PlanningCapability::ReleasedToolForPlanning", "BuildReleaseStructure::PlanningScript", "BuildReleaseStructure::Workflows", "McpServerStructure::AgentGuides"]
 lines = ["satisfy"]
 
 [[diagram]]
@@ -1921,7 +1933,7 @@ lines = ["satisfy"]
 path = "satisfaction/mcp-server.sysmld"
 kind = "requirements"
 root = "McpServerStructure::McpServer"
-elements = ["McpServerStructure::McpServer", "ReqAgentIntegration::AgentIntegrationCapability", "ReqArchitectureConstraints::ArchitectureConstraintsCapability", "ReqDodafDocument::DodafDocumentCapability", "ReqDiagramEditor::DiagramEditorCapability", "ReqTextFirstAuthoring::TextFirstAuthoringCapability"]
+elements = ["McpServerStructure::McpServer", "ReqAgentIntegration::AgentIntegrationCapability", "ReqArchitectureConstraints::ArchitectureConstraintsCapability", "ReqDodafDocument::DodafDocumentCapability", "ReqDiagramEditor::DiagramEditorCapability", "ReqPlanning::PlanningCapability", "ReqTextFirstAuthoring::TextFirstAuthoringCapability"]
 lines = ["satisfy"]
 
 [[diagram]]
