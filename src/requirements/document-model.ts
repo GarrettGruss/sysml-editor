@@ -12,6 +12,8 @@ import { derivationOf } from "./relations.js";
 import { isRequirement } from "../shared/requirement-kind.js";
 import { codeRefField } from "../shared/code-ref.js";
 import { verificationMethodsOf } from "./matrix.js";
+import { artifactsOf, planIndex, planned, type ArtifactInfo, type Planned } from "./planning.js";
+import { attributeValue, declaredAttributes, requirementDefinitionChain } from "./matrix-attributes.js";
 import type { VerificationMethod } from "./matrix-shape.js";
 
 const isPackage = (e: Element) => e.kind === "package" || e.kind === "library package";
@@ -33,10 +35,18 @@ export interface Scenario {
   methods: VerificationMethod[];
   /** The test its `@CodeRef` names (read as text; the core does not know the physical library). */
   test?: { path: string; symbol?: string };
+  /** Its own status and reasons (D260: a scenario has its requirement's status unless its own). */
+  planned: Planned;
 }
 export interface RequirementItem {
   kind: "item";
   info: RequirementInfo;
+  /** Status, rationale and issue of its own `StatusInfo`, `Rationale` and `Issue` (D260). */
+  planned: Planned;
+  /** Values of the attributes that its types declare, in column order. */
+  attributes: [string, string][];
+  /** The items that a `dependency` links to it and that have a `path` and a `role` (D273). */
+  artifacts: ArtifactInfo[];
   scenarios: Scenario[];
   /** Computed from nesting and order (`2`, `2.1`), never stored. */
   number: string;
@@ -152,6 +162,7 @@ export function scenariosOf(index: ModelReader, req: Element): Scenario[] {
         text: unescapeTerminator(m.documentation ?? ""),
         methods: verificationMethodsOf(index, m),
         ...(test ? { test } : {}),
+        planned: planned(index, m),
       };
     });
 }
@@ -168,6 +179,15 @@ function itemsOf(index: ModelReader, owner: Element, rel: Relations, nums: Map<E
       kind: "item",
       info,
       number,
+      planned: planned(index, m),
+      attributes: (() => {
+        const chain = requirementDefinitionChain(index, m);
+        return declaredAttributes(chain, m).flatMap((a): [string, string][] => {
+          const v = attributeValue(index, m, chain, a);
+          return v === undefined ? [] : [[a, v]];
+        });
+      })(),
+      artifacts: artifactsOf(index, m, planIndex(index)),
       scenarios: scenariosOf(index, m),
       children: itemsOf(index, m, rel, numbered(index, m, number, false)),
       summary: {

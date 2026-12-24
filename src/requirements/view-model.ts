@@ -3,7 +3,7 @@ import type { Element } from "../shared/model/types.js";
 import type { ModelReader } from "../shared/model/reader.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { buildDocumentModel, isAppendix, type RequirementItem, type Section, type SectionBlock } from "./document-model.js";
-import type { BlockVM, DocumentVM, ItemVM, RelationVM, RequirementPartVM, RequirementRowVM, RequirementsScope, RequirementsState, SectionVM } from "./protocol.js";
+import type { BlockVM, DocumentVM, PlanningVM, ItemVM, RelationVM, RequirementPartVM, RequirementRowVM, RequirementsScope, RequirementsState, SectionVM } from "./protocol.js";
 import { hasSubject } from "../model-service/kinds.js";
 import { isRequirement } from "../shared/requirement-kind.js";
 import { buildMatrix, traceLine, type MatrixRow } from "./matrix.js";
@@ -48,6 +48,9 @@ function rowOf(i: RequirementInfo, editable: Editable): RequirementRowVM {
   };
 }
 
+const planningVM = (p: { status?: string | undefined; rationale: string[]; issue: string[] }): PlanningVM | undefined =>
+  p.status === undefined && !p.rationale.length && !p.issue.length ? undefined : { ...(p.status !== undefined ? { status: p.status } : {}), ...(p.rationale.length ? { rationale: p.rationale } : {}), ...(p.issue.length ? { issue: p.issue } : {}) };
+
 function itemVM(index: ModelReader, b: RequirementItem, editable: Editable, ownerQn: string, siblings: RequirementItem[]): ItemVM {
   const i = b.info;
   const at = siblings.indexOf(b);
@@ -59,7 +62,10 @@ function itemVM(index: ModelReader, b: RequirementItem, editable: Editable, owne
     name: i.name ?? "",
     text: i.text,
     summary: b.summary,
-    ...(b.scenarios.length ? { scenarios: b.scenarios.map((s) => ({ qn: s.qualifiedName, id: s.shortName ?? "", name: s.name ?? "", text: s.text, methods: s.methods, ...(s.test ? { test: s.test } : {}), editable: s.qualifiedName !== "" && editable(s.element.uri) })) } : {}),
+    ...(planningVM(b.planned) ? { planning: planningVM(b.planned)! } : {}),
+    ...(b.attributes.length ? { attributes: b.attributes } : {}),
+    ...(b.artifacts.length ? { artifacts: b.artifacts.map((a) => ({ qn: a.qualifiedName, name: a.name, role: a.role, ...(a.status !== undefined ? { status: a.status } : {}), path: a.path })) } : {}),
+    ...(b.scenarios.length ? { scenarios: b.scenarios.map((s) => ({ qn: s.qualifiedName, id: s.shortName ?? "", name: s.name ?? "", text: s.text, methods: s.methods, ...(s.test ? { test: s.test } : {}), ...(planningVM(s.planned) ? { planning: planningVM(s.planned)! } : {}), editable: s.qualifiedName !== "" && editable(s.element.uri) })) } : {}),
     editable: editable(i.uri),
     number: b.number,
     ownerQn,

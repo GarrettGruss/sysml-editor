@@ -1,4 +1,5 @@
 /** The requirements editor: a webview panel with a Table and a Document view of a package or file. */
+import { resolveArtifactPath } from "./artifact-path.js";
 import { randomBytes } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import * as vscode from "vscode";
@@ -181,6 +182,21 @@ export class RequirementsEditor implements vscode.Disposable {
       this.logger.debug(`open ${el.uri.split("/").pop()} (goToText from requirements editor, ${el.qualifiedName})`);
       const range = el.nameRange ?? el.range;
       void vscode.window.showTextDocument(vscode.Uri.parse(el.uri), { selection: new vscode.Range(range.start.line, range.start.column, range.end.line, range.end.column), viewColumn: vscode.ViewColumn.Beside });
+    },
+    openArtifact: async (a) => {
+      // Text goes to the editor, a page to the browser, never inside a page of the extension; nothing outside the workspace.
+      if (!vscode.workspace.isTrusted) return "Files of a requirement are not opened in an untrusted workspace.";
+      const r = resolveArtifactPath(a.uri, a.path, (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.toString()));
+      if ("error" in r) return r.error;
+      this.navLog.push(`artifact ${r.uri}`);
+      const uri = vscode.Uri.parse(r.uri);
+      try {
+        if (r.html) await (this.uiOverride.openExternal ? this.uiOverride.openExternal(r.uri) : vscode.env.openExternal(uri));
+        else await vscode.commands.executeCommand("vscode.open", uri, { viewColumn: vscode.ViewColumn.Beside });
+      } catch (e) {
+        return `The file ${a.path} could not be opened: ${e instanceof Error ? e.message : String(e)}`;
+      }
+      return undefined;
     },
     showInDiagram: (el) => {
       this.navLog.push(`diagram ${el.qualifiedName}`);

@@ -86,6 +86,25 @@ names no `VerificationMethod`, neither on itself nor on its definition, or none 
 method; of the cases that stand elsewhere one with a method is enough. A child that counts the verification of its parent also counts what is missing
 there. It is a gap, has its own filter and legend entry, and is counted as `noMethod` in the summary.
 
+### Planned work in the document and the matrix
+
+A requirement or scenario can say how the work on it stands with the standard metadata `StatusInfo` (`status`), `Rationale` and `Issue` (`text`), written
+inside it or as `metadata Rationale about R { text = "..."; }`. The core reads them as text, without the planning library:
+
+- **Heading:** the status word follows the kind, `**CLI-04 ExitCodes** (requirement, open)`; a scenario gets it in parentheses after its name. In the
+  editor it is a word in a box with a dashed edge (not colour alone), and an open requirement has a dashed outline.
+- **Below the text:** one line each for `Rationale:` and `Issue:`, then the values of the attributes that the requirement's types declare. An element
+  that has none of them looks as before.
+- **Files:** an item linked from the requirement by `dependency from R to f;` is listed under "Artifacts:" with role, status and path when its type
+  has the attributes `path` and `role` (the rule needs no library; `Planning::Artifact` is one such type). In the editor the path opens the file: text in
+  the editor, an HTML page in the browser, never inside a page of the extension. A path that is not relative to the SysML file, leaves the workspace
+  folders, or belongs to an untrusted workspace is refused with the reason.
+- **Filter:** "Show open requirements only" (shown when the document has one) keeps open requirements and the ones that own them.
+- **Matrix:** the status **open** (the requirement's own `StatusInfo`, else the nearest owner's) is counted neither as covered nor as a gap; the summary
+  counts it as `open`, and `percentCovered` leaves it out. It has its own filter and legend entry, and "Gaps" does not include it.
+- **Agents:** `sysml_get_element` returns `annotations` (name and values, `about: true` for the `about` form) and `attributes`; values are text without
+  quotation marks and escapes, an enumeration literal by its last name (`StatusKind::open` is `open`).
+
 ### The metadata library
 
 `DocumentRoot` and `Appendix` come from `DocumentAnnotations.sysml`, bundled with the extension next to the standard library and indexed read-only:

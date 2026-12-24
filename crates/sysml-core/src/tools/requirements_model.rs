@@ -2,6 +2,9 @@
 //! `queries.ts`, `document-model.ts`, `document-markdown.ts` and `matrix.ts` (with
 //! `matrix-shape.ts`). The projections are computed from the [`Project`], never stored.
 
+use super::planning_values::{
+    artifacts_of, effective_status, planned, ArtifactInfo, PlanIndex, Planned,
+};
 use crate::edit::{unescape_terminator, Doc, Project};
 use crate::model_api::documentation;
 use crate::resolve::Resolver;
@@ -22,7 +25,7 @@ fn word<'a>(s: &'a str, w: &str) -> Option<&'a str> {
 }
 
 /// A name `[A-Za-z_]\w*` at the start.
-fn ident(s: &str) -> Option<(&str, &str)> {
+pub(super) fn ident(s: &str) -> Option<(&str, &str)> {
     let first = s.chars().next()?;
     if !(first.is_ascii_alphabetic() || first == '_') {
         return None;
@@ -94,7 +97,7 @@ impl<'a> Cx<'a> {
     }
 
     /// The roots of the loaded, non-library documents in order.
-    fn roots(&self) -> Vec<Eid> {
+    pub(super) fn roots(&self) -> Vec<Eid> {
         self.p
             .docs
             .iter()
@@ -103,14 +106,14 @@ impl<'a> Cx<'a> {
             .collect()
     }
 
-    fn walk(&self, e: Eid, f: &mut dyn FnMut(Eid)) {
+    pub(super) fn walk(&self, e: Eid, f: &mut dyn FnMut(Eid)) {
         f(e);
         for m in self.members(e) {
             self.walk(m, f);
         }
     }
 
-    fn walk_all(&self, f: &mut dyn FnMut(Eid)) {
+    pub(super) fn walk_all(&self, f: &mut dyn FnMut(Eid)) {
         for r in self.roots() {
             self.walk(r, f);
         }
@@ -421,6 +424,7 @@ struct DerivationRel {
 
 #[derive(Default)]
 pub(super) struct Relations {
+    pub(super) plan: PlanIndex,
     satisfy: HashMap<Eid, Vec<SatisfyRel>>,
     verify: HashMap<Eid, Vec<VerifyRel>>,
     derived_from: HashMap<Eid, Vec<DerivationRel>>,
@@ -428,7 +432,10 @@ pub(super) struct Relations {
 }
 
 pub(super) fn build_relations(cx: &Cx) -> Relations {
-    let mut rel = Relations::default();
+    let mut rel = Relations {
+        plan: PlanIndex::new(cx),
+        ..Relations::default()
+    };
     let mut all: Vec<Eid> = Vec::new();
     cx.walk_all(&mut |e| all.push(e));
     for &e in &all {
@@ -544,7 +551,7 @@ struct Annotation {
     values: Vec<(String, String)>,
 }
 
-fn unquote_string(s: &str) -> String {
+pub(super) fn unquote_string(s: &str) -> String {
     let mut out = String::new();
     let mut it = s.chars();
     while let Some(c) = it.next() {
@@ -680,9 +687,11 @@ struct Scenario {
     /// `path` and `symbol` of the `@CodeRef` the case names (read as text; the core does not know
     /// the physical library).
     test: Option<(String, Option<String>)>,
+    /// Its own status and reasons (D260: a scenario has its requirement's status unless its own).
+    planned: Planned,
 }
 
-fn scenarios_of(cx: &Cx, req: Eid) -> Vec<Scenario> {
+fn scenarios_of(cx: &Cx, req: Eid, plan: &PlanIndex) -> Vec<Scenario> {
     cx.members(req)
         .into_iter()
         .filter(|&m| cx.el(m).kind == "verification")
@@ -708,6 +717,7 @@ fn scenarios_of(cx: &Cx, req: Eid) -> Vec<Scenario> {
                 text: unescape_terminator(&cx.documentation(m).unwrap_or_default()),
                 methods: verification_methods_of(cx, m),
                 test,
+                planned: planned(cx, plan, m),
             }
         })
         .collect()
@@ -715,6 +725,10 @@ fn scenarios_of(cx: &Cx, req: Eid) -> Vec<Scenario> {
 
 struct Item {
     info: RequirementInfo,
+    planned: Planned,
+    /// Values of the attributes that its types declare, in column order.
+    attributes: Vec<(String, String)>,
+    artifacts: Vec<ArtifactInfo>,
     scenarios: Vec<Scenario>,
     number: String,
     children: Vec<Item>,
@@ -770,7 +784,14 @@ fn items_of(cx: &Cx, owner: Eid, rel: &Relations, nums: &HashMap<Eid, String>) -
         let info = describe_requirement(cx, m, rel);
         let number = nums.get(&m).cloned().unwrap_or_default();
         let sub = numbered(cx, &cx.members(m), &number, false);
+        let chain = requirement_chain(cx, m);
         out.push(Item {
+            planned: planned(cx, &rel.plan, m),
+            attributes: declared_attributes(cx, &chain, m)
+                .into_iter()
+                .filter_map(|a| attribute_value(cx, m, &chain, &a).map(|v| (a, v)))
+                .collect(),
+            artifacts: artifacts_of(cx, &rel.plan, m),
             children: items_of(cx, m, rel, &sub),
             number,
             satisfied_by: info
@@ -778,7 +799,7 @@ fn items_of(cx: &Cx, owner: Eid, rel: &Relations, nums: &HashMap<Eid, String>) -
                 .iter()
                 .map(|(by, el)| label(cx, *el, by))
                 .collect(),
-            scenarios: scenarios_of(cx, m),
+            scenarios: scenarios_of(cx, m, &rel.plan),
             verified_by: info
                 .verified_by
                 .iter()
@@ -937,12 +958,24 @@ fn scenario_lines(sc: &Scenario, out: &mut Vec<String>) {
         head
     };
     out.push(format!(
-        "- **{}** {}",
+        "- **{}**{} {}",
         one_line(&head),
+        sc.planned
+            .status
+            .as_ref()
+            .map_or(String::new(), |s| format!(" ({})", one_line(s))),
         marker(&sc.qualified_name)
     ));
     for l in safe(&sc.text).lines().filter(|l| !l.trim().is_empty()) {
         out.push(format!("  {}", l.trim()));
+    }
+    for (label, texts) in [
+        ("Rationale", &sc.planned.rationale),
+        ("Issue", &sc.planned.issue),
+    ] {
+        for t in texts {
+            out.push(format!("  {label}: {}", one_line(t)));
+        }
     }
     let method = if sc.methods.is_empty() {
         "none".to_string()
@@ -977,7 +1010,7 @@ fn item_lines(it: &Item, out: &mut Vec<String>) {
             };
             out.push(
                 format!(
-                    "{}**{}** ({}) {}",
+                    "{}**{}** ({}{}) {}",
                     if it.number.is_empty() {
                         String::new()
                     } else {
@@ -985,6 +1018,10 @@ fn item_lines(it: &Item, out: &mut Vec<String>) {
                     },
                     one_line(&head_name),
                     i.kind,
+                    it.planned
+                        .status
+                        .as_ref()
+                        .map_or(String::new(), |s| format!(", {}", one_line(s))),
                     marker(&i.qualified_name)
                 )
                 .trim_end()
@@ -995,12 +1032,30 @@ fn item_lines(it: &Item, out: &mut Vec<String>) {
                 out.push(safe(&i.text));
                 out.push(String::new());
             }
+            let reasons: Vec<String> = it
+                .planned
+                .rationale
+                .iter()
+                .map(|t| format!("- Rationale: {}", one_line(t)))
+                .chain(
+                    it.planned
+                        .issue
+                        .iter()
+                        .map(|t| format!("- Issue: {}", one_line(t))),
+                )
+                .chain(
+                    it.attributes
+                        .iter()
+                        .map(|(k, v)| format!("- {}: {}", one_line(k), one_line(v))),
+                )
+                .collect();
             let rel = [
                 ("Satisfied by", &it.satisfied_by),
                 ("Verified by", &it.verified_by),
                 ("Derived from", &it.derived_from),
                 ("Derives", &it.derives),
             ];
+            out.extend(reasons.iter().cloned());
             for (l, names) in &rel {
                 if !names.is_empty() {
                     out.push(format!(
@@ -1013,7 +1068,26 @@ fn item_lines(it: &Item, out: &mut Vec<String>) {
                     ));
                 }
             }
-            if rel.iter().any(|(_, n)| !n.is_empty()) {
+            if !reasons.is_empty() || rel.iter().any(|(_, n)| !n.is_empty()) {
+                out.push(String::new());
+            }
+            if !it.artifacts.is_empty() {
+                out.push("Artifacts:".into());
+                out.push(String::new());
+                for a in &it.artifacts {
+                    let status = a
+                        .status
+                        .as_ref()
+                        .map_or(String::new(), |s| format!(", {}", one_line(s)));
+                    out.push(format!(
+                        "- **{}** ({}{}) {} {}",
+                        one_line(&a.name),
+                        one_line(&a.role),
+                        status,
+                        one_line(&a.path),
+                        marker(&a.qualified_name)
+                    ));
+                }
                 out.push(String::new());
             }
             if !it.scenarios.is_empty() {
@@ -1276,7 +1350,7 @@ impl Row {
 // ---- matrix-attributes.ts -------------------------------------------------------------------
 
 /// The index of the quote that closes the string starting at `i` (the end when it never closes).
-fn skip_quoted(s: &[char], i: usize) -> usize {
+pub(super) fn skip_quoted(s: &[char], i: usize) -> usize {
     let q = s[i];
     let mut j = i + 1;
     while j < s.len() {
@@ -1291,7 +1365,7 @@ fn skip_quoted(s: &[char], i: usize) -> usize {
 }
 
 /// The index of the last character of the comment starting at `i`, when one starts there.
-fn skip_comment(s: &[char], i: usize) -> Option<usize> {
+pub(super) fn skip_comment(s: &[char], i: usize) -> Option<usize> {
     if s[i] != '/' {
         return None;
     }
@@ -1319,7 +1393,7 @@ fn skip_comment(s: &[char], i: usize) -> Option<usize> {
 /// The text of a feature's value (`attribute x : T = 5;`, `attribute :>> x = "a";`): comments
 /// dropped, white space outside strings collapsed, a single string literal unquoted. `None` when the
 /// declaration has no value.
-fn feature_value_text(decl: &str) -> Option<String> {
+pub(super) fn feature_value_text(decl: &str) -> Option<String> {
     let s: Vec<char> = decl.chars().collect();
     let mut depth: i64 = 0;
     let mut at: Option<usize> = None;
@@ -1424,14 +1498,14 @@ fn feature_value_text(decl: &str) -> Option<String> {
     Some(out)
 }
 
-fn is_attribute(cx: &Cx, m: Eid) -> bool {
+pub(super) fn is_attribute(cx: &Cx, m: Eid) -> bool {
     let el = cx.el(m);
     el.kind == "attribute" && el.name.is_some()
 }
 
 /// An attribute, or the unkeyworded redefinition of one (`:>> status = x;` is a `ref` that
 /// redefines it).
-fn is_value_feature(cx: &Cx, m: Eid) -> bool {
+pub(super) fn is_value_feature(cx: &Cx, m: Eid) -> bool {
     let el = cx.el(m);
     is_attribute(cx, m) || (el.kind == "ref" && el.name.is_some() && !el.redefines.is_empty())
 }
@@ -2028,7 +2102,12 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
                     }
                 }
                 let full = !sat.links.is_empty() && sat.usages.is_none_or(|(s, t)| s == t);
-                let status = if sat.links.is_empty() {
+                // A requirement that is `open` (its own StatusInfo, else the nearest owner's)
+                // is not true yet: neither covered nor a gap (D267).
+                let open = effective_status(cx, &w.rel.plan, m).as_deref() == Some("open");
+                let status = if open {
+                    "open"
+                } else if sat.links.is_empty() {
                     "not satisfied"
                 } else if !full {
                     "partly satisfied"
@@ -2130,16 +2209,19 @@ fn summarize(rows: &[Row]) -> Value {
     let reqs: Vec<&Row> = rows.iter().filter(|r| !r.section).collect();
     let count = |s: &str| reqs.iter().filter(|r| r.status == Some(s)).count();
     let covered = count("covered");
-    let pct = if reqs.is_empty() {
+    let open = count("open");
+    let counted = reqs.len() - open;
+    let pct = if counted == 0 {
         0
     } else {
-        ((covered as f64 / reqs.len() as f64) * 100.0).round() as usize
+        ((covered as f64 / counted as f64) * 100.0).round() as usize
     };
     json!({
         "total": reqs.len(),
         "covered": covered,
         "noVerification": count("no verification"),
         "noMethod": count("no method"),
+        "open": open,
         "notSatisfied": count("not satisfied"),
         "partlySatisfied": count("partly satisfied"),
         "percentCovered": pct,

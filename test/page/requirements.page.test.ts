@@ -112,6 +112,71 @@ describe("Scenarios inside a requirement (D274)", () => {
   });
 });
 
+describe("Planned work (D260, D267)", () => {
+  const ALPHA = "Spec::Calls::Alpha";
+  /** The fixture with Alpha open, a reason and a question, a file of each kind, and the matrix with an open row. */
+  async function planned(view: "document" | "matrix" = "document"): Promise<Webview> {
+    const st: any = structuredClone(state);
+    const sec = st.document.sections.find((x: any) => x.qn === "Spec::Calls");
+    const a = sec.blocks.find((b: any) => b.qn === ALPHA);
+    a.status = "open";
+    a.planning = { status: "open", rationale: ["The text changes: calls are answered in 5 s (TBR)."], issue: ["Who approves the new limit?"] };
+    a.attributes = [["risk", "high"]];
+    a.artifacts = [
+      { qn: "Spec::answerSchema", name: "answerSchema", role: "contract", path: "cli/answer.schema.json" },
+      { qn: "Spec::listMockup", name: "listMockup", role: "design", status: "tbc", path: "cli/list.html" },
+    ];
+    a.scenarios[0].planning = { status: "open", rationale: ["No test yet."] };
+    const w = await openWebview("requirements", { state: { view } });
+    await w.send({ type: "render", state: st, scope: { kind: "package", qualifiedName: "Spec" }, view, generation: 1 });
+    await w.page.waitForSelector(view === "document" ? ".item" : "tr[data-kind=requirement]");
+    await w.sent();
+    return w;
+  }
+  it("an open requirement says so in words, with its reason and question below the text", async () => {
+    const w = await planned();
+    const head = w.page.locator(`.item[data-qn="${ALPHA}"] > .req-block`);
+    expect(await head.locator("[data-testid=plan-status]").first().textContent()).toBe("open");
+    expect(await head.locator("[data-testid=plan-rationale]").first().textContent()).toContain("calls are answered in 5 s (TBR)");
+    expect(await head.locator("[data-testid=plan-issue]").textContent()).toContain("Who approves");
+    expect(await head.locator("[data-testid=item-attributes]").textContent()).toContain("risk: high");
+    expect(w.errors).toEqual([]);
+  });
+  it("the filter for open requirements keeps the open ones and hides the others", async () => {
+    const w = await planned();
+    expect(await w.page.locator(".item:visible").count()).toBeGreaterThan(1);
+    await w.page.locator("[data-testid=filter-open-only]").click();
+    expect(await w.page.locator(".item:visible").count()).toBe(1);
+    expect(await w.page.locator("[data-testid=filter-open-only]").getAttribute("aria-pressed")).toBe("true");
+    expect(await w.said()).toContain("Only open requirements are shown");
+  });
+  it("a file opens from the requirement by an intent that names the file, not by its path", async () => {
+    const w = await planned();
+    await w.page.locator('[data-testid=artifact-open][data-qn="Spec::listMockup"]').click();
+    const m = await w.sent("intent");
+    expect(m[0]!.intent).toEqual({ type: "openArtifact", qn: ALPHA, artifact: "Spec::listMockup" });
+  });
+  it("no violation from axe-core in the light, dark and high contrast themes", async () => {
+    const w = await planned();
+    await w.page.evaluate(await readFile(resolve(__dirname, "../../node_modules/axe-core/axe.min.js"), "utf8"));
+    for (const theme of ["vscode-dark", "vscode-light", "vscode-high-contrast", "vscode-high-contrast vscode-high-contrast-light"]) {
+      await w.page.evaluate((t) => { document.body.className = t; }, theme);
+      const found = await w.page.evaluate(async () => (await (window as any).axe.run(".req-block, .legend, .doc-filter")).violations.map((v: any) => `${v.id}: ${JSON.stringify(v.nodes.map((n: any) => [n.target, n.any[0]?.message]))}`));
+      expect(found, theme).toEqual([]);
+    }
+  });
+  it.runIf(process.env.PLAN_PICTURES)("pictures of the page and the matrix, light and dark", async () => {
+    for (const view of ["document", "matrix"] as const) {
+      const w = await planned(view);
+      for (const theme of ["dark", "light"]) {
+        await w.page.evaluate((t) => { document.body.className = `vscode-${t}`; }, theme);
+        await w.page.evaluate(() => window.scrollTo(0, 0));
+        await w.page.screenshot({ path: `${process.env.PLAN_PICTURES}/${view}-${theme}.png`, fullPage: true });
+      }
+    }
+  });
+});
+
 describe("Matrix view", () => {
   it("the current row has aria-current and no row has aria-selected; a filter says how many requirements it leaves", async () => {
     const w = await open("matrix");

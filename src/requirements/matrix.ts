@@ -8,6 +8,7 @@ import type { ModelReader } from "../shared/model/reader.js";
 import { numbered } from "./document-model.js";
 import { buildRelations, type Relations } from "./queries.js";
 import { isRequirement } from "../shared/requirement-kind.js";
+import { effectiveStatus, planIndex } from "./planning.js";
 import { attributeValue, declaredAttributes, requirementDefinitionChain } from "./matrix-attributes.js";
 import { usagesText, VERIFICATION_METHODS, type MatrixLink, type MatrixRow, type MatrixSummary, type MatrixVM, type MatrixStatus, type VerificationMethod } from "./matrix-shape.js";
 
@@ -79,6 +80,7 @@ export function verificationMethodsOf(index: ModelReader, verifier: Element): Ve
 
 /** Build the matrix of a scope: a package (and everything nested in it) or the documents of a file. */
 export function buildMatrix(index: ModelReader, scope: Element | string, editable: (uri: string) => boolean, rel: Relations = buildRelations(index)): MatrixVM {
+  const plan = planIndex(index);
   // Usages of a requirement definition: the definition counts as satisfied only when every usage is.
   const usagesOf = new Map<Element, Element[]>();
   const collect = (e: Element) => {
@@ -191,7 +193,7 @@ export function buildMatrix(index: ModelReader, scope: Element | string, editabl
       ...(sat.usages ? { usages: sat.usages } : {}),
       methods: VERIFICATION_METHODS.filter((m) => methods.has(m)),
       verifiedBy: ver.links,
-      status: !sat.links.length ? "not satisfied" : !full ? "partly satisfied" : ver.links.length === 0 ? "no verification" : noMethod ? "no method" : "covered",
+      status: effectiveStatus(index, e, plan) === "open" ? "open" : !sat.links.length ? "not satisfied" : !full ? "partly satisfied" : ver.links.length === 0 ? "no verification" : noMethod ? "no method" : "covered",
       editable: editable(e.uri),
     };
     rows.push(row);
@@ -235,7 +237,9 @@ export function summarize(rows: readonly MatrixRow[]): MatrixSummary {
   const reqs = rows.filter((r) => r.kind === "requirement");
   const count = (s: MatrixStatus) => reqs.filter((r) => r.status === s).length;
   const covered = count("covered");
-  return { total: reqs.length, covered, noVerification: count("no verification"), noMethod: count("no method"), notSatisfied: count("not satisfied"), partlySatisfied: count("partly satisfied"), percentCovered: reqs.length === 0 ? 0 : Math.round((covered / reqs.length) * 100) };
+  const open = count("open");
+  const counted = reqs.length - open;
+  return { total: reqs.length, covered, noVerification: count("no verification"), noMethod: count("no method"), notSatisfied: count("not satisfied"), partlySatisfied: count("partly satisfied"), open, percentCovered: counted === 0 ? 0 : Math.round((covered / counted) * 100) };
 }
 
 // ------------------------------------------------------------------ export and the trace line

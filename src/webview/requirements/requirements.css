@@ -276,3 +276,18 @@ body.vscode-high-contrast:not(.vscode-high-contrast-light) :is(.tabs, .matrix-fi
 .scenario textarea.cell-edit { width: 100%; min-height: 24px; padding-left: 0; font-size: 12px; line-height: 17px; background: transparent; color: var(--fg); }
 .scenario-evidence { color: var(--muted); font-size: 12px; margin-top: 2px; }
 .item-menu .mi[aria-disabled=true] { opacity: 0.55; cursor: default; }
+
+/* Planned work (D260, D267): the mark is a word with a dashed edge, so it does not depend on colour. */
+.req-block.st-open { background: rgba(110, 118, 129, 0.10); box-shadow: inset 3px 0 0 #6e7681; outline: 1px dashed #6e7681; outline-offset: -1px; }
+.plan-status { display: inline-block; margin-left: 0.5em; padding: 0 0.45em; border: 1px dashed currentColor; border-radius: 3px; font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.04em; }
+.plan-status.is-open { font-weight: 600; }
+.plan-reasons { margin: 0.2em 0; font-size: 0.92em; }
+.plan-line { margin: 0; }
+.plan-label { font-weight: 600; }
+.plan-attrs { margin: 0.2em 0; }
+.artifacts { list-style: none; margin: 0.3em 0; padding: 0; font-size: 0.92em; }
+.artifact { display: flex; flex-wrap: wrap; gap: 0.5em; align-items: baseline; }
+.artifact-open { background: none; border: 0; padding: 0; color: var(--vscode-textLink-foreground); text-decoration: underline; cursor: pointer; font: inherit; }
+.doc-filter { margin: 0.3em 0; }
+.doc-filter button.active { outline: 1px solid var(--vscode-focusBorder); }
+.item[hidden] { display: none; }

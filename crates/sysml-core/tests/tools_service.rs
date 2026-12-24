@@ -1121,3 +1121,175 @@ fn documentation_goes_before_the_objective_of_a_verification_case() {
         assert_eq!(after, text.replace(body, want));
     }
 }
+
+const PLANNED: &str = r#"package Pl {
+    private import ScalarValues::*;
+    item def Artifact { attribute path : String; attribute role : String; }
+    requirement def Risky { attribute risk : String; }
+    item sch : Artifact {
+        attribute :>> path = "a/b.json";
+        attribute :>> role = "contract";
+        @StatusInfo { status = StatusKind::tbc; }
+    }
+    requirement <'PL-1'> New : Risky {
+        doc /* The new text. */
+        @StatusInfo { status = StatusKind::open; }
+        @Rationale { text = "Because \"x\" and a \\ slash."; }
+        @Issue { text = "Who decides?"; }
+        attribute :>> risk = "high";
+        verification <'PL-1.1'> Case { doc /* WHEN a THEN b */ @StatusInfo { status = StatusKind::open; } @Rationale { text = "not yet"; } }
+    }
+    metadata Rationale about New { text = "Second reason."; }
+    dependency from New to sch;
+    requirement <'PL-2'> Old { doc /* The old text. */ }
+    part impl;
+    satisfy Old by impl;
+}
+"#;
+
+fn planned_call(tool: &str, args: serde_json::Value) -> String {
+    let p = project(PLANNED);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(&ctx, tool, &args);
+    assert!(!out.result.is_error, "{}", out.result.text);
+    out.result.text
+}
+
+#[test]
+fn get_element_returns_annotation_values_unquoted_and_attributes() {
+    let t = planned_call("sysml_get_element", json!({"qualifiedName": "Pl::New"}));
+    let v: serde_json::Value = serde_json::from_str(&t).unwrap();
+    let e = &v["elements"][0];
+    let notes = e["annotations"].as_array().unwrap();
+    assert_eq!(notes[0]["name"], "StatusInfo", "{t}");
+    assert_eq!(notes[0]["values"]["status"], "open", "{t}");
+    assert_eq!(
+        notes[1]["values"]["text"], "Because \"x\" and a \\ slash.",
+        "{t}"
+    );
+    // Several annotations; the `about` form names its element too.
+    assert_eq!(notes[2]["name"], "Issue", "{t}");
+    assert_eq!(notes[3]["about"], true, "{t}");
+    assert_eq!(notes[3]["values"]["text"], "Second reason.", "{t}");
+    assert_eq!(e["attributes"]["risk"], "high", "{t}");
+    // The names stay as before.
+    assert_eq!(
+        e["metadata"],
+        json!(["StatusInfo", "Rationale", "Issue"]),
+        "{t}"
+    );
+}
+
+#[test]
+fn get_element_names_an_annotation_without_values_as_before() {
+    let p = project("package A { metadata def Tag; part x { @Tag; } part y { #Tag part z; } }");
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(&ctx, "sysml_get_element", &json!({"qualifiedName": "A::x"}));
+    let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
+    assert_eq!(v["elements"][0]["metadata"], json!(["Tag"]));
+    assert!(v["elements"][0].get("annotations").is_none());
+    assert!(v["elements"][0].get("attributes").is_none());
+}
+
+#[test]
+fn document_shows_status_reasons_attributes_artifacts_and_scenario_status() {
+    let t = planned_call("sysml_read_requirements_document", json!({"package": "Pl"}));
+    assert!(
+        t.contains("**PL-1 New** (requirement, open) <!-- qn: Pl::New -->"),
+        "{t}"
+    );
+    assert!(
+        t.contains("- Rationale: Because \"x\" and a \\ slash."),
+        "{t}"
+    );
+    assert!(t.contains("- Rationale: Second reason."), "{t}");
+    assert!(t.contains("- Issue: Who decides?"), "{t}");
+    assert!(t.contains("- risk: high"), "{t}");
+    assert!(
+        t.contains("- **sch** (contract, tbc) a/b.json <!-- qn: Pl::sch -->"),
+        "{t}"
+    );
+    assert!(
+        t.contains("- **PL-1.1 Case** (open) <!-- qn: Pl::New::Case -->"),
+        "{t}"
+    );
+    assert!(t.contains("  Rationale: not yet"), "{t}");
+    // An element without any of them looks as before.
+    assert!(
+        t.contains("**PL-2 Old** (requirement) <!-- qn: Pl::Old -->"),
+        "{t}"
+    );
+    assert!(!t.contains("Status"), "{t}");
+}
+
+#[test]
+fn matrix_counts_an_open_requirement_neither_covered_nor_a_gap() {
+    let mut src = String::from("package M {\n");
+    for i in 1..=12 {
+        src.push_str(&format!(
+            "requirement <'M-{i}'> R{i} {{ verification V{i} {{ @VerificationMethod {{ kind = VerificationMethodKind::test; }} objective {{ verify R{i}; }} }} }}\n part p{i};\n satisfy R{i} by p{i};\n"
+        ));
+    }
+    src.push_str("requirement <'M-13'> Open1 { @StatusInfo { status = StatusKind::open; } }\n}\n");
+    let p = project(&src);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_read_verification_matrix",
+        &json!({"package": "M"}),
+    );
+    let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
+    let row = |id: &str| {
+        v["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["id"] == id)
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(row("M-13")["status"], "open", "{v}");
+    assert_eq!(row("M-1")["status"], "covered", "{v}");
+    assert_eq!(v["summary"]["open"], 1, "{v}");
+    assert_eq!(v["summary"]["covered"], 12, "{v}");
+    assert_eq!(v["summary"]["notSatisfied"], 0, "{v}");
+    assert_eq!(v["summary"]["percentCovered"], 100, "{v}");
+    assert_eq!(v["summary"]["total"], 13, "{v}");
+}
+
+#[test]
+fn matrix_open_comes_from_the_nearest_owner_with_a_status() {
+    let p = project(
+        "package M { package Planned { @StatusInfo { status = StatusKind::open; } requirement <'M-1'> A; requirement <'M-2'> B { @StatusInfo { status = StatusKind::done; } } } }",
+    );
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_read_verification_matrix",
+        &json!({"package": "M"}),
+    );
+    let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
+    let row = |id: &str| {
+        v["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["id"] == id)
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(row("M-1")["status"], "open", "{v}");
+    assert_eq!(row("M-2")["status"], "not satisfied", "{v}");
+}

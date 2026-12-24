@@ -97,7 +97,7 @@ export function requirementsTests(c: Ctx): Test[] {
     const file = `tmp-${pkg.toLowerCase()}.sysml`;
     const before = opts.text ?? readFileSync(FIXTURE, "utf8").replace(/VehicleSpec/g, pkg);
     writeFileSync(uriOf(file).fsPath, before);
-    for (const [n, t] of Object.entries(opts.extra ?? {})) writeFileSync(uriOf(n).fsPath, t);
+    for (const [n, t] of Object.entries(opts.extra ?? {})) { mkdirSync(path.dirname(uriOf(n).fsPath), { recursive: true }); writeFileSync(uriOf(n).fsPath, t); }
     installUi();
     await warmWorker();
     const t0 = performance.now();
@@ -333,6 +333,39 @@ export function requirementsTests(c: Ctx): Test[] {
       await parses(file);
     }, { text: "package ReqPal {\n  private import RequirementDerivation::*;\n  requirement <'R1'> a;\n  requirement <'R2'> b;\n  #derivation connection {\n    end #original ::> a;\n    end #derive ::> b;\n  }\n}\n", probe: "::b", view: "document" })],
 
+    ["Document view: a file of a requirement opens in the editor, a page in the browser, and a path outside the workspace is refused (D273)", scenario("ReqArt", async ({ scope, qn }) => {
+      const browser: string[] = [];
+      api.requirements.setUi({ openExternal: async (u) => { browser.push(u); return true; } });
+      const schema = qn("answerSchema"), mockup = qn("listMockup"), stray = qn("strayFile");
+      await gesture(scope, { kind: "click", selector: `[data-testid=artifact-open][data-qn="${schema}"]` });
+      await eventually(async () => {
+        const ed = vscode.window.activeTextEditor;
+        assert.ok(ed && ed.document.uri.fsPath.endsWith("answer.schema.json"), "the schema is in the editor");
+        assert.match(ed.document.getText(), /"type": "object"/);
+      }, "the schema opens as text");
+      assert.deepStrictEqual(browser, [], "a text file does not go to the browser");
+      await gesture(scope, { kind: "click", selector: `[data-testid=artifact-open][data-qn="${mockup}"]` });
+      await eventually(async () => assert.ok((browser as string[]).length === 1 && String(browser[0]).endsWith("/list.html"), `the page goes to the browser: ${JSON.stringify(browser)}`), "the mockup opens in the browser");
+      assert.ok(!(vscode.window.activeTextEditor?.document.uri.fsPath ?? "").endsWith("list.html"), "the page is not shown in an editor");
+      const before = api.requirements.navigation().length;
+      await gesture(scope, { kind: "click", selector: `[data-testid=artifact-open][data-qn="${stray}"]` });
+      await eventually(async () => assert.match(String((await api.requirements.metrics(scope)).notice), /leaves the workspace/), "the path outside is refused with the reason");
+      assert.strictEqual(api.requirements.navigation().length, before, "nothing was opened");
+    }, {
+      view: "document",
+      probe: "::Listed",
+      text: `package ReqArt {
+  private import ScalarValues::*;
+  item def Artifact { attribute path : String; attribute role : String; }
+  item answerSchema : Artifact { attribute :>> path = "art/answer.schema.json"; attribute :>> role = "contract"; }
+  item listMockup : Artifact { attribute :>> path = "art/list.html"; attribute :>> role = "design"; }
+  item strayFile : Artifact { attribute :>> path = "../../outside.txt"; attribute :>> role = "design"; }
+  requirement <'R1'> Listed { doc /* The list is shown. */ }
+  dependency from Listed to answerSchema, listMockup, strayFile;
+}
+`,
+      extra: { "art/answer.schema.json": '{ "type": "object" }\n', "art/list.html": "<html><body>mock</body></html>\n" },
+    })],
     ["Requirements table: navigation reveals in tree, text and diagrams; an edit in the text editor shows in the table, an edit in progress and the selection survive", scenario("ReqT4", async ({ file, scope, qn, m }) => {
       const target = qn("Safety::brakeDistance");
       await gesture(scope, { kind: "click", selector: `tr[data-qn="${target}"]` });

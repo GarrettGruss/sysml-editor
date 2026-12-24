@@ -60,7 +60,25 @@ export interface ScenarioVM {
   methods: string[];
   /** The test its `@CodeRef` names. */
   test?: { path: string; symbol?: string };
+  /** The word of its own `StatusInfo`, and its `Rationale` and `Issue` texts (D260). Left out when there are none. */
+  planning?: PlanningVM;
   editable: boolean;
+}
+
+/** What a requirement or scenario says about how the work on it stands (D260, D267). */
+export interface PlanningVM {
+  status?: string;
+  rationale?: string[];
+  issue?: string[];
+}
+
+/** A file that a `dependency` links to a requirement (D273). It is opened by the host, which reads the path from the model again. */
+export interface ArtifactVM {
+  qn: string;
+  name: string;
+  role: string;
+  status?: string;
+  path: string;
 }
 
 export interface ItemVM {
@@ -71,6 +89,12 @@ export interface ItemVM {
   name: string;
   text: string;
   summary: { satisfiedBy: string[]; verifiedBy: string[]; derivedFrom: string[]; derives: string[] };
+  /** Its own status word, rationale and issue. Left out when it has none. */
+  planning?: PlanningVM;
+  /** Values of the attributes that its types declare. Left out when there are none. */
+  attributes?: [string, string][];
+  /** Files linked to it by a `dependency`. Left out when there are none. */
+  artifacts?: ArtifactVM[];
   /** The verification cases inside this requirement, shown below its text. Left out when there are none. */
   scenarios?: ScenarioVM[];
   /** "Satisfied by: ... · Verified by: ..." with plain words for gaps (see `traceLine`). */
@@ -165,6 +189,8 @@ export type Intent =
   | { type: "removeVerify"; key: string }
   | { type: "removeDerivation"; connectionKey: string; derivedQn?: string }
   | { type: "navigate"; qn: string; to: "tree" | "text" | "diagram" }
+  /** Opens a file of a requirement (`qn`): `artifact` is the qualified name of its artifact (the path is read from the model, not sent). */
+  | { type: "openArtifact"; qn: string; artifact: string }
   | { type: "setHeading"; qn: string; value: string; expected: string }
   | { type: "setParagraph"; key: string; value: string; expected: string }
   | { type: "addSection"; parentQn: string; name: string; appendix?: boolean; afterQn?: string; beforeQn?: string }

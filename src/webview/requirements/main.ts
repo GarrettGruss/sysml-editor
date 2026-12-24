@@ -1,5 +1,5 @@
 /** Entry point of the requirements editor webview (`dist/webview/requirements.js`): the Table and the Document view. */
-import type { BlockVM, Gesture, HostToWebview, Intent, ItemVM, RelationVM, RequirementPartVM, RequirementRowVM, RequirementsMetrics, RequirementsScope, RequirementsState, SectionVM, ViewMode, WebviewToHost } from "../../requirements/protocol.js";
+import type { BlockVM, Gesture, HostToWebview, Intent, ItemVM, RelationVM, PlanningVM, RequirementPartVM, RequirementRowVM, RequirementsMetrics, RequirementsScope, RequirementsState, SectionVM, ViewMode, WebviewToHost } from "../../requirements/protocol.js";
 import { Highlighter, bindHighlighter, domEnv } from "../shared/highlight.js";
 import { announcer } from "../shared/announce.js";
 import { layoutFor, parseTestWidth } from "../../requirements/layout.js";
@@ -24,6 +24,7 @@ interface SavedState {
   collapsed?: string[];
   hidden?: string[];
   hierarchy?: boolean;
+  openOnly?: boolean;
   legendClosed?: boolean;
   filter?: MatrixFilter;
   /** Attribute columns chosen in the matrix (in order); absent shows all of them. */
@@ -54,6 +55,8 @@ let matrixFilter: MatrixFilter = saved.filter ?? "all";
 /** Table-only state: rows removed from the table and the hierarchy toggle. Kept in the webview, never the model. */
 const hiddenRows = new Set<string>(saved.hidden ?? []);
 let hierarchy: boolean = saved.hierarchy ?? true;
+/** Document view: show only the requirements that are open (and the ones that own an open one). */
+let openOnly: boolean = saved.openOnly ?? false;
 let attributeChoice: string[] | undefined = saved.attributes;
 let legendClosed: boolean = saved.legendClosed ?? false;
 let selected: string | undefined = saved.selected;
@@ -65,7 +68,7 @@ const collapsed = new Set<string>(saved.collapsed ?? []);
 /** The requirements of the state shown now and of the one before it, to follow one that moved (its qualified name changed). */
 let names: ReadonlySet<string> = new Set();
 let namesBefore: ReadonlySet<string> = new Set();
-const persist = () => vscode.setState({ ...(scope ? { scope } : {}), view, ...(selected ? { selected } : {}), collapsed: [...collapsed], filter: matrixFilter, hidden: [...hiddenRows], hierarchy, legendClosed, ...(attributeChoice ? { attributes: attributeChoice } : {}) });
+const persist = () => vscode.setState({ ...(scope ? { scope } : {}), view, ...(selected ? { selected } : {}), collapsed: [...collapsed], filter: matrixFilter, hidden: [...hiddenRows], hierarchy, openOnly, legendClosed, ...(attributeChoice ? { attributes: attributeChoice } : {}) });
 
 // ------------------------------------------------------------------ DOM helpers (text only, never innerHTML)
 
@@ -621,6 +624,7 @@ function itemView(i: ItemVM, depth = 0, moreAbove: boolean[] = [], nextQn?: stri
     field(i.qn + "|id", i.id, { label: "Requirement id", editable: i.editable, className: "id" }, (v, expected) => intent({ type: "setCell", qn: i.qn, field: "id", value: v, expected })),
     field(i.qn + "|name", i.name, { label: "Requirement name", editable: i.editable, className: "name" }, (v, expected) => intent({ type: "setCell", qn: i.qn, field: "name", value: v, expected })),
     h("span", { class: "kind" }, i.defKind),
+    statusMark(i.planning?.status, i.status === "open"),
     isCollapsed ? h("span", { class: "hidden-count", "data-testid": "hidden-count" }, `${countHidden(i)} hidden`) : undefined,
   );
   head.addEventListener("keydown", (ev) => {
@@ -644,6 +648,9 @@ function itemView(i: ItemVM, depth = 0, moreAbove: boolean[] = [], nextQn?: stri
     h("div", { class: "req-col" },
       head,
       field(i.qn + "|text", i.text, { label: "Requirement text", multiline: true, editable: i.editable }, (v, expected) => intent({ type: "setCell", qn: i.qn, field: "text", value: v, expected })),
+      reasonsView(i.planning, i.qn),
+      attributesView(i),
+      artifactsView(i),
       scenariosView(i),
       i.trace ? h("div", { class: "trace-row" }, h("span", { class: "trace", "data-testid": "trace" }, i.trace)) : undefined,
       h("div", { class: "chips" }, sum("Derived from", i.summary.derivedFrom), sum("Derives", i.summary.derives)),
@@ -652,7 +659,7 @@ function itemView(i: ItemVM, depth = 0, moreAbove: boolean[] = [], nextQn?: stri
   );
   const more = depth >= 1 ? [...moreAbove, nextQn !== undefined] : [];
   const kids = h("div", { class: "children", hidden: isCollapsed }, ...i.children.flatMap((c, k) => [...gapEl("requirement", i.qn, c.qn), itemView(c, depth + 1, more, i.children[k + 1]?.qn, { ...(k > 0 ? { prevQn: i.children[k - 1]!.qn } : {}), parent: { qn: i.qn, ownerQn: i.ownerQn, ...(nextQn !== undefined ? { nextQn } : {}) } })]), ...gapEl("requirement", i.qn, undefined));
-  const wrapper = h("div", { class: "item" + (isCollapsed ? " collapsed" : "") + (i.qn === selected ? " selected" : ""), id: cssId(i.qn), "data-qn": i.qn, "data-number": i.number, "data-owner": i.ownerQn, "data-testid": "item", ...(i.qn === selected ? { "aria-current": "true" } : {}) }, block, kids);
+  const wrapper = h("div", { class: "item" + (isCollapsed ? " collapsed" : "") + (i.qn === selected ? " selected" : ""), ...(openOnly && !hasOpen(i) ? { hidden: "" } : {}), id: cssId(i.qn), "data-qn": i.qn, "data-number": i.number, "data-owner": i.ownerQn, "data-testid": "item", ...(i.qn === selected ? { "aria-current": "true" } : {}) }, block, kids);
   // A click on a requirement selects it (the innermost item only); no redraw, so a field being edited keeps its focus (#855).
   wrapper.addEventListener("click", (ev) => {
     if ((ev.target as Element | null)?.closest(".item") !== wrapper) return;
@@ -668,6 +675,44 @@ function itemView(i: ItemVM, depth = 0, moreAbove: boolean[] = [], nextQn?: stri
     }
   });
   return wrapper;
+}
+
+const blocksHaveOpen = (blocks: BlockVM[]): boolean => blocks.some((b) => b.kind === "item" && hasOpen(b));
+const sectionHasOpen = (s: SectionVM): boolean => blocksHaveOpen(s.blocks) || s.children.some(sectionHasOpen);
+const documentHasOpen = (d: NonNullable<RequirementsState["document"]>): boolean => blocksHaveOpen(d.blocks) || d.sections.some(sectionHasOpen) || d.appendices.some(sectionHasOpen);
+
+/** True when the requirement or one it owns is open (the filter of the document keeps the owner of an open one). */
+const hasOpen = (i: ItemVM): boolean => i.status === "open" || i.children.some(hasOpen);
+
+/** The mark of a status: a word in a box with a dashed edge, so it does not depend on colour. "Open" is also set when only an owner says so. */
+function statusMark(word: string | undefined, open: boolean): HTMLElement | undefined {
+  const w = word ?? (open ? "open" : undefined);
+  if (w === undefined) return undefined;
+  return h("span", { class: "plan-status" + (w === "open" ? " is-open" : ""), "data-testid": "plan-status", title: w === "open" ? "Open: not true yet; the matrix does not count it" : `Status: ${w}` }, w);
+}
+
+/** The reason and the questions of a requirement or scenario, below its text. */
+function reasonsView(p: PlanningVM | undefined, qn: string): HTMLElement | undefined {
+  if (!p?.rationale?.length && !p?.issue?.length) return undefined;
+  const line = (label: string, t: string) => h("div", { class: "plan-line", "data-testid": "plan-" + label.toLowerCase() }, h("span", { class: "plan-label" }, label + ":"), " " + t);
+  return h("div", { class: "plan-reasons", role: "group", "aria-label": `Reason and open questions of ${qn}` }, ...(p.rationale ?? []).map((t) => line("Rationale", t)), ...(p.issue ?? []).map((t) => line("Issue", t)));
+}
+
+function attributesView(i: ItemVM): HTMLElement | undefined {
+  if (!i.attributes?.length) return undefined;
+  return h("div", { class: "plan-attrs", "data-testid": "item-attributes" }, ...i.attributes.map(([k, v]) => h("span", { class: "chip" }, `${k}: ${v}`)));
+}
+
+/** The files linked to a requirement: a button opens one (text in the editor, a page in the browser). */
+function artifactsView(i: ItemVM): HTMLElement | undefined {
+  if (!i.artifacts?.length) return undefined;
+  const list = h("ul", { class: "artifacts", "aria-label": `Files of ${i.name || i.qn}`, "data-testid": "artifacts" });
+  for (const a of i.artifacts) {
+    const b = h("button", { type: "button", class: "artifact-open", "data-testid": "artifact-open", "data-qn": a.qn, title: `Open ${a.path}` }, a.path);
+    b.addEventListener("click", () => intent({ type: "openArtifact", qn: i.qn, artifact: a.qn }));
+    list.append(h("li", { class: "artifact" }, h("span", { class: "kind" }, a.role), a.status !== undefined ? h("span", { class: "plan-status" + (a.status === "open" ? " is-open" : ""), "data-testid": "artifact-status" }, a.status) : undefined, h("span", { class: "name" }, a.name), b));
+  }
+  return list;
 }
 
 function renameItem(qn: string): void {
@@ -873,7 +918,9 @@ function scenariosView(i: ItemVM): HTMLElement | undefined {
         h("span", { class: "kind" }, "scenario"),
         h("span", { class: "id" }, s.id),
         h("span", { class: "name" }, s.name),
+        statusMark(s.planning?.status, false),
       ),
+      reasonsView(s.planning, s.qn),
       field(s.qn + "|text", s.text, { label: `Scenario text of ${label}`, multiline: true, editable: s.editable }, (v, expected) => intent({ type: "setCell", qn: s.qn, field: "text", value: v, expected })),
       h("div", { class: "scenario-evidence", "data-testid": "scenario-evidence" }, evidence),
     );
@@ -1071,6 +1118,14 @@ function documentView(s: RequirementsState): HTMLElement {
     exportBtn.addEventListener("click", () => intent({ type: "exportDocument", format: "markdown" }));
     wrap.append(h("div", { class: "doc-export" }, exportBtn));
   }
+  const openToggle = h("button", { type: "button", "data-testid": "filter-open-only", "aria-pressed": String(openOnly), class: openOnly ? "active" : "" }, openOnly ? "Showing open requirements only" : "Show open requirements only");
+  openToggle.addEventListener("click", () => {
+    openOnly = !openOnly;
+    persist();
+    draw();
+    live.say(openOnly ? "Only open requirements are shown" : "All requirements are shown", true);
+  });
+  if (openOnly || documentHasOpen(d)) wrap.append(h("div", { class: "doc-filter" }, openToggle));
   const heading = d.annotated || !d.editable
     ? h("h1", { "data-testid": "doc-title" }, d.title)
     : h("h1", { "data-testid": "doc-title" }, field(d.rootQn + "|heading", d.title, { label: "Document heading", editable: d.editable, className: "heading doc-heading" }, (v, expected) => intent({ type: "setHeading", qn: d.rootQn, value: v, expected })));
