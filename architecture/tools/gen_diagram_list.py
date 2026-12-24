@@ -583,12 +583,21 @@ class Gen:
         m = s.m
         caps = []
         for e in m.els:
-            if e.kind == 'requirement' and s.top_of(e).name and s.top_of(e).name.startswith('Req') and m.owner_of(e) is not None and m.owner_of(e).kind == 'package' and m.owner_of(e) is s.top_of(e):
+            if e.kind == 'requirement' and s.top_of(e).name and s.top_of(e).name.startswith('Req') and m.owner_of(e) is not None and m.owner_of(e).kind == 'package' and m.owner_of(e) is s.top_of(e) and not s.is_open(e):
                 caps.append(e)
         return sorted(caps, key=lambda e: e.d['shortName'] or '')
 
     def reqs(s, cap):
-        return [x for x in s.m.members(cap) if x.kind == 'requirement']
+        return [x for x in s.m.members(cap) if x.kind == 'requirement' and not s.is_open(x)]
+
+    def is_open(s, e):
+        """Whether the element or an owner of it is planned (`@StatusInfo { status = StatusKind::open; }`): left out until built (D267)."""
+        while e is not None:
+            for x in s.m.members(e):
+                if x.kind == 'metadata' and re.match(r'@\s*(?:\w+::)*StatusInfo\b.*\bstatus\s*=\s*(?:\w+::)*open\b', x.text, re.S):
+                    return True
+            e = s.m.owner_of(e)
+        return False
 
     def num(s, r):
         sn = r.d['shortName'] or ''
@@ -630,7 +639,7 @@ class Gen:
             if e.kind != 'satisfy' or e.doc.get('library') or len(e.ends) < 2:
                 continue
             rq, tg = m.resolve(e, e.ends[0]), m.resolve(e, e.ends[1])
-            if rq is None or tg is None or rq.kind != 'requirement':
+            if rq is None or tg is None or rq.kind != 'requirement' or s.is_open(rq):
                 continue
             x = rq
             while m.owner_of(x) is not None and m.owner_of(x).kind != 'package':
@@ -755,6 +764,7 @@ class Gen:
                       [sub.qn] + qs, ['satisfy'], legend=note_others,
                       note=f'{len(qs)} capabilities')
                 s.cap_reached |= set(qs)
+        s.cap_reached |= {capof[rq].qn for rq in sat}     # a capability whose requirements are satisfied has no subsystem view of its own (D272) but is not unsatisfied
         rest = [c for c in s.capabilities() if c.qn not in s.cap_reached]
         if rest:
             leg = '\n'.join(f"{c.d['shortName']}: {first_sentence(s.doc(c), 160)}" for c in rest)

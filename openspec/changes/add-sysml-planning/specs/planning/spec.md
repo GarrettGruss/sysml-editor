@@ -215,7 +215,7 @@ The `Artifact` element SHALL stand in the SysML file of an element that relies o
 - **THEN** its code reads the file beside the SysML file, and the repository holds no second copy
 
 ### Requirement: Errors in artifacts
-The planning check SHALL report as errors: an `Artifact` whose file does not exist or lies outside the repository, two artifacts for one file, a file in the folder of a SysML file that no `Artifact` names, and a contract that is not valid in the format that it names (JSON and JSON Schema). With a base revision it SHALL also report a design with the status `done` whose file changed since then.
+The planning check SHALL report as errors: an `Artifact` whose file does not exist or lies outside the repository, two artifacts for one file, a file in the folder of a SysML file that no `Artifact` names, and a contract that is not valid in the format that it names (JSON and JSON Schema). With a base revision it SHALL also report a design with the status `done` whose file changed since then, unless a commit between the merge base and the head has its `Artifact` as `tbc` with the file as it is now.
 
 #### Scenario: Renamed file
 - **WHEN** a mockup is renamed and its `Artifact` still has the old path

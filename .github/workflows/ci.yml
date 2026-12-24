@@ -80,8 +80,8 @@ jobs:
             exit 1
           }
           export SYSML_BIN="$RUNNER_TEMP/sysml-$v/sysml"
-          python3 -B -m unittest architecture/tools/test_plan.py
-          # The history without file contents (1 s): for the merge base, and for a text that goes back to an earlier one.
+          python3 -B -m unittest architecture/tools/test_plan.py architecture/tools/requirements/test_to_model.py
+          # The history without file contents (1 s): for the merge base, and for a text that goes back to an earlier one, and for the `tbc` commit that approves a changed design (plan.py reads those files by `git show`).
           git fetch --no-tags --unshallow --filter=blob:none origin "$GITHUB_SHA"
           # The base of a pull request is the first parent of the merge commit that is checked out; `base.sha` of the
           # event can be older. The base of a push is the previous head; a new branch has none (all zeros), and after
