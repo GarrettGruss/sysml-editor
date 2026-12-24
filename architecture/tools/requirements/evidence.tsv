@@ -48,7 +48,7 @@ ACC-22	DiagramWebviewStructure::Renderer	src/webview/diagram/reveal.ts	freeArea	
 ACC-22	ExtensionHostDiagramStructure::DiagramNavigation	src/diagram/selection-follow.ts	selectionForOpenDiagrams	15	selection coming from the tree
 ACC-23	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/outline.ts	OutlineItem	10	nested nodes with their lines
 ACC-23	ExtensionHostStructure::SidebarViews	src/tree/outline-view.ts	OUTLINE_VIEW_ID	10	the Diagram Outline view
-ACC-24	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	outlineState	418	the outline reads the open diagram and selects in it
+ACC-24	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	outlineState	421	the outline reads the open diagram and selects in it
 ACC-24	ExtensionHostStructure::SidebarViews	src/tree/outline-view.ts	ACTIVATE	12	activating a row selects and reveals the item
 ACC-25	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/relations.ts	renderRelations	18	Connected to, Flows, Typed by, Satisfies and Shown in groups
 ACC-25	ExtensionHostDiagramStructure::DiagramState	src/diagram/connections.ts	relationshipGroups	137	the groups of relationships of the selected element
@@ -66,11 +66,11 @@ ACC-31	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/panels.
 ACC-31	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/commands.ts	togglePalette	470	commands that hide and show the panels
 ACC-32	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/panels.ts	dragWidth	49	resize by dragging and by arrow keys on the edge
 ACC-33	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/panels.ts	PanelSide	9	panel width and visibility as view state
-ACC-33	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	DiagramUi	82	the user's panel choices kept outside the diagram file
+ACC-33	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	DiagramUi	83	the user's panel choices kept outside the diagram file
 ACC-34	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/panels.ts	MIN_CANVAS	15	panel widths leave the canvas free at 200% zoom
 ACC-35	DiagramWebviewStructure::PageEntry	src/webview/diagram/diagram.css	prefers-reduced-motion	185	prefers-reduced-motion
-ACC-36	DiagramWebviewStructure::PageEntry	src/webview/diagram/main.ts	LOADING_MS	154	Laying out message
-ACC-37	DiagramWebviewStructure::PageEntry	src/webview/diagram/main.ts	emptyNote	148	empty-diagram note
+ACC-36	DiagramWebviewStructure::PageEntry	src/webview/diagram/main.ts	LOADING_MS	157	Laying out message
+ACC-37	DiagramWebviewStructure::PageEntry	src/webview/diagram/main.ts	emptyNote	151	empty-diagram note
 ACC-38	DiagramWebviewStructure::Keyboard	src/webview/diagram/shortcuts.ts	SHORTCUTS_TITLE	7	Diagram: Keyboard Shortcuts list opened by ?
 ACC-38	ExtensionHostStructure::Activation	media/walkthroughs/palette.md	Keyboard Shortcuts	5	the walkthrough names the keys
 ACC-39	DiagramWebviewStructure::Renderer	src/webview/diagram/summary.ts	titleOf	16	title and description of an exported SVG
@@ -99,7 +99,7 @@ AGI-10	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent-serv
 AGI-10	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	create	2284	creation writes the file at once
 AGI-11	ExtensionHostDiagramStructure::DiagramState	src/diagram/session.ts	DiagramState	27	open diagrams reconcile with the model
 AGI-11	ExtensionHostStructure::ModelMirror	src/client/server-index.ts	changedOnDisk	112	views refresh from model/changed on either channel
-AGI-11	ExtensionHostStructure::ModelTreeView	src/tree/tree-provider.ts	ModelTreeProvider	80	the tree refreshes
+AGI-11	ExtensionHostStructure::ModelTreeView	src/tree/tree-provider.ts	ModelTreeProvider	81	the tree refreshes
 AGI-11	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	RequirementsEditor	78	the requirements editor follows the model
 AGI-12	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	getEditorContext	789	active diagram, pointer element and selection
 AGI-12	McpServerStructure::AgentTools	src/agent-tools/editor-surfaces.ts	SurfaceTracker	25	SurfaceTracker: the surface selections for sysml_get_editor_context
@@ -205,8 +205,8 @@ ARC-11	McpServerStructure::McpServer	src/mcp/server.ts	SERVER_INSTRUCTIONS	55	th
 ARC-11	McpServerStructure::SysmlMcpCommand	crates/sysml-cli/src/mcp.rs	install	882	the bridge an agent starts and registers
 ARC-12	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout.ts	layout	20	layout in the page
 ARC-12	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	planLanes	509	drawing in the page
-ARC-13	DiagramWebviewStructure::PageEntry	src/webview/diagram/main.ts	post	34	the page posts its intents to the host
-ARC-13	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/protocol.ts	HostToWebview	140	the messages between the host and the diagram page
+ARC-13	DiagramWebviewStructure::PageEntry	src/webview/diagram/main.ts	post	35	the page posts its intents to the host
+ARC-13	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/protocol.ts	HostToWebview	148	the messages between the host and the diagram page
 ARC-13	ExtensionHostStructure::EditRequests	src/client/plan-requests.ts	ServerIntent	10	the host forwards edit intents to the language server
 ARC-13	RequirementsWebviewStructure::RequirementsProtocol	src/requirements/protocol.ts	WebviewToHost	290	the messages of the requirements page
 ARC-16	BuildReleaseStructure::ParserGate	tools/parser-reference/gate.ts	gate	1	the gate against the vendored ANTLR reference
@@ -230,7 +230,7 @@ DDC-04	ExtensionHostStructure::DodafGenerate	src/dodaf/workspace-files.ts	write	
 DDC-04	RustCoreEditStructure::DodafTools	crates/sysml-core/src/tools/dodaf.rs	LIBRARY	9	addLibrary copies DoDAF.sysml only
 DDC-05	CliStructure::SkillsInstall	crates/sysml-cli/src/skills_cmd.rs	SKILLS	9	installs the sysml-dodaf skill (its text, src/skills, is infrastructure)
 DDC-05	McpServerStructure::AgentGuides	src/skills/sysml-dodaf/SKILL.md	plan	13	the sysml-dodaf skill
-DED-01	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	resolveCustomEditor	184	the custom editor for .sysmld files with VS Code's dirty and undo
+DED-01	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	resolveCustomEditor	185	the custom editor for .sysmld files with VS Code's dirty and undo
 DED-01	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	ViewModel	156	the view model drawn from live model data
 DED-02	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/new-diagram.ts	KIND_LABELS	11	kinds offered for a new diagram
 DED-02	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	ViewModel	156	the diagram kinds and their view models
@@ -251,7 +251,7 @@ DED-09	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/loops.ts	loopHei
 DED-10	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.ts	Relation	14	the palette of element and relationship kinds
 DED-10	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/palette.ts	paletteFor	37	kinds valid for the diagram kind
 DED-10	ExtensionHostStructure::ModelService	src/model-service/service.ts	addElement	719	creates the element in the model
-DED-11	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	deleteSelectionFromModel	1810	Delete from Model with confirmation
+DED-11	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	deleteSelectionFromModel	1822	Delete from Model with confirmation
 DED-11	ExtensionHostStructure::ModelEditHost	src/model-service/diagram-changes.ts	removeEntriesChange	190	the diagram entries removed with the deleted element
 DED-12	DiagramWebviewStructure::Keyboard	src/webview/diagram/inline-input.ts	InlineInputOptions	16	inline rename input
 DED-12	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.ts	FIELDS	62	the editable fields of the Properties panel
@@ -322,7 +322,7 @@ DED-47	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	openMen
 DED-47	ExtensionHostDiagramStructure::DiagramState	src/diagram/related.ts	RelatedKind	117	related elements by kind of relation
 DED-48	ExtensionHostDiagramStructure::DiagramLayoutCommands	src/diagram/clipboard.ts	ClipNode	13	copyNodes and pasteNodes on a clipboard shared by open diagrams
 DED-49	DiagramWebviewStructure::Gestures	src/webview/diagram/align.ts	ALIGN_MODES	7	align and distribute
-DED-50	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	userEdit	874	the compartments edit is applied here
+DED-50	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	userEdit	881	the compartments edit is applied here
 DED-50	ExtensionHostDiagramStructure::DiagramState	src/diagram/style.ts	NodeStyle	21	compartment visibility as diagram style held in memory
 DED-51	DiagramWebviewStructure::Renderer	src/webview/diagram/legend.ts	LegendNode	4	the legend of drawn kinds, in exports too
 DED-51	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/commands.ts	toggleLegend	491	sysml.diagram.toggleLegend
@@ -362,7 +362,7 @@ DED-68	ExtensionHostDiagramStructure::DiagramLayoutCommands	src/diagram/visibili
 DED-68	ExtensionHostDiagramStructure::DiagramState	src/diagram/visibility.ts	displayPaths	168	relationship paths between selected nodes
 DED-69	ExtensionHostDiagramStructure::DiagramLayoutCommands	src/diagram/style-commands.ts	STYLE_COMMANDS	9	the style commands
 DED-69	ExtensionHostDiagramStructure::DiagramState	src/diagram/style.ts	NodeStyle	21	frame, banner and node style
-DED-70	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	DiagramEditorProvider	257	duplicate as one saved edit and one undo step
+DED-70	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	DiagramEditorProvider	260	duplicate as one saved edit and one undo step
 DED-70	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/duplicate.rs	plan_duplicate	297	the duplicate plan
 DED-71	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.ts	Tool	16	start and done nodes and the items compartment
 DED-71	RustCoreEditStructure::BehaviourEdits	crates/sysml-core/src/edit/behavior.rs	node_arg	30	start and done nodes in the text
@@ -392,9 +392,9 @@ DED-86	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/crossings.ts	Cro
 DED-86	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	hoppedPath	328	hops drawn by z-order
 DED-87	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout.ts	lines	170	composition lines start at their compartment row
 DED-88	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/open-phases.ts	OpenPhases	11	open time and the phases in the debug log
-DED-89	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	openInsideTab	2203	opens the diagram
+DED-89	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	openInsideTab	2223	opens the diagram
 DED-89	ExtensionHostDiagramStructure::DiagramState	src/diagram/inside.ts	RootedAt	16	Open Inside: the diagram rooted at the element, else at its definition
-DED-90	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	openInsideTab	2203	the pick with kinds and New diagram
+DED-90	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	openInsideTab	2223	the pick with kinds and New diagram
 DED-90	ExtensionHostDiagramStructure::DiagramState	src/diagram/inside.ts	Inside	23	the choice list of several diagrams
 DED-91	ExtensionHostDiagramStructure::DiagramState	src/diagram/inside.ts	newDiagramKind	59	a new unsaved diagram when none exists, kind by element
 DED-92	ExtensionHostDiagramStructure::DiagramState	src/diagram/inside.ts	RootedAt	16	the opened element is the root
@@ -423,7 +423,7 @@ DED-108	ExtensionHostDiagramStructure::DiagramNavigation	src/diagram/origins.ts	
 DED-109	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/relations.ts	renderRelations	18	Connected to and Flows groups
 DED-109	ExtensionHostDiagramStructure::DiagramState	src/diagram/connections.ts	connectionsOf	87	the connections of an element
 DED-110	ExtensionHostDiagramStructure::DiagramState	src/diagram/connections.ts	connectionsOf	87	outside connections of the diagram's element
-DED-111	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	openInsideTab	2203	opens a diagram that shows the other end
+DED-111	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	openInsideTab	2223	opens a diagram that shows the other end
 DED-111	ExtensionHostDiagramStructure::DiagramState	src/diagram/connections.ts	connectionsOf	87	follow a connection
 DED-112	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/relations.ts	renderRelations	18	what is inside, in Properties
 DED-112	ExtensionHostDiagramStructure::DiagramState	src/diagram/inside.ts	Inside	23	what Open Inside would open
@@ -519,7 +519,7 @@ DLY-04	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diag
 DLY-05	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent-service.ts	VsCodeDiagramService	32	closed diagram laid out in a render-only panel and written
 DLY-05	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	needs_editor	36	needs_editor refusal without an editor
 DLY-06	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent-service.ts	editorState	82	the request goes to the open editor
-DLY-06	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	DiagramUi	82	an open diagram changes as one undoable, unsaved step
+DLY-06	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	DiagramUi	83	an open diagram changes as one undoable, unsaved step
 DLY-07	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout.ts	placed	423	nodes placed by hand keep their position and size
 DLY-07	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	placed	170	replacePlaced and the count of kept nodes
 DLY-08	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	problem	54	answer with meetsBar, problems and size, without node lists
@@ -670,7 +670,7 @@ MSY-03	RustCoreStructure::NameResolution	crates/sysml-core/src/resolve.rs	Resolv
 MSY-04	ExtensionHostStructure::ModelMirror	src/client/server-index.ts	ServerIndexSource	88	applies model/changed to the client index and the views
 MSY-04	LanguageServerStructure::ServerLoop	crates/sysml-ls/src/lib.rs	folders_changed	1774	re-parse on change and model/changed notification
 MSY-05	ExtensionHostStructure::ModelMirror	src/client/server-index.ts	ServerDocumentDto	73	stale document keeps its last good model
-MSY-05	ExtensionHostStructure::ModelTreeView	src/tree/tree-provider.ts	error	975	syntax error tooltip with first error location
+MSY-05	ExtensionHostStructure::ModelTreeView	src/tree/tree-provider.ts	error	969	syntax error tooltip with first error location
 MSY-06	ExtensionHostStructure::ModelEditHost	src/model-service/vscode-host.ts	VsCodeModelHost	33	VsCodeModelHost applies plans as workspace edit or to disk
 MSY-06	RustCoreEditStructure::PlanCore	crates/sysml-core/src/edit/mod.rs	validate	1553	Plan: minimal TextEdits
 MSY-06	RustCoreEditStructure::PropertyEdits	crates/sysml-core/src/edit/settype.rs	plan_set_type	37	retype as a minimal text edit
@@ -692,24 +692,24 @@ MSY-15	ExtensionHostStructure::EditRequests	src/client/plan-requests.ts	ServerIn
 MSY-15	ExtensionHostStructure::ModelEditHost	src/model-service/vscode-host.ts	planText	42	applies the plan as one undoable step and saves
 MSY-15	LanguageServerStructure::PlanService	crates/sysml-ls/src/plan.rs	ts_plan	15	the server plans the edit as text edits
 MTV-01	ExtensionHostStructure::ModelTreeView	src/tree/filters.ts	TreeFilters	9	view filter kept per workspace
-MTV-01	ExtensionHostStructure::ModelTreeView	src/tree/tree-provider.ts	DIAGRAM_VIEW_TYPE_ID	22	native TreeDataProvider with the Elements, Diagrams and All views
+MTV-01	ExtensionHostStructure::ModelTreeView	src/tree/tree-provider.ts	DIAGRAM_VIEW_TYPE_ID	23	native TreeDataProvider with the Elements, Diagrams and All views
 MTV-02	ExtensionHostStructure::ModelTreeView	src/tree/tree-model.ts	FolderEnv	35	folders without files shown dimmed with their description
 MTV-03	ExtensionHostStructure::ModelTreeView	src/tree/tree-model.ts	DIAGRAM_KIND_LABELS	595	tree node label, kind icon and type description
-MTV-04	ExtensionHostStructure::ModelTreeView	src/tree/tree-provider.ts	revealNode	737	selecting a node reveals the declaration in the text editor
+MTV-04	ExtensionHostStructure::ModelTreeView	src/tree/tree-provider.ts	revealNode	738	selecting a node reveals the declaration in the text editor
 MTV-05	ExtensionHostStructure::ModelMirror	src/client/server-index.ts	changedOnDisk	112	model/changed tells the views which documents changed
-MTV-05	ExtensionHostStructure::ModelTreeView	src/tree/tree-provider.ts	fireTargeted	210	the change emitter fires for the affected nodes only
-MTV-06	ExtensionHostStructure::ModelTreeView	src/tree/tree-provider.ts	TreeFilter	20	sysml.tree.followCursor reveal and select
+MTV-05	ExtensionHostStructure::ModelTreeView	src/tree/tree-provider.ts	fireTargeted	211	the change emitter fires for the affected nodes only
+MTV-06	ExtensionHostStructure::ModelTreeView	src/tree/tree-provider.ts	TreeFilter	21	sysml.tree.followCursor reveal and select
 MTV-07	ExtensionHostStructure::ModelTreeView	src/tree/rescan-scheduler.ts	commonFolder	16	file-system events and a bounded re-read of a new folder
 MTV-08	ExtensionHostStructure::ModelTreeView	src/tree/tree-model.ts	path	214	name filter with the path to each match
 MTV-08	ExtensionHostStructure::SidebarViews	src/tree/search-view.ts	SEARCH_VIEW_ID	5	search box above the tree
 MTV-09	ExtensionHostStructure::ModelEditHost	src/model-service/commands.ts	registerModelCommands	12	the Delete File command
 MTV-09	ExtensionHostStructure::ModelService	src/model-service/delete-file.ts	FileReferences	3	Delete File with the references that will no longer resolve
 MTV-10	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/commands.ts	showInDiagram	220	Show in Diagram, Add to Diagram, New Diagram from an element
-MTV-10	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	followSelection	439	the tree follows a node selected in a diagram
+MTV-10	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	followSelection	445	the tree follows a node selected in a diagram
 MTV-11	ExtensionHostStructure::ModelEditHost	src/model-service/commands.ts	deleteFile	144	add child, rename and delete from the tree
 MTV-11	ExtensionHostStructure::ModelService	src/model-service/service.ts	STALE_PLAN	39	the operations go through the server plan
 MTV-12	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	nodeElement	439	drop of elements at the pointer position
-MTV-12	ExtensionHostStructure::ModelTreeView	src/tree/tree-provider.ts	ModelTreeDragAndDrop	999	drag controller for tree elements
+MTV-12	ExtensionHostStructure::ModelTreeView	src/tree/tree-provider.ts	ModelTreeDragAndDrop	993	drag controller for tree elements
 MTV-13	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/new-diagram.ts	defaultDiagramFileName	28	New Diagram on a file: root choice, fitting kinds, messages
 MTV-13	ExtensionHostDiagramStructure::DiagramState	src/diagram/create.ts	rootProblem	66	kinds that fit the root, message otherwise
 MTV-14	ExtensionHostStructure::Activation	package.json	"view/title"	1343	title bar menu entries and their order
@@ -724,6 +724,7 @@ MTV-19	ExtensionHostStructure::ModelEditHost	src/model-service/interactive.ts	Mo
 MTV-19	RustCoreEditStructure::RelationEdits	crates/sysml-core/src/edit/redefine.rs	plan_redefine	101	the redefinition written
 MTV-20	ExtensionHostStructure::ModelEditHost	src/model-service/commands.ts	registerModelCommands	12	sysml.findReplace with preview
 MTV-20	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/find_replace.rs	DocEdit	250	the planned edits listed before applying
+MTV-21	ExtensionHostDiagramStructure::DiagramNavigation	src/diagram/selection-follow.ts	SelectionOrder	65	the newest selection wins, whatever order the events of the tree arrive in
 MTV-21	ExtensionHostStructure::Activation	src/extension.ts	noteTreeSelection	193	selectInDiagrams: tree selection selects the node in open diagrams
 MTV-22	ExtensionHostStructure::ModelTreeView	src/tree/filters.ts	TreeFilters	9	sysml.tree.* filters and the Libraries category
 MTV-23	ExtensionHostStructure::ModelService	src/model-service/service.ts	moveMember	424	the move goes through the model service

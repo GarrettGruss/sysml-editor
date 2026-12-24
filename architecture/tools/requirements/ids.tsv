@@ -1063,6 +1063,7 @@ MTV-20	model-tree-view	Find and Replace in Model
 MTV-20.1	model-tree-view	Find and Replace in Model :: Open from the tree	
 MTV-21	model-tree-view	Selection follows into open diagrams	
 MTV-21.1	model-tree-view	Selection follows into open diagrams :: Follow selection	
+MTV-21.2	model-tree-view	Selection follows into open diagrams :: A newer selection stays	
 MTV-22	model-tree-view	Tree filters and Libraries	
 MTV-22.1	model-tree-view	Tree filters and Libraries :: Edit in library refused	
 MTV-23	model-tree-view	Drag and drop move	
