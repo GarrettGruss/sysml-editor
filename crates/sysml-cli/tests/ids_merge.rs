@@ -1,5 +1,6 @@
 //! Two git branches that edit (or add to) the same package merge without a conflict in
-//! `.sysml/ids.json` (#1039): the ID file holds no content hashes, so a text edit does not change it.
+//! `.sysml/ids.json` (#1039): the ID file holds no content hashes, so a text edit does not change it,
+//! and its lines stand in the order of the text, so additions meet only where those in the text do.
 #![cfg(unix)]
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -44,13 +45,11 @@ fn req(name: &str, text: &str) -> String {
     format!("  requirement def {name} {{\n    doc /* {text} */\n  }}\n")
 }
 
-/// The added requirements have no `doc` (a doc comment is an element with its own random ID, which
-/// would land in a random place of the file: two branches that add at the same place still conflict).
 /// `extra` requirements go to the end of the package, or to its start for a name of `Seventh`.
 fn package(extra: &[&str], edited: Option<(&str, &str)>) -> String {
     let mut s = String::from("package R {\n");
     for n in extra.iter().filter(|n| **n == "Seventh") {
-        s.push_str(&format!("  requirement def {n};\n"));
+        s.push_str(&req(n, "new text"));
     }
     for n in ["First", "Second", "Third", "Fourth", "Fifth", "Sixth"] {
         let text = match edited {
@@ -60,41 +59,10 @@ fn package(extra: &[&str], edited: Option<(&str, &str)>) -> String {
         s.push_str(&req(n, text));
     }
     for n in extra.iter().filter(|n| **n != "Seventh") {
-        s.push_str(&format!("  requirement def {n};\n"));
+        s.push_str(&req(n, "new text"));
     }
     s.push_str("}\n");
     s
-}
-
-/// Seed an ID for a requirement that the branch is about to add, at the start or the end of the
-/// sorted ID file, so the two branches insert lines in different places (no random collisions).
-fn seed_id(dir: &Path, id: &str, name: &str, last: bool) {
-    let p = dir.join(".sysml/ids.json");
-    let text = std::fs::read_to_string(&p).unwrap();
-    let mut lines: Vec<String> = text.lines().map(String::from).collect();
-    let first = lines
-        .iter()
-        .position(|l| l.contains("\"elements\""))
-        .unwrap()
-        + 1;
-    let pkg_line = lines
-        .iter()
-        .find(|l| l.contains("\"path\":[\"R\"]"))
-        .unwrap();
-    let pkg = pkg_line.trim().split('"').nth(1).unwrap().to_string();
-    let entry = |comma: &str| {
-        format!(
-            "    \"{id}\": {{\"contentHash\":\"\",\"file\":\"r.sysml\",\"kind\":\"requirement def\",\"ordinal\":0,\"path\":[\"{pkg}\",\"{name}\"]}}{comma}"
-        )
-    };
-    if last {
-        let end = lines.iter().position(|l| l.starts_with("  },")).unwrap();
-        lines[end - 1].push(',');
-        lines.insert(end, entry(""));
-    } else {
-        lines.insert(first, entry(","));
-    }
-    std::fs::write(&p, lines.join("\n") + "\n").unwrap();
 }
 
 fn repo(tag: &str) -> PathBuf {
@@ -109,13 +77,9 @@ fn repo(tag: &str) -> PathBuf {
     d
 }
 
-fn branch(d: &Path, name: &str, edit: Option<(&str, &str)>, add: Option<(&str, &str, bool)>) {
+fn branch(d: &Path, name: &str, edit: Option<(&str, &str)>, add: Option<&str>) {
     git_ok(d, &["checkout", "-q", "-b", name, "main"]);
-    if let Some((n, id, last)) = add {
-        seed_id(d, id, n, last);
-    }
-    let extra: Vec<&str> = add.iter().map(|a| a.0).collect();
-    std::fs::write(d.join("r.sysml"), package(&extra, edit)).unwrap();
+    std::fs::write(d.join("r.sysml"), package(add.as_slice(), edit)).unwrap();
     check(d);
     git_ok(d, &["add", "r.sysml", ".sysml/ids.json"]);
     git_ok(d, &["commit", "-q", "-m", name]);
@@ -153,8 +117,8 @@ fn edits_of_two_requirements_of_one_package_merge() {
 fn a_new_requirement_on_each_branch_merges() {
     merge_both_orders(
         "add",
-        |d| branch(d, "one", None, Some(("Seventh", "e_00000000000a", false))),
-        |d| branch(d, "two", None, Some(("Eighth", "e_zzzzzzzzzzzz", true))),
+        |d| branch(d, "one", None, Some("Seventh")),
+        |d| branch(d, "two", None, Some("Eighth")),
     );
 }
 
@@ -163,23 +127,31 @@ fn an_edit_and_a_new_requirement_merge() {
     merge_both_orders(
         "mixed",
         |d| branch(d, "one", Some(("Third", "changed on one")), None),
-        |d| branch(d, "two", None, Some(("Eighth", "e_zzzzzzzzzzzz", true))),
+        |d| branch(d, "two", None, Some("Eighth")),
     );
 }
 
-/// A fresh clone followed by `sysml check` leaves `git status` empty (the local files are
-/// excluded through `.git/info/exclude`, not by a new `.gitignore` in the project).
+fn clone(d: &Path, tag: &str) -> PathBuf {
+    let c = std::env::temp_dir().join(format!("sysml-merge-{}-{tag}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&c);
+    git_ok(
+        d,
+        &["clone", "-q", d.to_str().unwrap(), c.to_str().unwrap()],
+    );
+    c
+}
+
+/// A fresh clone followed by `sysml check` leaves `git status` empty: `.sysml/.gitignore` lists the
+/// local files and itself. Nothing is written into `.git`.
 #[test]
 fn clone_and_check_leaves_git_status_empty() {
     let d = repo("clone");
-    let c = std::env::temp_dir().join(format!("sysml-merge-{}-clone2", std::process::id()));
-    let _ = std::fs::remove_dir_all(&c);
-    git_ok(
-        &d,
-        &["clone", "-q", d.to_str().unwrap(), c.to_str().unwrap()],
-    );
+    let c = clone(&d, "clone2");
+    let exclude = || std::fs::read_to_string(c.join(".git/info/exclude")).unwrap_or_default();
+    let excluded = exclude();
     check(&c);
     assert_eq!(git_ok(&c, &["status", "--porcelain"]).trim(), "");
+    assert_eq!(exclude(), excluded);
     // A rename in a clone that has loaded the model keeps the ID.
     let before = std::fs::read_to_string(c.join(".sysml/ids.json")).unwrap();
     let text = std::fs::read_to_string(c.join("r.sysml")).unwrap();
@@ -189,4 +161,28 @@ fn clone_and_check_leaves_git_status_empty() {
     assert_eq!(before.replace("Sixth", "Last"), after);
     std::fs::remove_dir_all(&d).unwrap();
     std::fs::remove_dir_all(&c).unwrap();
+}
+
+/// A committed `.sysml/.gitignore` that covers the local hash file is left alone; one of 0.14.0,
+/// which does not, gets the missing lines once, as a change to commit.
+#[test]
+fn a_committed_gitignore_is_completed_once() {
+    let d = repo("committed");
+    let gi = d.join(".sysml/.gitignore");
+    for (old, status) in [
+        ("server.json\nserver.*.json\nids.local.json\n", ""),
+        ("server.json\nserver.*.json\n", "M .sysml/.gitignore"),
+    ] {
+        std::fs::write(&gi, old).unwrap();
+        git_ok(&d, &["add", "-f", ".sysml/.gitignore"]);
+        git_ok(&d, &["commit", "-q", "-m", "ignore"]);
+        let c = clone(&d, "committed2");
+        check(&c);
+        assert_eq!(git_ok(&c, &["status", "--porcelain"]).trim(), status);
+        git_ok(&c, &["commit", "-q", "--allow-empty", "-a", "-m", "once"]);
+        check(&c);
+        assert_eq!(git_ok(&c, &["status", "--porcelain"]).trim(), "");
+        std::fs::remove_dir_all(&c).unwrap();
+    }
+    std::fs::remove_dir_all(&d).unwrap();
 }

@@ -58,7 +58,7 @@ fn records_status_and_dead_cleanup() {
     assert_eq!(servers[0]["devHost"], false);
     assert_eq!(status(&b)["data"]["servers"][0]["pid"], sb.id());
     let gi = std::fs::read_to_string(a.join(".sysml/.gitignore")).unwrap();
-    assert_eq!(gi.lines().next(), Some("server.json"));
+    assert!(gi.starts_with(".gitignore\nserver.json\n"), "{gi}");
     use std::os::unix::fs::PermissionsExt;
     let mode = std::fs::metadata(a.join(".sysml/server.json"))
         .unwrap()

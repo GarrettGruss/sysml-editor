@@ -126,7 +126,7 @@ The editor SHALL offer "SysML: Initialise Project…", running the same logic as
 - **THEN** the excluded files leave the model tree and index
 
 ### Requirement: Stable ids and diagrams in a project
-`.sysml/ids.json` SHALL be at the project root, cover the project's own files, and use project-relative paths. Dependency elements SHALL NOT be stored in it. The local hash file `.sysml/ids.local.json` and the discovery records SHALL be kept out of git without adding a file to the project: in a git repository through the repository's `info/exclude`, else through `.sysml/.gitignore`. A fresh clone followed by `sysml check` SHALL leave `git status` empty.
+`.sysml/ids.json` SHALL be at the project root, cover the project's own files, and use project-relative paths. Dependency elements SHALL NOT be stored in it. The local hash file `.sysml/ids.local.json` and the discovery records SHALL be kept out of git by `.sysml/.gitignore`, which lists itself too; nothing SHALL be written into `.git`. A `.sysml/.gitignore` that already covers the local hash file SHALL stay as it is, and one that does not SHALL get the missing lines once. A fresh clone followed by `sysml check` SHALL leave `git status` empty, unless its committed `.sysml/.gitignore` lacks those lines.
 
 #### Scenario: Sidecar location
 - **WHEN** a project is opened from a subfolder

@@ -361,11 +361,8 @@ pub fn extract_to_disk(root: &Path, o: &ExtractOptions) -> Result<ExtractReport,
         for (p, t, _) in &changed {
             write(p, t)?;
         }
-        // The hashes of the other elements stay in the local file; the file of the new IDs is
-        // written only when the ID file changed above.
-        if changed.iter().any(|(p, _, _)| *p == sc_path) {
-            let _ = merged.save(&sc_path);
-        }
+        // The local hash file: the hashes follow the generated text also when no ID changed.
+        let _ = merged.save(&sc_path);
     }
     let reused = a
         .reused

@@ -13,13 +13,16 @@
 //!    reconcile (it needs edit ranges); the server may add it later in front of rule 1.
 //! 5. unmatched old entries become tombstones (kept 30 days); unmatched new elements are minted.
 //!
+//! An entry that rule 1 finds an element for, at any level, is no candidate of rules 2 and 3: a copy
+//! nearer to the root than its original does not take the original's ID.
+//!
 //! Ambiguity (rules 2 and 3 with several candidates on either side) matches none and mints,
 //! and is reported. Tombstones are never matched, so delete and re-create gets a new ID (OQ2).
 
-use super::sidecar::{Entry, Sidecar, Tombstone, TOMBSTONE_TTL_SECS};
+use super::sidecar::{Entry, Place, Sidecar, Tombstone, TOMBSTONE_TTL_SECS};
 use super::{hash64, mint_id};
 use crate::model::{Element, ElementTree};
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 pub struct FileInput<'a> {
     /// Workspace-relative file path stored in the sidecar.
@@ -92,6 +95,54 @@ fn key(
     }
 }
 
+/// The old entries that rule 1 alone, from the roots down, finds an element for.
+fn kept_by_name(
+    prev: &Sidecar,
+    files: &[FileInput],
+    news: &[New],
+    depths: &[usize],
+    max_depth: usize,
+) -> HashSet<String> {
+    let mut olds: HashMap<Vec<String>, Vec<&String>> = HashMap::new();
+    for (id, e) in &prev.elements {
+        olds.entry(key(1, &e.file, e.owner(), &e.kind, e.name(), ""))
+            .or_default()
+            .push(id);
+    }
+    let mut by_level: Vec<Vec<usize>> = vec![Vec::new(); max_depth + 1];
+    for (i, d) in depths.iter().enumerate() {
+        by_level[*d].push(i);
+    }
+    let mut found: Vec<Option<&String>> = vec![None; news.len()];
+    let mut kept = HashSet::new();
+    for level in by_level {
+        let mut groups: HashMap<Vec<String>, Vec<usize>> = HashMap::new();
+        for i in level {
+            let n = &news[i];
+            let owner = match n.owner.map(|o| found[o]) {
+                Some(None) => continue,
+                o => o.flatten().map(String::as_str),
+            };
+            let k = key(1, files[n.file].file, owner, &n.kind, &n.name, "");
+            groups.entry(k).or_default().push(i);
+        }
+        for (k, group) in groups {
+            let Some(old) = olds.get(&k) else { continue };
+            for &i in &group {
+                let id = if group.len() == 1 && old.len() == 1 {
+                    Some(old[0])
+                } else {
+                    let same = |id: &&&String| prev.elements[**id].ordinal == news[i].ordinal;
+                    old.iter().find(same).copied()
+                };
+                found[i] = id;
+                kept.extend(id.cloned());
+            }
+        }
+    }
+    kept
+}
+
 /// Reconcile `files` against the previous sidecar `prev`; `now` is seconds since the Unix epoch.
 pub fn reconcile(prev: &Sidecar, files: &[FileInput], now: u64) -> Result<Reconciled, String> {
     reconcile_live(prev, files, now, &HashSet::new())
@@ -141,6 +192,7 @@ pub(super) fn reconcile_live(
         .collect();
     let max_depth = depths.iter().copied().max().unwrap_or(0);
 
+    let kept = kept_by_name(prev, files, &news, &depths, max_depth);
     let mut assigned: Vec<Option<String>> = vec![None; news.len()];
     let mut used: BTreeSet<String> = BTreeSet::new();
     let mut ambiguities = Vec::new();
@@ -164,11 +216,11 @@ pub(super) fn reconcile_live(
                 .push(i);
             }
             let mut og: BTreeMap<Vec<String>, Vec<&String>> = BTreeMap::new();
-            for (id, e) in prev
-                .elements
-                .iter()
-                .filter(|(id, _)| !used.contains(*id) && !(rule == 2 && no_rename.contains(*id)))
-            {
+            for (id, e) in prev.elements.iter().filter(|(id, _)| {
+                !used.contains(*id)
+                    && !(rule == 2 && no_rename.contains(*id))
+                    && !(rule > 1 && kept.contains(*id))
+            }) {
                 og.entry(key(
                     rule,
                     &e.file,
@@ -252,6 +304,7 @@ pub(super) fn reconcile_live(
                 kind: n.kind.clone(),
                 ordinal: n.ordinal,
                 content_hash: n.hash.clone(),
+                place: Place(n.el as u32),
             },
         );
     }

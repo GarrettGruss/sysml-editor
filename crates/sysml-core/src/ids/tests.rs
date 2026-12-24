@@ -148,6 +148,54 @@ fn reorder_keeps_ids() {
     }
 }
 
+/// A copy nearer to the root than its original is a new element.
+#[test]
+fn a_shallower_copy_does_not_take_the_id() {
+    let old = "package P { package Q { part def A { attribute x; } } }";
+    let (r1, t1) = run(&Sidecar::default(), &[("a.sysml", old)], 0);
+    let copy = "package Q { part def A { attribute x; } }";
+    for files in [
+        vec![("a.sysml", old), ("b.sysml", copy)],
+        vec![("0.sysml", copy), ("a.sysml", old)],
+    ] {
+        let (r2, _) = run(&r1.sidecar, &files, 1);
+        let i = files.iter().position(|f| f.0 == "a.sysml").unwrap();
+        assert_eq!(r2.ids[i], r1.ids[0]);
+        assert!(r2.sidecar.tombstones.is_empty());
+    }
+    assert_eq!(r1.ids[0].len(), t1[0].elements.len());
+}
+
+/// The state another clone saved is loaded over the local hashes of this one (`git pull`).
+#[test]
+fn stale_hashes_after_a_pull_give_no_wrong_id() {
+    let (dir, sc) = saved("package P { part def A { attribute x; } part def B { attribute y; } }");
+    let lp = dir.join(".sysml/ids.local.json");
+    let local = std::fs::read_to_string(&lp).unwrap();
+    let id = |s: &Sidecar, n: &str| {
+        let mut it = s.elements.iter().filter(|(_, e)| e.name() == n);
+        it.next().unwrap().0.clone()
+    };
+    // There: A was renamed to C, and a new A got the text of B, whose own text changed.
+    let theirs = [(
+        "a.sysml",
+        "package P { part def C { attribute x; } part def B { attribute z; } }",
+    )];
+    let (r, _) = run(&sc, &theirs, 1);
+    let theirs = [(
+        "a.sysml",
+        "package P { part def C { attribute x; } part def A { attribute y; } part def B { attribute z; } }",
+    )];
+    let (r, _) = run(&r.sidecar, &theirs, 2);
+    r.sidecar.save(&Sidecar::path_for(&dir)).unwrap();
+    std::fs::write(&lp, local).unwrap();
+    let (here, _) = run(&reload(&dir), &theirs, 3);
+    assert_eq!(here.ids, r.ids);
+    assert_eq!(id(&here.sidecar, "C"), id(&sc, "A"));
+    assert_eq!(id(&here.sidecar, "B"), id(&sc, "B"));
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
 #[test]
 fn delete_then_recreate_gets_new_id_and_tombstone() {
     let (r1, t1) = run(
@@ -221,7 +269,7 @@ fn missing_sidecar_mints_all() {
 }
 
 #[test]
-fn sidecar_round_trip_is_byte_stable_sorted_one_per_line() {
+fn sidecar_round_trip_is_byte_stable_in_text_order_one_per_line() {
     let (r, _) = run(
         &Sidecar::default(),
         &[(
@@ -237,20 +285,18 @@ fn sidecar_round_trip_is_byte_stable_sorted_one_per_line() {
     );
     let text = r2.sidecar.to_text();
     let back = Sidecar::from_text(&text).unwrap();
-    assert_eq!(back.elements.keys().eq(r2.sidecar.elements.keys()), true);
+    assert!(back.elements.keys().eq(r2.sidecar.elements.keys()));
     assert_eq!(back.to_text(), text);
     assert!(!text.contains(&r2.sidecar.elements.values().next().unwrap().content_hash));
     assert!(text.ends_with("}\n"));
-    // One element per line, sorted by ID.
+    // One element per line, in the order of the text (P, A, x).
     let (elements_part, tomb_part) = text.split_once("\"tombstones\"").unwrap();
     let ids: Vec<&str> = elements_part
         .lines()
         .filter(|l| l.starts_with("    \"e_"))
         .map(|l| &l[5..l.find("\":").unwrap()])
         .collect();
-    let mut sorted = ids.clone();
-    sorted.sort();
-    assert_eq!(ids, sorted);
+    assert_eq!(ids, r2.ids[0]);
     assert_eq!(ids.len(), r2.sidecar.elements.len());
     assert_eq!(
         tomb_part

@@ -245,11 +245,10 @@ fn back_up(src: &Path, dropped: &BTreeSet<String>) -> Result<PathBuf, String> {
     Ok(to)
 }
 
-/// Keep the backups out of git: they are of use on this machine only. The folder's `.gitignore` is
-/// the one that lists the discovery records; a line is added once. Failing to is no error.
+/// Keep the backups out of git: they are of use on this machine only.
 fn ignore_backups(src: &Path) {
     if let Some(dir) = src.parent() {
-        super::ignore::ensure_ignored(dir);
+        super::ignore::ensure_ignored(dir, "ids.json.bak");
     }
 }
 
@@ -382,6 +381,7 @@ mod tests {
             kind: "package".into(),
             ordinal: 0,
             content_hash: "h".into(),
+            place: Default::default(),
         }
     }
 
