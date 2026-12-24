@@ -794,6 +794,78 @@ fn matrix_counts_children_satisfied_through_usages() {
     assert_ne!(row["status"], "not satisfied", "{v}");
 }
 
+const USAGE_VERIFY: &str = r#"package P {
+  requirement def D { attribute level : ScalarValues::Integer; }
+  requirement <'U1'> u1 : D;
+  requirement <'U2'> u2 : D { doc /* its own text */ }
+  requirement <'U3'> u3 : D { attribute :>> level = 3; }
+  requirement <'U4'> u4 : D { require constraint { true } }
+  requirement <'U5'> u5 : D { }
+  requirement def E;
+  requirement <'U6'> u6 : E;
+  part p { satisfy u1; satisfy u2; satisfy u3; satisfy u4; satisfy u5; satisfy u6; }
+  verification def V { objective { verify D; } }
+  verification def W { objective { verify u5; } }
+  constraint def C;
+  requirement <'U7'> u7 : D { require C; }
+  requirement <'U8'> u8 : D { requirement <'U81'> sub; }
+  requirement <'U9'> u9 :>> u2 : D;
+  requirement <'U10'> u10 : D { subject s; }
+  requirement def M { verification m { @VerificationCases::VerificationMethod { kind = VerificationCases::VerificationMethodKind::test; } objective { verify M; } } }
+  requirement <'U11'> u11 : M;
+  requirement def N { verification n { objective { verify N; } } verification n2 { @VerificationCases::VerificationMethod { kind = VerificationCases::VerificationMethodKind::test; } objective { verify N; } } }
+  requirement <'U12'> u12 : N;
+  part p2 { satisfy u7; satisfy u8; satisfy u9; satisfy u10; satisfy u11; satisfy u12; }
+}
+"#;
+
+#[test]
+fn matrix_usage_counts_the_verification_of_its_definition_unless_it_adds_a_claim() {
+    // The same source and expectations as `matrix.test.ts` (#1054).
+    let p = project(USAGE_VERIFY);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_read_verification_matrix",
+        &json!({"package": "P"}),
+    );
+    assert!(!out.result.is_error, "{}", out.result.text);
+    let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
+    let rows = v["rows"].as_array().unwrap();
+    let verified = |id: &str| -> Vec<(String, Option<String>)> {
+        let row = rows.iter().find(|r| r["id"] == id).unwrap();
+        row["verifiedBy"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|l| {
+                (
+                    l["label"].as_str().unwrap().to_string(),
+                    l["via"].as_str().map(String::from),
+                )
+            })
+            .collect()
+    };
+    let status = |id: &str| rows.iter().find(|r| r["id"] == id).unwrap()["status"].clone();
+    assert_eq!(verified("U1"), [("V".to_string(), Some("D".to_string()))]);
+    assert_eq!(status("U1"), "no method");
+    for id in ["U2", "U3", "U4", "U7", "U8", "U81", "U9"] {
+        assert!(verified(id).is_empty(), "{id}: {v}");
+        assert_eq!(status(id), "no verification", "{id}");
+    }
+    let by_def = |l: &str, d: &str| (l.to_string(), Some(d.to_string()));
+    assert_eq!(verified("U10"), [by_def("V", "D")]);
+    assert_eq!(verified("U11"), [by_def("m", "M")]);
+    assert_eq!(status("U11"), "covered");
+    assert_eq!(verified("U12"), [by_def("n", "N"), by_def("n2", "N")]);
+    assert_eq!(status("U12"), "no method");
+    assert_eq!(verified("U5"), [("W".to_string(), None)]);
+    assert!(verified("U6").is_empty());
+}
+
 #[test]
 fn document_omits_the_marker_of_an_unnamed_requirement() {
     let p = project(USAGE_SAT);
@@ -1273,6 +1345,86 @@ fn matrix_counts_an_open_requirement_neither_covered_nor_a_gap() {
     assert_eq!(v["summary"]["notSatisfied"], 0, "{v}");
     assert_eq!(v["summary"]["percentCovered"], 100, "{v}");
     assert_eq!(v["summary"]["total"], 13, "{v}");
+}
+
+#[test]
+fn matrix_definition_with_only_open_usages_is_open() {
+    let open = "{ @StatusInfo { status = StatusKind::open; } }";
+    let p = project(&format!(
+        "package M {{ requirement def <'M-1'> All; requirement def <'M-2'> Some; requirement def <'M-3'> None; requirement a : All {open} requirement b : All {open} requirement c : Some {open} requirement d : Some; }}"
+    ));
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_read_verification_matrix",
+        &json!({"package": "M"}),
+    );
+    let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
+    let status = |id: &str| {
+        v["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["id"] == id)
+            .unwrap()["status"]
+            .clone()
+    };
+    assert_eq!(status("M-1"), "open", "{v}");
+    assert_eq!(status("M-2"), "not satisfied", "{v}");
+    assert_eq!(status("M-3"), "not satisfied", "{v}");
+    assert_eq!(v["summary"]["open"], 4, "{v}");
+    assert_eq!(v["summary"]["notSatisfied"], 3, "{v}");
+}
+
+#[test]
+fn an_open_definition_is_open_in_matrix_document_and_element() {
+    // The same model as "an open definition is open everywhere" in src/requirements/planning.test.ts.
+    let open = "{ @StatusInfo { status = StatusKind::open; } }";
+    let p = project(&format!(
+        "package M {{ requirement def All {{ requirement part1; }} requirement def Outer {{ requirement inner : All; }} requirement a : All {open} requirement b : Outer {open} requirement def Built {{ @StatusInfo {{ status = StatusKind::done; }} }} requirement c : Built {open} requirement def Loop {{ requirement l : Loop; }} }}"
+    ));
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let read = |tool: &str| call(&ctx, tool, &json!({"package": "M"})).result.text;
+    let v: serde_json::Value =
+        serde_json::from_str(&read("sysml_read_verification_matrix")).unwrap();
+    let document = read("sysml_read_requirements_document");
+    for (qn, status) in [
+        ("M::All", "open"),
+        ("M::All::part1", "open"),
+        ("M::Outer", "open"),
+        ("M::Outer::inner", "open"),
+        ("M::Built", "not satisfied"),
+        ("M::Loop", "not satisfied"),
+        ("M::Loop::l", "not satisfied"),
+    ] {
+        let rows = v["rows"].as_array().unwrap();
+        let row = rows.iter().find(|r| r["qn"] == qn).unwrap();
+        assert_eq!(row["status"], status, "{qn} {v}");
+        let name = qn.rsplit("::").next().unwrap();
+        let head = document
+            .lines()
+            .find(|l| l.contains(&format!("**{name}**")))
+            .unwrap();
+        assert_eq!(head.contains("open"), status == "open", "{head}");
+    }
+    let reason = "every usage of the definition is open";
+    assert_eq!(
+        element(&p, "M::All::part1")["inheritedStatus"],
+        json!({"status": "open", "from": "M::All", "reason": reason})
+    );
+    assert_eq!(
+        element(&p, "M::Outer")["inheritedStatus"],
+        json!({"status": "open", "from": "M::Outer", "reason": reason})
+    );
+    for qn in ["M::Built", "M::Loop", "M::a"] {
+        assert!(element(&p, qn).get("inheritedStatus").is_none(), "{qn}");
+    }
 }
 
 #[test]

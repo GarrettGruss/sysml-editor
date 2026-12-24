@@ -315,7 +315,8 @@ The Matrix view's row actions (the right-click palette: Sub-requirement, Satisfi
 by ownership (packages are section rows), each requirement with `satisfiedBy`, `methods`, `verifiedBy` and `status`. The method is
 read from the standard `@VerificationMethod { kind = VerificationMethodKind::test; }` metadata on the verification case
 (`inspect`, `analyze`, `demo`, `test`). A child requirement counts the `satisfy` of its parent (and of a usage of its owning
-definition); such links carry `via`. Pass/fail results are not part of the model and not shown. `format: "markdown"` or `"csv"` returns
+definition); such links carry `via`. A requirement usage also counts the `verify` of its definition (`via` names the
+definition), unless it redefines or subsets another requirement or adds a constraint, a concern, a nested requirement, an attribute value or a `doc` of its own: then it is a different claim. Pass/fail results are not part of the model and not shown. `format: "markdown"` or `"csv"` returns
 the editor's export text.
 
 `sysml_create_requirement` and the `verify` and `derivation` kinds of `sysml_create_relationship` go through the same

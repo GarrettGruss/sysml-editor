@@ -45,16 +45,26 @@ pub(super) struct ArtifactInfo {
 pub(super) struct PlanIndex {
     about: HashMap<Eid, Vec<Eid>>,
     deps: HashMap<Eid, Vec<Eid>>,
+    /// Requirement definitions without a status (own or an owner's) of which every usage is open:
+    /// they are open too (#1068).
+    open_definitions: HashSet<Eid>,
 }
 
 impl PlanIndex {
     pub fn new(cx: &Cx) -> PlanIndex {
         let mut about: HashMap<Eid, Vec<Eid>> = HashMap::new();
         let mut deps: HashMap<Eid, Vec<Eid>> = HashMap::new();
+        let mut usages: HashMap<Eid, Vec<Eid>> = HashMap::new();
         cx.walk_all(&mut |e| {
             let el = cx.el(e);
             let from = cx.owner(e).unwrap_or(e);
-            if el.kind == "metadata" {
+            if el.kind == "requirement" {
+                for def in el.type_names.iter().filter_map(|n| cx.resolve(n, from)) {
+                    if cx.is_req(def) {
+                        usages.entry(def).or_default().push(e);
+                    }
+                }
+            } else if el.kind == "metadata" {
                 for a in about_names(cx.text(e)) {
                     if let Some(t) = cx.resolve(&a, from) {
                         about.entry(t).or_default().push(e);
@@ -70,7 +80,30 @@ impl PlanIndex {
                 }
             }
         });
-        PlanIndex { about, deps }
+        let mut idx = PlanIndex {
+            about,
+            deps,
+            open_definitions: HashSet::new(),
+        };
+        // Again until nothing changes: a usage may be open only through the definition that owns
+        // it. A cycle of usages is not open.
+        usages.retain(|&d, _| status_and_source(cx, &idx, d).is_none());
+        loop {
+            let more: Vec<Eid> = usages
+                .iter()
+                .filter(|(d, us)| {
+                    !idx.open_definitions.contains(d)
+                        && us
+                            .iter()
+                            .all(|&u| effective_status(cx, &idx, u).as_deref() == Some("open"))
+                })
+                .map(|(d, _)| *d)
+                .collect();
+            if more.is_empty() {
+                return idx;
+            }
+            idx.open_definitions.extend(more);
+        }
     }
 }
 
@@ -391,9 +424,23 @@ pub(super) fn status_and_source(cx: &Cx, idx: &PlanIndex, e: Eid) -> Option<(Str
     None
 }
 
-/// The status of `e` itself, else that of the nearest owner that has one.
+/// For an element without a declared status: the nearest definition, itself or an owner, that is
+/// open because every usage of it is.
+pub(super) fn open_by_usages(cx: &Cx, idx: &PlanIndex, e: Eid) -> Option<Eid> {
+    if idx.open_definitions.is_empty() {
+        return None;
+    }
+    std::iter::successors(Some(e), |&x| cx.owner(x))
+        .take(64)
+        .find(|x| idx.open_definitions.contains(x))
+}
+
+/// The declared status; without one, `open` for a requirement definition of which every usage is
+/// open, and for what it owns.
 pub(super) fn effective_status(cx: &Cx, idx: &PlanIndex, e: Eid) -> Option<String> {
-    status_and_source(cx, idx, e).map(|(s, _)| s)
+    status_and_source(cx, idx, e)
+        .map(|(s, _)| s)
+        .or_else(|| open_by_usages(cx, idx, e).map(|_| "open".to_string()))
 }
 
 /// A status in words for people.

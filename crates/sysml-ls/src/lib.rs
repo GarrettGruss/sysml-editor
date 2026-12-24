@@ -250,6 +250,30 @@ pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, B
         .and_then(|w| w.did_change_watched_files.as_ref())
         .and_then(|d| d.dynamic_registration)
         .unwrap_or(false);
+    // Before the model is read, which takes seconds for a large one: a command that comes in
+    // between must find this server and wait for it, not work on the files (#1071). The records
+    // of the projects below the roots follow when they are known.
+    let (sock_tx, sock_rx) = crossbeam_channel::unbounded::<socket::SockEvent>();
+    let mut records = Records {
+        on_listen,
+        socket: None,
+        files: Vec::new(),
+    };
+    let _listener = match records.on_listen.is_some() {
+        true => {
+            let l = match socket::listen(sock_tx) {
+                Ok(l) => Some(l),
+                Err(e) => {
+                    eprintln!("sysml server: cannot listen on a local socket, the CLI and `sysml mcp` cannot reach this server: {e}");
+                    None
+                }
+            };
+            records.socket = l.as_ref().map(|l| l.path.clone());
+            records.update(&roots);
+            l
+        }
+        false => None,
+    };
     let mut server = Server::new(
         roots.clone(),
         extra_exclude,
@@ -276,28 +300,8 @@ pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, B
             resolved_references: flag("resolvedReferences", d.resolved_references),
         };
     }
-    let (sock_tx, sock_rx) = crossbeam_channel::unbounded::<socket::SockEvent>();
+    records.update(&server.record_roots());
     let mut hub = hub::Hub::default();
-    let mut records = Records {
-        on_listen,
-        socket: None,
-        files: Vec::new(),
-    };
-    let _listener = match records.on_listen.is_some() {
-        true => {
-            let l = match socket::listen(sock_tx) {
-                Ok(l) => Some(l),
-                Err(e) => {
-                    eprintln!("sysml server: cannot listen on a local socket, `sysml mcp` will run headless: {e}");
-                    None
-                }
-            };
-            records.socket = l.as_ref().map(|l| l.path.clone());
-            records.update(&server.record_roots());
-            l
-        }
-        false => None,
-    };
     let result = serve_loop(
         conn,
         &mut server,
