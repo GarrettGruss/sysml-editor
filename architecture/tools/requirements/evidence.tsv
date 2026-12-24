@@ -760,7 +760,7 @@ PHM-05	SysmlPhysicalStructure::DriftCheck	crates/sysml-physical/src/check.rs	COD
 PHM-05	SysmlPhysicalStructure::PhysicalConfig	crates/sysml-physical/src/config.rs	infrastructure	22	the infrastructure list that exempts code
 PHM-06	CliStructure::PhysicalCommands	crates/sysml-cli/src/physical_cmd.rs	run	17	exposed through the sysml CLI
 PHM-06	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/tools.rs	is_physical_tool	13	agent tools of the physical crate
-PHM-07	SysmlPhysicalStructure::DriftCheck	crates/sysml-physical/src/check.rs	is_open_status	118	an open function needs no allocation; allocated, a warning
+PHM-07	SysmlPhysicalStructure::DriftCheck	crates/sysml-physical/src/check.rs	open_status	160	an open function needs no allocation; allocated, a warning
 PHM-08	CliStructure::ManifestCommands	crates/sysml-cli/src/extension_init.rs	run_extension	132	sysml physical init
 PHM-08	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/init.rs	find	97	the languages and source folders of the repository
 PHM-09	SysmlPhysicalStructure::PhysicalConfig	crates/sysml-physical/src/config.rs	CODE_PHYSICAL_NO_LANGUAGE	10	the hint of sysml check

@@ -806,3 +806,69 @@ fn function_without_status_stays_an_error() {
         .unwrap();
     assert_eq!(f.severity, Severity::Error);
 }
+
+#[test]
+fn an_open_status_is_read_in_each_form_and_not_from_other_text() {
+    let p = Project::new(
+        "",
+        "package Logical {
+    action def A { @ModelingMetadata::StatusInfo /* planned */ { originator = \"status = none\"; :>> status = StatusKind::open; } }
+    action def B;
+    metadata StatusInfo about B { status = StatusKind::open; }
+    action def 'C d';
+    package Inner { metadata s : StatusInfo about 'C d' { status = open; } }
+    action def Done { @StatusInfo { status = StatusKind::done; } }
+    action def Text { @StatusInfo { originator = \"status = StatusKind::open\"; } }
+    action def Comment { @StatusInfo { /* status = StatusKind::open; */ status = StatusKind::closed; } }
+    action def Other { @MyStatusInfo { status = StatusKind::open; } }
+}
+",
+    );
+    let r = p.check();
+    let un: Vec<&str> = r
+        .findings
+        .iter()
+        .filter(|f| f.code == CODE_UNALLOCATED)
+        .map(|f| f.message.split('`').nth(1).unwrap())
+        .collect();
+    assert_eq!(
+        un,
+        [
+            "Logical::Done",
+            "Logical::Text",
+            "Logical::Comment",
+            "Logical::Other"
+        ]
+    );
+}
+
+#[test]
+fn planned_function_that_satisfies_a_requirement_or_points_to_removed_code_is_not_built() {
+    let p = Project::new(
+        "",
+        "package Logical {
+    requirement def R;
+    requirement r : R;
+    action def Plan { @StatusInfo { status = StatusKind::open; } }
+    action plan : Plan { @StatusInfo { status = StatusKind::open; } }
+    satisfy r by plan;
+}
+",
+    );
+    let about_plan = |r: &CheckReport| -> Vec<String> {
+        r.findings
+            .iter()
+            .filter(|f| f.message.contains("Logical::"))
+            .map(|f| f.code.clone())
+            .collect()
+    };
+    assert!(about_plan(&p.check()).is_empty());
+    // The code it is allocated to is gone: that is reported, and nothing says that it is built.
+    p.allocate(&[(
+        &p.id("logical.sysml", "action def", "Plan"),
+        "e_000000000000",
+    )]);
+    let r = p.check();
+    assert!(about_plan(&r).is_empty(), "{:?}", r.findings);
+    assert!(codes(&r).contains(&CODE_REMOVED), "{:?}", r.findings);
+}
