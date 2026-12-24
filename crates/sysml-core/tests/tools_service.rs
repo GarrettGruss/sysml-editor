@@ -1193,3 +1193,331 @@ fn documentation_goes_before_the_objective_of_a_verification_case() {
         assert_eq!(after, text.replace(body, want));
     }
 }
+
+const PLANNED: &str = r#"package Pl {
+    private import ScalarValues::*;
+    item def Artifact { attribute path : String; attribute role : String; }
+    requirement def Risky { attribute risk : String; attribute other : String = "fallback"; }
+    item sch : Artifact {
+        attribute :>> path = "a/b.json";
+        attribute :>> role = "contract";
+        @StatusInfo { status = StatusKind::tbc; }
+    }
+    requirement <'PL-1'> New : Risky {
+        doc /* The new text. */
+        @StatusInfo { status = StatusKind::open; }
+        @Rationale { text = "Because \"x\" and a \\ slash."; }
+        @Issue { text = "Who decides?"; }
+        attribute :>> risk = "high";
+        verification <'PL-1.1'> Case { doc /* WHEN a THEN b */ @StatusInfo { status = StatusKind::open; } @Rationale { text = "not yet"; } }
+        requirement Kid;
+        requirement Built { @StatusInfo { status = StatusKind::done; } }
+    }
+    requirement Finished { @StatusInfo { status = StatusKind::done; } }
+    metadata Rationale about New { text = "Second reason."; }
+    dependency from New to sch;
+    requirement <'PL-2'> Old { doc /* The old text. */ }
+    part impl;
+    satisfy Old by impl;
+}
+"#;
+
+fn planned_call(tool: &str, args: serde_json::Value) -> String {
+    let p = project(PLANNED);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(&ctx, tool, &args);
+    assert!(!out.result.is_error, "{}", out.result.text);
+    out.result.text
+}
+
+#[test]
+fn get_element_returns_annotation_values_unquoted_and_attributes() {
+    let t = planned_call("sysml_get_element", json!({"qualifiedName": "Pl::New"}));
+    let v: serde_json::Value = serde_json::from_str(&t).unwrap();
+    let e = &v["elements"][0];
+    let notes = e["annotations"].as_array().unwrap();
+    assert_eq!(notes[0]["name"], "StatusInfo", "{t}");
+    assert_eq!(notes[0]["values"]["status"], "open", "{t}");
+    assert_eq!(
+        notes[1]["values"]["text"], "Because \"x\" and a \\ slash.",
+        "{t}"
+    );
+    // Several annotations; the `about` form names its element too.
+    assert_eq!(notes[2]["name"], "Issue", "{t}");
+    assert_eq!(notes[3]["about"], true, "{t}");
+    assert_eq!(notes[3]["values"]["text"], "Second reason.", "{t}");
+    assert_eq!(e["attributes"]["risk"], "high", "{t}");
+    // The names stay as before.
+    assert_eq!(
+        e["metadata"],
+        json!(["StatusInfo", "Rationale", "Issue"]),
+        "{t}"
+    );
+}
+
+#[test]
+fn get_element_names_an_annotation_without_values_as_before() {
+    let p = project("package A { metadata def Tag; part x { @Tag; } part y { #Tag part z; } }");
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(&ctx, "sysml_get_element", &json!({"qualifiedName": "A::x"}));
+    let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
+    assert_eq!(v["elements"][0]["metadata"], json!(["Tag"]));
+    assert!(v["elements"][0].get("annotations").is_none());
+    assert!(v["elements"][0].get("attributes").is_none());
+}
+
+#[test]
+fn document_shows_status_reasons_attributes_artifacts_and_scenario_status() {
+    let t = planned_call("sysml_read_requirements_document", json!({"package": "Pl"}));
+    assert!(
+        t.contains("**PL-1 New** (requirement, open) <!-- qn: Pl::New -->"),
+        "{t}"
+    );
+    assert!(
+        t.contains("- Rationale: Because \"x\" and a \\ slash."),
+        "{t}"
+    );
+    assert!(t.contains("- Rationale: Second reason."), "{t}");
+    assert!(t.contains("- Issue: Who decides?"), "{t}");
+    assert!(t.contains("- risk: high"), "{t}");
+    assert!(
+        t.contains("- **sch** (contract, waits for approval) a/b.json <!-- qn: Pl::sch -->"),
+        "{t}"
+    );
+    assert!(
+        t.contains("- **PL-1.1 Case** <!-- qn: Pl::New::Case -->"),
+        "{t}"
+    );
+    assert!(t.contains("  Rationale: not yet"), "{t}");
+    // A child has the status of its owner; `done` is said only below one that is not done.
+    assert!(t.contains("**Kid** (requirement, open)"), "{t}");
+    assert!(t.contains("**Built** (requirement, done)"), "{t}");
+    assert!(t.contains("**Finished** (requirement) "), "{t}");
+    // A default stands at the definition that gives it, not at each usage.
+    assert_eq!(t.matches("- other: fallback").count(), 1, "{t}");
+    // An element without any of them looks as before.
+    assert!(
+        t.contains("**PL-2 Old** (requirement) <!-- qn: Pl::Old -->"),
+        "{t}"
+    );
+    assert!(!t.contains("Status"), "{t}");
+}
+
+#[test]
+fn matrix_counts_an_open_requirement_neither_covered_nor_a_gap() {
+    let mut src = String::from("package M {\n");
+    for i in 1..=12 {
+        src.push_str(&format!(
+            "requirement <'M-{i}'> R{i} {{ verification V{i} {{ @VerificationMethod {{ kind = VerificationMethodKind::test; }} objective {{ verify R{i}; }} }} }}\n part p{i};\n satisfy R{i} by p{i};\n"
+        ));
+    }
+    src.push_str("requirement <'M-13'> Open1 { @StatusInfo { status = StatusKind::open; } }\n}\n");
+    let p = project(&src);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_read_verification_matrix",
+        &json!({"package": "M"}),
+    );
+    let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
+    let row = |id: &str| {
+        v["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["id"] == id)
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(row("M-13")["status"], "open", "{v}");
+    assert_eq!(row("M-1")["status"], "covered", "{v}");
+    assert_eq!(v["summary"]["open"], 1, "{v}");
+    assert_eq!(v["summary"]["covered"], 12, "{v}");
+    assert_eq!(v["summary"]["notSatisfied"], 0, "{v}");
+    assert_eq!(v["summary"]["percentCovered"], 100, "{v}");
+    assert_eq!(v["summary"]["total"], 13, "{v}");
+}
+
+#[test]
+fn matrix_open_comes_from_the_nearest_owner_with_a_status() {
+    let p = project(
+        "package M { package Planned { @StatusInfo { status = StatusKind::open; } requirement <'M-1'> A; requirement <'M-2'> B { @StatusInfo { status = StatusKind::done; } } } }",
+    );
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_read_verification_matrix",
+        &json!({"package": "M"}),
+    );
+    let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
+    let row = |id: &str| {
+        v["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["id"] == id)
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(row("M-1")["status"], "open", "{v}");
+    assert_eq!(row("M-2")["status"], "not satisfied", "{v}");
+}
+
+/// The same model as `VALUES` in src/requirements/planning.test.ts.
+const VALUES: &str = r#"package V {
+    private import ScalarValues::*;
+    enum def Level { low; high; }
+    metadata def Note { attribute text : String; attribute symbol : String; attribute n : Real; attribute 'my key' : String; }
+    item def Artifact { attribute path : String; attribute role : String; }
+    part def Route { attribute path; attribute role : String; }
+    attribute way = 3;
+    part x {
+        /* a comment */ @Note /* another } */ {
+            text = "a \"quoted\" text\nof two lines; with } and = and // no comment";
+            :>> symbol = "crates::core::check";
+            attribute :>> n : Real = 5 [kg];
+            'my key' = "k";
+        }
+        metadata note : Note { text = ("a", "b::c"); n = 2 * (3 + 4); }
+        @StatusInfo { status = StatusKind::tbc; }
+        attribute level : Level = Level::high;
+        attribute quoted = "Level::high";
+        attribute mass = 1.5 [kg];
+        attribute sum = 1 + 2 * 3;
+        attribute empty : String;
+    }
+    part 'a b' { @StatusInfo { status = StatusKind::open; } part inner { part deep; } }
+    metadata Rationale about 'a b'::inner, x { text = "for two"; }
+    item f : Artifact { attribute :>> path = "a.json"; attribute :>> role = "contract"; }
+    item g : Artifact { attribute :>> path = "b.html"; attribute :>> role = "design"; @StatusInfo { status = StatusKind::done; } }
+    part road : Route { attribute :>> path = way; attribute :>> role = "x"; }
+    requirement r1;
+    requirement r2;
+    requirement r3;
+    dependency from r1, r2 to f, g;
+    dependency 'to do' from r3 to road;
+}
+"#;
+
+fn element(p: &Project, qn: &str) -> serde_json::Value {
+    let ctx = ToolContext {
+        project: p,
+        trusted: true,
+    };
+    let out = call(&ctx, "sysml_get_element", &json!({"qualifiedName": qn}));
+    assert!(!out.result.is_error, "{}", out.result.text);
+    serde_json::from_str::<serde_json::Value>(&out.result.text).unwrap()["elements"][0].clone()
+}
+
+#[test]
+fn get_element_reads_each_kind_of_value() {
+    let p = project(VALUES);
+    let x = element(&p, "V::x");
+    assert_eq!(
+        x["annotations"],
+        json!([
+            {"name": "Note", "values": {
+                "text": "a \"quoted\" text\nof two lines; with } and = and // no comment",
+                "symbol": "crates::core::check", "n": "5 [kg]", "my key": "k"}},
+            {"name": "Note", "values": {"text": "(\"a\", \"b::c\")", "n": "2 * (3 + 4)"}},
+            {"name": "StatusInfo", "values": {"status": "tbc"}},
+            {"name": "Rationale", "about": true, "values": {"text": "for two"}}
+        ])
+    );
+    assert_eq!(
+        x["attributes"],
+        json!({"level": "high", "quoted": "Level::high", "mass": "1.5 [kg]", "sum": "1 + 2 * 3"})
+    );
+    assert!(x.get("inheritedStatus").is_none());
+    // An owner's status holds for what has none.
+    let deep = element(&p, "V::'a b'::inner::deep");
+    assert_eq!(
+        deep["inheritedStatus"],
+        json!({"status": "open", "from": "V::'a b'"})
+    );
+    let inner = element(&p, "V::'a b'::inner");
+    assert_eq!(inner["annotations"][0]["values"]["text"], "for two");
+}
+
+#[test]
+fn get_element_lists_the_files_of_every_client_of_a_dependency() {
+    let p = project(VALUES);
+    let files = json!([
+        {"qualifiedName": "V::f", "role": "contract", "path": "a.json"},
+        {"qualifiedName": "V::g", "role": "design", "path": "b.html", "status": "done"}
+    ]);
+    assert_eq!(element(&p, "V::r1")["artifacts"], files);
+    assert_eq!(element(&p, "V::r2")["artifacts"], files);
+    // An ordinary part whose `path` is not a text is no file.
+    assert!(element(&p, "V::r3").get("artifacts").is_none());
+}
+
+/// The same model as `CAPABILITY` in src/requirements/planning.test.ts.
+const CAPABILITY: &str = r#"package C {
+    requirement def Cap {
+        requirement a;
+        requirement b { @StatusInfo { status = StatusKind::open; } }
+    }
+    requirement group { requirement c : Limit; requirement d : Limit { @StatusInfo { status = StatusKind::open; } } }
+    requirement def Limit;
+    requirement planned { requirement e { @StatusInfo { status = StatusKind::open; } } }
+    part p;
+    satisfy Cap::a by p;
+    satisfy group::c by p;
+    satisfy planned::e by p;
+}
+"#;
+
+#[test]
+fn matrix_open_requirement_does_not_leave_its_owner_or_definition_partly_satisfied() {
+    let p = project(CAPABILITY);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_read_verification_matrix",
+        &json!({"package": "C"}),
+    );
+    let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
+    let rows: Vec<(String, String)> = v["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| {
+            (
+                r["qn"].as_str().unwrap().to_string(),
+                r["status"].as_str().unwrap().to_string(),
+            )
+        })
+        .collect();
+    let want = [
+        ("C::Cap", "no verification"),
+        ("C::Cap::a", "no verification"),
+        ("C::Cap::b", "open"),
+        ("C::group", "no verification"),
+        ("C::group::c", "no verification"),
+        ("C::group::d", "open"),
+        ("C::Limit", "no verification"),
+        ("C::planned", "not satisfied"),
+        ("C::planned::e", "open"),
+    ];
+    assert_eq!(
+        rows,
+        want.map(|(a, b)| (a.to_string(), b.to_string())),
+        "{v}"
+    );
+}

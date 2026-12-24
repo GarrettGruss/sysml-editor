@@ -131,6 +131,7 @@ export function statusClass(status: string | undefined): string {
     case "partly satisfied": return "st-amber";
     case "no verification": return "st-blue";
     case "no method": return "st-violet";
+    case "open": return "st-open";
     default: return "";
   }
 }
@@ -140,5 +141,6 @@ export const LEGEND: readonly { cls: string; label: string }[] = [
   { cls: "st-amber", label: "Partly satisfied" },
   { cls: "st-blue", label: "Satisfied, no verification" },
   { cls: "st-violet", label: "Satisfied, verification method missing" },
+  { cls: "st-open", label: "Open: not true yet, not counted" },
   { cls: "", label: "Satisfied and verified" },
 ];

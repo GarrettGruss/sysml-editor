@@ -10,7 +10,7 @@ VS Code is open on that workspace.
 | --- | --- |
 | `sysml_list_files` | List the workspace `.sysml` files, their root packages and whether each has syntax errors. |
 | `sysml_get_element_tree` | Browse the element hierarchy (default depth limit; request a subtree by qualified name). |
-| `sysml_get_element` | Details of one element: kind, type, multiplicity, documentation, members, relationships, file and lines. |
+| `sysml_get_element` | Details of one element: kind, type, multiplicity, documentation, annotation values (`annotations`) and attribute values (`attributes`), members, relationships, file and lines. |
 | `sysml_related_elements` | The elements an element's declaration refers to (`references`) and the elements whose declarations refer to it (`referencedBy`), each with its `via` (type, specializes, subsets, redefines, references, end, alias, import). Read-only. |
 | `sysml_shown_in` | The diagrams (path and node id) and tables (a requirement's package table) that show an element. Read-only. |
 | `sysml_validate` | Syntax errors, unresolved names and nine core SysML v2 specification rules (see below), with file and line, for one file or the whole workspace. A rule problem also carries `rule` and `element`. |

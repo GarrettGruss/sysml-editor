@@ -8,6 +8,7 @@ import type { ModelReader } from "../shared/model/reader.js";
 import { numbered } from "./document-model.js";
 import { buildRelations, type Relations } from "./queries.js";
 import { isRequirement } from "../shared/requirement-kind.js";
+import { effectiveStatus, planIndex } from "./planning.js";
 import { attributeValue, declaredAttributes, requirementDefinitionChain } from "./matrix-attributes.js";
 import { usagesText, VERIFICATION_METHODS, type MatrixLink, type MatrixRow, type MatrixSummary, type MatrixVM, type MatrixStatus, type VerificationMethod } from "./matrix-shape.js";
 
@@ -91,6 +92,7 @@ const hasOwnClaim = (e: Element): boolean =>
 
 /** Build the matrix of a scope: a package (and everything nested in it) or the documents of a file. */
 export function buildMatrix(index: ModelReader, scope: Element | string, editable: (uri: string) => boolean, rel: Relations = buildRelations(index)): MatrixVM {
+  const plan = planIndex(index);
   // Usages of a requirement definition: the definition counts as satisfied only when every usage is.
   const usagesOf = new Map<Element, Element[]>();
   const collect = (e: Element) => {
@@ -108,6 +110,16 @@ export function buildMatrix(index: ModelReader, scope: Element | string, editabl
   };
   for (const u of index.uris()) if (!index.isReadOnly(u)) index.getDocument(u)?.model.roots.forEach(collect);
 
+  const openMemo = new Map<Element, boolean>();
+  /** `open` by its own status, else the nearest owner's: not true yet, so neither covered nor a gap (D267). */
+  const isOpen = (e: Element): boolean => {
+    let o = openMemo.get(e);
+    if (o === undefined) openMemo.set(e, (o = effectiveStatus(index, e, plan) === "open"));
+    return o;
+  };
+  /** Of the usages or children that are not open: how many are satisfied. The total counts all of them when every one is open (0 of n). */
+  const usagesCount = (satisfied: number, counted: number, all: number) => ({ satisfied, total: counted || all });
+
   const via = (links: MatrixLink[], by: Element): MatrixLink[] =>
     links.map((l): MatrixLink => ({ label: l.label, ...(l.qn ? { qn: l.qn } : {}), via: l.via ?? labelOf(by, by.name ?? "") }));
   const ownSatisfy = (e: Element): MatrixLink[] =>
@@ -124,9 +136,9 @@ export function buildMatrix(index: ModelReader, scope: Element | string, editabl
     const usages = usagesOf.get(e) ?? [];
     if (own.length) r = { links: own };
     else if (usages.length && depth < 20) {
-      const per = usages.map((u) => ({ u, sat: satisfyOf(u, depth + 1) }));
+      const per = usages.filter((u) => !isOpen(u)).map((u) => ({ u, sat: satisfyOf(u, depth + 1) }));
       const ok = per.filter((x) => x.sat.links.length > 0);
-      r = { links: ok.flatMap((x) => via(x.sat.links, x.u)), usages: { satisfied: ok.length, total: usages.length } };
+      r = { links: ok.flatMap((x) => via(x.sat.links, x.u)), usages: usagesCount(ok.length, per.length, usages.length) };
     } else if (e.owner && isRequirement(e.owner) && depth < 20) {
       const p = satisfyOf(e.owner, depth + 1);
       r = { links: via(p.links, e.owner), ...(p.usages ? { usages: p.usages } : {}) };
@@ -137,16 +149,18 @@ export function buildMatrix(index: ModelReader, scope: Element | string, editabl
 
   /** A parent with no satisfaction of its own: what its child requirements (and theirs, when they have none) are satisfied by, each link once, with how many children are satisfied. */
   const rollUp = (e: Element, depth = 0): Sat => {
-    const kids = e.members.filter(isRequirement);
+    const all = e.members.filter(isRequirement);
+    const kids = all.filter((k) => !isOpen(k));
     const links: MatrixLink[] = [];
     let ok = 0;
     for (const k of kids) {
-      let own: MatrixLink[] = ownSatisfy(k);
+      // A child counts as satisfied however it is: own link, usages, or its own children.
+      let own: MatrixLink[] = satisfyOf(k).links;
       if (!own.length && depth < 20) own = rollUp(k, depth + 1).links;
       if (own.length) ok++;
       for (const l of own) if (!links.some((x) => x.label === l.label && x.qn === l.qn)) links.push({ label: l.label, ...(l.qn ? { qn: l.qn } : {}), via: "children" });
     }
-    return ok ? { links, usages: { satisfied: ok, total: kids.length } } : { links: [] };
+    return ok ? { links, usages: usagesCount(ok, kids.length, all.length) } : { links: [] };
   };
 
   const verifyOwn = (e: Element): MatrixLink[] => {
@@ -212,7 +226,7 @@ export function buildMatrix(index: ModelReader, scope: Element | string, editabl
       ...(sat.usages ? { usages: sat.usages } : {}),
       methods: VERIFICATION_METHODS.filter((m) => methods.has(m)),
       verifiedBy: ver.links,
-      status: !sat.links.length ? "not satisfied" : !full ? "partly satisfied" : ver.links.length === 0 ? "no verification" : noMethod ? "no method" : "covered",
+      status: isOpen(e) ? "open" : !sat.links.length ? "not satisfied" : !full ? "partly satisfied" : ver.links.length === 0 ? "no verification" : noMethod ? "no method" : "covered",
       editable: editable(e.uri),
     };
     rows.push(row);
@@ -256,7 +270,9 @@ export function summarize(rows: readonly MatrixRow[]): MatrixSummary {
   const reqs = rows.filter((r) => r.kind === "requirement");
   const count = (s: MatrixStatus) => reqs.filter((r) => r.status === s).length;
   const covered = count("covered");
-  return { total: reqs.length, covered, noVerification: count("no verification"), noMethod: count("no method"), notSatisfied: count("not satisfied"), partlySatisfied: count("partly satisfied"), percentCovered: reqs.length === 0 ? 0 : Math.round((covered / reqs.length) * 100) };
+  const open = count("open");
+  const counted = reqs.length - open;
+  return { total: reqs.length, covered, noVerification: count("no verification"), noMethod: count("no method"), notSatisfied: count("not satisfied"), partlySatisfied: count("partly satisfied"), open, percentCovered: counted === 0 ? 0 : Math.round((covered / counted) * 100) };
 }
 
 // ------------------------------------------------------------------ export and the trace line
