@@ -8126,7 +8126,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_inline_input {
-        // hash: d4d83d0fe8c3ec48
+        // hash: 4ca6af864fcff7b9
         @CodeRef { path = "src/webview/diagram/inline-input.ts"; symbol = "src/webview/diagram/inline-input"; 'language' = "typescript"; }
         action inlineKeyAction {
             // hash: 485f473a3cdf4aa0

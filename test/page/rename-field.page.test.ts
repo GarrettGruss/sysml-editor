@@ -145,4 +145,16 @@ describe("the name field of an inline rename", () => {
     expect(await w.page.getByText("what you typed was not saved: ShipX").count()).toBeGreaterThan(0);
     expect((await w.sent("model")).length).toBe(0);
   });
+
+  it("a rename right after one that was cancelled is saved (the gestures of the tests and agents)", async () => {
+    const w = await open();
+    for (const gesture of [
+      { kind: "inlineRename", id: "n1", text: "Nope", commit: false },
+      { kind: "select", id: "n1" }, { kind: "key", key: "F2" }, { kind: "key", key: "Escape" },
+      { kind: "inlineRename", id: "n1", text: "Motor", commit: true },
+    ]) { await w.send({ type: "testGesture", requestId: 5, gesture }); await w.page.waitForTimeout(100); }
+    const sent = await w.sent("model", "gestureResult", "draft");
+    expect(sent.filter((m) => m.type === "model").map((m) => m.intent)).toEqual([{ kind: "rename", id: "n1", name: "Motor" }]);
+    expect((await metrics(w)).inlineEditor).toBe(false);
+  });
 });

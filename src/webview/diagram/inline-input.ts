@@ -137,9 +137,11 @@ export class InlineInput {
   async commit(fromBlur = false): Promise<void> {
     if (this.done || this.busy) return;
     this.busy = true;
-    const v = this.field.value;
+    let v: string;
     try {
-      const problem = await this.validate();
+      // What is typed while the check runs is saved too, and checked as well.
+      let problem: string | undefined;
+      do { v = this.field.value; problem = await this.validate(); } while (!this.done && v !== this.field.value);
       if (problem) {
         this.busy = false;
         if (!fromBlur) this.field.focus();
