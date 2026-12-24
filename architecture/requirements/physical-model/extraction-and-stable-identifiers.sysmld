@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqPhysicalModel::PhysicalModelCapability",
+  "sources": [
+    "logical/requirements/physical-model.sysml",
+    "logical/structure/cli.sysml",
+    "logical/structure/physical.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqPhysicalModel::PhysicalModelCapability::GeneratedPhysicalModel",
+      "x": 472,
+      "y": 157,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqPhysicalModel::PhysicalModelCapability::StableIDsAcrossMovesAndRenames",
+      "x": 468,
+      "y": 28,
+      "w": 291,
+      "h": 84
+    },
+    {
+      "id": "n4",
+      "ref": "ReqPhysicalModel::PhysicalModelCapability::RustImplementationOnly",
+      "x": 472,
+      "y": 306,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "CliStructure::PhysicalCommands",
+      "x": 34,
+      "y": 404,
+      "w": 246,
+      "h": 84
+    },
+    {
+      "id": "n6",
+      "ref": "SysmlPhysicalStructure::PhysicalIds",
+      "x": 20,
+      "y": 20,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "SysmlPhysicalStructure::PhysicalRun",
+      "x": 29,
+      "y": 280,
+      "w": 251,
+      "h": 84
+    },
+    {
+      "id": "n8",
+      "ref": "SysmlPhysicalStructure::SourceExtraction",
+      "x": 20,
+      "y": 140,
+      "w": 260,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::GeneratedPhysicalModel",
+          "SysmlPhysicalStructure::SourceExtraction"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 190
+        },
+        {
+          "x": 472,
+          "y": 190
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::GeneratedPhysicalModel",
+          "SysmlPhysicalStructure::PhysicalRun"
+        ]
+      },
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 296
+        },
+        {
+          "x": 601,
+          "y": 296
+        },
+        {
+          "x": 601,
+          "y": 257
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::StableIDsAcrossMovesAndRenames",
+          "SysmlPhysicalStructure::PhysicalIds"
+        ]
+      },
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 276,
+          "y": 49
+        },
+        {
+          "x": 468,
+          "y": 49
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::RustImplementationOnly",
+          "SysmlPhysicalStructure::PhysicalRun"
+        ]
+      },
+      "source": "n7",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 330
+        },
+        {
+          "x": 472,
+          "y": 330
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::RustImplementationOnly",
+          "CliStructure::PhysicalCommands"
+        ]
+      },
+      "source": "n5",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 425
+        },
+        {
+          "x": 602,
+          "y": 425
+        },
+        {
+          "x": 602,
+          "y": 406
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about extraction and stable identifiers (physical model), and which parts do it?\nPHM: The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model.",
+    "title": "Physical model: extraction and stable identifiers"
+  }
+}

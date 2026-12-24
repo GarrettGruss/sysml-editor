@@ -609,7 +609,7 @@ class Gen:
         rs = s.reqs(cap)
         short = cap.d['shortName']
         th = s.t.get('theme', {}).get(short)
-        if len(rs) <= int(s.lim['requirement-theme-max']) or th is None:
+        if (len(rs) <= int(s.lim['requirement-theme-max']) and short not in s.lim.get('theme-force', [])) or th is None:
             if len(rs) > int(s.lim['requirement-theme-max']):
                 s.warn.append(f'capability {short}: {len(rs)} requirements and no themes')
             return [(None, rs)]

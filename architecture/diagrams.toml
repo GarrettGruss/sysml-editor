@@ -1551,10 +1551,24 @@ elements = ["ReqMarkdownPreview::MarkdownPreviewCapability::LinkedDiagramsInTheM
 lines = ["satisfy"]
 
 [[diagram]]
-path = "requirements/model-editing.sysmld"
+path = "requirements/model-editing/relationships-and-redefinition.sysmld"
 kind = "requirements"
 root = "ReqModelEditing::ModelEditingCapability"
-elements = ["ReqModelEditing::ModelEditingCapability::ValidRelationshipKindsOnly", "ReqModelEditing::ModelEditingCapability::RelationshipIsSavedAtOnceAndUndoable", "ReqModelEditing::ModelEditingCapability::RedefineAnInheritedFeature", "ReqModelEditing::ModelEditingCapability::FindAndReplaceWithPreview", "ReqModelEditing::ModelEditingCapability::DuplicateAnElement", "ReqModelEditing::ModelEditingCapability::LabelShorthand", "ReqModelEditing::ModelEditingCapability::VisibilityAndModelBrowser", "ReqModelEditing::ModelEditingCapability::NestedRedefinition", "ReqModelEditing::ModelEditingCapability::EditExpressions", "ReqModelEditing::ModelEditingCapability::ExportAPackage", "ReqModelEditing::ModelEditingCapability::VariabilityAndRequirementParts", "ExtensionHostStructure::ModelEditHost", "ExtensionHostStructure::ModelService", "RustCoreEditStructure::BehaviourEdits", "RustCoreEditStructure::PropertyEdits", "RustCoreEditStructure::RelationEdits", "RustCoreEditStructure::RenameMove", "RustCoreEditStructure::RequirementEdits"]
+elements = ["ReqModelEditing::ModelEditingCapability::ValidRelationshipKindsOnly", "ReqModelEditing::ModelEditingCapability::RelationshipIsSavedAtOnceAndUndoable", "ReqModelEditing::ModelEditingCapability::RedefineAnInheritedFeature", "ReqModelEditing::ModelEditingCapability::NestedRedefinition", "ExtensionHostStructure::ModelEditHost", "ExtensionHostStructure::ModelService", "RustCoreEditStructure::RelationEdits"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/model-editing/refactoring-find-and-replace-duplicate-export.sysmld"
+kind = "requirements"
+root = "ReqModelEditing::ModelEditingCapability"
+elements = ["ReqModelEditing::ModelEditingCapability::FindAndReplaceWithPreview", "ReqModelEditing::ModelEditingCapability::DuplicateAnElement", "ReqModelEditing::ModelEditingCapability::ExportAPackage", "ExtensionHostStructure::ModelEditHost", "ExtensionHostStructure::ModelService", "ExtensionHostStructure::TreeActions", "RustCoreEditStructure::RenameMove"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/model-editing/properties-labels-expressions-and-variability.sysmld"
+kind = "requirements"
+root = "ReqModelEditing::ModelEditingCapability"
+elements = ["ReqModelEditing::ModelEditingCapability::LabelShorthand", "ReqModelEditing::ModelEditingCapability::VisibilityAndModelBrowser", "ReqModelEditing::ModelEditingCapability::EditExpressions", "ReqModelEditing::ModelEditingCapability::VariabilityAndRequirementParts", "ExtensionHostStructure::ModelService", "ExtensionHostStructure::PropertiesState", "ExtensionHostStructure::SharedFormat", "ExtensionHostStructure::SidebarViews", "RustCoreEditStructure::BehaviourEdits", "RustCoreEditStructure::PropertyEdits", "RustCoreEditStructure::RelationEdits", "RustCoreEditStructure::RequirementEdits"]
 lines = ["satisfy"]
 
 [[diagram]]
@@ -1600,10 +1614,24 @@ elements = ["ReqModelTreeView::ModelTreeViewCapability::DeleteASysMLFileFromTheT
 lines = ["satisfy"]
 
 [[diagram]]
-path = "requirements/physical-model.sysmld"
+path = "requirements/physical-model/extraction-and-stable-identifiers.sysmld"
 kind = "requirements"
 root = "ReqPhysicalModel::PhysicalModelCapability"
-elements = ["ReqPhysicalModel::PhysicalModelCapability::GeneratedPhysicalModel", "ReqPhysicalModel::PhysicalModelCapability::StableIDsAcrossMovesAndRenames", "ReqPhysicalModel::PhysicalModelCapability::StructuralDriftCheck", "ReqPhysicalModel::PhysicalModelCapability::AllocationLink", "ReqPhysicalModel::PhysicalModelCapability::DriftChecks", "ReqPhysicalModel::PhysicalModelCapability::RustImplementationOnly", "ReqPhysicalModel::PhysicalModelCapability::PlannedFunctions", "ReqPhysicalModel::PhysicalModelCapability::PhysicalInit", "ReqPhysicalModel::PhysicalModelCapability::PhysicalTableToComplete", "CliStructure::Dispatch", "CliStructure::ManifestCommands", "CliStructure::PhysicalCommands", "SysmlPhysicalStructure::AllocationRecords", "SysmlPhysicalStructure::DriftCheck", "SysmlPhysicalStructure::PhysicalConfig", "SysmlPhysicalStructure::PhysicalIds", "SysmlPhysicalStructure::PhysicalRun", "SysmlPhysicalStructure::SourceExtraction"]
+elements = ["ReqPhysicalModel::PhysicalModelCapability::GeneratedPhysicalModel", "ReqPhysicalModel::PhysicalModelCapability::StableIDsAcrossMovesAndRenames", "ReqPhysicalModel::PhysicalModelCapability::RustImplementationOnly", "CliStructure::PhysicalCommands", "SysmlPhysicalStructure::PhysicalIds", "SysmlPhysicalStructure::PhysicalRun", "SysmlPhysicalStructure::SourceExtraction"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/physical-model/allocation-and-drift-checks.sysmld"
+kind = "requirements"
+root = "ReqPhysicalModel::PhysicalModelCapability"
+elements = ["ReqPhysicalModel::PhysicalModelCapability::StructuralDriftCheck", "ReqPhysicalModel::PhysicalModelCapability::AllocationLink", "ReqPhysicalModel::PhysicalModelCapability::DriftChecks", "ReqPhysicalModel::PhysicalModelCapability::PlannedFunctions", "CliStructure::Dispatch", "CliStructure::PhysicalCommands", "SysmlPhysicalStructure::AllocationRecords", "SysmlPhysicalStructure::DriftCheck", "SysmlPhysicalStructure::PhysicalConfig", "SysmlPhysicalStructure::PhysicalRun"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/physical-model/init-and-commands.sysmld"
+kind = "requirements"
+root = "ReqPhysicalModel::PhysicalModelCapability"
+elements = ["ReqPhysicalModel::PhysicalModelCapability::PhysicalInit", "ReqPhysicalModel::PhysicalModelCapability::PhysicalTableToComplete", "CliStructure::ManifestCommands", "SysmlPhysicalStructure::PhysicalConfig", "SysmlPhysicalStructure::PhysicalRun"]
 lines = ["satisfy"]
 
 [[diagram]]

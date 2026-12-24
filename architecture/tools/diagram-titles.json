@@ -2085,10 +2085,20 @@
   "kind": "req",
   "legend": "What is required about markdown preview, and which parts do it?\nMDP: Diagrams in the Markdown preview: linked diagram blocks and inline error display."
  },
- "requirements/model-editing.sysmld": {
-  "title": "Model editing",
+ "requirements/model-editing/relationships-and-redefinition.sysmld": {
+  "title": "Model editing: relationships and redefinition",
   "kind": "req",
-  "legend": "What is required about model editing, and which parts do it?\nMED: Productivity editing operations on the model, such as redefining features and find and replace.\nLeft out because they only share the work: Properties state, Shared format, Sidebar views, Tree actions"
+  "legend": "What is required about relationships and redefinition (model editing), and which parts do it?\nMED: Productivity editing operations on the model, such as redefining features and find and replace."
+ },
+ "requirements/model-editing/refactoring-find-and-replace-duplicate-export.sysmld": {
+  "title": "Model editing: refactoring: find and replace, duplicate, export",
+  "kind": "req",
+  "legend": "What is required about refactoring: find and replace, duplicate, export (model editing), and which parts do it?\nMED: Productivity editing operations on the model, such as redefining features and find and replace."
+ },
+ "requirements/model-editing/properties-labels-expressions-and-variability.sysmld": {
+  "title": "Model editing: properties, labels, expressions and variability",
+  "kind": "req",
+  "legend": "What is required about properties, labels, expressions and variability (model editing), and which parts do it?\nMED: Productivity editing operations on the model, such as redefining features and find and replace."
  },
  "requirements/model-synchronization/text-as-the-source-of-truth.sysmld": {
   "title": "Model synchronization: text as the source of truth",
@@ -2120,10 +2130,20 @@
   "kind": "req",
   "legend": "What is required about actions on files and diagrams (model tree view), and which parts do it?\nMTV: The Model tree view of the workspace: browsing, selecting, and acting on elements and files."
  },
- "requirements/physical-model.sysmld": {
-  "title": "Physical model",
+ "requirements/physical-model/extraction-and-stable-identifiers.sysmld": {
+  "title": "Physical model: extraction and stable identifiers",
   "kind": "req",
-  "legend": "What is required about physical model, and which parts do it?\nPHM: The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model."
+  "legend": "What is required about extraction and stable identifiers (physical model), and which parts do it?\nPHM: The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model."
+ },
+ "requirements/physical-model/allocation-and-drift-checks.sysmld": {
+  "title": "Physical model: allocation and drift checks",
+  "kind": "req",
+  "legend": "What is required about allocation and drift checks (physical model), and which parts do it?\nPHM: The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model."
+ },
+ "requirements/physical-model/init-and-commands.sysmld": {
+  "title": "Physical model: init and commands",
+  "kind": "req",
+  "legend": "What is required about init and commands (physical model), and which parts do it?\nPHM: The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model."
  },
  "requirements/planning/library-status-and-proposals.sysmld": {
   "title": "Planning: library, status and proposals",
