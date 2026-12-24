@@ -89,9 +89,21 @@ pub fn decl_start_with(doc: &Doc, el: &Element, include_end: bool) -> usize {
         }
     }
     let toks = &doc.toks;
-    // The range of an objective begins after its keyword, and its kind does not tell it.
-    if let Some(i) = prev_significant(toks, s).filter(|&i| toks[i].kind == SyntaxKind::ObjectiveKw)
-    {
+    // The range of an objective, a return, a subject or a behaviour step begins after its keyword,
+    // and its kind does not tell it.
+    if let Some(i) = prev_significant(toks, s).filter(|&i| {
+        matches!(
+            toks[i].kind,
+            SyntaxKind::ObjectiveKw
+                | SyntaxKind::ReturnKw
+                | SyntaxKind::SubjectKw
+                | SyntaxKind::ThenKw
+                | SyntaxKind::FirstKw
+                | SyntaxKind::EntryKw
+                | SyntaxKind::DoKw
+                | SyntaxKind::ExitKw
+        )
+    }) {
         s = toks[i].start;
     }
     if el.visibility.is_none() && word.is_none() {

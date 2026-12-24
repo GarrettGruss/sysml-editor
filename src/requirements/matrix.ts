@@ -77,6 +77,10 @@ export function verificationMethodsOf(index: ModelReader, verifier: Element): Ve
   return VERIFICATION_METHODS.filter((m) => out.has(m));
 }
 
+/** Whether a requirement usage redefines or adds a constraint, an attribute value or text of its own; its verification is then not that of its definition. */
+const hasOwnClaim = (e: Element): boolean =>
+  e.members.some((m) => ["doc", "constraint", "require constraint", "assume constraint"].includes(m.kind) || (m.kind === "attribute" && m.name !== undefined) || (m.kind === "ref" && m.name !== undefined && m.redefines.length > 0));
+
 /** Build the matrix of a scope: a package (and everything nested in it) or the documents of a file. */
 export function buildMatrix(index: ModelReader, scope: Element | string, editable: (uri: string) => boolean, rel: Relations = buildRelations(index)): MatrixVM {
   // Usages of a requirement definition: the definition counts as satisfied only when every usage is.
@@ -151,6 +155,15 @@ export function buildMatrix(index: ModelReader, scope: Element | string, editabl
   const verifyOf = (e: Element, depth = 0): { links: MatrixLink[]; verifiers: Element[]; from: Element } => {
     const own = rel.verify.get(e) ?? [];
     if (own.length) return { links: verifyOwn(e), verifiers: [...new Set(own.map((v) => v.verifier))], from: e };
+    // A usage counts the verification of its definition, like `satisfy`, unless it says something of its own: then it is a different claim (#1054).
+    if (e.kind === "requirement" && depth < 20 && !hasOwnClaim(e)) {
+      for (const n of e.typeNames) {
+        const def = index.resolve(n, e.owner ?? e);
+        if (!def || !isRequirement(def)) continue;
+        const p = verifyOf(def, depth + 1);
+        if (p.verifiers.length) return { links: via(p.links, def), verifiers: p.verifiers, from: p.from };
+      }
+    }
     if (e.owner && isRequirement(e.owner) && depth < 20) {
       const p = verifyOf(e.owner, depth + 1);
       return { links: via(p.links, e.owner), verifiers: p.verifiers, from: p.from };

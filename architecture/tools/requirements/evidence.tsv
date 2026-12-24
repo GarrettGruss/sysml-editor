@@ -118,7 +118,7 @@ AGI-17	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_m
 AGI-18	RustCoreEditStructure::BehaviourEdits	crates/sysml-core/src/edit/behavior.rs	same	53	the same text as the behaviour diagrams
 AGI-18	RustCoreEditStructure::ModelEditTools	crates/sysml-core/src/tools/behavior_tools.rs	state_action	108	actions, states, successions, transitions and messages
 AGI-19	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	element_tree	223	direction of features in element reads
-AGI-20	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	build_matrix	1779	the verification matrix
+AGI-20	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	build_matrix	1801	the verification matrix
 AGI-21	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	showHideMembers	608	format png or svg, show and hide parts, aspects, refusal when untrusted
 AGI-21	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	aspect	1755	apply or clear an aspect
 AGI-21	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	view	1901	show and hide parts and ports
@@ -637,7 +637,7 @@ LSP-03	LanguageServerStructure::ServerLoop	crates/sysml-ls/src/lib.rs	model_keys
 LSP-03	RustCoreEditStructure::ModelApi	crates/sysml-core/src/model_api.rs	element	225	model/element
 LSP-03	RustCoreEditStructure::ModelApi	crates/sysml-core/src/model_api.rs	tree	172	model/tree, model/element and model/documents answered from the core
 LSP-04	LanguageServerStructure::PlanService	crates/sysml-ls/src/plan.rs	ts_plan	15	model/plan answers a plan or a refusal
-LSP-04	RustCoreEditStructure::PlanCore	crates/sysml-core/src/edit/mod.rs	validate	1551	Plan, validation of the edited text
+LSP-04	RustCoreEditStructure::PlanCore	crates/sysml-core/src/edit/mod.rs	validate	1553	Plan, validation of the edited text
 LSP-05	LanguageServerStructure::ProjectState	crates/sysml-ls/src/projects.rs	adopt_other_projects_ids	951	IDs kept per project
 LSP-05	RustCoreStructure::ElementIds	crates/sysml-core/src/ids/mod.rs	mint_id	32	stable IDs and the ids file
 LSP-06	BuildReleaseStructure::ParserGate	tools/parser-reference/gate.ts	rustParseMs	115	gate:parser:rust comparison with the ANTLR reference
@@ -686,13 +686,13 @@ MSY-04	LanguageServerStructure::ServerLoop	crates/sysml-ls/src/lib.rs	folders_ch
 MSY-05	ExtensionHostStructure::ModelMirror	src/client/server-index.ts	ServerDocumentDto	73	stale document keeps its last good model
 MSY-05	ExtensionHostStructure::ModelTreeView	src/tree/tree-provider.ts	error	975	syntax error tooltip with first error location
 MSY-06	ExtensionHostStructure::ModelEditHost	src/model-service/vscode-host.ts	VsCodeModelHost	33	VsCodeModelHost applies plans as workspace edit or to disk
-MSY-06	RustCoreEditStructure::PlanCore	crates/sysml-core/src/edit/mod.rs	validate	1551	Plan: minimal TextEdits
+MSY-06	RustCoreEditStructure::PlanCore	crates/sysml-core/src/edit/mod.rs	validate	1553	Plan: minimal TextEdits
 MSY-06	RustCoreEditStructure::PropertyEdits	crates/sysml-core/src/edit/settype.rs	plan_set_type	37	retype as a minimal text edit
-MSY-07	RustCoreEditStructure::PlanCore	crates/sysml-core/src/edit/mod.rs	validate	1551	plans are validated by re-parsing the edited text
+MSY-07	RustCoreEditStructure::PlanCore	crates/sysml-core/src/edit/mod.rs	validate	1553	plans are validated by re-parsing the edited text
 MSY-08	ExtensionHostDiagramStructure::DiagramState	src/diagram/session.ts	DiagramState	27	history restores the diagram view state with the text
 MSY-08	ExtensionHostStructure::ModelService	src/model-service/undo.ts	UndoPlan	45	EditRecord, planUndo, planRedo
 MSY-09	ExtensionHostStructure::ModelEditHost	src/model-service/vscode-host.ts	showFailure	360	showFailure with Go to error
-MSY-09	RustCoreEditStructure::PlanCore	crates/sysml-core/src/edit/mod.rs	check_element	1513	refuse when a file has syntax errors
+MSY-09	RustCoreEditStructure::PlanCore	crates/sysml-core/src/edit/mod.rs	check_element	1515	refuse when a file has syntax errors
 MSY-10	RustCoreEditStructure::DiagramSync	crates/sysml-core/src/edit/diagrams.rs	LoadedDiagram	24	diagram file references follow the rename
 MSY-10	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/rename.rs	plan_rename	268	rename plan: declaration and references
 MSY-11	ExtensionHostStructure::ModelEditHost	src/model-service/vscode-host.ts	savedText	87	edits applied and saved at once
@@ -852,7 +852,7 @@ PSV-24	LanguageServerStructure::FollowService	crates/sysml-ls/src/follow.rs	find
 PSV-24	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/find_replace.rs	plan_find_replace	532	the names replaced in references, diagrams and lists; documentation text only in the project itself
 PSV-25	ExtensionHostDiagramStructure::DiagramLint	src/diagram/lint.ts	shadowedNames	71	the problem on a diagram that shows the project own element beside the dependency file
 PSV-25	ExtensionHostDiagramStructure::DiagramState	src/diagram/resolve.ts	shadowedBy	191	the project own element wins over the dependency element of the same name
-PSV-25	RustCoreEditStructure::PlanCore	crates/sysml-core/src/edit/mod.rs	own_first	904	the planner looks in the own project first
+PSV-25	RustCoreEditStructure::PlanCore	crates/sysml-core/src/edit/mod.rs	own_first	906	the planner looks in the own project first
 PSV-25	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/rename.rs	plan_rename	268	a name of the project means its own element
 PSV-25	RustCoreStructure::CheckReport	crates/sysml-core/src/check.rs	shadow_problems	329	the problem on the project package that has the name of a dependency package
 PSV-26	ExtensionHostDiagramStructure::DiagramState	src/diagram/resolve.ts	makeSourceMapper	26	a file of another project named as manifest name and path inside the project
@@ -901,16 +901,16 @@ RQE-20	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	R
 RQE-20	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	names	66	click confirms the place; inputs for id and name; Escape cancels
 RQE-21	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	moveGhost	414	drag with ghost, drop to move, nest or un-nest
 RQE-21	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/move_member.rs	plan_move_member	130	move and nest refused when a name would resolve differently
-RQE-22	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	MATRIX_COLUMNS	245	verification matrix rows and columns from the model
+RQE-22	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	MATRIX_COLUMNS	258	verification matrix rows and columns from the model
 RQE-22	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	MatrixContext	6	the matrix page
 RQE-23	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	verificationMethodsOf	53	method from VerificationMethod metadata, cells with links
 RQE-23	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	removed	66	read-only cells with removal and the row action palette
-RQE-24	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	buildMatrix	81	status, inheritance of satisfy and verify, coverage summary
+RQE-24	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	buildMatrix	85	status, inheritance of satisfy and verify, coverage summary
 RQE-24	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	FILTERS	27	coverage summary and gap filters
-RQE-24	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	summarize	2129	the status "no method" and its count
+RQE-24	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	summarize	2161	the status "no method" and its count
 RQE-25	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	exportMatrix	37	matrixToCsv and matrixToMarkdown export
-RQE-25	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	matrixToCsv	261	matrixToCsv, matrixToMarkdown
-RQE-26	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	traceLine	277	traceLine of satisfying elements and verification cases
+RQE-25	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	matrixToCsv	274	matrixToCsv, matrixToMarkdown
+RQE-26	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	traceLine	290	traceLine of satisfying elements and verification cases
 RQE-26	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	trace	648	draws the trace line
 RQE-27	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/doc-menu.ts	MenuAction	3	the four additions in the Add menu
 RQE-27	RustCoreEditStructure::RequirementEdits	crates/sysml-core/src/edit/requirement_parts.rs	plan_add_framed_concern	277	require, assume, stakeholder and frame concern members
@@ -927,7 +927,7 @@ RQE-31	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/d
 RQE-31	RustCoreEditStructure::RequirementEdits	crates/sysml-core/src/edit/requirements.rs	plan_derivation	743	the Trace menu items write through the planner
 RQE-32	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/doc-menu.ts	menuItems	53	hide-children and show-children, view only
 RQE-33	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/requirements.css	.req-block > .g	245	tree lines, 16 px per level
-RQE-34	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	buildMatrix	81	trace status of a requirement
+RQE-34	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	buildMatrix	85	trace status of a requirement
 RQE-34	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/requirements.css	.status-not-satisfied	210	status tint, 3 px border and legend
 RQE-35	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	scenario	89	the text of a scenario is saved as documentation
 RQE-35	ExtensionHostStructure::RequirementsHost	src/requirements/document-markdown.ts	documentToMarkdown	56	writes the scenarios below the requirement

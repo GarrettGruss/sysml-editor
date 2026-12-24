@@ -794,6 +794,62 @@ fn matrix_counts_children_satisfied_through_usages() {
     assert_ne!(row["status"], "not satisfied", "{v}");
 }
 
+const USAGE_VERIFY: &str = r#"package P {
+  requirement def D { attribute level : ScalarValues::Integer; }
+  requirement <'U1'> u1 : D;
+  requirement <'U2'> u2 : D { doc /* its own text */ }
+  requirement <'U3'> u3 : D { attribute :>> level = 3; }
+  requirement <'U4'> u4 : D { require constraint { true } }
+  requirement <'U5'> u5 : D { }
+  requirement def E;
+  requirement <'U6'> u6 : E;
+  part p { satisfy u1; satisfy u2; satisfy u3; satisfy u4; satisfy u5; satisfy u6; }
+  verification def V { objective { verify D; } }
+  verification def W { objective { verify u5; } }
+}
+"#;
+
+#[test]
+fn matrix_usage_counts_the_verification_of_its_definition_unless_it_adds_a_claim() {
+    // The same source and expectations as `matrix.test.ts` (#1054).
+    let p = project(USAGE_VERIFY);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_read_verification_matrix",
+        &json!({"package": "P"}),
+    );
+    assert!(!out.result.is_error, "{}", out.result.text);
+    let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
+    let rows = v["rows"].as_array().unwrap();
+    let verified = |id: &str| -> Vec<(String, Option<String>)> {
+        let row = rows.iter().find(|r| r["id"] == id).unwrap();
+        row["verifiedBy"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|l| {
+                (
+                    l["label"].as_str().unwrap().to_string(),
+                    l["via"].as_str().map(String::from),
+                )
+            })
+            .collect()
+    };
+    let status = |id: &str| rows.iter().find(|r| r["id"] == id).unwrap()["status"].clone();
+    assert_eq!(verified("U1"), [("V".to_string(), Some("D".to_string()))]);
+    assert_eq!(status("U1"), "no method");
+    for id in ["U2", "U3", "U4"] {
+        assert!(verified(id).is_empty(), "{id}: {v}");
+        assert_eq!(status(id), "no verification", "{id}");
+    }
+    assert_eq!(verified("U5"), [("W".to_string(), None)]);
+    assert!(verified("U6").is_empty());
+}
+
 #[test]
 fn document_omits_the_marker_of_an_unnamed_requirement() {
     let p = project(USAGE_SAT);
