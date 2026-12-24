@@ -81,12 +81,12 @@ ACC-42	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matri
 ACC-42	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	live	38	the announcer that says how many requirements are shown
 AGI-01	LanguageServerStructure::SocketHub	crates/sysml-ls/src/hub.rs	Hub	63	the server's local socket that the bridge talks to
 AGI-01	McpServerStructure::NodeBridge	src/mcp/bridge-main.ts	runBridge	15	the Node bridge that forwards MCP messages to the live server
-AGI-01	McpServerStructure::SysmlMcpCommand	crates/sysml-cli/src/mcp.rs	mcp_config	809	sysml mcp forwards MCP messages to the workspace server
+AGI-01	McpServerStructure::SysmlMcpCommand	crates/sysml-cli/src/mcp.rs	mcp_config	847	sysml mcp forwards MCP messages to the workspace server
 AGI-02	McpServerStructure::AgentChannelHost	src/agent-integration.ts	CHANNELS_SETTING	18	registers the tool set as Language Model Tools by channel setting
 AGI-02	McpServerStructure::AgentTools	schemas/mcp-tools.schema.json	tools	3	the contract that both channels share
 AGI-03	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	element_tree	223	list files, element tree and element details as JSON
 AGI-04	LanguageServerStructure::SocketHub	crates/sysml-ls/src/hub.rs	tool_error	73	tools run on the server's unsaved text
-AGI-04	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	validate	680	sysml_validate
+AGI-04	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	validate	685	sysml_validate
 AGI-05	McpServerStructure::AgentTools	schemas/mcp-tools.schema.json	outputSchema	19	the published tool contract with outputSchema
 AGI-05	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/schema.rs	validate_schema	15	validate_schema checks input against the contract
 AGI-06	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	list	1141	sysml_list_diagrams
@@ -148,7 +148,7 @@ AGI-33	DiagramWebviewStructure::WebviewSupport	src/webview/shared/highlight.ts	t
 AGI-34	McpServerStructure::AgentTools	src/agent-tools/ui-tools.ts	sysmlUiWaitForUser	563	sysml_ui_wait_for_user
 AGI-34	McpServerStructure::EditorUiDriver	src/command-events.ts	setCommandSink	8	executed sysml commands as user actions
 AGI-35	RustCoreEditStructure::RelationEdits	crates/sysml-core/src/edit/kinds.rs	relationship_kinds	86	relationship_kinds with reasons
-AGI-35	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	kinds	734	the tool sysml_relationship_kinds
+AGI-35	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	kinds	739	the tool sysml_relationship_kinds
 AGI-36	RustCoreEditStructure::ModelEditTools	crates/sysml-core/src/tools/package_tools.rs	find_replace	105	sysml_find_replace preview and apply
 AGI-36	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/find_replace.rs	plan_find_replace	532	preview, one edit, name clash refused
 AGI-37	RustCoreEditStructure::ModelEditTools	crates/sysml-core/src/tools/edit_tools.rs	redefine_feature	1409	sysml_redefine_feature
@@ -157,8 +157,8 @@ AGI-38	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	e
 AGI-39	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	shown_in	1302	diagram view state and shown-in
 AGI-39	RustCoreEditStructure::ModelEditTools	crates/sysml-core/src/tools/package_tools.rs	export_package	43	duplicate, export package, visibility, variations
 AGI-39	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/delete_impact.rs	DeleteImpactReport	56	delete impact
-AGI-39	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	related	821	sysml_related_elements
-AGI-40	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	validate	680	sysml_validate answer
+AGI-39	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	related	826	sysml_related_elements
+AGI-40	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	validate	685	sysml_validate answer
 AGI-40	RustCoreStructure::Validator	crates/sysml-core/src/validate.rs	spec_rules	925	specification rule diagnostics with element and rule
 AGI-41	RustCoreEditStructure::BehaviourEdits	crates/sysml-core/src/edit/use_case.rs	is_use_case	9	use case def, use case, actor, subject, include
 AGI-41	RustCoreEditStructure::RelationEdits	crates/sysml-core/src/edit/kinds.rs	relationship_kinds	86	include reported for use case targets
@@ -170,15 +170,15 @@ AGI-44	DiagramWebviewStructure::WebviewSupport	src/ui-gestures.ts	DiagramGesture
 AGI-45	CliStructure::SkillsInstall	crates/sysml-cli/src/skills_cmd.rs	SKILLS	9	installs the skills that teach the CLI-first way (text is infrastructure)
 AGI-45	McpServerStructure::AgentGuides	src/skills/sysml-modeling/SKILL.md	sysml check	3	the CLI-first way
 AGI-45	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/guide_tool.rs	SKILLS	8	sysml_guide topics
-AGI-46	CliStructure::HeadlessAccess	crates/sysml-cli/src/discovery.rs	select	303	select by pid, prefer-dev or SYSML_SERVER_PID
-AGI-46	McpServerStructure::SysmlMcpCommand	crates/sysml-cli/src/mcp.rs	call_server	449	reports the clash of several live servers
+AGI-46	CliStructure::HeadlessAccess	crates/sysml-cli/src/discovery.rs	select	621	select by pid, prefer-dev or SYSML_SERVER_PID
+AGI-46	McpServerStructure::SysmlMcpCommand	crates/sysml-cli/src/mcp.rs	call_server	480	reports the clash of several live servers
 AGI-47	McpServerStructure::AgentGuides	src/skills/instructions.ts	SERVER_INSTRUCTIONS	2	the text of the server instructions
 AGI-47	McpServerStructure::HttpServer	src/mcp/server.ts	SERVER_INSTRUCTIONS	55	SERVER_INSTRUCTIONS in the server's answer
-AGI-47	McpServerStructure::SysmlMcpCommand	crates/sysml-cli/src/mcp.rs	handle	726	the initialize answer of sysml mcp
+AGI-47	McpServerStructure::SysmlMcpCommand	crates/sysml-cli/src/mcp.rs	handle	763	the initialize answer of sysml mcp
 AGI-48	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent-service.ts	noFile	112	a diagram whose file is gone is answered as not existing; unsaved changes are named and kept
 AGI-48	McpServerStructure::ToolCallRouter	src/agent-paths.ts	entryGone	81	gone only when nothing is at the path
 AGI-48	McpServerStructure::ToolCallRouter	src/client/tool-routing.ts	openFiles	58	the open diagrams handed to a call, the deleted ones left out of a read
-AGI-49	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/planning_values.rs	annotations	339	annotation values without quotes and escapes, the about form
+AGI-49	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/planning_values.rs	annotations	372	annotation values without quotes and escapes, the about form
 AGI-49	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	describe_element	443	annotations and attributes in sysml_get_element
 ARC-01	BuildReleaseStructure::Bundling	rust-toolchain.toml	channel	2	the pinned Rust channel
 ARC-01	BuildReleaseStructure::Bundling	tsconfig.json	ES2023	3	the TypeScript build targets a current Node
@@ -202,7 +202,7 @@ ARC-10	ExtensionHostStructure::SharedFormat	src/shared/diagram-format.ts	Diagram
 ARC-10	McpServerStructure::AgentTools	src/agent-tools/tools.ts	diagramToolDefinitions	13	agent tool handlers in TypeScript import no vscode
 ARC-10	RustCoreStructure::RustCore	crates/sysml-core/src/lib.rs	Diagnostic	61	the core depends on no LSP or VS Code types
 ARC-11	McpServerStructure::McpServer	src/mcp/server.ts	SERVER_INSTRUCTIONS	55	the hosted MCP server for agents
-ARC-11	McpServerStructure::SysmlMcpCommand	crates/sysml-cli/src/mcp.rs	install	844	the bridge an agent starts and registers
+ARC-11	McpServerStructure::SysmlMcpCommand	crates/sysml-cli/src/mcp.rs	install	882	the bridge an agent starts and registers
 ARC-12	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout.ts	layout	20	layout in the page
 ARC-12	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	planLanes	509	drawing in the page
 ARC-13	DiagramWebviewStructure::PageEntry	src/webview/diagram/main.ts	post	34	the page posts its intents to the host
@@ -611,11 +611,11 @@ LSP-01	CliStructure::ServerCommands	crates/sysml-cli/src/server_cmd.rs	serve_std
 LSP-01	ExtensionHostStructure::ServerLink	src/client/restart-policy.ts	RestartPolicy	4	RestartPolicy (3 restarts in 60 s, then give up)
 LSP-01	ExtensionHostStructure::ServerLink	src/client/supervisor.ts	SupervisorHooks	12	Supervisor over stdio with RestartPolicy
 LSP-02	LanguageServerStructure::FormatService	crates/sysml-ls/src/format.rs	format_edits	170	formatting from the unsaved text
-LSP-02	LanguageServerStructure::ServerLoop	crates/sysml-ls/src/lib.rs	serve_loop	314	protocol handlers and server capabilities
+LSP-02	LanguageServerStructure::ServerLoop	crates/sysml-ls/src/lib.rs	serve_loop	318	protocol handlers and server capabilities
 LSP-02	RustCoreStructure::Assist	crates/sysml-core/src/assist.rs	HoverInfo	10	hover and completion
 LSP-02	RustCoreStructure::Navigation	crates/sysml-core/src/nav.rs	semantic_tokens	550	definition, references, rename, symbols, semantic_tokens
 LSP-03	LanguageServerStructure::PlanService	crates/sysml-ls/src/plan.rs	ts_plan	15	model/plan, model/diagram, model/preview
-LSP-03	LanguageServerStructure::ServerLoop	crates/sysml-ls/src/lib.rs	model_keys	1247	model/* and sysml/* request routing, model/changed
+LSP-03	LanguageServerStructure::ServerLoop	crates/sysml-ls/src/lib.rs	model_keys	1251	model/* and sysml/* request routing, model/changed
 LSP-03	RustCoreEditStructure::ModelApi	crates/sysml-core/src/model_api.rs	element	225	model/element
 LSP-03	RustCoreEditStructure::ModelApi	crates/sysml-core/src/model_api.rs	tree	172	model/tree, model/element and model/documents answered from the core
 LSP-04	LanguageServerStructure::PlanService	crates/sysml-ls/src/plan.rs	ts_plan	15	model/plan answers a plan or a refusal
@@ -628,7 +628,7 @@ LSP-07	RustCoreStructure::LibrarySnapshot	crates/sysml-core/src/snapshot.rs	LIBR
 LSP-07	RustCoreStructure::WorkspaceIndex	crates/sysml-core/src/workspace.rs	update_document	173	incremental refresh of only what changed
 LSP-08	BuildReleaseStructure::Bundling	scripts/package-targets.ts	TARGETS	10	the six platform targets
 LSP-08	ExtensionHostStructure::ServerLink	src/client/restart-policy.ts	versionMatches	28	versionMatches refuses a server of another version
-LSP-09	CliStructure::HeadlessAccess	crates/sysml-cli/src/discovery.rs	write_record	166	write_record, live_records (dead records ignored and deleted), mode 0600
+LSP-09	CliStructure::HeadlessAccess	crates/sysml-cli/src/discovery.rs	write_record	262	write_record, live_records (dead records ignored and deleted), mode 0600
 LSP-09	CliStructure::ServerCommands	crates/sysml-cli/src/server_cmd.rs	serve_stdio	12	the server process writes its record
 MDP-01	MarkdownPreviewStructure::PreviewPlugin	src/markdown/plugin.ts	LinkedDiagram	7	markdown-it plugin keeps the link and adds a placeholder
 MDP-01	MarkdownPreviewStructure::PreviewResolve	src/markdown/resolve.ts	resolveLinkedDiagram	47	reads the diagram file and resolves it against the model
@@ -664,7 +664,7 @@ MSY-02	RustCoreStructure::Scope	crates/sysml-core/src/project.rs	in_scope	105	.k
 MSY-03	RustCoreStructure::LibrarySnapshot	crates/sysml-core/src/snapshot.rs	LIBRARY_URI_SCHEME	12	standard library parsed at build time, read-only
 MSY-03	RustCoreStructure::NameResolution	crates/sysml-core/src/resolve.rs	ResolverMemo	44	resolution of library names
 MSY-04	ExtensionHostStructure::ModelMirror	src/client/server-index.ts	ServerIndexSource	88	applies model/changed to the client index and the views
-MSY-04	LanguageServerStructure::ServerLoop	crates/sysml-ls/src/lib.rs	folders_changed	1770	re-parse on change and model/changed notification
+MSY-04	LanguageServerStructure::ServerLoop	crates/sysml-ls/src/lib.rs	folders_changed	1774	re-parse on change and model/changed notification
 MSY-05	ExtensionHostStructure::ModelMirror	src/client/server-index.ts	ServerDocumentDto	73	stale document keeps its last good model
 MSY-05	ExtensionHostStructure::ModelTreeView	src/tree/tree-provider.ts	error	975	syntax error tooltip with first error location
 MSY-06	ExtensionHostStructure::ModelEditHost	src/model-service/vscode-host.ts	VsCodeModelHost	33	VsCodeModelHost applies plans as workspace edit or to disk
@@ -839,7 +839,7 @@ PSV-25	RustCoreEditStructure::PlanCore	crates/sysml-core/src/edit/mod.rs	own_fir
 PSV-25	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/rename.rs	plan_rename	268	a name of the project means its own element
 PSV-25	RustCoreStructure::CheckReport	crates/sysml-core/src/check.rs	shadow_problems	329	the problem on the project package that has the name of a dependency package
 PSV-26	ExtensionHostDiagramStructure::DiagramState	src/diagram/resolve.ts	makeSourceMapper	26	a file of another project named as manifest name and path inside the project
-PSV-26	LanguageServerStructure::ServerLoop	crates/sysml-ls/src/lib.rs	stable_dependency_file	1539	the server names the file of a dependency by its project
+PSV-26	LanguageServerStructure::ServerLoop	crates/sysml-ls/src/lib.rs	stable_dependency_file	1543	the server names the file of a dependency by its project
 PSV-26	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_model.rs	source_file	912	sources of a diagram written with the name of the project
 PSV-27	ExtensionHostStructure::ServerLink	src/client/index.ts	reloadIfChanged	261	the folders, manifest and setting changes that start the check
 PSV-27	ExtensionHostStructure::ServerLink	src/client/project-options.ts	layoutNotice	78	asks once to reload; not at start; keeps the layout until then
@@ -921,9 +921,9 @@ RQE-35	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/m
 RQE-35	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	scenarios_of	697	the same scenarios in the Markdown of the tool and the export
 RQE-36	ExtensionHostStructure::RequirementsHost	src/requirements/artifact-path.ts	resolveArtifactPath	43	a file opens in the editor or the browser; paths outside the workspace are refused
 RQE-36	ExtensionHostStructure::RequirementsHost	src/requirements/document-markdown.ts	itemHead	26	status word in the heading, reasons, attributes and artifacts below the text
-RQE-36	ExtensionHostStructure::RequirementsModel	src/requirements/planning.ts	planned	289	reads StatusInfo, Rationale and Issue (also the about form) and the artifacts of a dependency
+RQE-36	ExtensionHostStructure::RequirementsModel	src/requirements/planning.ts	planned	308	reads StatusInfo, Rationale and Issue (also the about form) and the artifacts of a dependency
 RQE-36	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	statusMark	689	the mark "open" in words, reason below the text, filter for open ones, files that open
-RQE-36	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/planning_values.rs	planned	360	the same values in the Markdown of the tool and the export
+RQE-36	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/planning_values.rs	planned	393	the same values in the Markdown of the tool and the export
 TFA-01	CliStructure::SkillsInstall	crates/sysml-cli/src/skills_cmd.rs	SKILLS	9	sysml skills installs the bundled skills that say it (their text, src/skills, is infrastructure)
 TFA-01	McpServerStructure::AgentGuides	src/skills/instructions.ts	SERVER_INSTRUCTIONS	2	the instructions that tell agents to write text first
 TFA-01	McpServerStructure::AgentGuides	src/skills/sysml-modeling/SKILL.md	sysml check	3	the skill that teaches text first
