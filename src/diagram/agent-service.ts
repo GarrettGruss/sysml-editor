@@ -345,8 +345,8 @@ export class VsCodeDiagramService implements DiagramService {
           ...(bar?.candidates?.length && !v?.kept ? { candidates: bar.candidates } : {}),
           size: layoutSize(doc, maxElements),
           ...(placedKept ? { placedKept } : {}),
-          // Lines the user routed by hand (#1073): kept where their nodes kept their place, drawn again otherwise.
-          ...(bar?.routesKept || bar?.routesRedrawn ? { keptRoutes: bar.routesKept ?? 0, redrawnRoutes: bar.routesRedrawn ?? 0 } : {}),
+          // Lines the user routed by hand (#1073): kept while they fit, drawn again otherwise.
+          ...(bar?.routesKept || bar?.routesRedrawn ? { keptRoutes: bar.routesKept ?? 0, redrawnRoutes: bar.routesRedrawn ?? 0, ...(bar.routesCrossings ? { routesCrossings: bar.routesCrossings } : {}), ...(bar.routesProblems ? { routesProblems: bar.routesProblems } : {}) } : {}),
         };
       };
       const measured = (v: Verdict): string => (v.before && v.after ? `Before: ${barWords(v.before)}; new: ${barWords(v.after)}.` : `Line crossings ${v.crossingsBefore} before, ${v.crossingsAfter} in the new layout.`);

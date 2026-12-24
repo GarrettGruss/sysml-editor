@@ -39,6 +39,23 @@ describe("a route drawn by hand", () => {
     expect(sent[0]!.edit.edges[0]).toMatchObject({ id: FIRST, byHand: true });
     expect(w.errors).toEqual([]);
   });
+  it("is not marked by a drag that comes back to where it began, nor by one that Escape cancels", async () => {
+    for (const cancel of [false, true]) {
+      const w = await render(dispatch.vm);
+      await select(w);
+      // Not a double click on the line, which adds a bend.
+      await w.page.waitForTimeout(700);
+      const b = (await w.page.locator(`g[data-edge="${FIRST}"] polyline`).first().boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2;
+      await w.page.mouse.move(x, y);
+      await w.page.mouse.down();
+      await w.page.mouse.move(x, y + 48, { steps: 4 });
+      if (cancel) await w.page.keyboard.press("Escape");
+      else await w.page.mouse.move(x, y, { steps: 4 });
+      await w.page.mouse.up();
+      expect(await edits(w)).toEqual([]);
+      expect(w.errors).toEqual([]);
+    }
+  });
   it("shows By hand with Reset Route, and Reset Route sends the edit that takes the mark away", async () => {
     const stored = [{ x: 300, y: 300 }, { x: 340, y: 300 }];
     const vm = structuredClone(dispatch.vm) as any;

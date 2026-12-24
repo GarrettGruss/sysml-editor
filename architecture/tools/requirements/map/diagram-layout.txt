@@ -40,6 +40,6 @@ L DLY-21 | AutoLayout | src/webview/diagram/route-simplify.ts | simplifyRoutes |
 L DLY-21 | AutoLayout | src/webview/diagram/auto-layout.ts | isBetter | clearly fewer turns win between two layouts @@ Fewer turns in laid-out lines
 L DLY-21 | EdgeRouting | src/webview/diagram/routing.ts | routeOrthogonal | a first route without a fault is compared with routes of fewer bends @@ Fewer turns in laid-out lines
 L DLY-22 | AutoLayout | src/webview/diagram/keep-routes.ts | keepRoutes | which marked lines keep their route and which are drawn again @@ Routes drawn by hand stay
-L DLY-22 | AutoLayout | src/webview/diagram/auto-layout.ts | wholeLayout | the kept lines are fixed and the others go round them @@ Routes drawn by hand stay
+L DLY-22 | AutoLayout | src/webview/diagram/auto-layout.ts | withHandRoutes | the kept lines are put in and the automatic lines in their way are routed again @@ Routes drawn by hand stay
 L DLY-22 | DiagramWebview | src/webview/diagram/renderer.ts | resetRoute | Reset Route and the mark of a hand edit @@ Routes drawn by hand stay
 L DLY-22 | DiagramAgentService | src/diagram/agent-service.ts | answer | the layout answer names the lines kept and drawn again @@ Routes drawn by hand stay

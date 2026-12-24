@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { applyAutoLayout, applyBoxPatches, applyEdgeLayout } from "./edits.js";
-import { routesSaid } from "./layout-routes.js";
+import { layoutSaid, routesSaid } from "./layout-routes.js";
 import type { ViewModel } from "./view-model.js";
 
 const nodes = [{ id: "n1", ref: "P::C", x: 100, y: 100, w: 400, h: 300 }, { id: "n2", ref: "P::C::a", parent: "n1", x: 20, y: 40, w: 100, h: 60 }, { id: "n3", ref: "P::C::b", parent: "n1", x: 260, y: 40, w: 100, h: 60 }];
@@ -65,5 +65,15 @@ describe("what a layout says about the lines routed by hand (#1073)", () => {
     expect(routesSaid({ routesKept: 2, routesRedrawn: 0 })).toBe("Auto-layout kept 2 lines that you routed by hand.");
     expect(routesSaid({ routesKept: 1, routesRedrawn: 3 })).toContain("kept 1 line that you routed by hand and drew 3 again");
     expect(routesSaid({ routesKept: 0, routesRedrawn: 1 })).toContain("drew 1 line again");
+  });
+  it("says what the kept lines cost, and how to have them drawn anew", () => {
+    const said = routesSaid({ routesKept: 1, routesRedrawn: 0, routesCrossings: 2, routesProblems: 1 })!;
+    expect(said).toContain("2 crossings and 1 other problem more than without the kept line");
+    expect(said).toContain("Reset Route");
+    expect(routesSaid({ routesKept: 1, routesRedrawn: 0, routesCrossings: 0, routesProblems: 0 })).toBe("Auto-layout kept 1 line that you routed by hand.");
+  });
+  it("tells of the layout of a part only the lines it drew again", () => {
+    expect(layoutSaid({ kind: "autoLayout", boxes: [], edges: [], keptRoutes: ["a"], redrawnRoutes: 0 })).toBeUndefined();
+    expect(layoutSaid({ kind: "autoLayout", boxes: [], edges: [], keptRoutes: ["a"], redrawnRoutes: 1 })).toContain("drew 1 line again");
   });
 });

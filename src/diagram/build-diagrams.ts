@@ -146,7 +146,7 @@ function layoutDone(r: BuildReport, out: DiagramWriteResult): void {
   else if (l?.problems) r.crossings = l.problems.find((p) => p.code === "crossings")?.count ?? 0;
   if (r.done !== "created" && !l?.kept && out.applied !== "none") r.done = "laid out";
   // Lines the user routed by hand that the layout kept (#1073): told as a note, with those it drew again.
-  if (l?.keptRoutes || l?.redrawnRoutes) r.warnings = [...r.warnings.filter((w) => w.code !== "kept-routes"), { code: "kept-routes", message: `${l.keptRoutes ?? 0} line${l.keptRoutes === 1 ? "" : "s"} routed by hand kept, ${l.redrawnRoutes ?? 0} drawn again` }];
+  if (l?.keptRoutes || l?.redrawnRoutes) r.warnings = [...r.warnings.filter((w) => w.code !== "kept-routes"), { code: "kept-routes", message: `${l.keptRoutes ?? 0} line${l.keptRoutes === 1 ? "" : "s"} routed by hand kept, ${l.redrawnRoutes ?? 0} drawn again${l.routesCrossings || l.routesProblems ? `; the kept ones bring ${l.routesCrossings ?? 0} more crossings and ${l.routesProblems ?? 0} other problems` : ""}` }];
   // What the list asks for and the model does not have is still missing.
   const missing = r.problems.filter((p) => p.code.startsWith("missing-"));
   if (!l || l.meetsBar === undefined) r.problems = [...missing, { code: "unmeasured", message: "the layout was not measured, so the bar is not known; read the diagram with sysml_diagram_check" }];

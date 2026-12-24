@@ -1113,6 +1113,8 @@ export class SvgRenderer implements DiagramRenderer {
     if (g.moved && g.out) {
       if (g.kind === "seg" || g.kind === "bend") {
         const points = g.out.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 }));
+        // A drag that came back to where it began changed nothing: no edit, and no mark of a route drawn by hand (#1073).
+        if (samePoints(points, g.base)) { this.overrides.clear(); this.repaint(); return; }
         this.pendingRoutes.set(g.id, points);
         this.emitEdge("Route", { id: g.id, points, ...this.snapPatch(g) });
       }
@@ -2554,7 +2556,7 @@ export class SvgRenderer implements DiagramRenderer {
       ...(this.reconnectable(id) ? [{ label: "Reconnect Source", action: "mode:reconnectSource" as const }, { label: "Reconnect Target", action: "mode:reconnectTarget" as const }] : []),
       ...(this.routeOf(id) ? [{ label: "Bend", action: "mode:bend" as const }, { label: "Add Bend", action: "addBend" as const }] : []),
       ...(label ? [{ label: "Move Label", action: "mode:moveLabel" as const }, { label: "Resize Label", action: "mode:resizeLabel" as const }, ...(label.layout ? [{ label: "Reset Label Position and Size", action: "labelReset" as const }] : []), { label: "Wrap Text", action: "labelWrap" as const, checked: label.layout?.wrap !== false }] : []),
-      ...(placed ? [{ label: "Reset Position", action: "resetPosition" as const }] : []),
+      ...(placed ? [{ label: "Reset Route", action: "resetPosition" as const }] : []),
       ...(e.derived ? [] : [{ label: "Remove from Diagram", action: "remove" as const }]),
       ...(modelEditable ? [{ label: "Delete from Model\u2026", action: "deleteModel" as const }] : []),
     ];
@@ -2754,8 +2756,10 @@ export class SvgRenderer implements DiagramRenderer {
     const res = moveEndToSnap(r.pts, atStart, { shape: n.shape, box: atStart ? r.src : r.tgt }, atStart ? r.tgt : r.src, p);
     if (!res) { this.tools.notice("That line cannot be drawn as a simple orthogonal route there; it keeps its computed route."); return; }
     const points = res.pts.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 }));
+    // The end was on that snap point already: it is held there, but the route is not the user's for that (#1073).
+    const same = samePoints(points, r.pts);
     this.pendingRoutes.set(id, points);
-    this.emitEdge("Route", { id, points, snap: { ...e.snap, [atStart ? "src" : "tgt"]: res.snap } });
+    this.emitEdge("Route", { id, points, ...(same ? { byHand: e.byHand === true } : {}), snap: { ...e.snap, [atStart ? "src" : "tgt"]: res.snap } });
   }
 
   /** The press of a second click while a line waits for its target. */
@@ -3608,8 +3612,8 @@ export class SvgRenderer implements DiagramRenderer {
         if (this.selectedEdge !== g.id) this.click(this.pointOnEdge(g.id));
         this.svg.dispatchEvent(new MouseEvent("contextmenu", { ...this.toClient(this.pointOnEdge(g.id)), button: 2, bubbles: true, cancelable: true }));
         const items = [...document.querySelectorAll<HTMLButtonElement>(".ctx-menu button")];
-        const item = items.find((b) => b.textContent === g.label);
-        if (!item) throw new Error(`the line menu has no "${g.label}" (it shows: ${items.map((b) => b.textContent).join(", ") || "no menu"}); Reset Position is offered only for a line with a stored route, label layout or snap points`);
+        const item = items.find((b) => b.textContent === (g.label === "Reset Position" ? "Reset Route" : g.label)); // its name before v0.15.0
+        if (!item) throw new Error(`the line menu has no "${g.label}" (it shows: ${items.map((b) => b.textContent).join(", ") || "no menu"}); Reset Route is offered only for a line with a stored route, label layout or snap points`);
         item.click();
         break;
       }
@@ -3805,6 +3809,8 @@ const ALIGN_ITEMS: { label: string; action: AlignCommand }[] = [
 ];
 const isAlign = (a: string): a is AlignCommand => a in ALIGN_BY_COMMAND;
 const FREE_DIAGRAMS = new Set(["general", "interconnection", "requirements"]);
+/** Whether two routes are the same line, to a rounding. */
+const samePoints = (a: readonly Pt[], b: readonly Pt[]): boolean => a.length === b.length && a.every((p, i) => Math.abs(p.x - b[i]!.x) < 0.02 && Math.abs(p.y - b[i]!.y) < 0.02);
 type MenuAction = "resetPosition" | "duplicate" | "redefine" | "addItem" | "setDirection" | "addTransition" | `stateAction:${string}` | "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "openInside" | "goUp" | "shownIn" | "description" | "addToSelection" | "removeFromSelection" | "addBend" | "labelReset" | "labelWrap" | `mode:${KeyMode["kind"]}` | NodeCommand | `compartment:${string}` | AlignCommand;
 
 /** `light`, `dark` or `hc`, from the classes VS Code puts on the webview body. */

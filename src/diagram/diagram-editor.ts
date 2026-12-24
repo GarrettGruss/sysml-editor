@@ -2,6 +2,7 @@
  * The `.sysmld` custom editor: the VS Code adapter around `DiagramState`. Layout and drawing
  * happen in the webview (design D7); this file only owns documents, messages and files.
  */
+import { layoutSaid } from "./layout-routes.js";
 import { crossingStore } from "./crossing-store.js";
 import { commandDone, edgeName, elementName, itemsName, propertiesDone, shortNode } from "./spoken.js";
 import { lastNames } from "../shared/model/names.js";
@@ -72,7 +73,6 @@ const REFRESH_DEBOUNCE_MS = 50;
 const REQUEST_TIMEOUT_MS = 30_000;
 export const MAX_DROPPED_NAMES = 200;
 const RENDER_TIMEOUT_MS = 20_000;
-import { routesSaid } from "./layout-routes.js";
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((i): i is string => typeof i === "string") : []);
 
 const decoder = new TextDecoder();
@@ -870,12 +870,15 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           this.post(p, { type: "editRejected" });
         } else if (m.edit?.kind === "autoLayout" && doc.layoutGate && !this.layoutAccepted(doc, m.edit)) {
           this.post(p, { type: "editRejected" });
-        } else this.post(p, { type: this.userEdit(doc, m.edit) ? "editApplied" : "editRejected" });
+        } else {
+          const applied = this.userEdit(doc, m.edit);
+          this.post(p, { type: applied ? "editApplied" : "editRejected" });
+          // The user is told what happened to the lines routed by hand (#1073); an agent reads it in the answer of the tool.
+          const said = applied && m.edit && !doc.layoutGate ? layoutSaid(m.edit) : undefined;
+          if (said) this.notice(doc, said);
+        }
         if (m.edit?.kind === "autoLayout") {
           doc.layoutBar = m.edit.bar;
-          // The user is told what happened to the lines routed by hand (#1073); an agent reads it in the answer of the tool.
-          const said = doc.layoutGate ? undefined : routesSaid(m.edit.bar);
-          if (said) this.notice(doc, said);
           this.layoutDone(doc);
         }
         break;
@@ -1171,7 +1174,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       case "edgeLayout":
         next = Array.isArray(edit.edges) ? applyEdgeLayout(cur, edit.edges, doc.state.viewModel) : undefined;
-        label = edit.label === "Label" ? "Edit Label" : edit.label === "Reset" ? "Reset Position" : "Edit Route";
+        label = edit.label === "Label" ? "Edit Label" : edit.label === "Reset" ? "Reset Route" : "Edit Route";
         break;
       case "frameText":
         next = typeof edit.text === "string" && ["frame", "title", "kind", "legend", "banner"].includes(edit.part) ? applyFramePart(cur, edit.part, edit.text) : undefined;
