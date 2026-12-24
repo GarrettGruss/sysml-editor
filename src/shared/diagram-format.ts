@@ -71,6 +71,8 @@ export interface DiagramEdge extends ElementReference {
   label?: LabelLayout;
   /** The snap points the ends were moved to (D145); absent: routed automatically. */
   snap?: EdgeSnaps;
+  /** True when the user drew `points` (segment, bend, end point): Auto Layout keeps such a route while it still fits (#1073). Absent: automatic. Older readers keep the key unread. */
+  byHand?: boolean;
   style?: Record<string, unknown>;
   [extra: string]: unknown;
 }
@@ -80,6 +82,8 @@ export interface DerivedEdgeLayout {
   points?: Point[];
   label?: LabelLayout;
   snap?: EdgeSnaps;
+  /** As on `DiagramEdge`: the route in `points` is the user's (#1073). */
+  byHand?: boolean;
 }
 
 export interface DiagramDocument {

@@ -571,3 +571,30 @@ fn ids_in_written_files_are_valid() {
         assert!(is_valid_id(id));
     }
 }
+
+// ---- the mark of a route drawn by hand (#1073) ----
+
+#[test]
+fn byhand_is_optional_valid_and_kept_when_read_and_written() {
+    let with = |hand: &str| {
+        format!(
+            r#"{{"version":2,"kind":"general","root":{{"id":"{}"}},"sources":[],"nodes":[],"edges":[{{"key":"e1","id":"{}","source":"n1","target":"n2","points":[{{"x":0,"y":0}},{{"x":10,"y":0}}]{hand}}}]}}"#,
+            "01HZZZZZZZZZZZZZZZZZZZZZZZ", "01HZZZZZZZZZZZZZZZZZZZZZZZ"
+        )
+    };
+    // A file without the mark and one with it are valid; an older reader keeps the key it does not know.
+    assert!(validate(&with("")).iter().all(|e| !e.contains("byHand")));
+    assert!(validate(&with(r#","byHand":true"#))
+        .iter()
+        .all(|e| !e.contains("byHand")));
+    assert!(!validate(&with(r#","byHand":"yes""#)).is_empty());
+    let Ok(Versioned::V2(d)) = read(&with(r#","byHand":true"#)) else {
+        panic!("not read")
+    };
+    assert_eq!(d.edges[0].extra.get("byHand"), Some(&Value::Bool(true)));
+    assert!(write(&d).contains("\"byHand\": true"));
+    let Ok(Versioned::V2(plain)) = read(&with("")) else {
+        panic!("not read")
+    };
+    assert!(!write(&plain).contains("byHand"));
+}

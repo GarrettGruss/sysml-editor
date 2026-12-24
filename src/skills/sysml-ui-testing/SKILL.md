@@ -45,7 +45,7 @@ Pointer behaviours to check with it:
 - Ctrl+drag pins a node (pin badge) in one undo step.
 - Alt while dragging a line end leaves a rectangle or bar end free; diamond and ellipse ends always snap to their snap points.
 - A double-click is detected from pointer timing, not the browser `dblclick` event.
-- The line menu has Reset Position. View > Line hops toggles the hops drawn where lines cross. A diagram with crossings gets the `edge-crossings` warning (settings `sysml.diagram.lint.crossings`, `sysml.diagram.lint.crossingsMin`).
+- The line menu has Reset Route. View > Line hops toggles the hops drawn where lines cross. A diagram with crossings gets the `edge-crossings` warning (settings `sysml.diagram.lint.crossings`, `sysml.diagram.lint.crossingsMin`).
 
 ## Record results
 

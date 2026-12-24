@@ -1,11 +1,15 @@
 import type { EdgePoints, NodeBox } from "../../diagram/protocol.js";
 import type { ViewModel } from "../../diagram/view-model.js";
 import { barProblems, type BarResult } from "./bar.js";
-import { absoluteBoxes, type Box, type Measure } from "./geometry.js";
+import { absoluteBoxes, type Box, type Measure, type Pt } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
 import { buildSvg, mergeCandidates } from "./svg.js";
 import { boxRouteDist } from "./routing.js";
+import { disturbs, hugging, isByHand, keepRoutes, sameShape } from "./keep-routes.js";
+import { routeTogether } from "./layout-lines.js";
+import { overlapsOf, readAsOne } from "./line-overlap.js";
 import { HARD_FAULT, labelFaults, MANY_LINES, simplifySteps } from "./route-simplify.js";
+import { boxGap, CLOSE_GAP, setbackShortfall } from "./routing-intents.js";
 import { jointLines, namedCandidate, strategyCandidates } from "./layout-strategies.js";
 
 export interface WholeLayout {
@@ -19,6 +23,18 @@ export interface WholeLayout {
   direction?: Direction;
   /** Every layout that was tried and measured, the kept one among them (D217). */
   candidates: { strategy: string; crossings: number; problems: number; width: number; height: number }[];
+  /** What became of the lines that the user routed by hand (#1073); absent when there are none. */
+  hand?: HandLines;
+}
+
+export interface HandLines {
+  /** The lines that keep their route (and their mark). */
+  kept: string[];
+  /** How many had to be drawn again. */
+  redrawn: number;
+  /** Crossings and other problems that the drawing has more than it would have without the kept routes. */
+  crossings: number;
+  problems: number;
 }
 
 type Direction = NonNullable<ViewModel["layoutDirection"]>;
@@ -61,7 +77,96 @@ export function isBetter(x: BarResult, y: BarResult): boolean {
  * the boxes as drawn now, relative to the parent. A kept container never grows over its neighbours: when its contents, laid out anew,
  * would no longer fit in it, they stay as they are too. `turn`: a stored direction may be changed when nothing meets the bar in it.
  */
-export async function wholeLayout(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: ReadonlySet<string>, elk: ElkLike, measure: Measure, opts: { max?: number; turn?: boolean; /** Look for routes of fewer turns after the layout (issue 1037); on unless false. */ fewerTurns?: boolean } = {}): Promise<WholeLayout> {
+export async function wholeLayout(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: ReadonlySet<string>, elk: ElkLike, measure: Measure, opts: LayoutOptions = {}): Promise<WholeLayout> {
+  if (vm.kind === "sequence" || !vm.edges.some(isByHand)) return automaticLayout(vm, rel, keep, elk, measure, opts);
+  // The nodes are placed, and the other lines routed, as if no line were the user's; the user's routes are then put in (#1073).
+  const plain = await automaticLayout({ ...vm, edges: vm.edges.map(({ byHand: _h, ...e }) => e) }, rel, keep, elk, measure, opts);
+  await rest();
+  return withHandRoutes(vm, rel, plain, elk, measure);
+}
+
+interface LayoutOptions { max?: number; turn?: boolean; /** Look for routes of fewer turns after the layout (issue 1037); on unless false. */ fewerTurns?: boolean }
+
+/** How often the kept lines are looked at again without those that ended on another line. */
+const HAND_ROUNDS = 4;
+
+/**
+ * The layout `l` with the routes the user drew by hand, taken along to the new places of the nodes (`keepRoutes`). An automatic line that
+ * such a route disturbs is routed again among the others, by the rules that hold for all: a kept route is a line to them, which costs
+ * something to cross, not a wall. The best of these drawings stays. A kept route that would still lie on another line is drawn again.
+ */
+async function withHandRoutes(vm: ViewModel, rel: ReadonlyMap<string, Box>, l: WholeLayout, elk: ElkLike, measure: Measure): Promise<WholeLayout> {
+  type Routes = ReadonlyMap<string, readonly Pt[]>;
+  const boxes = new Map(l.boxes.map((b) => [b.id, b] as const)), auto: Routes = new Map(l.edges.map((e) => [e.id, e.points] as const));
+  /** The diagram as the file will hold it: `routes` stored, `mine` with the mark. */
+  const stored = (routes: Routes, mine: ReadonlySet<string>): ViewModel => ({
+    ...vm, ...(l.direction ? { layoutDirection: l.direction } : {}),
+    nodes: vm.nodes.map((n) => { const b = boxes.get(n.id); return b ? { ...n, geometry: { x: b.x, y: b.y, w: b.w, h: b.h } } : n; }),
+    edges: vm.edges.map(({ points: _p, byHand: _h, ...e }) => { const p = routes.get(e.id); return p ? { ...e, points: p.map((q) => ({ x: q.x, y: q.y })), ...(mine.has(e.id) ? { byHand: true } : {}) } : e; }),
+  });
+  const base = stored(auto, new Set()), drawnBoxes = new Map([...boxes].map(([id, b]) => [id, { x: b.x, y: b.y, w: b.w, h: b.h }]));
+  const abs = absoluteBoxes(base, drawnBoxes), before = absoluteBoxes(vm, rel);
+  /** Drawn, stored and drawn again until the lines stay, then measured. */
+  const drawn = async (from: ViewModel, mine: ReadonlySet<string>) => {
+    let v = from, svg = buildSvg(v, drawnBoxes, measure, {}, { routesOnly: true });
+    for (let i = 0; i < 4; i++) {
+      const merged = mergeCandidates(v), next = stored(new Map([...svg.routes].filter(([id]) => !merged.has(id))), mine), same = JSON.stringify(next.edges) === JSON.stringify(v.edges);
+      v = next;
+      if (same) break;
+      svg = buildSvg(v, drawnBoxes, measure, {}, { routesOnly: true });
+    }
+    await rest();
+    svg = buildSvg(v, drawnBoxes, measure);
+    // What the bar does not count: automatic lines that run along a node, or bend right next to one.
+    const bent = v.edges.filter((e) => !mine.has(e.id) && e.source !== e.target && svg.routes.has(e.id) && boxGap(abs.get(e.source)!, abs.get(e.target)!) >= CLOSE_GAP && setbackShortfall(svg.routes.get(e.id)!) > 0).length;
+    return { vm: v, routes: svg.routes as Routes, bar: barProblems(v, abs, svg.routes, svg.labels), broken: bent + hugging(v, abs, svg.routes, mine) };
+  };
+  type Drawn = Awaited<ReturnType<typeof drawn>>;
+  const better = (a: Drawn, b: Drawn): boolean => {
+    const key = (d: Drawn) => [otherProblems(d.bar), d.broken, TURNS_PER_CROSSING * d.bar.crossings + d.bar.turns];
+    const p = key(a), q = key(b), i = p.findIndex((x, k) => x !== q[k]);
+    return i >= 0 && p[i]! < q[i]!;
+  };
+  const all = keepRoutes(vm, before, abs, auto), given = new Map(all.kept);
+  let best: Drawn | undefined;
+  const plain = given.size ? (await drawn(base, new Set())).broken : 0;
+  for (let round = 0; given.size && round < HAND_ROUNDS; round++) {
+    const mine = new Set(given.keys()), routes: Routes = new Map([...auto, ...given]);
+    const whole = stored(routes, mine), merged = mergeCandidates(whole);
+    best = await drawn(whole, mine);
+    const inTheWay = new Set(vm.edges.filter((e) => !mine.has(e.id) && !merged.has(e.id) && auto.has(e.id) && disturbs(auto.get(e.id)!, given.values())).map((e) => e.id));
+    if (inTheWay.size) {
+      const open: ViewModel = { ...whole, edges: whole.edges.map((e) => { if (!inTheWay.has(e.id)) return e; const { points: _p, ...o } = e; return o; }) };
+      const together = routeTogether(open, abs, measure, routes, merged, (e) => inTheWay.has(e.id));
+      const tries = [stored(new Map([...routes, ...together]), mine), open];
+      // One at a time too: most often a single line is in the way, and the others stood well.
+      for (const id of inTheWay.size > 1 && inTheWay.size <= 6 ? inTheWay : []) { const r = routeTogether({ ...whole, edges: whole.edges.map((e) => { if (e.id !== id) return e; const { points: _p, ...o } = e; return o; }) }, abs, measure, routes, merged, (e) => e.id === id); if (r.size) tries.push(stored(new Map([...routes, ...r]), mine)); }
+      for (const t of tries) { const d = await drawn(t, mine); if (better(d, best)) best = d; }
+    }
+    // A rule is still broken that the layout without the kept lines kept: every automatic line is routed again.
+    if ((otherProblems(best.bar) > otherProblems(l.bar) || best.broken > plain) && vm.edges.length <= MANY_LINES) {
+      const every = new Set(vm.edges.filter((e) => !mine.has(e.id) && !merged.has(e.id) && auto.has(e.id)).map((e) => e.id));
+      const bare: ViewModel = { ...whole, edges: whole.edges.map((e) => { if (!every.has(e.id)) return e; const { points: _p, ...o } = e; return o; }) };
+      const d = await drawn(stored(new Map([...routes, ...routeTogether(bare, abs, measure, given, merged, (e) => every.has(e.id))]), mine), mine);
+      if (better(d, best)) best = d;
+    }
+    // A route that is not drawn as the user drew it, or that lies on another line, does not fit.
+    const lines = vm.edges.filter((e) => best!.routes.has(e.id) && !merged.has(e.id)), asDrawn = new Map(vm.edges.filter(isByHand).map((e) => [e.id, e.points!] as const));
+    // Two lines that the user put on each other stay so.
+    const over = overlapsOf(lines.map((e) => best!.routes.get(e.id)!)).map((o) => [lines[o.a]!.id, lines[o.b]!.id] as const).filter(([p, q]) => !(mine.has(p) && mine.has(q) && readAsOne(asDrawn.get(p)!, asDrawn.get(q)!) > 0)).flat();
+    const bad = [...given.keys()].filter((id) => !best!.routes.has(id) || !sameShape(best!.routes.get(id)!, vm.edges.find((e) => e.id === id)!.points!) || over.includes(id));
+    if (!bad.length) break;
+    for (const id of round === HAND_ROUNDS - 1 ? [...given.keys()] : bad) given.delete(id);
+    best = undefined;
+  }
+  const marked = vm.edges.filter(isByHand).length;
+  if (!best) return { ...l, hand: { kept: [], redrawn: marked, crossings: 0, problems: 0 } };
+  const edges = best.vm.edges.flatMap((e) => (e.points && e.points.length >= 2 ? [{ id: e.id, points: e.points.map((q) => ({ x: q.x, y: q.y })) }] : []));
+  const more = (n: number) => Math.max(0, n);
+  return { ...l, edges, bar: best.bar, hand: { kept: [...given.keys()], redrawn: marked - given.size, crossings: more(best.bar.crossings - l.bar.crossings), problems: more(otherProblems(best.bar) - otherProblems(l.bar)) } };
+}
+
+async function automaticLayout(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: ReadonlySet<string>, elk: ElkLike, measure: Measure, opts: LayoutOptions): Promise<WholeLayout> {
   const max = opts.max ?? maxCandidates(vm);
   const tried: (Omit<WholeLayout, "candidates"> & { finish?: Finish })[] = [];
   // The search ends with a layout that has hardly a crossing, or an arrangement that meets the bar and beats the first layout.
@@ -101,8 +206,11 @@ export async function wholeLayout(vm: ViewModel, rel: ReadonlyMap<string, Box>, 
   return { ...quick, ...(finish ? await finish() : {}), candidates: tried.map((t) => ({ strategy: t.direction ? `${t.strategy}:${t.direction}` : t.strategy, crossings: t.bar.crossings, problems: otherProblems(t.bar), width: t.bar.width, height: t.bar.height })) };
 }
 
-/** Lets the page answer the user before the next piece of work. */
-const rest = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
+/**
+ * Lets the page answer the user before the next piece of work. A message and not a timer: the browser lets the timers of a page that is not
+ * visible run once a second, and the layout of a closed diagram, whose panel can be covered, then took 16 s instead of one.
+ */
+const rest = (): Promise<void> => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
 
 type Finish = () => Promise<Pick<WholeLayout, "boxes" | "edges" | "bar">>;
 

@@ -200,7 +200,7 @@ export function behaviorTests(c: Ctx): Test[] {
       png("diagram-action-flow.png", await api.diagram.png(uriOf(f)));
     })],
 
-    ["Action Flow: the lines of a decide node meet its vertices on auto layout and after a drag, its branches leave opposite vertices, and Reset Position drops a stored route as one undo step (#462, #470, #471)", withFixtureDiagram("delivery-action-flow.sysmld", async (f) => {
+    ["Action Flow: the lines of a decide node meet its vertices on auto layout and after a drag, its branches leave opposite vertices, and Reset Route drops a stored route as one undo step (#462, #470, #471)", withFixtureDiagram("delivery-action-flow.sysmld", async (f) => {
       await c.eventually(async () => clean(await metrics(f), "action flow"), "clean layout");
       const vertex = (n: MNode, p: { x: number; y: number }) => [[n.x + n.w / 2, n.y], [n.x + n.w, n.y + n.h / 2], [n.x + n.w / 2, n.y + n.h], [n.x, n.y + n.h / 2]].some(([x, y]) => Math.hypot(p.x - x!, p.y - y!) < 1.5);
       const ends = async () => {
@@ -220,11 +220,11 @@ export function behaviorTests(c: Ctx): Test[] {
         assert.ok(Math.abs(after.d.x - before.d.x) > 20 || Math.abs(after.d.y - before.d.y) > 20, "the decide node moved");
         for (const { e, p } of after.all) assert.ok(vertex(after.d, p), `after the drag an end of ${e.id} is on a vertex: ${JSON.stringify(p)} on ${JSON.stringify(after.d)}`);
       }, "lines re-snapped after the drag");
-      // Reset Position: the stored route and snap points go in one edit, and the diagram stays unsaved
+      // Reset Route: the stored route and snap points go in one edit, and the diagram stays unsaved
       const e0 = (await ends()).outs[0]!;
       const stored = () => (api.diagram.state(uriOf(f)).doc as unknown as { edges: { id: string; points?: unknown; snap?: unknown }[] }).edges.find((e) => e.id === e0.id)!;
       if (stored().points !== undefined) {
-        await gesture(f, { kind: "edgeMenu", id: e0.id, label: "Reset Position" });
+        await gesture(f, { kind: "edgeMenu", id: e0.id, label: "Reset Route" });
         await c.eventually(async () => { const e = (await metrics(f)).edges.find((x) => x.id === e0.id)!; assert.ok(vertex((await ends()).d, e.points[0]!), "still on a vertex after the reset"); }, "reset route drawn");
         assert.ok(dirty(f), "the diagram is left unsaved");
       }

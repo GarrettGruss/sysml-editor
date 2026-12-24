@@ -286,12 +286,12 @@ async function autoLayout(whole = false, keepPlaced = false, turn = false): Prom
   const picked = renderer.ia.selection.filter((id) => !pinned.has(id));
   const part = whole || (renderer.ia.selection.length > 0 && picked.length === 0) ? undefined : await layoutSelection(vm, picked, lastBoxes, elk, measure);
   if (part) {
-    sendEdit({ kind: "autoLayout", boxes: part.boxes, edges: drawnSelectionEdges(vm, lastBoxes, part, measure).filter((x) => !mergeCandidates(vm).has(x.id)), replaced: vm.nodes.filter((n) => n.placed && inSelection(vm, n.id, picked)).map((n) => n.id) }, gen, whole);
+    sendEdit({ kind: "autoLayout", boxes: part.boxes, edges: drawnSelectionEdges(vm, lastBoxes, part, measure).filter((x) => !mergeCandidates(vm).has(x.id)), keptRoutes: part.keptRoutes, redrawnRoutes: part.redrawnRoutes, replaced: vm.nodes.filter((n) => n.placed && inSelection(vm, n.id, picked)).map((n) => n.id) }, gen, whole);
     return;
   }
   const keep = new Set([...pinned].filter((id) => lastBoxes.has(id)));
-  const { boxes, edges, bar, strategy, direction, candidates } = await wholeLayout(vm, lastBoxes, keep, elk, measure, { turn });
-  sendEdit({ kind: "autoLayout", boxes, edges, bar: { ...bar, strategy, candidates }, ...(direction ? { direction } : {}), replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen, whole);
+  const { boxes, edges, bar, strategy, direction, candidates, hand } = await wholeLayout(vm, lastBoxes, keep, elk, measure, { turn });
+  sendEdit({ kind: "autoLayout", boxes, edges, ...(hand ? { keptRoutes: hand.kept } : {}), bar: { ...bar, strategy, candidates, ...(hand ? { routesKept: hand.kept.length, routesRedrawn: hand.redrawn, routesCrossings: hand.crossings, routesProblems: hand.problems } : {}) }, ...(direction ? { direction } : {}), replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen, whole);
 }
 
 /** A change of the layout groups (D217): only the changed groups are laid out, where they stand (`group-placement.ts`), sent with the groups as one edit. */
@@ -305,12 +305,12 @@ async function layoutGroups(m: Extract<HostToWebview, { type: "layoutGroups" }>)
   if (m.label === "Set Layout Strategy") {
     const { layoutStrategy: _s, ...plain } = next;
     const keep = new Set(vm.nodes.filter((n) => n.pinned && lastBoxes.has(n.id)).map((n) => n.id));
-    const { boxes, edges, direction } = await wholeLayout({ ...plain, ...(m.strategy ? { layoutStrategy: m.strategy } : {}) }, lastBoxes, keep, elk, measure);
-    sendEdit({ kind: "groups", label: m.label, groups: m.groups, strategy: m.strategy ?? null, boxes, edges, ...(direction ? { direction } : {}), replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen);
+    const { boxes, edges, direction, hand } = await wholeLayout({ ...plain, ...(m.strategy ? { layoutStrategy: m.strategy } : {}) }, lastBoxes, keep, elk, measure);
+    sendEdit({ kind: "groups", label: m.label, groups: m.groups, strategy: m.strategy ?? null, boxes, edges, ...(hand ? { keptRoutes: hand.kept, redrawnRoutes: hand.redrawn } : {}), ...(direction ? { direction } : {}), replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen);
     return;
   }
-  const { boxes, edges, replaced } = await placeGroups(vm.groups, next, lastBoxes, elk, measure);
-  sendEdit({ kind: "groups", label: m.label, groups: m.groups, ...(m.strategy !== undefined ? { strategy: m.strategy } : {}), boxes, edges, replaced }, gen);
+  const { boxes, edges, replaced, keptRoutes, redrawnRoutes } = await placeGroups(vm.groups, next, lastBoxes, elk, measure);
+  sendEdit({ kind: "groups", label: m.label, groups: m.groups, ...(m.strategy !== undefined ? { strategy: m.strategy } : {}), boxes, edges, replaced, keptRoutes, redrawnRoutes }, gen);
 }
 
 function toolbar(): void {

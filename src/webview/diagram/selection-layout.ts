@@ -6,6 +6,7 @@
 import type { EdgePoints, NodeBox } from "../../diagram/protocol.js";
 import type { ViewModel, VmNode } from "../../diagram/view-model.js";
 import { PAD, absoluteBoxes, type Box, type Measure, type Pt } from "./geometry.js";
+import { keepRoutes } from "./keep-routes.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
 
 /** Space kept between the laid-out group and an unselected node. */
@@ -62,6 +63,9 @@ export interface SelectionLayout {
   boxes: NodeBox[];
   /** Routes to store: the group's inner lines, plus every stored route that stays. Lines joining the group and the rest are left out, so they are computed again. */
   edges: EdgePoints[];
+  /** Of `edges`, the lines the user routed by hand (#1073): inside the group, joining it or outside of it; and how many of them have to be drawn again. */
+  keptRoutes: string[];
+  redrawnRoutes: number;
 }
 
 /**
@@ -89,6 +93,7 @@ export async function layoutSelection(vm: ViewModel, selected: readonly string[]
     const t = chain(n.id).find((a) => tops.includes(a));
     if (t !== undefined) topOf.set(n.id, t);
   }
+  const byEdge = new Map(vm.edges.map((e) => [e.id, e] as const));
   const inGroup = (id: string) => topOf.has(id);
   const abs = absoluteBoxes(vm, rel);
   const parentOf = (id: string) => byId.get(id)?.parent;
@@ -109,7 +114,7 @@ export async function layoutSelection(vm: ViewModel, selected: readonly string[]
         const { geometry: _g, parent, ...rest } = n;
         return gTops.includes(n.id) ? rest : { ...rest, ...(parent !== undefined ? { parent } : {}) };
       }),
-      edges: vm.edges.filter((e) => memberOf(e.source) && memberOf(e.target)).map(({ points: _p, ...e }) => e),
+      edges: vm.edges.filter((e) => memberOf(e.source) && memberOf(e.target)).map(({ points: _p, byHand: _h, ...e }) => e),
     };
     const layout = await layoutDiagram(sub, elk, measure);
     const subAbs = absoluteBoxes(sub, layout.boxes);
@@ -154,5 +159,9 @@ export async function layoutSelection(vm: ViewModel, selected: readonly string[]
     if (placedBoxes.some((b) => routeHitsBox(e.points!, b))) continue;
     edges.set(e.id, { id: e.id, points: e.points.map((p) => ({ x: p.x, y: p.y })) });
   }
-  return { boxes: [...boxes.values()], edges: [...edges.values()] };
+  // The lines the user routed by hand go along with their nodes, also those that join the group and the rest.
+  const { kept, redrawn } = keepRoutes(vm, abs, absoluteBoxes(vm, new Map([...rel, ...boxes])), new Map([...edges].map(([id, e]) => [id, e.points])));
+  for (const id of redrawn) if (!inGroup(byEdge.get(id)!.source) || !inGroup(byEdge.get(id)!.target)) edges.delete(id);
+  for (const [id, points] of kept) edges.set(id, { id, points });
+  return { boxes: [...boxes.values()], edges: [...edges.values()], keptRoutes: [...kept.keys()], redrawnRoutes: redrawn.length };
 }

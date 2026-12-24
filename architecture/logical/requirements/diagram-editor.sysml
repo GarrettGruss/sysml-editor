@@ -1091,11 +1091,11 @@ package ReqDiagramEditor {
             }
         }
         requirement <'DED-85'> ResetPositionOfATransition {
-            doc /* The context menu of a transition SHALL offer Reset Position, which drops the stored route, label position and snap points so the line is routed automatically. It SHALL be one undo step and leave the diagram unsaved. */
+            doc /* The context menu of a transition SHALL offer Reset Route, which drops the stored route, label position and snap points so the line is routed automatically. It SHALL be one undo step and leave the diagram unsaved. */
             @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Reset position of a transition"; }
             @Status { value = "implemented"; }
             requirement <'DED-85.1'> Reset {
-                doc /* WHEN the user chooses Reset Position on a hand-routed transition THEN the line is auto-routed and the diagram shows unsaved changes */
+                doc /* WHEN the user chooses Reset Route on a hand-routed transition THEN the line is auto-routed and the diagram shows unsaved changes */
                 @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Reset position of a transition: Reset"; }
             }
         }

@@ -547,6 +547,10 @@ DLY-19	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout-size.ts	si
 DLY-21	DiagramWebviewStructure::AutoLayout	src/webview/diagram/auto-layout.ts	isBetter	clearly fewer turns win between two layouts
 DLY-21	DiagramWebviewStructure::AutoLayout	src/webview/diagram/route-simplify.ts	simplifyRoutes	each line of a layout compared with routes of fewer turns
 DLY-21	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/routing.ts	routeOrthogonal	a first route without a fault is compared with routes of fewer bends
+DLY-22	DiagramWebviewStructure::AutoLayout	src/webview/diagram/auto-layout.ts	withHandRoutes	the kept lines are put in and the automatic lines in their way are routed again
+DLY-22	DiagramWebviewStructure::AutoLayout	src/webview/diagram/keep-routes.ts	keepRoutes	which marked lines keep their route and which are drawn again
+DLY-22	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	resetRoute	Reset Route and the mark of a hand edit
+DLY-22	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent-service.ts	answer	the layout answer names the lines kept and drawn again
 DSW-01	DiagramWebviewStructure::Renderer	src/webview/diagram/swimlanes.ts	LaneFrame	planLanes and laneFrames draw one lane per performer with a header
 DSW-01	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/lane-plan.ts	Lane	which lane each node is in
 DSW-02	DiagramWebviewStructure::Renderer	src/webview/diagram/swimlanes.ts	planLanes	the lane of the root's name, nodes outside the lanes
