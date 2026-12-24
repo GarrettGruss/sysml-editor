@@ -6078,6 +6078,10 @@ package PhysicalModel {
             @CodeRef { path = "src/requirements/artifact-path.ts"; symbol = "src/requirements/artifact-path#resolveArtifactPath"; 'language' = "typescript"; }
         }
     }
+    part src_requirements_artifact_server {
+        // hash: 20fdba749ba2934d
+        @CodeRef { path = "src/requirements/artifact-server.ts"; symbol = "src/requirements/artifact-server"; 'language' = "typescript"; }
+    }
     part src_requirements_commands {
         // hash: 365be2c9c1be0d5d
         @CodeRef { path = "src/requirements/commands.ts"; symbol = "src/requirements/commands"; 'language' = "typescript"; }
@@ -6151,7 +6155,7 @@ package PhysicalModel {
         }
     }
     part src_requirements_editor {
-        // hash: 9e9e0c71ce4d5e7d
+        // hash: 26e0cebc38079049
         @CodeRef { path = "src/requirements/editor.ts"; symbol = "src/requirements/editor"; 'language' = "typescript"; }
         action scopeKey {
             // hash: 6e09f52dd5338e88
@@ -12592,6 +12596,8 @@ package PhysicalModel {
     dependency import_src_requirements_editor_to_src_model_service_service from src_requirements_editor to src_model_service_service;
     /* import edge */
     dependency import_src_requirements_editor_to_src_requirements_artifact_path from src_requirements_editor to src_requirements_artifact_path;
+    /* import edge */
+    dependency import_src_requirements_editor_to_src_requirements_artifact_server from src_requirements_editor to src_requirements_artifact_server;
     /* import edge */
     dependency import_src_requirements_editor_to_src_requirements_controller from src_requirements_editor to src_requirements_controller;
     /* import edge */

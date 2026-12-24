@@ -1,5 +1,6 @@
 /** The requirements editor: a webview panel with a Table and a Document view of a package or file. */
 import { leavesByLink, resolveArtifactPath } from "./artifact-path.js";
+import { ArtifactServers } from "./artifact-server.js";
 import { randomBytes } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import * as vscode from "vscode";
@@ -83,6 +84,7 @@ export class RequirementsEditor implements vscode.Disposable {
   private readonly errorLog: string[] = [];
   private readonly navLog: string[] = [];
   private uiOverride: Partial<RequirementsUi> = {};
+  private readonly artifactServers = new ArtifactServers();
   revealInTree?: (el: Element, cause?: string) => void;
   /** Passive selection following: selects in the tree only while it is visible, never opens it (#170). */
   followInTree?: (el: Element, cause?: string) => void;
@@ -198,8 +200,17 @@ export class RequirementsEditor implements vscode.Disposable {
         }
         this.navLog.push(`artifact ${r.uri}`);
         if (r.html) {
-          // A browser on this computer cannot read a file of a remote machine (WSL, SSH, container): then the text is shown.
-          const opened = this.uiOverride.openExternal ? await this.uiOverride.openExternal(r.uri) : vscode.env.remoteName === undefined && (await vscode.env.openExternal(uri));
+          // A browser on this computer cannot read a file of a remote machine (WSL, SSH, container, Codespaces): there the page is served
+          // from loopback on the remote machine, for this one file, and VS Code forwards the port (asExternalUri).
+          const remote = vscode.env.remoteName !== undefined;
+          let opened: boolean;
+          if (this.uiOverride.openExternal) opened = await this.uiOverride.openExternal(r.uri);
+          else if (!remote) opened = await vscode.env.openExternal(uri);
+          else {
+            const served = await this.artifactServers.serve(await vscode.workspace.fs.readFile(uri), a.path.split("/").pop() ?? "page.html");
+            opened = await vscode.env.openExternal(await vscode.env.asExternalUri(vscode.Uri.parse(served.url)));
+            if (!opened) served.close();
+          }
           if (opened) return undefined;
           await vscode.window.showTextDocument(uri, { viewColumn: vscode.ViewColumn.Beside });
           return `The browser could not open ${a.path}${vscode.env.remoteName !== undefined ? `, because the file is on the remote machine (${vscode.env.remoteName})` : ""}. Its text is in the editor.`;
@@ -555,6 +566,7 @@ export class RequirementsEditor implements vscode.Disposable {
   }
 
   dispose(): void {
+    this.artifactServers.dispose();
     clearTimeout(this.timer);
     for (const p of this.panels.values()) p.panel.dispose();
     this.panels.clear();
