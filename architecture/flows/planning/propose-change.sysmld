@@ -546,6 +546,11 @@
       ]
     }
   ],
+  "frame": {
+    "kind": "act",
+    "legend": "The maintainer asks an agent for a change of a requirement.  The agent proposes it in the model itself, as a pull request that holds only the SysML (and a decision record when a choice was made), and the maintainer approves or declines it before any code is written.",
+    "title": "Flow: Propose change"
+  },
   "style": {
     "swimlanes": true
   }

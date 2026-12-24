@@ -347,6 +347,11 @@
       ]
     }
   ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler runs sysml init in a folder.",
+    "title": "Flow: Init extensions"
+  },
   "style": {
     "swimlanes": true
   }

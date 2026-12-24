@@ -82,7 +82,7 @@
   "edges": [],
   "frame": {
     "kind": "bdd",
-    "legend": "Which flows are there for requirements and behaviour?\nThe flows of the requirements editor (create, trace, matrix, Markdown export) and of the behaviour diagrams (state machine, action flow, sequence).",
+    "legend": "Which flows are there for requirements and behaviour?\nThe flows of the requirements editor (create, trace, matrix, Markdown export, opening a linked file) and of the behaviour diagrams (state machine, action flow, sequence).",
     "title": "Requirements and behaviour: flows"
   }
 }

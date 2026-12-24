@@ -232,7 +232,7 @@
   ],
   "frame": {
     "kind": "req",
-    "legend": "What is required about decision records and evidence (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-07 Architecture decision records: not satisfied by a part (proposed: add-sysml-planning).\nPLN-09 Scenarios are verification cases: not satisfied by a part (proposed: add-sysml-planning).",
+    "legend": "What is required about decision records and evidence (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.",
     "title": "Planning: decision records and evidence"
   }
 }

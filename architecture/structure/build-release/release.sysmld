@@ -79,5 +79,10 @@
         }
       ]
     }
-  ]
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do the parts of Release work together?\nThe code of the leaves is in: Code ownership: Build release.",
+    "title": "Release: structure"
+  }
 }

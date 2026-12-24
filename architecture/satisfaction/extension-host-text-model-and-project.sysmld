@@ -291,7 +291,7 @@
   ],
   "frame": {
     "kind": "req",
-    "legend": "Which capabilities does Extension host serve in the area text, model and project?\nExtension host also helps to satisfy Project manifest through its leaves (see their requirement views).",
+    "legend": "Which capabilities does Extension host serve in the area text, model and project?\nExtension host also helps to satisfy Planning, Project manifest through its leaves (see their requirement views).",
     "title": "Extension host: the capabilities it serves (text, model and project)"
   }
 }

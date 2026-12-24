@@ -196,7 +196,7 @@
   ],
   "frame": {
     "kind": "req",
-    "legend": "What is required about changes and pull requests (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-04 Change in one pull request: not satisfied by a part (proposed: add-sysml-planning).\nPLN-05 Change in several pull requests: not satisfied by a part (proposed: add-sysml-planning).",
+    "legend": "What is required about changes and pull requests (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.",
     "title": "Planning: changes and pull requests"
   }
 }

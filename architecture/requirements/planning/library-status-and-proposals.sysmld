@@ -192,7 +192,7 @@
   ],
   "frame": {
     "kind": "req",
-    "legend": "What is required about library, status and proposals (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-01 Planning library: not satisfied by a part (proposed: add-sysml-planning).\nPLN-02 Status of the work on an element: not satisfied by a part (proposed: add-sysml-planning).\nPLN-03 A proposal edits the model itself: not satisfied by a part (proposed: add-sysml-planning).",
+    "legend": "What is required about library, status and proposals (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.",
     "title": "Planning: library, status and proposals"
   }
 }

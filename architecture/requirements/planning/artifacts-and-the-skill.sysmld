@@ -240,7 +240,7 @@
   ],
   "frame": {
     "kind": "req",
-    "legend": "What is required about artifacts and the skill (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-14 One skill for changes in the model: not satisfied by a part (proposed: add-sysml-planning).\nPLN-15 Artifacts that are not sys ML: not satisfied by a part (proposed: add-sysml-planning).\nPLN-16 Artifacts stand beside the sys ML that uses them: not satisfied by a part (proposed: add-sysml-planning).",
+    "legend": "What is required about artifacts and the skill (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-14 One skill for changes in the model: not satisfied by a part (proposed: add-sysml-planning).",
     "title": "Planning: artifacts and the skill"
   }
 }

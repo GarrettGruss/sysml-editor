@@ -448,6 +448,11 @@
       ]
     }
   ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler opens a file that is linked to a requirement, such as a JSON schema or an HTML mockup, from the requirements document: a page in the browser, also from a remote window, any other file in VS Code.",
+    "title": "Flow: Open file of requirement"
+  },
   "style": {
     "swimlanes": true
   }

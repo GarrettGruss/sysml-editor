@@ -66,7 +66,7 @@
   "edges": [],
   "frame": {
     "kind": "bdd",
-    "legend": "Which flows are there for ci and physical?\nThe flows of the build pipeline and of the physical model: the check that runs without an editor, the update of the physical model, the record of an allocation, and the drift check that fails a change.",
+    "legend": "Which flows are there for ci and physical?\nThe flows of the build pipeline and of the physical model: the check that runs without an editor, the update of the physical model, the record of an allocation, and the checks of this repository that fail a change: drift first, then diagrams, requirement texts and planned work.",
     "title": "CI and physical: flows"
   }
 }

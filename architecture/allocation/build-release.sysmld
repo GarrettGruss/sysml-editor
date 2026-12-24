@@ -53,7 +53,13 @@
       "x": 20,
       "y": 540,
       "w": 293,
-      "h": 192
+      "h": 192,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
     },
     {
       "id": "n16",

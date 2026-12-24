@@ -444,6 +444,11 @@
       ]
     }
   ],
+  "frame": {
+    "kind": "act",
+    "legend": "After the drift checks the build pipeline of this repository fails a change whose listed diagrams, requirement texts or planned work are not in order.",
+    "title": "Flow: Check diagrams and plans in CI"
+  },
   "style": {
     "swimlanes": true
   }

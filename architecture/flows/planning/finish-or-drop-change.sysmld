@@ -410,6 +410,11 @@
       ]
     }
   ],
+  "frame": {
+    "kind": "act",
+    "legend": "After the approval the agent builds the change with its tests in the same or in later pull requests, and finishes it: status done, a satisfying part, a method for each scenario.  Work that is dropped is undone with git and the model gets its earlier text back.",
+    "title": "Flow: Finish or drop change"
+  },
   "style": {
     "swimlanes": true
   }
