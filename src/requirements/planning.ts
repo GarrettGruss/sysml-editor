@@ -8,6 +8,7 @@
  */
 import type { Element } from "../shared/model/types.js";
 import type { ModelReader } from "../shared/model/reader.js";
+import { isRequirement } from "../shared/requirement-kind.js";
 import { featureValue } from "./matrix-attributes.js";
 
 export interface Meta {
@@ -235,10 +236,18 @@ function metaOf(index: ModelReader, m: Element): Meta | undefined {
 export class PlanIndex {
   readonly about = new Map<Element, Element[]>();
   readonly deps = new Map<Element, Element[]>();
+  /** Requirement definitions without a status (own or an owner's) of which every usage is open: they are open too (#1068). */
+  readonly openDefinitions = new Set<Element>();
   constructor(readonly index: ModelReader) {
+    const usages = new Map<Element, Element[]>();
     const walk = (e: Element) => {
       const from = e.owner ?? e;
-      if (e.kind === "metadata") {
+      if (e.kind === "requirement") {
+        for (const n of e.typeNames) {
+          const def = index.resolve(n, from);
+          if (def && isRequirement(def)) (usages.get(def) ?? usages.set(def, []).get(def)!).push(e);
+        }
+      } else if (e.kind === "metadata") {
         const h = head(stripComments(textOf(index, e)));
         for (const a of h?.about ?? []) {
           const t = index.resolve(a, from);
@@ -258,6 +267,16 @@ export class PlanIndex {
     for (const uri of index.uris()) {
       if (index.isReadOnly(uri)) continue;
       index.getDocument(uri)?.model.roots.forEach(walk);
+    }
+    // Again until nothing changes: a usage may be open only through the definition that owns it. A cycle of usages is not open.
+    const rest = [...usages].filter(([d]) => declaredStatus(index, d, this) === undefined);
+    for (let changed = true; changed; ) {
+      changed = false;
+      for (const [d, us] of rest) {
+        if (this.openDefinitions.has(d) || !us.every((u) => effectiveStatus(index, u, this) === "open")) continue;
+        this.openDefinitions.add(d);
+        changed = true;
+      }
     }
   }
 }
@@ -307,12 +326,21 @@ export function planned(index: ModelReader, e: Element, plan = planIndex(index))
 }
 
 /** The status of `e` itself, else that of the nearest owner that has one. */
-export function effectiveStatus(index: ModelReader, e: Element, plan = planIndex(index)): string | undefined {
+function declaredStatus(index: ModelReader, e: Element, plan = planIndex(index)): string | undefined {
   let cur: Element | undefined = e;
   for (let n = 0; cur && n < 64; n++, cur = cur.owner) {
     const s = planned(index, cur, plan).status;
     if (s !== undefined) return s;
   }
+  return undefined;
+}
+
+/** The declared status; without one, `open` for a requirement definition of which every usage is open, and for what it owns. */
+export function effectiveStatus(index: ModelReader, e: Element, plan = planIndex(index)): string | undefined {
+  const s = declaredStatus(index, e, plan);
+  if (s !== undefined || !plan.openDefinitions.size) return s;
+  let cur: Element | undefined = e;
+  for (let n = 0; cur && n < 64; n++, cur = cur.owner) if (plan.openDefinitions.has(cur)) return "open";
   return undefined;
 }
 

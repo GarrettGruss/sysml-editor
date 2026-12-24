@@ -1900,6 +1900,40 @@ struct Matrix {
     attribute_columns: Vec<String>,
 }
 
+/// The requirement definitions a requirement usage is typed by.
+fn usage_definitions(cx: &Cx, e: Eid) -> Vec<Eid> {
+    let scope = cx.owner(e).unwrap_or(e);
+    cx.el(e)
+        .type_names
+        .iter()
+        .filter_map(|n| cx.resolve(n, scope))
+        .filter(|&d| cx.is_req(d))
+        .collect()
+}
+
+/// Whether a requirement usage claims more or something else than its definition: it redefines or
+/// subsets another requirement, or adds a constraint, a concern, a nested requirement, an attribute
+/// value or text of its own. Its verification is then not that of its definition.
+fn has_own_claim(cx: &Cx, e: Eid) -> bool {
+    let el = cx.el(e);
+    !el.redefines.is_empty()
+        || !el.subsets.is_empty()
+        || cx.members(e).into_iter().any(|m| {
+            matches!(
+                cx.el(m).kind.as_str(),
+                "doc"
+                    | "constraint"
+                    | "require constraint"
+                    | "require"
+                    | "assume constraint"
+                    | "assume"
+                    | "frame concern"
+                    | "frame"
+            ) || cx.is_req(m)
+                || is_value_feature(cx, m)
+        })
+}
+
 fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
     let rel = build_relations(cx);
     let mut usages_of = Usages::default();
@@ -2022,6 +2056,16 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
                 }
             }
             return (own(e), vs, e);
+        }
+        // A usage counts the verification of its definition, like `satisfy`, unless it says
+        // something of its own: then it is a different claim (#1054).
+        if cx.el(e).kind == "requirement" && depth < 20 && !has_own_claim(cx, e) {
+            for def in usage_definitions(cx, e) {
+                let (links, vs, from) = verify_of(cx, def, depth + 1, rel, own, by_label);
+                if !vs.is_empty() {
+                    return (via(&links, &by_label(def)), vs, from);
+                }
+            }
         }
         if let Some(owner) = cx.owner(e).filter(|&x| cx.is_req(x) && depth < 20) {
             let (links, vs, from) = verify_of(cx, owner, depth + 1, rel, own, by_label);

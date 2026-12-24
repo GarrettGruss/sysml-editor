@@ -1,7 +1,7 @@
 //! Moving members (port of `planMoveMember` and `positionBefore` of `src/edit/requirements.ts`):
 //! cut a declaration with its attached comments and reinsert it at the target.
 
-use super::decl::{attached_start, decl_start};
+use super::decl::{attached_start, decl_start, member_start, then_start};
 use super::insert::{insert_decls, name_clash};
 use super::rename::check_resolution_preserved;
 use super::text::*;
@@ -60,6 +60,13 @@ fn block_of(p: &Project, el: Eid) -> Result<Block, super::Refused> {
             p.describe(el)
         ))
     };
+    // At another place `then` would follow another step, and the next `then` would follow the one before.
+    if then_start(doc, member_start(doc, e)).is_some() {
+        return refuse(format!(
+            "{} starts with `then`, which ties it to the step before it, so moving it would change the order of the steps. Write the order as `first a then b;` instead of `then`, and move it after that.",
+            p.describe(el)
+        ));
+    }
     if !starts_own_line(text, ds) {
         return shared();
     }

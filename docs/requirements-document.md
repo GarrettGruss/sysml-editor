@@ -84,7 +84,8 @@ written).
 The matrix status **no method** is a satisfied and verified requirement for which a method is missing: a verification case that stands inside it
 names no `VerificationMethod`, neither on itself nor on its definition, or none of its cases names one. A scenario has to hold, so each one needs a
 method; of the cases that stand elsewhere one with a method is enough. A child that counts the verification of its parent also counts what is missing
-there. It is a gap, has its own filter and legend entry, and is counted as `noMethod` in the summary.
+there. A usage counts the verification of its definition in the same way, unless it redefines or subsets another requirement or adds a constraint, a concern, a nested requirement, an attribute value or a
+`doc` of its own (a different claim). It is a gap, has its own filter and legend entry, and is counted as `noMethod` in the summary.
 
 ### Planned work in the document and the matrix
 
@@ -104,12 +105,12 @@ inside it or as `metadata Rationale about R { text = "..."; }`. The core reads t
   its text opens). A path that is not relative to the SysML file, leaves the workspace folders (also through a link), names no file, or belongs to an
   untrusted workspace is refused with the reason.
 - **Filter:** "Show open requirements only" (shown when the document has one) keeps open requirements and the ones that own them.
-- **Matrix:** the status **open** (the requirement's own `StatusInfo`, else the nearest owner's) is counted neither as covered nor as a gap, and its owner and definition
+- **Matrix:** the status **open** (the requirement's own `StatusInfo`, else the nearest owner's) is counted neither as covered nor as a gap (so is a requirement definition without a status, own or an owner's, of which every usage is open, with what it owns; with some usages open, the open ones do not count; a definition without usages is unchanged), and its owner and definition
   are not "partly satisfied" because of it; the summary
-  counts it as `open`, and `percentCovered` leaves it out. It has its own filter and legend entry, and "Gaps" does not include it.
+  counts it as `open`, and `percentCovered` leaves it out. Heading, trace line, tint and export say the same: the trace line of an open requirement names no gaps. It has its own filter and legend entry, and "Gaps" does not include it.
 - **Agents:** `sysml_get_element` returns `annotations` (name and values, `about: true` for the `about` form) and `attributes`; values are text without
   quotation marks and escapes, an enumeration literal by its last name (`StatusKind::open` is `open`). `inheritedStatus` is the status of the nearest owner, for an element
-  without one, and `artifacts` lists its files.
+  without one (for a definition that is open because every usage is, `from` is that definition and `reason` says so), and `artifacts` lists its files.
 
 ### The metadata library
 
