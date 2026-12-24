@@ -2,7 +2,7 @@
 Independent of h_spec.py: parses the spec files again with its own code, and reads the model back from `sysml model documents`."""
 import json,re,subprocess,sys,glob,os
 W=os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))   # the repository root (this folder is architecture/tools/requirements)
-PRE={'accessibility':'ACC','agent-acceptance':'AAC','agent-integration':'AGI','cli':'CLI','diagram-editor':'DED','diagram-files':'DFI','diagram-swimlanes':'DSW','dodaf-document':'DDC','dodaf-library':'DLB','dodaf-tables':'DTB','formatter':'FMT','language-server':'LSP','markdown-preview':'MDP','model-editing':'MED','model-synchronization':'MSY','model-tree-view':'MTV','physical-model':'PHM','project-manifest':'PMF','project-servers':'PSV','requirements-editor':'RQE','text-first-authoring':'TFA','web-viewer':'WVW','diagram-layout':'DLY'}
+PRE={'accessibility':'ACC','agent-acceptance':'AAC','agent-integration':'AGI','cli':'CLI','diagram-editor':'DED','diagram-files':'DFI','diagram-swimlanes':'DSW','dodaf-document':'DDC','dodaf-library':'DLB','dodaf-tables':'DTB','formatter':'FMT','language-server':'LSP','markdown-preview':'MDP','model-editing':'MED','model-synchronization':'MSY','model-tree-view':'MTV','physical-model':'PHM','project-manifest':'PMF','project-servers':'PSV','requirements-editor':'RQE','text-first-authoring':'TFA','web-viewer':'WVW','diagram-layout':'DLY','planning':'PLN'}
 def w(s): return ' '.join(s.split())
 def blocks(path,text=None):
     """split a spec file at '### Requirement:' headers, then at '#### Scenario:' headers"""
@@ -22,16 +22,23 @@ spec={}   # capability -> (purpose, {requirement title: (statement, {scenario ti
 def add(cap,reqs,purpose):
     spec[cap]=(w(purpose),{h:(st,{sh:sx for sh,sx in sc}) for h,st,sc in reqs})
     if len({h for h,_,_ in reqs})!=len(reqs): print('DUPLICATE requirement title in',cap)
+dpurpose={}   # capability that has no main spec yet -> its Purpose, from the change
 deltas={}   # capability -> requirements of changes that are not archived yet: (kind, blocks)
 for path in sorted(glob.glob(f'{W}/openspec/changes/*/specs/*/spec.md')):
-    parts=re.split(r'(?m)^## (ADDED|MODIFIED|REMOVED|RENAMED) Requirements\n',open(path).read())
+    dtext=open(path).read(); pm=re.search(r'(?s)## Purpose\n(.*?)\n## ',dtext)
+    if pm: dpurpose[path.split('/')[-2]]=pm.group(1)
+    parts=re.split(r'(?m)^## (ADDED|MODIFIED|REMOVED|RENAMED) Requirements\n',dtext)
     for kind,body in zip(parts[1::2],parts[2::2]):
         if kind in ('REMOVED','RENAMED'): raise SystemExit(f'{path}: {kind} is not handled')
         deltas.setdefault(path.split('/')[-2],[]).append((kind,blocks(None,body)))
 for cap in PRE:
     path=f'{W}/openspec/specs/{cap}/spec.md'
-    t=open(path).read(); pur=re.search(r'(?s)## Purpose\n(.*?)\n## Requirements',t).group(1)
-    reqs=blocks(path)
+    if not os.path.exists(path):   # a capability that only an open change has
+        assert cap in dpurpose, cap+' has no main spec and no Purpose in a change'
+        pur=dpurpose[cap]; reqs=[]
+    else:
+        t=open(path).read(); pur=re.search(r'(?s)## Purpose\n(.*?)\n## Requirements',t).group(1)
+        reqs=blocks(path)
     for kind,more in deltas.get(cap,[]):
         for x in more:
             at=[k for k,y in enumerate(reqs) if y[0]==x[0]]

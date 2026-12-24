@@ -203,7 +203,7 @@ def gen(cap,v,idx,evid):
         L.append(f'        @Status {{ value = "out of scope"; reason = "{qstr(st[rid_of[v["reqs"][0][0]]][1])}"; }}')
     elif v.get('delta'):
         ch=[c for _,_,_,c in v['reqs'] if c][0]
-        L.append(f'        @Status {{ value = "implemented"; change = "{ch}"; }}')
+        L.append(f'        @Status {{ value = "{"proposed" if stat and all(x=="proposed" for x in stat) else "implemented"}"; change = "{ch}"; }}')
     else:
         L.append('        @Status { value = "implemented"; }')
     seen=set(); sat=[]; ids=[]; req_targets={}; countable=0

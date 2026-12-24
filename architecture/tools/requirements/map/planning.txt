@@ -1,0 +1,17 @@
+S PLN-01 | proposed | add-sysml-planning @@ Planning library
+S PLN-02 | proposed | add-sysml-planning @@ Status of the work on an element
+S PLN-03 | proposed | add-sysml-planning @@ A proposal edits the model itself
+S PLN-04 | proposed | add-sysml-planning @@ Change in one pull request
+S PLN-05 | proposed | add-sysml-planning @@ Change in several pull requests
+S PLN-06 | proposed | add-sysml-planning @@ Open requirements name their issue
+S PLN-07 | proposed | add-sysml-planning @@ Architecture decision records
+S PLN-08 | proposed | add-sysml-planning @@ Errors in decision records
+S PLN-09 | proposed | add-sysml-planning @@ Scenarios are verification cases
+S PLN-10 | proposed | add-sysml-planning @@ Evidence for done
+S PLN-11 | proposed | add-sysml-planning @@ Errors in the words of planning
+S PLN-12 | proposed | add-sysml-planning @@ Open work
+S PLN-13 | proposed | add-sysml-planning @@ Released tool for planning
+S PLN-14 | proposed | add-sysml-planning @@ One skill for changes in the model
+S PLN-15 | proposed | add-sysml-planning @@ Artifacts that are not SysML
+S PLN-16 | proposed | add-sysml-planning @@ Artifacts stand beside the SysML that uses them
+S PLN-17 | proposed | add-sysml-planning @@ Errors in artifacts

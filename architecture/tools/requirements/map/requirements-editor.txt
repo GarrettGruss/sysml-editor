@@ -66,3 +66,5 @@ L RQE-30 | RequirementsHost | src/requirements/controller.ts | RequirementsContr
 L RQE-31 | RequirementEdits | crates/sysml-core/src/edit/requirements.rs | plan_derivation | the Trace menu items write through the planner @@ Add and Trace menus of the palette
 L RQE-14 | RenameMove | crates/sysml-core/src/edit/move_member.rs | plan_move_member | moves the package declaration @@ Section reorder and delete
 L RQE-21 | RenameMove | crates/sysml-core/src/edit/move_member.rs | plan_move_member | move and nest refused when a name would resolve differently @@ Reorder and nest by dragging
+S RQE-35 | proposed | add-sysml-planning @@ Scenarios in the document
+S RQE-36 | proposed | add-sysml-planning @@ Status and reason in the document

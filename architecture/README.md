@@ -18,8 +18,8 @@ drift without a failing build. The other scripts under `tools/` are run by hand.
 4. `logical/flows/` and `logical/states/`: user flows with swimlanes and the state machines.
 5. `logical/surfaces/`: every command, tool, setting, message and file format by its real name, each traced to a function.
 6. `logical/requirements/`: every OpenSpec requirement with the leaves that satisfy it.
-7. `logical/CONVENTIONS.md`: names, stereotypes, ports, size limits, the views of the top level and how to add a tool, command,
-   CLI command or diagram message.
+7. `logical/CONVENTIONS.md`: names, stereotypes, ports, size limits, the views of the top level, how to add a tool, command,
+   CLI command or diagram message, and (section 14) how planned work is written.
 
 ## Files
 | Path | Content | Written by |
@@ -27,6 +27,7 @@ drift without a failing build. The other scripts under `tools/` are run by hand.
 | `logical/context.sysml`, `structure/`, `functions/`, `interfaces/`, `flows/`, `states/`, `library.sysml` | the logical model | hand |
 | `logical/surfaces/*.sysml` | the inventories (CLI, MCP tools, VS Code, LSP, webview messages, formats) | `tools/gen_surface_*.py` from the code |
 | `logical/requirements/*.sysml` | the requirement trees and `satisfy` links | `tools/requirements/h_gen.py` from `openspec/specs` and `tools/requirements/map/*.txt` (the judgement: status and satisfying leaves) |
+| `planning/library.sysml`, `planning/SYSML_VERSION` | the library for planned work (the type `Artifact`) and the `sysml` release that planning runs on | hand |
 | `allocations.sysml` | logical elements allocated to code | `tools/alloc.py --apply`; never by hand |
 | `physical/model.sysml` | the code as modules and entry points | `sysml physical extract`; never by hand |
 | `.sysml/ids.json` | stable element IDs | `sysml check`; commit it |

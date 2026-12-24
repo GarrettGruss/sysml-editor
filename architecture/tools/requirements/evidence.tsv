@@ -186,7 +186,7 @@ ARC-04	BuildReleaseStructure::Bundling	esbuild.mjs	external	6	extension host bun
 ARC-04	BuildReleaseStructure::Bundling	scripts/dev.sh	cargo build --release	19	builds the server with cargo for development
 ARC-05	BuildReleaseStructure::ParserGate	tools/parser-reference/gate.ts	gate	1	the parser parity gate behind gate:parser:rust
 ARC-05	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	cargo test --workspace	26	the CI jobs run cargo test and the parser gate
-ARC-06	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	npm run typecheck	143	the typecheck job
+ARC-06	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	npm run typecheck	148	the typecheck job
 ARC-07	ExtensionHostStructure::ExtensionHost	src/extension.ts	activate	92	the extension host code uses Node built-ins and global fetch
 ARC-08	CliStructure::Cli	crates/sysml-cli/src/main.rs	main	28	the CLI crate
 ARC-08	LanguageServerStructure::LanguageServer	crates/sysml-ls/src/lib.rs	run	137	the language server crate
