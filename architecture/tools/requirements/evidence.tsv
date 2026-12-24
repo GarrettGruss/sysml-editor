@@ -181,7 +181,7 @@ AGI-48	McpServerStructure::ToolCallRouter	src/client/tool-routing.ts	openFiles	5
 ARC-01	BuildReleaseStructure::Bundling	rust-toolchain.toml	channel	2	the pinned Rust channel
 ARC-01	BuildReleaseStructure::Bundling	tsconfig.json	ES2023	3	the TypeScript build targets a current Node
 ARC-02	BuildReleaseStructure::Bundling	esbuild.mjs	build	6	the build is plain Node and esbuild
-ARC-03	ExtensionHostStructure::Activation	package.json	"scripts"	4890	the npm scripts of the project (the manifest is owned by Activation)
+ARC-03	ExtensionHostStructure::Activation	package.json	"scripts"	4891	the npm scripts of the project (the manifest is owned by Activation)
 ARC-04	BuildReleaseStructure::Bundling	esbuild.mjs	external	6	extension host bundle as CJS with vscode external, bridge and webview bundles
 ARC-04	BuildReleaseStructure::Bundling	scripts/dev.sh	cargo build --release	19	builds the server with cargo for development
 ARC-05	BuildReleaseStructure::ParserGate	tools/parser-reference/gate.ts	gate	1	the parser parity gate behind gate:parser:rust
@@ -236,7 +236,7 @@ CLI-08	CliStructure::HeadlessAccess	crates/sysml-cli/src/discovery.rs	live_recor
 CLI-09	CliStructure::ServerCommands	crates/sysml-cli/src/server_cmd.rs	status	38	status
 CLI-09	McpServerStructure::SysmlMcpCommand	crates/sysml-cli/src/mcp.rs	install	844	mcp status
 CLI-10	CliStructure::Dispatch	crates/sysml-cli/src/help.rs	examples	41	Examples section from HelpExamples
-CLI-10	CliStructure::Dispatch	schemas/cli.schema.json	HelpExamples	125	$defs/HelpExamples
+CLI-10	CliStructure::Dispatch	schemas/cli.schema.json	HelpExamples	126	$defs/HelpExamples
 CLI-11	CliStructure::CheckAndFormat	crates/sysml-cli/src/check_cmd.rs	run	177	sysml check
 CLI-11	RustCoreStructure::CheckReport	crates/sysml-core/src/check.rs	check_project	216	the problem list
 CLI-12	CliStructure::ModelVerbs	crates/sysml-cli/src/apply_cmd.rs	run	86	sysml apply --ops
@@ -255,7 +255,7 @@ DED-01	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-edi
 DED-01	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	ViewModel	154	the view model drawn from live model data
 DED-02	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/new-diagram.ts	KIND_LABELS	11	kinds offered for a new diagram
 DED-02	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	ViewModel	154	the diagram kinds and their view models
-DED-03	DiagramWebviewStructure::AutoLayout	src/webview/diagram/auto-layout.ts	WholeLayout	10	auto layout
+DED-03	DiagramWebviewStructure::AutoLayout	src/webview/diagram/auto-layout.ts	WholeLayout	11	auto layout
 DED-03	DiagramWebviewStructure::Gestures	src/webview/diagram/interaction.ts	planMove	200	select, move and resize gestures
 DED-03	ExtensionHostDiagramStructure::DiagramState	src/diagram/edits.ts	changed	98	layout edits change only the diagram document
 DED-04	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	ELEMENT_MIME	2034	drop of elements from the tree onto the canvas
@@ -268,7 +268,7 @@ DED-07	DiagramWebviewStructure::AutoLayout	src/webview/diagram/selection-layout.
 DED-08	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/route-edit.ts	RouteHandle	173	orthogonal route editing of stored routes
 DED-09	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/label-on-line.ts	COVER	24	a label that finds no clear place beside its line stands on it
 DED-09	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/labels.ts	LABEL_LINE	7	label position, size and wrapping
-DED-09	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/loops.ts	loopHeight	46	room for the loops and labels on one side of a node
+DED-09	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/loops.ts	loopHeight	52	room for the loops and labels on one side of a node
 DED-10	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.ts	Relation	14	the palette of element and relationship kinds
 DED-10	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/palette.ts	paletteFor	37	kinds valid for the diagram kind
 DED-10	ExtensionHostStructure::ModelService	src/model-service/service.ts	addElement	719	creates the element in the model
@@ -355,7 +355,7 @@ DED-54	ExtensionHostDiagramStructure::DiagramNavigation	src/diagram/nav-history.
 DED-55	DiagramWebviewStructure::WebviewSupport	src/webview/shared/highlight.ts	HighlightSpec	31	highlights drawn only on request, Esc and close clear them
 DED-55	McpServerStructure::EditorUiDriver	src/agent-ui-driver.ts	highlight	595	the host asks for a highlight
 DED-56	ExtensionHostStructure::Activation	media/walkthroughs/palette.md	Place an element	1	the Diagram Basics steps
-DED-56	ExtensionHostStructure::Activation	package.json	"walkthroughs"	4802	the two walkthroughs
+DED-56	ExtensionHostStructure::Activation	package.json	"walkthroughs"	4803	the two walkthroughs
 DED-57	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout.ts	decide	92	decide nodes between their neighbours
 DED-58	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout.ts	layoutDiagram	160	layoutDirection per diagram kind
 DED-58	ExtensionHostDiagramStructure::DiagramState	src/diagram/style.ts	layoutDirectionOf	102	the stored layout direction
@@ -364,7 +364,7 @@ DED-59	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_m
 DED-60	ExtensionHostDiagramStructure::DiagramState	src/diagram/style.ts	showsContainment	100	showsContainment
 DED-60	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	EdgeStyle	31	derived composition edges for containment
 DED-61	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout-lines.ts	routedTogether	22	edges between the same ends routed apart
-DED-61	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	twin	646	edges between the same two ends fanned 16 px apart
+DED-61	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	twin	649	edges between the same two ends fanned 16 px apart
 DED-61	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	isReferenceUsage	217	interface usage drawn as a connection
 DED-62	DiagramWebviewStructure::AutoLayout	src/webview/diagram/sequence-layout.ts	SEQ_GUARD	24	frames with guards and dashed separators
 DED-62	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	SeqFragment	207	fragments of alternative messages
@@ -488,7 +488,7 @@ DED-128	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	buildSvg	49
 DED-128	RustCoreStructure::DiagramCheck	crates/sysml-core/src/diagram/check.rs	overlap_pairs	202	the same rule in the Rust check (line-overlap)
 DED-129	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.ts	Tools	85	the Layout group section of the group selected by its outline
 DED-129	DiagramWebviewStructure::Renderer	src/webview/diagram/group-hulls.ts	outlineAt	68	the pointer takes the border of the frame and the outline of a group, the nearest outline first
-DED-130	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	drawFrameAndBanner	1131	the frame text below the title tab, the frame growing upwards
+DED-130	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	drawFrameAndBanner	1134	the frame text below the title tab, the frame growing upwards
 DED-131	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.ts	Tools	85	Properties shows the row's element, or the node with the Documentation field in view
 DED-131	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	rowAt	555	a click on a row or the description selects it
 DED-131	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	compartmentsOf	281	a row for every named element of a compartment
@@ -502,7 +502,7 @@ DFI-04	ExtensionHostStructure::SharedFormat	src/shared/diagram-format.ts	VERSION
 DFI-04	RustCoreStructure::DiagramFile	crates/sysml-core/src/diagram/migrate.rs	migrate_file	821	sysml diagram migrate between versions
 DFI-05	ExtensionHostDiagramStructure::DiagramState	src/diagram/reconcile.ts	removeItem	173	unresolved entries kept, offered for removal or re-link
 DFI-05	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	ShapeKind	25	unresolved node shape
-DFI-06	DiagramWebviewStructure::AutoLayout	src/webview/diagram/auto-layout.ts	wholeLayout	56	nodes without a position are placed, positioned nodes stay
+DFI-06	DiagramWebviewStructure::AutoLayout	src/webview/diagram/auto-layout.ts	wholeLayout	64	nodes without a position are placed, positioned nodes stay
 DFI-06	ExtensionHostStructure::SharedFormat	schemas/sysmld.schema.json	properties	8	published JSON Schema with optional positions
 DFI-07	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/new-diagram.ts	DIAGRAM_EXTENSION	9	New Diagram from a selected element, choosing a kind
 DFI-07	ExtensionHostDiagramStructure::DiagramState	src/diagram/create.ts	diagramKindsFor	41	new diagram pre-populated with the element and its owned members
@@ -519,7 +519,7 @@ DFI-13	ExtensionHostDiagramStructure::DiagramState	src/diagram/visibility.ts	app
 DFI-13	ExtensionHostStructure::SharedFormat	src/shared/diagram-format.ts	DiagramNode	52	hide, fade, pin, expose, frame, banner, node style
 DFI-14	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/snap.ts	SnapSide	8	snap point side and index of a moved line end
 DFI-14	ExtensionHostStructure::SharedFormat	src/shared/diagram-format.ts	EdgeSnapRef	49	stored snap on a route
-DFI-15	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	hopsEnabled	1034	hops are drawn from the detected crossings, never stored
+DFI-15	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	hopsEnabled	1037	hops are drawn from the detected crossings, never stored
 DLB-01	ExtensionHostStructure::DodafGenerate	resources/dodaf/DoDAF.sysml	ArchitectureDescription	13	the shipped metadata library
 DLB-01	RustCoreEditStructure::DodafTools	crates/sysml-core/src/tools/dodaf.rs	LIBRARY	9	addLibrary: copy without overwriting
 DLB-02	ExtensionHostStructure::DodafPlan	src/dodaf/mapping.ts	ViewMapping	14	selection by metadata, fallback to structure per mapping table
@@ -565,8 +565,8 @@ DLY-18	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diag
 DLY-18	ExtensionHostDiagramStructure::DiagramLint	src/diagram/lint.ts	DEFAULT_MAX_ELEMENTS	10	too-many-elements warning with DEFAULT_MAX_ELEMENTS
 DLY-18	RustCoreStructure::DiagramList	crates/sysml-core/src/diagram_list.rs	DEFAULT_MAX_ELEMENTS	22	max_elements of the list
 DLY-19	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout-size.ts	sizeNeed	20	node size follows its lines
-DLY-21	DiagramWebviewStructure::AutoLayout	src/webview/diagram/auto-layout.ts	isBetter	37	clearly fewer turns win between two layouts
-DLY-21	DiagramWebviewStructure::AutoLayout	src/webview/diagram/route-simplify.ts	simplifyRoutes	107	each line of a layout compared with routes of fewer turns
+DLY-21	DiagramWebviewStructure::AutoLayout	src/webview/diagram/auto-layout.ts	isBetter	44	clearly fewer turns win between two layouts
+DLY-21	DiagramWebviewStructure::AutoLayout	src/webview/diagram/route-simplify.ts	simplifyRoutes	158	each line of a layout compared with routes of fewer turns
 DLY-21	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/routing.ts	routeOrthogonal	164	a first route without a fault is compared with routes of fewer bends
 DSW-01	DiagramWebviewStructure::Renderer	src/webview/diagram/swimlanes.ts	LaneFrame	83	planLanes and laneFrames draw one lane per performer with a header
 DSW-01	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/lane-plan.ts	Lane	8	which lane each node is in
@@ -763,10 +763,10 @@ PHM-05	SysmlPhysicalStructure::DriftCheck	crates/sysml-physical/src/check.rs	COD
 PHM-05	SysmlPhysicalStructure::PhysicalConfig	crates/sysml-physical/src/config.rs	infrastructure	22	the infrastructure list that exempts code
 PHM-06	CliStructure::PhysicalCommands	crates/sysml-cli/src/physical_cmd.rs	run	17	exposed through the sysml CLI
 PHM-06	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/tools.rs	is_physical_tool	13	agent tools of the physical crate
-PHM-08	CliStructure::ManifestCommands	crates/sysml-cli/src/extension_init.rs	run_extension	132	sysml physical init
-PHM-08	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/init.rs	find	97	the languages and source folders of the repository
+PHM-08	CliStructure::ManifestCommands	crates/sysml-cli/src/extension_init.rs	run_extension	135	sysml physical init
+PHM-08	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/init.rs	find	99	the languages and source folders of the repository
 PHM-09	SysmlPhysicalStructure::PhysicalConfig	crates/sysml-physical/src/config.rs	CODE_PHYSICAL_NO_LANGUAGE	10	the hint of sysml check
-PHM-09	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/init.rs	table_text	155	the table with comments when there is no source code
+PHM-09	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/init.rs	table_text	157	the table with comments when there is no source code
 PLN-06	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	83	plan.py check: an open requirement or scenario without @Issue, or with one that is no issue number
 PLN-08	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	83	plan.py check: ADR without status or issue in its name, a decision number twice, a Rationale that names an unknown decision
 PLN-10	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	83	plan.py check: done needs a satisfy, a scenario with a method, and an existing test; --since: no status on a new or changed text
@@ -774,6 +774,8 @@ PLN-11	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	83	plan
 PLN-12	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	83	plan.py list: open work by issue and proposed ADRs, text and --format md
 PLN-13	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	83	plan.py runs the sysml of SYSML_VERSION on a temporary copy and writes nothing
 PLN-17	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	83	plan.py check: Artifact files, folders, JSON contracts; --since: an approved design that changed
+PLN-18	CliStructure::ManifestCommands	crates/sysml-cli/src/extension_init.rs	registry	16	one line in the registry gives sysml planning init and the part of sysml init
+PLN-18	CliStructure::SkillsInstall	crates/sysml-planning/src/init.rs	PlanningInit	19	writes the skill to .claude/skills/ at the git root, or in the project folder
 PMF-01	RustCoreStructure::Manifest	crates/sysml-core/src/manifest.rs	CODE_MANIFEST_PARSE	45	parse_manifest: [project] name and version
 PMF-01	RustCoreStructure::Scope	crates/sysml-core/src/project.rs	find_project_root	11	nearest project root, files selected by scope
 PMF-02	RustCoreStructure::Manifest	crates/sysml-core/src/manifest.rs	Scope	122	[scope] include and exclude with defaults
@@ -783,10 +785,10 @@ PMF-03	RustCoreStructure::Scope	crates/sysml-core/src/resolver.rs	resolve_depend
 PMF-04	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	project_root	28	project check exits non-zero on errors
 PMF-04	RustCoreStructure::Manifest	crates/sysml-core/src/manifest.rs	parse_range	10	manifest and dependency diagnostics with key ranges
 PMF-05	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	model_files	166	init (starter model, --from-folder, --lib)
-PMF-06	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	add	396	add and remove edit the manifest in place with toml_edit
-PMF-07	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	lock	375	lock and sync
+PMF-06	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	add	404	add and remove edit the manifest in place with toml_edit
+PMF-07	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	lock	383	lock and sync
 PMF-07	RustCoreStructure::Manifest	crates/sysml-core/src/lock.rs	LOCK_FILE	28	lock file with SHA-256 hashes and bundled versions
-PMF-08	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	lock	375	lock with --locked and --frozen
+PMF-08	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	lock	383	lock with --locked and --frozen
 PMF-08	RustCoreStructure::Manifest	crates/sysml-core/src/lock.rs	CODE_LOCK_STALE	29	lock-stale diagnostic
 PMF-09	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	project_root	28	tree and project check
 PMF-10	CliStructure::Dispatch	crates/sysml-cli/src/args.rs	ProjectAction	431	--project, --workspace alias, --no-project
@@ -795,9 +797,9 @@ PMF-11	ExtensionHostStructure::Activation	src/extension.ts	manifests	120	manifes
 PMF-11	ExtensionHostStructure::ServerLink	src/client/project-commands.ts	registerProjectCommands	10	SysML: Initialise Project runs sysml init
 PMF-12	LanguageServerStructure::ProjectState	crates/sysml-ls/src/projects.rs	named_files	607	ID file of the project's own files only
 PMF-12	RustCoreStructure::ElementIds	crates/sysml-core/src/ids/sidecar.rs	path_for	125	ID file at the project root with relative paths
-PMF-13	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	export	679	sysml export --kpar
+PMF-13	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	export	687	sysml export --kpar
 PMF-13	RustCoreStructure::Kpar	crates/sysml-core/src/kpar.rs	PROJECT_JSON	18	export: .project.json, .meta.json, checksum, with_diagrams
-PMF-14	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	import	804	sysml import
+PMF-14	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	import	812	sysml import
 PMF-14	RustCoreStructure::Kpar	crates/sysml-core/src/kpar.rs	PROJECT_JSON	18	import: files and sysml.toml from .project.json, unsupported entries reported
 PMF-15	CliStructure::CheckAndFormat	crates/sysml-cli/src/check_cmd.rs	run	177	check reports on the named files and still reads all files
 PMF-15	CliStructure::Dispatch	crates/sysml-cli/src/commands.rs	rebase	26	file names are read against the folder the command was started in
@@ -806,7 +808,7 @@ PMF-16	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	init	2
 PMF-17	RustCoreStructure::Manifest	crates/sysml-core/src/init.rs	confine	199	a path stays inside the git repository, no symbolic link
 PMF-17	RustCoreStructure::Manifest	crates/sysml-core/src/init.rs	resolve	314	every plan is checked before anything is written
 PMF-17	RustCoreStructure::Manifest	crates/sysml-core/src/init.rs	write_files	526	the one writer names what was written when a write fails
-PMF-18	CliStructure::ManifestCommands	crates/sysml-cli/src/extension_init.rs	run_extension	132	sysml NAME init in a project that exists
+PMF-18	CliStructure::ManifestCommands	crates/sysml-cli/src/extension_init.rs	run_extension	135	sysml NAME init in a project that exists
 PMF-18	RustCoreStructure::Manifest	crates/sysml-core/src/init.rs	resolve	314	steps already done are skipped, a file that differs is kept
 PMF-19	RustCoreStructure::Manifest	crates/sysml-core/src/init.rs	untouched_table	285	a table is replaced only while its fingerprint is right
 PMF-20	CliStructure::Dispatch	crates/sysml-cli/src/args.rs	parse_from	638	the commands NAME init are added to the command line and handled before the derived parser
@@ -950,7 +952,7 @@ TFA-05	ExtensionHostStructure::EditRequests	src/client/disk-change-notice.ts	Dis
 TFA-05	McpServerStructure::AgentTools	src/agent-tools/ui-tools.ts	sysmlUiState	114	sysml_ui_state lists the notices
 WVW-01	BuildReleaseStructure::Bundling	scripts/gallery-viewer.ts	buildViewer	14	the page built for the browser
 WVW-01	WebViewerStructure::ViewerPage	src/webview/viewer/main.ts	Drawing	38	read-only page, no editing and no language server
-WVW-02	DiagramWebviewStructure::AutoLayout	src/webview/diagram/auto-layout.ts	wholeLayout	56	the layout code that the viewer runs
+WVW-02	DiagramWebviewStructure::AutoLayout	src/webview/diagram/auto-layout.ts	wholeLayout	64	the layout code that the viewer runs
 WVW-02	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	drawEdge	321	the drawing code that the viewer runs
 WVW-02	MarkdownPreviewStructure::PreviewScript	src/webview/markdown/preview.ts	drawOne	52	the same drawing pipeline as the preview
 WVW-02	WebViewerStructure::ViewerPage	src/webview/viewer/main.ts	draw	362	draws with the diagram page's layout and drawing code, as the preview does

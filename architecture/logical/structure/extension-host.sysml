@@ -534,6 +534,7 @@ package ExtensionHostStructure {
     #Leaf part def RequirementsModel {
         doc /* Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored. */
         @Owns { glob = "src/requirements/{document-model,queries,relations,view-model,matrix,matrix-attributes,configurations}.ts"; }
+        @Owns { glob = "src/shared/code-ref.ts"; }
         port sharedModelUse : SharedModelUsePort;
         port modelEditCalls : ModelEditCallsPort;
         port requirementsDerivation : ~RequirementsDerivationPort;

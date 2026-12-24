@@ -7,8 +7,9 @@ import { isBetter, wholeLayout } from "./auto-layout.js";
 import type { BarResult } from "./bar.js";
 import type { Box, Pt } from "./geometry.js";
 import type { ElkLike } from "./layout.js";
-import { routeOrthogonal } from "./routing.js";
-import { nearParallel, simplifyRoutes, turnsOf } from "./route-simplify.js";
+import { routeOrthogonal, segmentThroughBox } from "./routing.js";
+import { HARD_FAULT, labelFaults, nearParallel, simplifyRoutes, turnsOf } from "./route-simplify.js";
+import { loopSpace } from "./loops.js";
 
 const elk = new ELK() as unknown as ElkLike;
 const node = (id: string, extra: object = {}): VmNode => ({ id, shape: "usage", label: id, resolved: true, ...extra }) as unknown as VmNode;
@@ -140,9 +141,13 @@ describe("choosing between two layouts by turns", () => {
     expect(isBetter(bar({ turns: 20, width: 1100 }), bar({ turns: 40 }))).toBe(true);
     expect(isBetter(bar({ turns: 40 }), bar({ turns: 20, width: 1100 }))).toBe(false);
   });
-  it("a few turns do not decide, and crossings come first", () => {
+  it("a few turns do not decide, and crossings come first, but not at any price", () => {
     expect(isBetter(bar({ turns: 38, width: 1100 }), bar({ turns: 40 }))).toBe(false);
-    expect(isBetter(bar({ turns: 10, crossings: 9 }), bar({ turns: 40, crossings: 3 }))).toBe(false);
+    expect(isBetter(bar({ turns: 20, crossings: 9 }), bar({ turns: 40, crossings: 3 }))).toBe(false);
+    expect(isBetter(bar({ turns: 40, crossings: 3 }), bar({ turns: 20, crossings: 9 }))).toBe(true);
+    // Six crossings less for 30 turns more.
+    expect(isBetter(bar({ turns: 10, crossings: 9 }), bar({ turns: 40, crossings: 3 }))).toBe(true);
+    expect(isBetter(bar({ turns: 40, crossings: 3 }), bar({ turns: 10, crossings: 9 }))).toBe(false);
   });
 });
 
@@ -199,4 +204,46 @@ describe("Auto Layout", () => {
     expect(after.bar.turns).toBeLessThanOrEqual(before.bar.turns);
     expect(t2 - t1).toBeLessThan(2 * (t1 - t0) + 3000);
   }, 120000);
+});
+
+describe("found in the review of #1061", () => {
+  const S1: Box = { x: 200, y: 0, w: 200, h: 80 }, S2: Box = { x: 0, y: 300, w: 200, h: 100 };
+  const loop = pts([200, 306], [224, 306], [224, 394], [200, 394]);
+
+  it("a line does not end inside the self loop of its node, and stays when that is the only simpler way", () => {
+    const line = { e: edge("e", "a", "b"), route: pts([300, 80], [300, 200], [100, 200], [100, 300]) };
+    const free = run({ a: S1, b: S2 }, [line]), looped = run({ a: S1, b: S2 }, [line, { e: edge("l", "b", "b"), route: loop }]);
+    expect(turnsOf(free.get("e") ?? line.route)).toBeLessThan(2);
+    for (const r of [looped.get("e") ?? line.route]) for (let i = 1; i < r.length; i++) expect(segmentThroughBox(r[i - 1]!, r[i]!, loopSpace(loop))).toBe(false);
+  });
+
+  it("ends on one side of a node keep the distance at which the drawing leaves them alone", () => {
+    const boxes = { a: { x: 0, y: 0, w: 200, h: 60 }, b: { x: 0, y: 300, w: 80, h: 60 }, c: { x: 120, y: 300, w: 80, h: 60 } };
+    const out = run(boxes, [{ e: edge("p", "a", "b"), route: pts([90, 60], [90, 150], [40, 150], [40, 300]) }, { e: edge("q", "a", "c"), route: pts([110, 60], [110, 180], [160, 180], [160, 300]) }]);
+    expect(Math.abs(out.get("p")![0]!.x - out.get("q")![0]!.x)).toBeGreaterThanOrEqual(18);
+  });
+
+  it("labels: beside the line is no fault, on it a small one, on another line a hard one", () => {
+    const boxes = new Map<string, Box>([["a", { x: 0, y: 0, w: 40, h: 40 }], ["b", { x: 0, y: 200, w: 40, h: 40 }]]);
+    const vm = { nodes: [node("a"), node("b")], edges: [edge("e", "a", "b"), edge("f", "a", "b")] } as unknown as ViewModel;
+    const routes = new Map([["e", pts([10, 40], [10, 200])], ["f", pts([35, 40], [35, 200])]]);
+    const at = (x: number): number | undefined => labelFaults(vm, boxes, routes, new Map([["e", { x, y: 100, w: 20, h: 10 }]]), new Map()).get("e");
+    expect(at(-15)).toBeUndefined();
+    expect(at(0)).toBe(1);
+    expect(at(20)).toBeGreaterThanOrEqual(HARD_FAULT);
+  });
+
+  it("a second Auto Layout gives the same drawing, and a node that stays keeps its place", async () => {
+    const vm = { kind: "stateTransition", root: "R", nodes: ["a", "b", "c", "d"].map((id) => node(id, { shape: "state" })), edges: [edge("1", "a", "b"), edge("2", "b", "a"), edge("3", "a", "c"), edge("4", "c", "d"), edge("5", "a", "d"), edge("6", "c", "c", { label: "again" })] } as unknown as ViewModel;
+    const one = await wholeLayout(vm, new Map(), new Set(), elk, measure);
+    const rel = new Map(one.boxes.map((b) => [b.id, { x: b.x, y: b.y, w: b.w, h: b.h }]));
+    const byId = new Map(one.edges.map((e) => [e.id, e.points]));
+    const saved = { ...vm, nodes: vm.nodes.map((n) => ({ ...n, geometry: rel.get(n.id)! })), edges: vm.edges.map((e) => ({ ...e, points: byId.get(e.id)! })) } as unknown as ViewModel;
+    const two = await wholeLayout(saved, rel, new Set(), elk, measure);
+    expect(two.boxes).toEqual(one.boxes);
+    expect(two.edges).toEqual(one.edges);
+    const moved = new Map([...rel, ["b", { ...rel.get("b")!, x: rel.get("b")!.x + 60 }]]);
+    const kept = await wholeLayout(saved, moved, new Set(["b"]), elk, measure);
+    expect(kept.boxes.find((b) => b.id === "b")!.x).toBe(moved.get("b")!.x);
+  });
 });

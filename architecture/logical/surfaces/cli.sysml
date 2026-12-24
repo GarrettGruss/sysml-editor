@@ -343,7 +343,7 @@ package SurfaceCli {
         dependency from 'diagrams build' to FnCli::Diagrams::BuildDiagramListCommand;
     }
     item def CliServiceCommands {
-        doc /* The commands that run servers, install skills and agent registration, and check the physical model. */
+        doc /* The commands that run servers, install skills and agent registration, check the physical model and set up planning. */
         @Inventory { surface = "cli"; }
         item 'server' : CliCommand {
             doc /* Run the language server, or list the live servers. */
@@ -404,8 +404,8 @@ package SurfaceCli {
             :>> exitCodes = "0 ok; 2 usage error (every command)";
         }
         item 'physical init' : CliCommand {
-            doc /* Write [physical] with the languages and source folders found in the repository. */
-            :>> summary = "Write [physical] with the languages and source folders found in the repository";
+            doc /* Write [physical] with the languages and source folders found, and the library physical/Physical.sysml. */
+            :>> summary = "Write [physical] with the languages and source folders found, and the library physical/Physical.sysml";
             :>> arguments = "none";
             :>> flags = "-f, --force: Replace what an earlier init wrote: a file that differs, or a table of sysml.toml that nobody edited since; -n, --dry-run: Show what would be written without writing";
             :>> output = "text lines; with --format json one envelope (the schema has no data definition for this command)";
@@ -435,6 +435,22 @@ package SurfaceCli {
             :>> output = "text lines; with --format json one envelope (the schema has no data definition for this command)";
             :>> exitCodes = "0 ok; 2 usage error (every command); 1 an error, or with --strict a warning; 3 files cannot be read";
         }
+        item 'planning' : CliCommand {
+            doc /* Set up the extension `planning`. */
+            :>> summary = "Set up the extension `planning`";
+            :>> arguments = "one of: init";
+            :>> flags = "none";
+            :>> output = "prints the help of its subcommands";
+            :>> exitCodes = "0 ok; 2 usage error (every command)";
+        }
+        item 'planning init' : CliCommand {
+            doc /* Write the skill sysml-planning to .claude/skills/ of the repository. */
+            :>> summary = "Write the skill sysml-planning to .claude/skills/ of the repository";
+            :>> arguments = "none";
+            :>> flags = "-f, --force: Replace what an earlier init wrote: a file that differs, or a table of sysml.toml that nobody edited since; -n, --dry-run: Show what would be written without writing";
+            :>> output = "text lines; with --format json one envelope (the schema has no data definition for this command)";
+            :>> exitCodes = "0 ok; 2 usage error (every command); 2 no sysml.toml or it has an error, or the folder .claude cannot be used (nothing written); 3 a file cannot be written";
+        }
         dependency from 'server' to FnCli::Servers::RunServerCommand;
         dependency from 'server status' to FnCli::Servers::ListLiveServers;
         dependency from 'mcp' to FnMcpServer::Bridging::ServeMcpOnStdio;
@@ -446,5 +462,7 @@ package SurfaceCli {
         dependency from 'physical extract' to FnCli::Physical::ExtractPhysicalCommand;
         dependency from 'physical allocate' to FnCli::Physical::AllocatePhysicalCommand;
         dependency from 'physical check' to FnCli::Physical::CheckPhysicalCommand;
+        dependency from 'planning' to FnCli::Commands::ParseCommandLine;
+        dependency from 'planning init' to FnCli::Manifests::InitExtensionCommand;
     }
 }

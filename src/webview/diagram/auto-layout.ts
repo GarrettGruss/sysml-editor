@@ -4,7 +4,8 @@ import { barProblems, type BarResult } from "./bar.js";
 import { absoluteBoxes, type Box, type Measure } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
 import { buildSvg, mergeCandidates } from "./svg.js";
-import { simplifyRoutes } from "./route-simplify.js";
+import { boxRouteDist } from "./routing.js";
+import { HARD_FAULT, labelFaults, MANY_LINES, simplifySteps } from "./route-simplify.js";
 import { jointLines, namedCandidate, strategyCandidates } from "./layout-strategies.js";
 
 export interface WholeLayout {
@@ -31,6 +32,12 @@ export const maxCandidates = (vm: ViewModel): number => { const n = vm.nodes.len
 const GOOD_ENOUGH = 2;
 /** When both meet the bar and the crossings differ by this much or less, only a much smaller layout replaces an earlier one: a person keeps the look they know (D216, TBR). */
 const SAME_CROSSINGS = 3, MUCH_SMALLER = 0.65, MANY_TURNS = 4;
+/** A diagram of more lines keeps the layout engine's: the search takes as long as the layout itself and seldom finds a drawing that is no worse (issue 1037, TBR). */
+const MOST_LINES = 120;
+/** A crossing less is worth at most this many turns more (issue 1037, TBR): a reader follows a few bends more easily than a crossing, not many. */
+const TURNS_PER_CROSSING = 4;
+/** How often the search for fewer turns is made again without the lines that left a label worse off (issue 1037, TBR). */
+const LABEL_ROUNDS = 6, TURNS_PER_LABEL = 4;
 
 const otherProblems = (b: BarResult): number => b.problems.filter((p) => p.code !== "crossings").reduce((t, p) => t + p.count, 0);
 /** Whether the layout measured `x` is better than `y` by the order of D216 step 4, with a margin so that a layout that meets the bar changes only for a clearly better one. */
@@ -40,7 +47,8 @@ export function isBetter(x: BarResult, y: BarResult): boolean {
   if (x.meetsBar !== y.meetsBar) return x.meetsBar;
   if (x.meetsBar) {
     const d = y.crossings - x.crossings;
-    if (Math.abs(d) > SAME_CROSSINGS) return d > 0;
+    // Fewer crossings win, but not at any price in turns (issue 1037).
+    if (Math.abs(d) > SAME_CROSSINGS) return (d > 0) === (Math.sign(d) * (x.turns - y.turns) <= TURNS_PER_CROSSING * Math.abs(d));
     // Clearly fewer turns win over a smaller drawing (issue 1037, TBR): at least MANY_TURNS fewer, and a fifth of the turns of the other.
     if (Math.abs(x.turns - y.turns) >= MANY_TURNS && Math.abs(x.turns - y.turns) >= 0.2 * Math.max(x.turns, y.turns) && d * (y.turns - x.turns) >= 0) return x.turns < y.turns;
     return x.width * x.height < MUCH_SMALLER * y.width * y.height;
@@ -55,14 +63,14 @@ export function isBetter(x: BarResult, y: BarResult): boolean {
  */
 export async function wholeLayout(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: ReadonlySet<string>, elk: ElkLike, measure: Measure, opts: { max?: number; turn?: boolean; /** Look for routes of fewer turns after the layout (issue 1037); on unless false. */ fewerTurns?: boolean } = {}): Promise<WholeLayout> {
   const max = opts.max ?? maxCandidates(vm);
-  const tried: Omit<WholeLayout, "candidates">[] = [];
+  const tried: (Omit<WholeLayout, "candidates"> & { finish?: Finish })[] = [];
   // The search ends with a layout that has hardly a crossing, or an arrangement that meets the bar and beats the first layout.
   const good = (l: Omit<WholeLayout, "candidates">, i: number): boolean => l.bar.meetsBar && (l.bar.crossings <= GOOD_ENOUGH || (i > 0 && isBetter(l.bar, tried[0]!.bar)));
   /** Tries one layout, unless the search is over. */
   const attempt = async (strategy: string, v: ViewModel, direction?: Direction): Promise<void> => {
     if (tried.length && (tried.length >= max || tried.some(good))) return;
     // Between two layouts the view answers the user.
-    if (tried.length) await new Promise((r) => setTimeout(r, 0));
+    if (tried.length) await rest();
     const l = await layoutOne(direction ? { ...v, layoutDirection: direction } : v, rel, keep, elk, measure, opts.fewerTurns !== false);
     tried.push({ ...l, strategy, ...(direction ? { direction } : {}) });
   };
@@ -88,11 +96,18 @@ export async function wholeLayout(vm: ViewModel, rel: ReadonlyMap<string, Box>, 
   }
   let best = tried[0]!;
   for (const t of tried.slice(1)) if (isBetter(t.bar, best.bar)) best = t;
-  return { ...best, candidates: tried.map((t) => ({ strategy: t.direction ? `${t.strategy}:${t.direction}` : t.strategy, crossings: t.bar.crossings, problems: otherProblems(t.bar), width: t.bar.width, height: t.bar.height })) };
+  // The layouts were compared after a quick search for fewer turns; the one that is kept gets the thorough one.
+  const { finish, ...quick } = best;
+  return { ...quick, ...(finish ? await finish() : {}), candidates: tried.map((t) => ({ strategy: t.direction ? `${t.strategy}:${t.direction}` : t.strategy, crossings: t.bar.crossings, problems: otherProblems(t.bar), width: t.bar.width, height: t.bar.height })) };
 }
 
-/** One layout of the whole diagram, measured. */
-async function layoutOne(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: ReadonlySet<string>, elk: ElkLike, measure: Measure, fewerTurns = true): Promise<Omit<WholeLayout, "strategy" | "candidates">> {
+/** Lets the page answer the user before the next piece of work. */
+const rest = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
+
+type Finish = () => Promise<Pick<WholeLayout, "boxes" | "edges" | "bar">>;
+
+/** One layout of the whole diagram, measured; `finish` searches its lines thoroughly for fewer turns. */
+async function layoutOne(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: ReadonlySet<string>, elk: ElkLike, measure: Measure, fewerTurns = true): Promise<Omit<WholeLayout, "strategy" | "candidates"> & { finish?: Finish }> {
   const run = async (kept: ReadonlySet<string>) => {
     const stripped: ViewModel = {
       ...vm,
@@ -151,14 +166,51 @@ async function layoutOne(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: Rea
     return { svg: s, bar: barProblems(r.again, absoluteBoxes(r.again, r.drawn.boxes), s.routes, s.labels, { sequence }) };
   };
   const base = await settle(edges);
-  if (!fewerTurns) return { boxes, edges: base.edges, bar: measureOf(base).bar };
+  if (!fewerTurns || vm.edges.length > MOST_LINES) return { boxes, edges: base.edges, bar: measureOf(base).bar };
   const baseM = measureOf(base);
   // Each line that the layout engine drew is compared with routes of fewer turns (issue 1037); the result stands when it is no worse in anything else.
-  const abs2 = absoluteBoxes(base.again, base.drawn.boxes);
-  const fewer = simplifyRoutes({ vm: base.again, abs: abs2, routes: baseM.svg.routes, labels: baseM.svg.labels, context: svg.routeContext, merged, measure });
-  if (fewer.size === 0) return { boxes, edges: base.edges, bar: baseM.bar };
-  const trial = await settle(toStore(new Map([...baseM.svg.routes, ...fewer])));
-  const trialM = measureOf(trial);
-  const noWorse = trialM.bar.turns < baseM.bar.turns && trialM.bar.crossings <= baseM.bar.crossings && otherProblems(trialM.bar) <= otherProblems(baseM.bar) && (trialM.bar.meetsBar || !baseM.bar.meetsBar);
-  return noWorse ? { boxes, edges: trial.edges, bar: trialM.bar } : { boxes, edges: base.edges, bar: baseM.bar };
+  const abs2 = absoluteBoxes(base.again, base.drawn.boxes), faults = labelFaults(base.again, abs2, baseM.svg.routes, baseM.svg.labels, merged);
+  const straighter = async (quick: boolean, from: Awaited<ReturnType<Finish>>): ReturnType<Finish> => {
+    let best = from;
+    // The quick search is all there is for a diagram of many lines: only the other way to place labels is left to try.
+    const many = vm.edges.length > MANY_LINES;
+    const loops = new Set(vm.edges.filter((e) => e.source === e.target).map((e) => e.id));
+    const hard = (m: ReadonlyMap<string, number>): number => [...m.values()].filter((f) => f >= HARD_FAULT).length;
+    // Twice: with room for each label beside its line, and with labels on their lines allowed; the drawing with fewer turns is kept.
+    for (const beside of quick ? [true] : many ? [false] : [true, false]) for (let round = 0, stay = new Set<string>(); round < LABEL_ROUNDS; round++) {
+      // The view answers the user between two tries.
+      await rest();
+      const steps = simplifySteps({ vm: base.again, abs: abs2, routes: baseM.svg.routes, labels: baseM.svg.labels, context: svg.routeContext, merged, measure, keep: stay, beside, quick });
+      let step = steps.next();
+      while (!step.done) { await rest(); step = steps.next(); }
+      const fewer = step.value;
+      await rest();
+      if (fewer.size === 0) break;
+      const trial = await settle(toStore(new Map([...baseM.svg.routes, ...fewer])));
+      await rest();
+      const trialM = measureOf(trial);
+      if (trialM.bar.turns > best.bar.turns || (trialM.bar.turns === best.bar.turns && trialM.bar.crossings >= best.bar.crossings)) break;
+      // Labels are placed after the lines and may move. No more of them than before may touch another line or a node, a self loop keeps its label
+      // beside it, and more labels than before stand on their own line only for the turns that this saves. Where that fails, the new route
+      // nearest to each worse label is given up and the rest is tried again.
+      const now = labelFaults(trial.again, abs2, trialM.svg.routes, trialM.svg.labels, merged);
+      const more = hard(now) > hard(faults), onLine = now.size - faults.size > (baseM.bar.turns - trialM.bar.turns) / TURNS_PER_LABEL;
+      const worse = [...now].filter(([id, f]) => f > (faults.get(id) ?? 0) && (loops.has(id) || (more && f >= HARD_FAULT) || onLine)).map(([id]) => id).sort((p, q) => Number(fewer.has(q)) - Number(fewer.has(p)));
+      if (worse.length === 0) {
+        if (trialM.bar.crossings <= baseM.bar.crossings && otherProblems(trialM.bar) <= otherProblems(baseM.bar) && (trialM.bar.meetsBar || !baseM.bar.meetsBar)) best = { boxes, edges: trial.edges, bar: trialM.bar };
+        break;
+      }
+      const before = stay.size;
+      for (const id of worse) {
+        // What took the place the label had.
+        const l = baseM.svg.labels.get(id) ?? trialM.svg.labels.get(id)!, away = (k: string): number => boxRouteDist(l, trialM.svg.routes.get(k)!);
+        const near = fewer.has(id) ? id : [...fewer.keys()].filter((k) => !stay.has(k)).sort((p, q) => away(p) - away(q))[0];
+        if (near !== undefined) { stay.add(near); break; }
+      }
+      if (stay.size === before) break;
+    }
+    return best;
+  };
+  const first = await straighter(true, { boxes, edges: base.edges, bar: baseM.bar });
+  return { ...first, finish: () => straighter(false, first) };
 }
