@@ -218,29 +218,6 @@ ARC-19	ExtensionHostDiagramStructure::DiagramState	src/diagram/session.ts	Diagra
 ARC-20	ExtensionHostStructure::ModelService	src/model-service/service.ts	inheritedPath	270	refusals on inherited features
 ARC-20	RustCoreEditStructure::RelationEdits	crates/sysml-core/src/edit/redefine.rs	plan_redefine	101	redefine instead of change
 ARC-21	BuildReleaseStructure::Workflows	.github/workflows/deploy-branch-only.yml	deploy/*	3	only deploy/* branches may target main
-CLI-01	CliStructure::Cli	crates/sysml-cli/src/commands.rs	run	19	Command enum in args.rs and run() in commands.rs
-CLI-01	LanguageServerStructure::DocumentsSnapshot	crates/sysml-ls/src/documents.rs	model_documents	36	sysml model documents: the snapshot without a running server
-CLI-02	CliStructure::Dispatch	crates/sysml-cli/src/envelope.rs	build	10	envelope / EXIT_* ; schemas/cli.schema.json
-CLI-03	CliStructure::Dispatch	crates/sysml-cli/src/commands.rs	validate	562	diagnostics JSON ("severity", range) in validate
-CLI-03	RustCoreEditStructure::Facade	crates/sysml-core/src/lib.rs	Diagnostic	61	the diagnostic object shared by all commands
-CLI-04	CliStructure::Dispatch	crates/sysml-cli/src/commands.rs	validate	562	fail_on handling in validate
-CLI-04	CliStructure::Dispatch	crates/sysml-cli/src/envelope.rs	EXIT_FINDINGS	6	EXIT_OK EXIT_FINDINGS EXIT_IO EXIT_SERVER
-CLI-05	CliStructure::SkillsInstall	crates/sysml-cli/src/skills_cmd.rs	SKILLS	9	sysml skills (-p, -d, -f)
-CLI-05	McpServerStructure::SysmlMcpCommand	crates/sysml-cli/src/mcp.rs	install	844	install and status of sysml mcp
-CLI-06	CliStructure::HeadlessAccess	crates/sysml-cli/src/headless.rs	load	283	load and apply on disk without a server
-CLI-06	CliStructure::ModelVerbs	crates/sysml-cli/src/verbs.rs	server_root	47	named verbs and the tool command (live server or headless)
-CLI-07	CliStructure::ModelVerbs	crates/sysml-cli/src/verbs.rs	tool	688	verbs compose the same tool and print its output
-CLI-07	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/mod.rs	call	205	the tool that the verbs compose
-CLI-08	CliStructure::Dispatch	crates/sysml-cli/src/args.rs	ServerSel	52	--pid with SYSML_SERVER_PID, --prefer-dev
-CLI-08	CliStructure::HeadlessAccess	crates/sysml-cli/src/discovery.rs	live_records	247	select (pid, prefer_dev, listing) and live_records
-CLI-09	CliStructure::ServerCommands	crates/sysml-cli/src/server_cmd.rs	status	38	status
-CLI-09	McpServerStructure::SysmlMcpCommand	crates/sysml-cli/src/mcp.rs	install	844	mcp status
-CLI-10	CliStructure::Dispatch	crates/sysml-cli/src/help.rs	examples	41	Examples section from HelpExamples
-CLI-10	CliStructure::Dispatch	schemas/cli.schema.json	HelpExamples	126	$defs/HelpExamples
-CLI-11	CliStructure::CheckAndFormat	crates/sysml-cli/src/check_cmd.rs	run	177	sysml check
-CLI-11	RustCoreStructure::CheckReport	crates/sysml-core/src/check.rs	check_project	216	the problem list
-CLI-12	CliStructure::ModelVerbs	crates/sysml-cli/src/apply_cmd.rs	run	86	sysml apply --ops
-CLI-12	RustCoreEditStructure::BatchApply	crates/sysml-core/src/apply.rs	run_ops	233	the transaction
 DDC-01	ExtensionHostStructure::DodafGenerate	src/dodaf/commands.ts	registerDodafCommands	23	SysML: Generate DoDAF Document command
 DDC-01	RustCoreEditStructure::DodafTools	crates/sysml-core/src/tools/dodaf_gen.rs	ViewPlan	1344	sysml_dodaf_generate: views, format, plan, output folder
 DDC-02	ExtensionHostStructure::DodafGenerate	src/dodaf/generate.ts	IMAGE_EXTENSIONS	22	creates or reuses diagrams, requests images, writes tables
