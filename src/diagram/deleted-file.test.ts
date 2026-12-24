@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 /** `DiagramEditorProvider` on real files: what a model edit does to an open diagram whose file was deleted (#1040). */
 const h = vi.hoisted(() => {
   const uri = (p: string) => ({ scheme: "file", path: p, fsPath: p, toString: () => `file://${p}` });
-  return { uri, events: [] as (() => void)[], warnings: [] as string[], renames: [] as ((e: { files: { oldUri: unknown; newUri: unknown }[] }) => void)[] };
+  return { uri, root: "", events: [] as (() => void)[], warnings: [] as string[], renames: [] as ((e: { files: { oldUri: unknown; newUri: unknown }[] }) => void)[] };
 });
 vi.mock("vscode", async () => {
   const f = await import("node:fs/promises"), p = await import("node:path");
@@ -20,7 +20,7 @@ vi.mock("vscode", async () => {
     commands: { executeCommand: async () => undefined },
     workspace: {
       isTrusted: true, workspaceFolders: [], onDidRenameFiles: (fn: (e: { files: { oldUri: unknown; newUri: unknown }[] }) => void) => { h.renames.push(fn); return none(); }, createFileSystemWatcher: watcher,
-      getConfiguration: () => ({ get: (_k: string, d?: unknown) => d }), getWorkspaceFolder: () => undefined, asRelativePath: (x: unknown) => String(x),
+      getConfiguration: () => ({ get: (_k: string, d?: unknown) => d }), getWorkspaceFolder: (u: { path: string }) => (h.root && u.path.startsWith(h.root + "/") ? { uri: h.uri(h.root) } : undefined), asRelativePath: (x: unknown) => String(x),
       fs: { readFile: (u: { fsPath: string }) => f.readFile(u.fsPath), stat: async (u: { fsPath: string }) => { const s = await f.stat(u.fsPath); return { mtime: s.mtimeMs, size: s.size }; } },
     },
   };
@@ -28,6 +28,7 @@ vi.mock("vscode", async () => {
 
 import { modelOf } from "../../test/support/model.js";
 import { serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
+import { VsCodeModelHost } from "../model-service/vscode-host.js";
 import { DiagramEditorProvider, type SysmlDiagramDocument } from "./diagram-editor.js";
 
 const docOf = (...names: string[]): DiagramDocument => ({ version: 1, kind: "general", root: "P", sources: [], nodes: names.map((n, i) => ({ id: n, ref: `P::${n}`, x: 100 * i, y: 0, w: 80, h: 40 })), edges: [] });
@@ -140,6 +141,66 @@ describe("a model edit and an open diagram whose file was deleted (#1040)", () =
     expect(onDiskAt(moved)).toEqual(["A", "B"]);
   });
 
+  const rename = (from: string, to: string) => { fs.renameSync(from, to); for (const r of h.renames) r({ files: [{ oldUri: h.uri(from), newUri: h.uri(to) }] }); };
+
+  it("two moves in a row, a renamed folder, and a move taken back (#1048)", async () => {
+    const one = path.join(dir, "one"), two = path.join(dir, "two");
+    fs.mkdirSync(one);
+    rename(file, path.join(one, "a.sysmld"));
+    rename(one, two);
+    expect(await provider.forceOpen(doc, add("B"), "apply")).toBe(true);
+    expect(onDiskAt(path.join(two, "a.sysmld"))).toEqual(["A", "B"]);
+    expect(inMemory()).toEqual(["A", "B"]);
+    rename(path.join(two, "a.sysmld"), file);
+    for (const e of h.events) e();
+    expect(await provider.forceOpen(doc, add("C"), "apply")).toBe(true);
+    expect(onDisk()).toEqual(["A", "B", "C"]);
+    // The way back is forgotten: a deletion after it is a deletion.
+    fs.rmSync(file);
+    expect(await provider.forceOpen(doc, add("B"), "revert")).toBe(false);
+    expect(fs.readdirSync(two)).toEqual([]);
+  });
+
+  it("a move onto another diagram's name takes the edit to the moved diagram", async () => {
+    const other = path.join(dir, "b.sysmld");
+    fs.writeFileSync(other, serializeDiagram(docOf("C")));
+    const open = await provider.openCustomDocument(h.uri(other) as never, {} as never);
+    await new Promise((r) => setTimeout(r, 50));
+    move(other);
+    expect(await provider.forceOpen(doc, add("B"), "apply")).toBe(true);
+    expect(onDiskAt(other)).toEqual(["A", "B"]);
+    expect(open.state.doc!.nodes.map((n) => n.id)).toEqual(["A", "B"]);
+    open.dispose();
+  });
+
+  it("does not follow a file out of the workspace", async () => {
+    const out = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "outside-")));
+    h.root = dir;
+    move(path.join(out, "a.sysmld"));
+    expect(await provider.forceOpen(doc, add("B"), "apply")).toBe(false);
+    expect(onDiskAt(path.join(out, "a.sysmld"))).toEqual(["A"]);
+    expect(inMemory()).toEqual(["A", "B"]);
+    h.root = "";
+    fs.rmSync(out, { recursive: true });
+  });
+
+  it("a model edit of all diagrams, or of the one it was made in, changes a moved file once, also when its editor closed", async () => {
+    const moved = path.join(dir, "moved.sysmld"), from = h.uri(file).toString(), to = h.uri(moved).toString();
+    const files = { ready: Promise.resolve(), index: { allUris: () => [from, to], set: () => {}, delete: () => {} } };
+    const host = new VsCodeModelHost(provider, files as never, () => {}, undefined, {} as never);
+    const seen: string[] = [];
+    // As the changes of the model service do, it knows the diagram by the uri the edit was made in.
+    const change = (n: string, target: "all" | { uri: string }) => ({ ...add(n), target, apply: (d: DiagramDocument, c: { uri: string }) => { seen.push(c.uri); return c.uri === from ? add(n).apply(d) : d; } });
+    move(moved);
+    expect((await host.forceDiagramChange(change("B", "all") as never, "apply")).written).toEqual([from]);
+    expect(onDiskAt(moved)).toEqual(["A", "B"]);
+    doc.dispose();
+    expect((await host.forceDiagramChange(change("C", { uri: from }) as never, "apply")).written).toEqual([to]);
+    expect(onDiskAt(moved)).toEqual(["A", "B", "C"]);
+    expect(new Set(seen)).toEqual(new Set([from]));
+    expect(fs.existsSync(file)).toBe(false);
+  });
+
   it("a file that is gone and was not moved still keeps the edit in memory only", async () => {
     fs.rmSync(file);
     for (const r of h.renames) r({ files: [{ oldUri: h.uri(path.join(dir, "other.sysmld")), newUri: h.uri(path.join(dir, "x.sysmld")) }] });
@@ -158,12 +219,21 @@ describe("Delete from Model on an item the model does not know (#1059)", () => {
     const doc = await provider.openCustomDocument(h.uri(file) as never, {} as never);
     await new Promise((r) => setTimeout(r, 50));
     const asked = vi.fn();
-    (provider as any).modelActions = { delete: asked };
+    let settle = (): void => {};
+    (provider as any).modelActions = { delete: asked, service: { ready: async () => settle() } };
     const said = vi.spyOn(provider as any, "notice").mockImplementation(() => undefined);
     const r = await (provider as any).onModelIntent(doc, { kind: "deleteFromModel", ids: ["no-such-item"] });
     expect(r).toBeUndefined();
     expect(asked).not.toHaveBeenCalled();
-    expect(said).toHaveBeenCalledWith(doc, expect.stringMatching(/could not be found in the model, so nothing was deleted/));
+    expect(said).toHaveBeenCalledWith(doc, expect.stringMatching(/was not found in the model .*, so nothing was deleted\. Use Remove from Diagram/));
+    // The model was only behind for a moment: the delete goes on.
+    const target = { element: {} };
+    let known = false;
+    settle = () => void (known = true);
+    vi.spyOn(provider, "targetOf").mockImplementation(() => (known ? (target as never) : undefined));
+    await (provider as any).onModelIntent(doc, { kind: "deleteFromModel", ids: ["A"] });
+    expect(asked).toHaveBeenCalledWith(target, expect.anything());
+    expect(said).toHaveBeenCalledTimes(1);
     doc.dispose(); provider.dispose(); fs.rmSync(dir, { recursive: true, force: true });
   });
 });
