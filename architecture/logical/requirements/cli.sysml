@@ -136,9 +136,9 @@ package ReqCli {
                 }
             }
             verification <'CLI-07.2'> SameFacts {
-                doc /* WHEN `sysml query --qualified-name Vehicle::engine --format json` and the MCP get-element tool run on the same model THEN `qualifiedName`, `file`, `startLine` and `endLine` (counted from 1) are equal, and `keyword` of `query` equals `kind` of the tool (`part def`); `kind` and `range` of `query` keep their form */
+                doc /* WHEN `sysml query --qualified-name Vehicle::engine --format json` and the MCP get-element tool run on the same model THEN `qualifiedName`, `file`, `startLine` and `endLine` (counted from 1) are equal, and `keyword` of `query` equals `kind` of the tool (`part`, or `part def` for a definition) */
                 @VerificationMethod { kind = VerificationMethodKind::test; }
-                @CodeRef { path = "crates/sysml-cli/tests/parity.rs"; symbol = "query_and_get_element_report_the_same_facts"; 'language' = "rust"; }
+                @CodeRef { path = "crates/sysml-cli/tests/parity.rs"; symbol = "query_and_get_element_agree_on_every_kind_of_element"; 'language' = "rust"; }
                 objective {
                     verify CLIOutputEqualsMCPOutput;
                 }

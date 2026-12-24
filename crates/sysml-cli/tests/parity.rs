@@ -529,3 +529,65 @@ fn create_and_validate_report_what_the_tools_report() {
     let _ = std::fs::remove_dir_all(&wc);
     let _ = std::fs::remove_dir_all(&wm);
 }
+
+/// CLI-07.2 for each kind of element: definitions, usages, keywords of several words, KerML, names
+/// in quotes, a file with CRLF, a declaration over several lines; and unnamed statements, which
+/// the tool lists with their owner.
+#[test]
+fn query_and_get_element_agree_on_every_kind_of_element() {
+    let w = ws("facts");
+    let more = "package Q {\n  requirement def R;\n  requirement <'R-1'> r : R {\n    doc /* a\n b */\n  }\n  use case def U;\n  use case u : U;\n  abstract part def 'My Part' {\n    ref part other : 'My Part';\n    in item i;\n    attribute a = 1;\n  }\n  enum def E { enum one; two; }\n  part x : 'My Part';\n  satisfy r by x;\n  verification def V;\n  alias Al for x;\n}\n";
+    std::fs::write(w.join("more.sysml"), more).unwrap();
+    std::fs::write(
+        w.join("crlf.sysml"),
+        "package C {\r\n  part def A {\r\n    part b;\r\n  }\r\n\r\n  port def Po;\r\n}\r\n",
+    )
+    .unwrap();
+    std::fs::write(
+        w.join("k.kerml"),
+        "package K {\n  classifier Cl {\n    feature f;\n  }\n  datatype D;\n  assoc struct As;\n}\n",
+    )
+    .unwrap();
+    let (code, v) = cli(&w, &["query", "--name", "*", "--limit", "500"]);
+    assert_eq!(code, 0, "{v}");
+    let found = v["data"]["matches"].as_array().unwrap();
+    assert!(found.len() > 25, "{found:?}");
+    let mut m = Mcp::spawn(&w);
+    for f in found {
+        let b = via_mcp(
+            &mut m,
+            &w,
+            "sysml_get_element",
+            &json!({"qualifiedName": f["qualifiedName"]}),
+        );
+        assert!(b.error.is_none(), "{f} {:?}", b.error);
+        let same = b.data["elements"].as_array().unwrap().iter().any(|e| {
+            e["kind"] == f["keyword"]
+                && ["qualifiedName", "file", "startLine", "endLine"]
+                    .iter()
+                    .all(|k| e[*k] == f[*k])
+        });
+        assert!(same, "{f} {}", b.data);
+    }
+    let at = |q: &str| {
+        let f = found.iter().find(|f| f["qualifiedName"] == q).unwrap();
+        (f["startLine"].as_u64(), f["endLine"].as_u64())
+    };
+    assert_eq!(at("C::A"), (Some(2), Some(4)), "CRLF");
+    assert_eq!(at("K::Cl"), (Some(2), Some(4)), "KerML");
+
+    let (code, v) = cli(&w, &["query", "--kind", "satisfy"]);
+    assert_eq!(code, 0, "{v}");
+    let f = &v["data"]["matches"][0];
+    let b = via_mcp(
+        &mut m,
+        &w,
+        "sysml_get_element",
+        &json!({"qualifiedName": "Q"}),
+    );
+    let e = &b.data["elements"][0]["relationships"][0];
+    assert_eq!(f["keyword"], e["kind"], "{f} {e}");
+    assert_eq!(f["startLine"], e["startLine"], "{f} {e}");
+    assert_eq!(f["endLine"], e["endLine"], "{f} {e}");
+    let _ = std::fs::remove_dir_all(&w);
+}

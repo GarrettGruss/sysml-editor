@@ -311,7 +311,7 @@
       "type": "object",
       "required": ["matches", "truncated"],
       "additionalProperties": false,
-      "properties": { "matches": { "type": "array", "items": { "$ref": "#/$defs/Element" } }, "truncated": { "type": "boolean" }, "unsaved": { "type": "array", "items": { "type": "string" }, "description": "Present only when a running editor held unsaved text: the files read from the editor instead of the disk." } },
+      "properties": { "matches": { "type": "array", "items": { "$ref": "#/$defs/Element", "required": ["keyword", "startLine", "endLine"] } }, "truncated": { "type": "boolean" }, "unsaved": { "type": "array", "items": { "type": "string" }, "description": "Present only when a running editor held unsaved text: the files read from the editor instead of the disk." } },
       "examples": [{ "matches": [], "truncated": false }]
     },
     "ToolResult": {

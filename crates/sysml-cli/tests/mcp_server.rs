@@ -969,3 +969,29 @@ fn a_folder_below_the_workspace_has_the_ids_of_the_workspace() {
     assert!(!sub.join(".sysml").exists());
     ed.stop();
 }
+
+/// CLI-07.2 with an editor: both read its unsaved text, so the lines are those of the editor.
+#[test]
+fn query_and_get_element_report_the_same_facts_of_unsaved_text() {
+    let ws = Ws::new("samefacts");
+    let unsaved =
+        "\n\npackage P {\n    part def A;\n    part def Unsaved {\n        part q;\n    }\n}\n";
+    let ed = Editor::start(&ws, true, Some(unsaved));
+    wait_record(&ws.0, ed.pid());
+    let mut m = Mcp::start(&ws);
+    let r = m.tool(
+        "sysml_get_element",
+        json!({ "qualifiedName": "P::Unsaved" }),
+    );
+    let e = &r["structuredContent"]["elements"][0];
+    let (c, v) = cli_read(&ws, &["query", "--qualified-name", "P::Unsaved"]);
+    assert_eq!(c, 0, "{v}");
+    let f = &v["data"]["matches"][0];
+    assert_eq!((&f["startLine"], &f["endLine"]), (&json!(5), &json!(7)));
+    assert_eq!(f["keyword"], e["kind"]);
+    for k in ["qualifiedName", "file", "startLine", "endLine"] {
+        assert_eq!(f[k], e[k], "{k}: {f} {e}");
+    }
+    drop(m);
+    ed.stop();
+}
