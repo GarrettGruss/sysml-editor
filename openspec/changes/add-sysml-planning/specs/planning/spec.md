@@ -224,3 +224,15 @@ The planning check SHALL report as errors: an `Artifact` whose file does not exi
 #### Scenario: Approved design changed
 - **WHEN** a pull request changes the file of a design whose status is `done`
 - **THEN** the check against the base branch reports that it needs approval again
+
+### Requirement: Planning init installs the skill
+`sysml planning init` SHALL write the skill `sysml-planning` to `.claude/skills/` at the root of the git repository that holds the project, or in the project folder when there is none, and `sysml init` SHALL run it for every project. A skill file that differs is kept and reported unless `--force` is given.
+
+#### Scenario: Empty repository
+- **WHEN** `sysml init` runs in an empty git repository
+- **THEN** `.claude/skills/sysml-planning/SKILL.md` exists at its root
+
+#### Scenario: Skill edited by hand
+- **WHEN** the skill file differs and `sysml planning init` runs without `--force`
+- **THEN** the file is unchanged and the answer says it differs
+

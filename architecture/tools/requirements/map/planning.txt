@@ -15,3 +15,4 @@ S PLN-14 | proposed | add-sysml-planning @@ One skill for changes in the model
 S PLN-15 | proposed | add-sysml-planning @@ Artifacts that are not SysML
 S PLN-16 | proposed | add-sysml-planning @@ Artifacts stand beside the SysML that uses them
 S PLN-17 | proposed | add-sysml-planning @@ Errors in artifacts
+S PLN-18 | proposed | add-sysml-planning @@ Planning init installs the skill

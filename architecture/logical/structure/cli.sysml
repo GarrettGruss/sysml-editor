@@ -197,12 +197,13 @@ package CliStructure {
     }
 
     #Leaf part def ManifestCommands {
-        doc /* init, add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project. */
-        @Owns { glob = "crates/sysml-cli/src/project_cmd.rs"; }
+        doc /* init (of a project and of an extension), add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project. */
+        @Owns { glob = "crates/sysml-cli/src/{project_cmd,extension_init}.rs"; }
         port commandRuns : ~CliCommandRunsPort;
         port errorOutcomes : CliErrorOutcomesPort;
         port cliCoreCalls : CliCoreCallsPort;
         perform action initProjectCommand : Manifests::InitProjectCommand;
+        perform action initExtensionCommand : Manifests::InitExtensionCommand;
         perform action changeDependencyCommand : Manifests::ChangeDependencyCommand;
         perform action lockDependenciesCommand : Manifests::LockDependenciesCommand;
         perform action printDependencyTree : Manifests::PrintDependencyTree;

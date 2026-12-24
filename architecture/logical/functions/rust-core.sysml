@@ -347,6 +347,14 @@ package FnRustCore {
             @Code { glob = "crates/sysml-core/src/manifest.rs"; symbol = "parse_manifest"; }
             out item projectManifest : ProjectManifest;
         }
+        #SystemFunction action def ResolveInitPlans {
+            doc /* Check the steps that the extensions plan against the disk and sysml.toml, writing nothing: a path stays in the git repository, a file that differs is kept, and a table is written again only when forced and while nobody edited it. */
+            @Code { glob = "crates/sysml-core/src/init.rs"; symbol = "resolve"; }
+        }
+        #SystemFunction action def WriteInitFiles {
+            doc /* Write the files of an init one after the other, each beside its place and then renamed, and say what was written when one fails. */
+            @Code { glob = "crates/sysml-core/src/init.rs"; symbol = "write_files"; }
+        }
         #SystemFunction action def ListBundledLibraries {
             doc /* List the libraries the editor ships (the standard library, DoDAF, NASA SE) with their versions, and say which can be named as a dependency. */
             @Code { glob = "crates/sysml-core/src/manifest.rs"; symbol = "bundled_libraries"; }

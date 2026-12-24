@@ -1,4 +1,5 @@
-//! `sysml physical extract` and `sysml physical check` (D179). The logic is in `sysml-physical`;
+//! `sysml physical extract`, `allocate` and `check` (D179); `init` comes from the registry of
+//! `extension_init` (D275). The logic is in `sysml-physical`;
 //! this module maps it to the CLI envelope and exit codes (0 ok, 1 findings, 2 usage, 3 I/O).
 
 use crate::args::PhysicalAction;
@@ -7,7 +8,6 @@ use crate::commands::Outcome;
 use crate::envelope::{EXIT_FINDINGS, EXIT_OK};
 use serde_json::{json, Value};
 use std::path::Path;
-use sysml_core::Severity;
 use sysml_physical::allocate::{AllocateError, AllocateOptions};
 use sysml_physical::run::{
     check_dir, extract_to_disk, finding_json, CheckReport, ExtractOptions, ExtractReport,
@@ -197,7 +197,7 @@ fn check(ws: &Path, strict: bool) -> Outcome {
         r.files
     ));
     let data: Value = r.to_json();
-    let fail = errors > 0 || (strict && r.findings.iter().any(|f| f.severity != Severity::Error));
+    let fail = errors > 0 || (strict && warnings > 0);
     Outcome {
         exit: if fail { EXIT_FINDINGS } else { EXIT_OK },
         data: json!(data),

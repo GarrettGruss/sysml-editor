@@ -38,7 +38,7 @@ package FlowProjectManifest {
         }
         part cli : Cli {
             perform action createManifest : FnCli::Manifests::InitProjectCommand {
-                doc /* sysml init writes sysml.toml and a starter model into the folder, and refuses when a manifest is already there. */
+                doc /* sysml init plans the init of every extension that fits, writes the starter model, the files of the extensions and at last sysml.toml, and refuses when a manifest is already there. */
             }
             perform action addDependency : FnCli::Manifests::ChangeDependencyCommand {
                 doc /* sysml add checks the name and the version range and puts the dependency into the text of sysml.toml in memory, keeping the comments around the key. */
