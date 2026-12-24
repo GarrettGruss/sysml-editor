@@ -1,4 +1,4 @@
-//! The JSON envelope of D134 (`$defs/Envelope` in schemas/cli.schema.json).
+//! The JSON envelope of D134 (`$defs/Envelope` in architecture/logical/requirements/cli/cli.schema.json).
 
 use serde_json::{json, Value};
 

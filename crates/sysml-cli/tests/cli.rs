@@ -328,3 +328,25 @@ fn tool_help_prints_the_argument_schema() {
     assert!(text.contains("Arguments (JSON schema"), "{text}");
     assert!(text.contains("\"properties\""), "{text}");
 }
+
+/// Every answer that `--format json` prints, success or failure, validates against the published schema.
+#[test]
+fn every_command_answer_validates_against_the_schema() {
+    let schema: Value = serde_json::from_str(include_str!(
+        "../../../architecture/logical/requirements/cli/cli.schema.json"
+    ))
+    .unwrap();
+    let validator = jsonschema::validator_for(&schema).unwrap();
+    let ws = Ws::new("schema");
+    let calls: [&[&str]; 4] = [
+        &["parse", "--format", "json", "--workspace", ws.path()],
+        &["validate", "--format", "json", "--workspace", ws.path()],
+        &["check", "--format", "json", "--workspace", ws.path()],
+        &["parse", "--no-such-flag", "--format", "json"],
+    ];
+    for args in calls {
+        let (_, v) = json_of(args);
+        let errors: Vec<String> = validator.iter_errors(&v).map(|e| e.to_string()).collect();
+        assert!(errors.is_empty(), "{args:?}: {errors:?}\n{v}");
+    }
+}

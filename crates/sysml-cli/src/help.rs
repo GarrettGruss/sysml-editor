@@ -5,7 +5,7 @@ use crate::extension_init::registry;
 use serde_json::Value;
 use sysml_core::init::ProjectInit;
 
-const SCHEMA: &str = include_str!("../../../schemas/cli.schema.json");
+const SCHEMA: &str = include_str!("../../../architecture/logical/requirements/cli/cli.schema.json");
 
 /// Subcommand path from the raw arguments, walked through the clap command tree so that
 /// global flags and their values (`--format json parse -h`) are skipped.

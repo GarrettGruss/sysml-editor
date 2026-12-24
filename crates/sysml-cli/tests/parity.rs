@@ -434,3 +434,37 @@ fn verbs_write_what_the_mcp_tool_writes() {
         let _ = std::fs::remove_dir_all(&wm);
     }
 }
+
+#[test]
+fn query_reports_what_get_element_reports() {
+    let wc = ws("q-cli");
+    let wm = ws("q-mcp");
+    let (code, v) = cli(&wc, &["query", "--qualified-name", "P::Vehicle"]);
+    assert_eq!(code, 0);
+    let found = &v["data"]["matches"][0];
+    let mut m = Mcp::spawn(&wm);
+    let b = via_mcp(
+        &mut m,
+        &wm,
+        "sysml_get_element",
+        &json!({"qualifiedName": "P::Vehicle"}),
+    );
+    assert!(b.error.is_none(), "{:?}", b.error);
+    // The same element, in the form of each surface: kind as the type name or the keyword,
+    // the range 0-based or as 1-based lines.
+    let e = &b.data["elements"][0];
+    assert_eq!(found["qualifiedName"], e["qualifiedName"], "{found} {e}");
+    assert_eq!(found["file"], e["file"], "{found} {e}");
+    assert_eq!(found["kind"], "PartDefinition");
+    assert_eq!(e["kind"], "part def");
+    assert_eq!(
+        found["range"]["start"]["line"].as_u64().unwrap() + 1,
+        e["startLine"].as_u64().unwrap()
+    );
+    assert_eq!(
+        found["range"]["end"]["line"].as_u64().unwrap() + 1,
+        e["endLine"].as_u64().unwrap()
+    );
+    let _ = std::fs::remove_dir_all(&wc);
+    let _ = std::fs::remove_dir_all(&wm);
+}
