@@ -811,10 +811,6 @@ export async function run(): Promise<void> {
       runs.push([`${t[0]} [repeat ${i}]`, t[1]]);
     }
   });
-  // TEMPORARY (#1075): everything up to the case that failed, then it and the one before it many times, and no more.
-  const at = runs.findIndex(([n]) => n.startsWith("Align Left puts"));
-  const pair = runs.slice(at - 1, at + 1);
-  runs.splice(at + 1, runs.length, ...Array.from({ length: 150 }, () => pair).flat());
   for (const [name, fn] of runs) {
     if (only && !only.test(name)) continue;
     try {
