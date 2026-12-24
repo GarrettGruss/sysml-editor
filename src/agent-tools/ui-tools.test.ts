@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { pathToFileURL } from "node:url";
+import * as path from "node:path";
 import { callTool, toolDefinitions, type CommandOutcome, type DiagramGesture, type HighlightOutcome, type HighlightTarget, type DiagramObservation, type RequirementsAction, type RequirementsObservation, type RequirementsScopeArg, type ScreenshotTarget, type TreeNodeInfo, type ToolContext, type UiAnswer, type UiDriver, type UiGate, type UiState } from "./index.js";
 import { TREE_NODE_COMMANDS, TREE_TITLE_COMMANDS } from "./ui-support.js";
 import { gateFor, truncateCallout, waitMs } from "./ui-support.js";
@@ -27,13 +28,15 @@ class FakeDriver implements UiDriver {
     return this.broker.answer(id, a, (p) => (p.startsWith(ROOT) ? p : undefined));
   }
   async state(): Promise<UiState> {
-    return { selection: [], menus: [], undo: [], messages: this.messages.drain(), prompts: this.broker.list(), navigation: [], clipboard: "none" };
+    return { selection: [], menus: [], undo: [], messages: this.messages.drain(), prompts: this.broker.list(), navigation: [], diagrams: [{ path: "a.sysmld", breadcrumb: [{ label: "Fleet", button: true, current: false }, { label: "Ship", button: false, current: true }], canGoUp: true, unsaved: false }], clipboard: "none" };
   }
+  packageProjects?: UiDriver["packageProjects"];
+  fileExists?: UiDriver["fileExists"];
   gestures: { path: string; gesture: DiagramGesture }[] = [];
   async diagramGesture(path: string, gesture: DiagramGesture): Promise<DiagramObservation> {
     this.gestures.push({ path, gesture });
     const drag = gesture.kind === "drag" ? { requested: { dx: gesture.dx, dy: gesture.dy }, applied: { dx: 0, dy: 8 }, snapped: true, clamped: true } : undefined;
-    return { path, selected: [], menu: ["Align Left"], ...(drag ? { drag } : {}), nodes: [], edgeCount: 0, descriptions: true, palette: [], paletteSearch: "", snap: true, helperLines: false, guides: 0, inlineEditor: false, quickBar: [], zoom: 1, clipboard: "none" };
+    return { path, opened: path, unsaved: false, prompts: [], selected: [], menu: ["Align Left"], ...(drag ? { drag } : {}), nodes: [], edgeCount: 0, descriptions: true, palette: [], paletteSearch: "", snap: true, helperLines: false, guides: 0, inlineEditor: false, quickBar: [], zoom: 1, clipboard: "none" };
   }
   reqCalls: { scope: RequirementsScopeArg; action: RequirementsAction }[] = [];
   async requirements(scope: RequirementsScopeArg, action: RequirementsAction): Promise<RequirementsObservation> {
@@ -294,6 +297,20 @@ describe("sysml_ui_diagram", () => {
     const r = await call(new FakeDriver(), "sysml_ui_diagram", { path: "a.sysmld", gesture: { kind: "drag", id: "n3", dx: 0, dy: 10 } });
     expect(r.json.drag).toEqual({ requested: { dx: 0, dy: 10 }, applied: { dx: 0, dy: 8 }, snapped: true, clamped: true });
   });
+  it("passes the drill-down gestures and reports where the diagrams are", async () => {
+    const d = new FakeDriver();
+    for (const gesture of [{ kind: "openInside", id: "n1" }, { kind: "goUp" }, { kind: "breadcrumb", label: "Fleet" }, { kind: "marker", id: "n2" }]) {
+      const r = await call(d, "sysml_ui_diagram", { path: "a.sysmld", gesture });
+      expect(r.isError).toBeFalsy();
+    }
+    expect(d.gestures.map((g) => g.gesture)).toEqual([{ kind: "openInside", id: "n1" }, { kind: "goUp" }, { kind: "breadcrumb", label: "Fleet" }, { kind: "marker", id: "n2" }]);
+    const bad = await call(d, "sysml_ui_diagram", { path: "a.sysmld", gesture: { kind: "breadcrumb" } });
+    expect(bad.isError).toBe(true);
+    const state = (await call(d, "sysml_ui_state", {})).json;
+    expect(state.diagrams[0]).toMatchObject({ path: "a.sysmld", canGoUp: true, unsaved: false });
+    expect(state.diagrams[0].breadcrumb.map((l: { current: boolean }) => l.current)).toEqual([false, true]);
+  });
+
   it("passes a valid gesture and returns the observation, with the menu labels", async () => {
     const d = new FakeDriver();
     const r = await call(d, "sysml_ui_diagram", { path: "a.sysmld", gesture: { kind: "contextmenu", id: "n1" } });
@@ -521,5 +538,36 @@ describe("tutor support", () => {
     q.push({ kind: "command", id: "c" });
     expect(await pending).toEqual({ kind: "command", id: "c" });
     expect(await q.wait(5)).toBeUndefined();
+  });
+});
+
+describe("two project folders (#996)", () => {
+  it("sysml_ui_requirements refuses a package that several projects declare, and takes `project`", async () => {
+    const d = new FakeDriver();
+    d.packageProjects = () => [{ name: "lib", root: "/w/lib" }, { name: "app", root: "/w/app" }];
+    const r = await call(d, "sysml_ui_requirements", { package: "Core", action: "open" });
+    expect(r.isError).toBe(true);
+    expect(r.text).toContain("project-ambiguous");
+    expect(r.text).toContain("lib (/w/lib)");
+    expect(d.reqCalls).toHaveLength(0);
+    const ok = await call(d, "sysml_ui_requirements", { package: "Core", project: "lib", action: "open" });
+    expect(ok.isError).toBeFalsy();
+    expect(d.reqCalls[0]!.scope).toEqual({ kind: "package", qualifiedName: "Core", project: "lib" });
+  });
+  it("sysml_ui_diagram refuses a diagram file that is not there at once", async () => {
+    const d = new FakeDriver();
+    d.fileExists = () => false;
+    const r = await call(d, "sysml_ui_diagram", { path: "nope/x.sysmld", gesture: { kind: "flush" } });
+    expect(r.isError).toBe(true);
+    expect(r.text).toContain("No diagram file");
+    expect(d.gestures).toHaveLength(0);
+  });
+  it("sysml_ui_diagram finds a new diagram that is open but not saved, in the second folder too", async () => {
+    const d = new FakeDriver();
+    d.workspaceRoots = () => ["/w/lib", "/w/app"];
+    d.fileExists = (p) => p === path.join("/w/app", "New.sysmld");
+    const r = await call(d, "sysml_ui_diagram", { path: "New.sysmld", gesture: { kind: "flush" } });
+    expect(r.isError).toBeFalsy();
+    expect(d.gestures[0]!.path).toBe(path.join("/w/app", "New.sysmld"));
   });
 });

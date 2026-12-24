@@ -1,0 +1,58 @@
+{
+ "n2": {
+  "documentation": "The page sends the drop, the extension checks it and has the model service add the requirement; the server and the core plan the text, which is saved at once, and the page draws the document again.",
+  "kind": "action def",
+  "name": "CreateRequirementInDocumentFlow",
+  "owner": "FlowRequirementsAndBehaviour",
+  "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow"
+ },
+ "n3": {
+  "documentation": "The messages of creating a requirement in the Document view, in order: the intent, the plan request, the plan and the new view model.",
+  "kind": "part def",
+  "name": "CreateRequirementInDocumentSequence",
+  "owner": "FlowRequirementsAndBehaviour",
+  "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence"
+ },
+ "n4": {
+  "documentation": "The page sends only the requirement; the extension asks the user for the other end, the server and the core write a satisfy statement or a verify or derivation link, and the document is built again with its trace status.",
+  "kind": "action def",
+  "name": "TraceRequirementFlow",
+  "owner": "FlowRequirementsAndBehaviour",
+  "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow"
+ },
+ "n5": {
+  "documentation": "The extension derives one row for each requirement from the trace relations and sends it to the page, which draws it and filters it; the extension writes the export to the file the modeler chose.",
+  "kind": "action def",
+  "name": "ReadVerificationMatrixFlow",
+  "owner": "FlowRequirementsAndBehaviour",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow"
+ },
+ "n6": {
+  "documentation": "The extension first asks where to save the file; only when one is picked does it ask the server for the package as a specification document, which the core writes with numbers and a table of contents, and the extension saves it. It shows no message of its own when the file is written.",
+  "kind": "action def",
+  "name": "ExportRequirementsMarkdownFlow",
+  "owner": "FlowRequirementsAndBehaviour",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow"
+ },
+ "n7": {
+  "documentation": "The page connects the states, the core writes the bare transition, the extension saves it as for any model edit (see Edit Model From Diagram), and the page draws it, a transition from a state to itself as a loop outside the node.",
+  "kind": "action def",
+  "name": "EditStateMachineFromDiagramFlow",
+  "owner": "FlowRequirementsAndBehaviour",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow"
+ },
+ "n8": {
+  "documentation": "The page connects the actions, the core writes the succession, the extension saves it as for any model edit, and decides each action's lane from the performers before the page draws one lane for each.",
+  "kind": "action def",
+  "name": "EditActionFlowWithSwimlanesFlow",
+  "owner": "FlowRequirementsAndBehaviour",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow"
+ },
+ "n9": {
+  "documentation": "The page connects the lifelines, the extension asks for the name of the message, the core writes the message in time order, and the page lays out only the lifeline columns and widths, never the order of the messages.",
+  "kind": "action def",
+  "name": "EditSequenceDiagramFlow",
+  "owner": "FlowRequirementsAndBehaviour",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow"
+ }
+}

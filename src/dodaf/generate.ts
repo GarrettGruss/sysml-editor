@@ -2,6 +2,7 @@
 import type { Element } from "../shared/model/types.js";
 import type { ModelReader } from "../shared/model/reader.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
+import { swimlanesAnswer } from "../diagram/lanes.js";
 import { buildable, candidateBuilds, makeDiagram, missingRootAdvice, noteDiagram } from "./diagram-builds.js";
 import { posix } from "node:path";
 import { ToolError, type DiagramService, type DodafFiles } from "../agent-tools/types.js";
@@ -225,7 +226,7 @@ async function isNoteOnly(req: GenerateRequest, path: string): Promise<boolean> 
   } catch { return false; }
 }
 
-async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<string>, rs: Refresh, gaps: Gap[], note?: Element): Promise<{ path: string; created: boolean; grouped?: boolean; flat?: string; readerFlat?: string; edges?: number } | { skip: string; reader?: string }> {
+async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<string>, rs: Refresh, gaps: Gap[], note?: Element): Promise<{ path: string; created: boolean; grouped?: boolean; flat?: string; readerFlat?: string; lanes?: string; edges?: number } | { skip: string; reader?: string }> {
   const svc = req.diagrams;
   if (!svc) return { skip: "the diagram view is not available" };
   const rootEl = req.index.findByQualifiedName(p.root)[0];
@@ -299,12 +300,15 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
         gaps.push({ view: "SV-1", message: flat });
       }
       if (p.id === "OV-1") flat = "OV-1 is drawn from the model (the performers and their connections, without the operational exchanges shown in OV-2) because there is no @OV1Graphic picture; add `@OV1Graphic { path = \"concept.png\"; }` to replace it.";
+      // An activity view with more performers than lanes are on for (add-action-swimlanes D226).
+      const swim = swimlanesAnswer(r.doc, req.index);
+      const lanes = swim && !swim.on ? swim.note : undefined;
       let grouped: boolean | undefined;
       if (p.id === "SV-4") {
         const fnRefs = new Set([c.root, ...c.extra, ...(c.deep ?? [])].filter((f) => f.kind.startsWith("action")).map((f) => f.qualifiedName));
         grouped = p.variant === "overview" || p.variant === "detail" || p.variant === "group" || r.doc.nodes.some((n) => n.ref !== undefined && fnRefs.has(n.ref) && n.parent !== undefined);
       }
-      return { path: r.path, created: !req.plan, ...(flat ? { flat } : {}), ...(readerFlat ? { readerFlat } : {}), edges: r.doc.edges.length, ...(grouped !== undefined ? { grouped } : {}) };
+      return { path: r.path, created: !req.plan, ...(flat ? { flat } : {}), ...(readerFlat ? { readerFlat } : {}), ...(lanes ? { lanes } : {}), edges: r.doc.edges.length, ...(grouped !== undefined ? { grouped } : {}) };
     } catch (e) {
       if (last === "") last = e instanceof Error ? e.message : String(e);
     }
@@ -524,6 +528,7 @@ export async function generateDocument(request: GenerateRequest): Promise<Genera
             const note = sv10cNote(req.index, req.root);
             if (note) report.note = [report.note, note].filter(Boolean).join("; ");
           }
+          if (d.lanes) report.note = [report.note, d.lanes].filter(Boolean).join("; ");
           if (d.flat) {
             report.note = [report.note, d.flat].filter(Boolean).join("; ");
             if (p.id !== "OV-1") section.narrative = [section.narrative, `_${d.readerFlat ?? d.flat}_`].filter(Boolean).join("\n\n");

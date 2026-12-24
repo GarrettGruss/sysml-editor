@@ -1,0 +1,88 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "treeNodeResolutionSidebarViews",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sidebarViews : SidebarViews"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "modelTreeView : ModelTreeView"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "treeNodeResolutionTreeActions",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "treeActions : TreeActions"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "modelTreeView : ModelTreeView"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The Model view in the sidebar with the actions on its items, the search box and the Diagram Outline and Properties views.",
+  "kind": "part def",
+  "name": "ModelTree",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelTree"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "modelTreeView",
+  "owner": "ExtensionHostStructure::ModelTree",
+  "qualifiedName": "ExtensionHostStructure::ModelTree::modelTreeView",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "sidebarViews : SidebarViews"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "treeActions : TreeActions"
+   }
+  ],
+  "type": "ModelTreeView"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "treeActions",
+  "owner": "ExtensionHostStructure::ModelTree",
+  "qualifiedName": "ExtensionHostStructure::ModelTree::treeActions",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "modelTreeView : ModelTreeView"
+   }
+  ],
+  "type": "TreeActions"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "sidebarViews",
+  "owner": "ExtensionHostStructure::ModelTree",
+  "qualifiedName": "ExtensionHostStructure::ModelTree::sidebarViews",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "modelTreeView : ModelTreeView"
+   }
+  ],
+  "type": "SidebarViews"
+ }
+}

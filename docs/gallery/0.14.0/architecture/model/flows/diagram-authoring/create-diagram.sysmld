@@ -1,0 +1,396 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowDiagramAuthoring::CreateDiagramFlow",
+  "sources": [
+    "logical/flows/diagram-authoring.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowDiagramAuthoring::CreateDiagramFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1261,
+      "h": 1160
+    },
+    {
+      "id": "n10",
+      "ref": "FlowDiagramAuthoring::CreateDiagramFlow::page::draw",
+      "x": 935,
+      "y": 796,
+      "w": 247,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowDiagramAuthoring::CreateDiagramFlow::page::sendLayout",
+      "x": 932,
+      "y": 987,
+      "w": 253,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::CreateDiagramFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 192,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::CreateDiagramFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 1029,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowDiagramAuthoring::CreateDiagramFlow::modeler::pickKind",
+      "x": 130,
+      "y": 152,
+      "w": 260,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDiagramAuthoring::CreateDiagramFlow::modeler::seeDiagram",
+      "x": 133,
+      "y": 820,
+      "w": 255,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDiagramAuthoring::CreateDiagramFlow::host::chooseRoot",
+      "x": 535,
+      "y": 152,
+      "w": 251,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDiagramAuthoring::CreateDiagramFlow::host::makeDocument",
+      "x": 524,
+      "y": 292,
+      "w": 272,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDiagramAuthoring::CreateDiagramFlow::host::openEditor",
+      "x": 538,
+      "y": 458,
+      "w": 244,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowDiagramAuthoring::CreateDiagramFlow::host::buildView",
+      "x": 539,
+      "y": 608,
+      "w": 242,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowDiagramAuthoring::CreateDiagramFlow::host::keepLayout",
+      "x": 533,
+      "y": 968,
+      "w": 255,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowDiagramAuthoring::CreateDiagramFlow::page::layOut",
+      "x": 938,
+      "y": 616,
+      "w": 241,
+      "h": 132,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::CreateDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.pickKind"
+        ]
+      },
+      "source": "n12",
+      "target": "n2",
+      "points": [
+        {
+          "x": 63,
+          "y": 222
+        },
+        {
+          "x": 150,
+          "y": 222
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowDiagramAuthoring::CreateDiagramFlow::newDiagram",
+      "source": "n10",
+      "target": "n3",
+      "points": [
+        {
+          "x": 955,
+          "y": 882
+        },
+        {
+          "x": 408,
+          "y": 882
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::CreateDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeDiagram",
+          "done"
+        ]
+      },
+      "source": "n3",
+      "target": "n13",
+      "points": [
+        {
+          "x": 153,
+          "y": 908
+        },
+        {
+          "x": 53,
+          "y": 908
+        },
+        {
+          "x": 53,
+          "y": 1049
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::CreateDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.keepLayout",
+          "done"
+        ]
+      },
+      "source": "n8",
+      "target": "n13",
+      "points": [
+        {
+          "x": 553,
+          "y": 1062
+        },
+        {
+          "x": 66,
+          "y": 1062
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowDiagramAuthoring::CreateDiagramFlow::elementAndKind",
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 410,
+          "y": 222
+        },
+        {
+          "x": 555,
+          "y": 222
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::CreateDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.chooseRoot",
+          "host.makeDocument"
+        ]
+      },
+      "source": "n4",
+      "target": "n5",
+      "points": [
+        {
+          "x": 680,
+          "y": 272
+        },
+        {
+          "x": 680,
+          "y": 312
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::CreateDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.makeDocument",
+          "host.openEditor"
+        ]
+      },
+      "source": "n5",
+      "target": "n6",
+      "points": [
+        {
+          "x": 680,
+          "y": 438
+        },
+        {
+          "x": 680,
+          "y": 478
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::CreateDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.openEditor",
+          "host.buildView"
+        ]
+      },
+      "source": "n6",
+      "target": "n7",
+      "points": [
+        {
+          "x": 680,
+          "y": 588
+        },
+        {
+          "x": 680,
+          "y": 628
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "FlowDiagramAuthoring::CreateDiagramFlow::viewModel",
+      "source": "n7",
+      "target": "n9",
+      "points": [
+        {
+          "x": 801,
+          "y": 702
+        },
+        {
+          "x": 958,
+          "y": 702
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::CreateDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "page.layOut",
+          "page.draw"
+        ]
+      },
+      "source": "n9",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1078.5,
+          "y": 768
+        },
+        {
+          "x": 1078.5,
+          "y": 816
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::CreateDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "page.draw",
+          "page.sendLayout"
+        ]
+      },
+      "source": "n10",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1078.5,
+          "y": 948
+        },
+        {
+          "x": 1078.5,
+          "y": 1007
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowDiagramAuthoring::CreateDiagramFlow::layoutResult",
+      "source": "n11",
+      "target": "n8",
+      "points": [
+        {
+          "x": 952,
+          "y": 1062
+        },
+        {
+          "x": 808,
+          "y": 1062
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler chooses an element and a kind (SysML: New Diagram) and gets a new diagram, laid out and drawn, in a tab that is marked as new and is not saved until the modeler saves it.",
+    "title": "Flow: Create diagram"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

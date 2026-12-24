@@ -1,0 +1,434 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqProjectServers::ProjectServersCapability",
+  "sources": [
+    "logical/requirements/project-servers.sysml",
+    "logical/structure/cli.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/language-server.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "ExtensionHostStructure::ServerLink",
+      "x": 20,
+      "y": 247,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "LanguageServerStructure::ProjectState",
+      "x": 23,
+      "y": 650,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "RustCoreStructure::ElementIds",
+      "x": 35,
+      "y": 815,
+      "w": 242,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqProjectServers::ProjectServersCapability::ProjectOfACall",
+      "x": 479,
+      "y": 140,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqProjectServers::ProjectServersCapability::ProjectNamedWithOneModel",
+      "x": 479,
+      "y": 280,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqProjectServers::ProjectServersCapability::CallsThatList",
+      "x": 479,
+      "y": 420,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqProjectServers::ProjectServersCapability::CommandLineInAnOpenWorkspace",
+      "x": 458,
+      "y": 20,
+      "w": 283,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqProjectServers::ProjectServersCapability::IDFilePerProject",
+      "x": 479,
+      "y": 700,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqProjectServers::ProjectServersCapability::MigrationOfASharedIDFile",
+      "x": 479,
+      "y": 560,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqProjectServers::ProjectServersCapability::MigrationLosesNoEntry",
+      "x": 479,
+      "y": 840,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "CliStructure::HeadlessAccess",
+      "x": 20,
+      "y": 20,
+      "w": 246,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::CallsThatList",
+          "LanguageServerStructure::ProjectState"
+        ]
+      },
+      "source": "n11",
+      "target": "n4",
+      "points": [
+        {
+          "x": 277,
+          "y": 699.33
+        },
+        {
+          "x": 317,
+          "y": 699.33
+        },
+        {
+          "x": 317,
+          "y": 470
+        },
+        {
+          "x": 479,
+          "y": 470
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::CommandLineInAnOpenWorkspace",
+          "CliStructure::HeadlessAccess"
+        ]
+      },
+      "source": "n9",
+      "target": "n5",
+      "points": [
+        {
+          "x": 266,
+          "y": 70
+        },
+        {
+          "x": 458,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::IDFilePerProject",
+          "RustCoreStructure::ElementIds"
+        ]
+      },
+      "source": "n12",
+      "target": "n6",
+      "points": [
+        {
+          "x": 277,
+          "y": 865
+        },
+        {
+          "x": 347,
+          "y": 865
+        },
+        {
+          "x": 347,
+          "y": 767
+        },
+        {
+          "x": 479,
+          "y": 767
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::IDFilePerProject",
+          "LanguageServerStructure::ProjectState"
+        ]
+      },
+      "source": "n11",
+      "target": "n6",
+      "points": [
+        {
+          "x": 277,
+          "y": 733
+        },
+        {
+          "x": 479,
+          "y": 733
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::MigrationOfASharedIDFile",
+          "RustCoreStructure::ElementIds"
+        ]
+      },
+      "source": "n12",
+      "target": "n7",
+      "points": [
+        {
+          "x": 277,
+          "y": 840
+        },
+        {
+          "x": 337,
+          "y": 840
+        },
+        {
+          "x": 337,
+          "y": 627
+        },
+        {
+          "x": 479,
+          "y": 627
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::MigrationOfASharedIDFile",
+          "LanguageServerStructure::ProjectState"
+        ]
+      },
+      "source": "n11",
+      "target": "n7",
+      "points": [
+        {
+          "x": 277,
+          "y": 716
+        },
+        {
+          "x": 327,
+          "y": 716
+        },
+        {
+          "x": 327,
+          "y": 596
+        },
+        {
+          "x": 419,
+          "y": 596
+        },
+        {
+          "x": 419,
+          "y": 593
+        },
+        {
+          "x": 479,
+          "y": 593
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::MigrationLosesNoEntry",
+          "RustCoreStructure::ElementIds"
+        ]
+      },
+      "source": "n12",
+      "target": "n8",
+      "points": [
+        {
+          "x": 277,
+          "y": 890
+        },
+        {
+          "x": 479,
+          "y": 890
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::ProjectOfACall",
+          "LanguageServerStructure::ProjectState"
+        ]
+      },
+      "source": "n11",
+      "target": "n2",
+      "points": [
+        {
+          "x": 277,
+          "y": 666
+        },
+        {
+          "x": 297,
+          "y": 666
+        },
+        {
+          "x": 297,
+          "y": 207
+        },
+        {
+          "x": 479,
+          "y": 207
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::ProjectOfACall",
+          "ExtensionHostStructure::ServerLink"
+        ]
+      },
+      "source": "n10",
+      "target": "n2",
+      "points": [
+        {
+          "x": 277,
+          "y": 280
+        },
+        {
+          "x": 289,
+          "y": 280
+        },
+        {
+          "x": 289,
+          "y": 176
+        },
+        {
+          "x": 419,
+          "y": 176
+        },
+        {
+          "x": 419,
+          "y": 173
+        },
+        {
+          "x": 479,
+          "y": 173
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::ProjectNamedWithOneModel",
+          "LanguageServerStructure::ProjectState"
+        ]
+      },
+      "source": "n11",
+      "target": "n3",
+      "points": [
+        {
+          "x": 277,
+          "y": 682.67
+        },
+        {
+          "x": 307,
+          "y": 682.67
+        },
+        {
+          "x": 307,
+          "y": 347
+        },
+        {
+          "x": 479,
+          "y": 347
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::ProjectNamedWithOneModel",
+          "ExtensionHostStructure::ServerLink"
+        ]
+      },
+      "source": "n10",
+      "target": "n3",
+      "points": [
+        {
+          "x": 277,
+          "y": 313
+        },
+        {
+          "x": 479,
+          "y": 313
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about calls and files (project servers), and which parts do it?\nPSV: Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs.",
+    "title": "Project servers: calls and files"
+  }
+}

@@ -1,0 +1,291 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT> FormatterCapability"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<LSP> LanguageServerCapability"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED> ModelEditingCapability"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY> ModelSynchronizationCapability"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV> ModelTreeViewCapability"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF> ProjectManifestCapability"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV> ProjectServersCapability"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<TFA> TextFirstAuthoringCapability"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The Rust library that holds everything about SysML text: it reads text into a syntax tree, keeps the model of all files, checks it, plans edits as text changes, formats, reads project manifests, handles diagram files and runs the agent tools. It reads the model, manifest and diagram files of a workspace itself and writes sysml.lock, the ID file and migrated diagram files. It has no user interface and knows nothing of VS Code or the language server protocol.",
+  "kind": "part def",
+  "name": "RustCore",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::RustCore",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT> FormatterCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<LSP> LanguageServerCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED> ModelEditingCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY> ModelSynchronizationCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV> ModelTreeViewCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF> ProjectManifestCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV> ProjectServersCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<TFA> TextFirstAuthoringCapability"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning.",
+  "kind": "requirement",
+  "name": "FormatterCapability",
+  "owner": "ReqFormatter",
+  "qualifiedName": "ReqFormatter::FormatterCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RustCore"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The Rust language server and core (`sysml server`): parsing, the model index, stable IDs, edit planning and diagnostics for the extension, the CLI and agents.",
+  "kind": "requirement",
+  "name": "LanguageServerCapability",
+  "owner": "ReqLanguageServer",
+  "qualifiedName": "ReqLanguageServer::LanguageServerCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RustCore"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Productivity editing operations on the model, such as redefining features and find and replace.",
+  "kind": "requirement",
+  "name": "ModelEditingCapability",
+  "owner": "ReqModelEditing",
+  "qualifiedName": "ReqModelEditing::ModelEditingCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RustCore"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Parsing the workspace and keeping the model index and edits in sync with the SysML text.",
+  "kind": "requirement",
+  "name": "ModelSynchronizationCapability",
+  "owner": "ReqModelSynchronization",
+  "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RustCore"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The Model tree view of the workspace: browsing, selecting, and acting on elements and files.",
+  "kind": "requirement",
+  "name": "ModelTreeViewCapability",
+  "owner": "ReqModelTreeView",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RustCore"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The `sysml.toml` project manifest: project root discovery, scope, dependencies and library resolution for the editor, language server and CLI.",
+  "kind": "requirement",
+  "name": "ProjectManifestCapability",
+  "owner": "ReqProjectManifest",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RustCore"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs.",
+  "kind": "requirement",
+  "name": "ProjectServersCapability",
+  "owner": "ReqProjectServers",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RustCore"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "How agents write new model content as SysML text and verify it with `sysml check` and `sysml apply`, with the tools kept for refactors.",
+  "kind": "requirement",
+  "name": "TextFirstAuthoringCapability",
+  "owner": "ReqTextFirstAuthoring",
+  "qualifiedName": "ReqTextFirstAuthoring::TextFirstAuthoringCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RustCore"
+   }
+  ]
+ }
+}

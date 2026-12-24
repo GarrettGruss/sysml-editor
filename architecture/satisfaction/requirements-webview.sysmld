@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "RequirementsWebviewStructure::RequirementsWebview",
+  "sources": [
+    "logical/requirements/accessibility.sysml",
+    "logical/requirements/requirements-editor.sysml",
+    "logical/structure/requirements-webview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "RequirementsWebviewStructure::RequirementsWebview",
+      "x": 20,
+      "y": 37,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqAccessibility::AccessibilityCapability",
+      "x": 469,
+      "y": 20,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability",
+      "x": 469,
+      "y": 160,
+      "w": 255,
+      "h": 84
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::ConformanceTarget",
+          "RequirementsWebviewStructure::RequirementsWebview"
+        ]
+      },
+      "source": "n1",
+      "target": "n2",
+      "points": [
+        {
+          "x": 277,
+          "y": 70
+        },
+        {
+          "x": 469,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability",
+          "RequirementsWebviewStructure::RequirementsWebview"
+        ]
+      },
+      "source": "n1",
+      "target": "n2",
+      "points": [
+        {
+          "x": 277,
+          "y": 95
+        },
+        {
+          "x": 469,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability",
+          "RequirementsWebviewStructure::RequirementsWebview"
+        ]
+      },
+      "source": "n1",
+      "target": "n3",
+      "points": [
+        {
+          "x": 277,
+          "y": 121
+        },
+        {
+          "x": 293,
+          "y": 121
+        },
+        {
+          "x": 293,
+          "y": 181
+        },
+        {
+          "x": 469,
+          "y": 181
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "Which capabilities does Requirements webview serve?\nRequirements webview also helps to satisfy Architecture constraints, Diagram editor through its leaves (see their requirement views).",
+    "title": "Requirements webview: the capabilities it serves"
+  }
+}

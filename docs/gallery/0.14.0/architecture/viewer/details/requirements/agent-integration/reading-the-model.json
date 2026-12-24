@@ -1,0 +1,484 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-03> ReadModelStructure"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-04> ValidateModel"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SocketHub"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-04> ValidateModel"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Validator"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-40> ValidationReportsRules"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-40> ValidationReportsRules"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramLint"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-43> CrossingsInValidation"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-43> CrossingsInValidation"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-38> ElementReadReportsRelationshipsAndInheritedFeatures"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-19> FeatureDirectionInReadTools"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-15> ReadRequirementsDocument"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-20> ReadVerificationMatrixTool"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-35> RelationshipKindsQuery"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-35> RelationshipKindsQuery"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Agent tools SHALL include tools to list SysML files, browse the element hierarchy, and get an element's details (kind, qualified name, type, multiplicity, documentation, owned members, relationships, source location) as structured JSON.",
+  "kind": "requirement",
+  "name": "ReadModelStructure",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ToolDispatch"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "`sysml_get_element` SHALL report the relationships of an element and, for a usage, its inherited features with their declaring definition.",
+  "kind": "requirement",
+  "name": "ElementReadReportsRelationshipsAndInheritedFeatures",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ElementReadReportsRelationshipsAndInheritedFeatures",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ToolDispatch"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "Agent read tools SHALL report the direction (`in`, `out`, `inout`) of features.",
+  "kind": "requirement",
+  "name": "FeatureDirectionInReadTools",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::FeatureDirectionInReadTools",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ToolDispatch"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "Agent tools SHALL include a tool that returns the document view of a package as Markdown (headings with generated numbers, table of contents, paragraphs, requirement items, appendices), with each heading and requirement annotated by its qualified name.",
+  "kind": "requirement",
+  "name": "ReadRequirementsDocument",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ReadRequirementsDocument",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsTools"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "The agent tool `sysml_read_verification_matrix` SHALL return the matrix for a scope with the same rows, columns, and status as the editor.",
+  "kind": "requirement",
+  "name": "ReadVerificationMatrixTool",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ReadVerificationMatrixTool",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsTools"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "`sysml_relationship_kinds` SHALL return the valid relationship kinds for a source and target and the reason each other kind is refused. It SHALL NOT change the model.",
+  "kind": "requirement",
+  "name": "RelationshipKindsQuery",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::RelationshipKindsQuery",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ToolDispatch"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "Agent tools SHALL include a validate tool that reports syntax errors and unresolved names for one file or the whole workspace, each with file, line, and message. It SHALL reflect unsaved editor content, and files changed on disk by an agent SHALL be included without the agent doing anything else.",
+  "kind": "requirement",
+  "name": "ValidateModel",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ValidateModel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SocketHub"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ToolDispatch"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "`sysml_validate` SHALL report specification rule diagnostics with the element and the rule, and one error for an incomplete redefinition.",
+  "kind": "requirement",
+  "name": "ValidationReportsRules",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ValidationReportsRules",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Validator"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The diagram service for the agent tools in the open editor: the diagram tools that need the open editor (writes, images, the editor context), the render queue, the image size cap, the descriptions of diagrams and the build steps.",
+  "kind": "part def",
+  "name": "DiagramAgentService",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramAgentService",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-43> CrossingsInValidation"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Warns about diagrams that are too large, have idle lifelines or routes that fail the routing goals, and publishes diagram problems to the Problems view.",
+  "kind": "part def",
+  "name": "DiagramLint",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramLint",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-43> CrossingsInValidation"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The local socket (Unix socket or Windows named pipe) on which the MCP bridge and other local tools work on the same model as the editor, unsaved text included.",
+  "kind": "part def",
+  "name": "SocketHub",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::SocketHub",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-04> ValidateModel"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+  "kind": "part def",
+  "name": "RelationEdits",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RelationEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-35> RelationshipKindsQuery"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The requirements tools and the requirements model they read: a package as a specification document, creating a requirement, the verification matrix and the Markdown export of a requirements package.",
+  "kind": "part def",
+  "name": "RequirementsTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RequirementsTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-15> ReadRequirementsDocument"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-20> ReadVerificationMatrixTool"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan.",
+  "kind": "part def",
+  "name": "ToolDispatch",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::ToolDispatch",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-03> ReadModelStructure"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-04> ValidateModel"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-19> FeatureDirectionInReadTools"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-35> RelationshipKindsQuery"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-38> ElementReadReportsRelationshipsAndInheritedFeatures"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-40> ValidationReportsRules"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Finds syntax errors, unresolved names and breaks of the specification rules in a file.",
+  "kind": "part def",
+  "name": "Validator",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Validator",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-40> ValidationReportsRules"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "`sysml_validate` and `sysml_read_diagram` SHALL report the line crossings of an open diagram as pairs of lines, and the Problems panel SHALL show one `edge-crossings` warning per diagram, governed by `sysml.diagram.lint.crossings` (`off`, `info`, `warning`; default `warning`) and a minimum count.",
+  "kind": "requirement",
+  "name": "CrossingsInValidation",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::CrossingsInValidation",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramLint"
+   }
+  ]
+ }
+}

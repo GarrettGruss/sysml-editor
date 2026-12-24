@@ -1,0 +1,704 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqAgentIntegration::AgentIntegrationCapability::ExtensionHostedMCPServer",
+  "sources": [
+    "logical/requirements/agent-integration.sysml",
+    "logical/structure/cli.sysml",
+    "logical/structure/language-server.sysml",
+    "logical/structure/mcp-server.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::ExtensionHostedMCPServer",
+      "x": 372,
+      "y": 20,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "McpServerStructure::SysmlMcpCommand",
+      "x": 727,
+      "y": 432,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "McpServerStructure::ToolCallRouter",
+      "x": 25,
+      "y": 230,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "RustCoreEditStructure::ToolDispatch",
+      "x": 22,
+      "y": 370,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::BehaviorParityWithTheGUI",
+      "x": 375,
+      "y": 160,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::CLIFirstForModelWork",
+      "x": 373,
+      "y": 300,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::DiscoveryNeverGuesses",
+      "x": 372,
+      "y": 440,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::PublishedToolContract",
+      "x": 373,
+      "y": 580,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::TextFirstServerInstructions",
+      "x": 374,
+      "y": 720,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n18",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::VSCodeLanguageModelToolsChannel",
+      "x": 356,
+      "y": 860,
+      "w": 292,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "CliStructure::HeadlessAccess",
+      "x": 27,
+      "y": 510,
+      "w": 246,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "CliStructure::SkillsInstall",
+      "x": 737,
+      "y": 308,
+      "w": 233,
+      "h": 84
+    },
+    {
+      "id": "n4",
+      "ref": "LanguageServerStructure::SocketHub",
+      "x": 25,
+      "y": 90,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "McpServerStructure::AgentChannelHost",
+      "x": 24,
+      "y": 790,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "McpServerStructure::AgentGuides",
+      "x": 724,
+      "y": 572,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "McpServerStructure::AgentTools",
+      "x": 20,
+      "y": 650,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "McpServerStructure::HttpServer",
+      "x": 725,
+      "y": 712,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "McpServerStructure::NodeBridge",
+      "x": 727,
+      "y": 168,
+      "w": 253,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::ExtensionHostedMCPServer",
+          "McpServerStructure::SysmlMcpCommand"
+        ]
+      },
+      "source": "n10",
+      "target": "n1",
+      "points": [
+        {
+          "x": 964,
+          "y": 432
+        },
+        {
+          "x": 964,
+          "y": 412
+        },
+        {
+          "x": 980,
+          "y": 412
+        },
+        {
+          "x": 980,
+          "y": 284
+        },
+        {
+          "x": 644,
+          "y": 284
+        },
+        {
+          "x": 644,
+          "y": 148
+        },
+        {
+          "x": 612,
+          "y": 148
+        },
+        {
+          "x": 612,
+          "y": 120
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::DiscoveryNeverGuesses",
+          "CliStructure::HeadlessAccess"
+        ]
+      },
+      "source": "n2",
+      "target": "n15",
+      "points": [
+        {
+          "x": 273,
+          "y": 532
+        },
+        {
+          "x": 356,
+          "y": 532
+        },
+        {
+          "x": 356,
+          "y": 524
+        },
+        {
+          "x": 372,
+          "y": 524
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::PublishedToolContract",
+          "McpServerStructure::AgentTools"
+        ]
+      },
+      "source": "n7",
+      "target": "n16",
+      "points": [
+        {
+          "x": 280,
+          "y": 668
+        },
+        {
+          "x": 356,
+          "y": 668
+        },
+        {
+          "x": 356,
+          "y": 660
+        },
+        {
+          "x": 373,
+          "y": 660
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::PublishedToolContract",
+          "RustCoreEditStructure::ToolDispatch"
+        ]
+      },
+      "source": "n12",
+      "target": "n16",
+      "points": [
+        {
+          "x": 279,
+          "y": 452
+        },
+        {
+          "x": 348,
+          "y": 452
+        },
+        {
+          "x": 348,
+          "y": 596
+        },
+        {
+          "x": 373,
+          "y": 596
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::TextFirstServerInstructions",
+          "McpServerStructure::HttpServer"
+        ]
+      },
+      "source": "n8",
+      "target": "n17",
+      "points": [
+        {
+          "x": 725,
+          "y": 770
+        },
+        {
+          "x": 631,
+          "y": 770
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::TextFirstServerInstructions",
+          "McpServerStructure::SysmlMcpCommand"
+        ]
+      },
+      "source": "n10",
+      "target": "n17",
+      "points": [
+        {
+          "x": 748,
+          "y": 532
+        },
+        {
+          "x": 748,
+          "y": 556
+        },
+        {
+          "x": 644,
+          "y": 556
+        },
+        {
+          "x": 644,
+          "y": 700
+        },
+        {
+          "x": 612,
+          "y": 700
+        },
+        {
+          "x": 612,
+          "y": 720
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::TextFirstServerInstructions",
+          "McpServerStructure::AgentGuides"
+        ]
+      },
+      "source": "n6",
+      "target": "n17",
+      "points": [
+        {
+          "x": 724,
+          "y": 652
+        },
+        {
+          "x": 660,
+          "y": 652
+        },
+        {
+          "x": 660,
+          "y": 740
+        },
+        {
+          "x": 631,
+          "y": 740
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::VSCodeLanguageModelToolsChannel",
+          "McpServerStructure::AgentChannelHost"
+        ]
+      },
+      "source": "n5",
+      "target": "n18",
+      "points": [
+        {
+          "x": 276,
+          "y": 868
+        },
+        {
+          "x": 340,
+          "y": 868
+        },
+        {
+          "x": 340,
+          "y": 876
+        },
+        {
+          "x": 356,
+          "y": 876
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::VSCodeLanguageModelToolsChannel",
+          "McpServerStructure::AgentTools"
+        ]
+      },
+      "source": "n7",
+      "target": "n18",
+      "points": [
+        {
+          "x": 280,
+          "y": 732
+        },
+        {
+          "x": 356,
+          "y": 732
+        },
+        {
+          "x": 356,
+          "y": 844
+        },
+        {
+          "x": 372,
+          "y": 844
+        },
+        {
+          "x": 372,
+          "y": 860
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::ExtensionHostedMCPServer",
+          "LanguageServerStructure::SocketHub"
+        ]
+      },
+      "source": "n4",
+      "target": "n1",
+      "points": [
+        {
+          "x": 276,
+          "y": 108
+        },
+        {
+          "x": 356,
+          "y": 108
+        },
+        {
+          "x": 356,
+          "y": 100
+        },
+        {
+          "x": 372,
+          "y": 100
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::ExtensionHostedMCPServer",
+          "McpServerStructure::NodeBridge"
+        ]
+      },
+      "source": "n9",
+      "target": "n1",
+      "points": [
+        {
+          "x": 727,
+          "y": 188
+        },
+        {
+          "x": 660,
+          "y": 188
+        },
+        {
+          "x": 660,
+          "y": 100
+        },
+        {
+          "x": 632,
+          "y": 100
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::BehaviorParityWithTheGUI",
+          "RustCoreEditStructure::ToolDispatch"
+        ]
+      },
+      "source": "n12",
+      "target": "n13",
+      "points": [
+        {
+          "x": 260,
+          "y": 370
+        },
+        {
+          "x": 260,
+          "y": 350
+        },
+        {
+          "x": 356,
+          "y": 350
+        },
+        {
+          "x": 356,
+          "y": 276
+        },
+        {
+          "x": 396,
+          "y": 276
+        },
+        {
+          "x": 396,
+          "y": 260
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::BehaviorParityWithTheGUI",
+          "McpServerStructure::ToolCallRouter"
+        ]
+      },
+      "source": "n11",
+      "target": "n13",
+      "points": [
+        {
+          "x": 276,
+          "y": 252
+        },
+        {
+          "x": 356,
+          "y": 252
+        },
+        {
+          "x": 356,
+          "y": 244
+        },
+        {
+          "x": 375,
+          "y": 244
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::CLIFirstForModelWork",
+          "CliStructure::SkillsInstall"
+        ]
+      },
+      "source": "n3",
+      "target": "n14",
+      "points": [
+        {
+          "x": 737,
+          "y": 329
+        },
+        {
+          "x": 632,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::CLIFirstForModelWork",
+          "RustCoreEditStructure::ToolDispatch"
+        ]
+      },
+      "source": "n12",
+      "target": "n14",
+      "points": [
+        {
+          "x": 279,
+          "y": 388
+        },
+        {
+          "x": 356,
+          "y": 388
+        },
+        {
+          "x": 356,
+          "y": 380
+        },
+        {
+          "x": 373,
+          "y": 380
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::CLIFirstForModelWork",
+          "McpServerStructure::AgentGuides"
+        ]
+      },
+      "source": "n6",
+      "target": "n14",
+      "points": [
+        {
+          "x": 724,
+          "y": 588
+        },
+        {
+          "x": 660,
+          "y": 588
+        },
+        {
+          "x": 660,
+          "y": 380
+        },
+        {
+          "x": 632,
+          "y": 380
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::DiscoveryNeverGuesses",
+          "McpServerStructure::SysmlMcpCommand"
+        ]
+      },
+      "source": "n10",
+      "target": "n15",
+      "points": [
+        {
+          "x": 727,
+          "y": 500
+        },
+        {
+          "x": 632,
+          "y": 500
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about server and tool contract (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+    "title": "Agent integration: server and tool contract"
+  }
+}

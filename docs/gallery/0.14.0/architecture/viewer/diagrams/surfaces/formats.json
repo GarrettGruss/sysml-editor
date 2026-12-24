@@ -1,0 +1,495 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "What does the File formats interface offer?\nEach box is a group of entries; the entries are in the documents.",
+  "title": "File formats: groups of the interface"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "*.sysml : FileFormat",
+      "*.kerml : FileFormat",
+      "allocations.sysml : FileFormat",
+      "physical/model.sysml : FileFormat"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "A SysML v2 model file: the text the user writes and the tools edit.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "*.sysml",
+        "qualifiedName": "SurfaceFormats::FormatSourceFiles::'*.sysml'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatSourceFiles::'*.sysml'"
+      },
+      "1": {
+       "props": {
+        "documentation": "A KerML file: the kernel language the library packages are written in.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "*.kerml",
+        "qualifiedName": "SurfaceFormats::FormatSourceFiles::'*.kerml'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatSourceFiles::'*.kerml'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The allocation file: which code implements each logical element, kept as SysML text in a stable order.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "allocations.sysml",
+        "qualifiedName": "SurfaceFormats::FormatSourceFiles::'allocations.sysml'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatSourceFiles::'allocations.sysml'"
+      },
+      "3": {
+       "props": {
+        "documentation": "The generated physical model: the files, symbols and calls of the source code, as SysML text in a stable order.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "physical/model.sysml",
+        "qualifiedName": "SurfaceFormats::FormatSourceFiles::'physical/model.sysml'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatSourceFiles::'physical/model.sysml'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The text files of a model: SysML, KerML and the files generated from code.",
+   "geometry": {
+    "h": 170,
+    "w": 257,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«item def»",
+   "label": "FormatSourceFiles",
+   "props": {
+    "documentation": "The text files of a model: SysML, KerML and the files generated from code.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "FormatSourceFiles",
+    "qualifiedName": "SurfaceFormats::FormatSourceFiles"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "*.sysmld version 1 : FileFormat",
+      "*.sysmld version 2 : FileFormat",
+      "*.sysmld.v1.bak and *.sysmld.v2.bak : FileFormat",
+      "layout groups : FileFormat",
+      "diagrams.toml : FileFormat"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "A diagram file of the first format, the one the editor reads and writes: layout and style of one diagram, with elements named by qualified name.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "*.sysmld version 1",
+        "qualifiedName": "SurfaceFormats::FormatDiagramFiles::'*.sysmld version 1'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatDiagramFiles::'*.sysmld version 1'"
+      },
+      "1": {
+       "props": {
+        "documentation": "A diagram file of the newer format, with elements named by stable ID. Only the command line and the language server handle it; the editor, the Markdown preview and the viewer refuse it with a message.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "*.sysmld version 2",
+        "qualifiedName": "SurfaceFormats::FormatDiagramFiles::'*.sysmld version 2'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatDiagramFiles::'*.sysmld version 2'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The backup that sysml diagram migrate keeps of a diagram file before it changes its version.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "*.sysmld.v1.bak and *.sysmld.v2.bak",
+        "qualifiedName": "SurfaceFormats::FormatDiagramFiles::'*.sysmld.v1.bak and *.sysmld.v2.bak'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatDiagramFiles::'*.sysmld.v1.bak and *.sysmld.v2.bak'"
+      },
+      "3": {
+       "props": {
+        "documentation": "The layout groups of a diagram: named sets of nodes that are placed together. They are stored in the diagram file under groups, with a layout strategy.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "layout groups",
+        "qualifiedName": "SurfaceFormats::FormatDiagramFiles::'layout groups'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatDiagramFiles::'layout groups'"
+      },
+      "4": {
+       "props": {
+        "documentation": "The diagram list: which diagrams a project has, of which kind, rooted where, with which elements and lines, and the quality bar.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagrams.toml",
+        "qualifiedName": "SurfaceFormats::FormatDiagramFiles::'diagrams.toml'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatDiagramFiles::'diagrams.toml'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The files of diagrams: the diagram file in both versions, its backups, layout groups and the diagram list.",
+   "geometry": {
+    "h": 202,
+    "w": 283,
+    "x": 317,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«item def»",
+   "label": "FormatDiagramFiles",
+   "props": {
+    "documentation": "The files of diagrams: the diagram file in both versions, its backups, layout groups and the diagram list.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "FormatDiagramFiles",
+    "qualifiedName": "SurfaceFormats::FormatDiagramFiles"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.toml : FileFormat",
+      "sysml.lock : FileFormat",
+      ".sysml/ids.json : FileFormat",
+      ".sysml/ids.json.bak : FileFormat",
+      "*.kpar : FileFormat",
+      ".mcp.json : FileFormat"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The project manifest: name, version, scope, dependencies, library flag, format and physical settings.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.toml",
+        "qualifiedName": "SurfaceFormats::FormatProjectFiles::'sysml.toml'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatProjectFiles::'sysml.toml'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The lock file: every resolved package with its version, source and a SHA-256 hash of its content.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.lock",
+        "qualifiedName": "SurfaceFormats::FormatProjectFiles::'sysml.lock'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatProjectFiles::'sysml.lock'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The ID file: the stable ID of every element, kept in step with the files and committed to git.",
+        "isUsage": true,
+        "kind": "item",
+        "name": ".sysml/ids.json",
+        "qualifiedName": "SurfaceFormats::FormatProjectFiles::'.sysml/ids.json'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatProjectFiles::'.sysml/ids.json'"
+      },
+      "3": {
+       "props": {
+        "documentation": "The backup of the shared ID file that is kept when it is divided among the projects of a workspace.",
+        "isUsage": true,
+        "kind": "item",
+        "name": ".sysml/ids.json.bak",
+        "qualifiedName": "SurfaceFormats::FormatProjectFiles::'.sysml/ids.json.bak'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatProjectFiles::'.sysml/ids.json.bak'"
+      },
+      "4": {
+       "props": {
+        "documentation": "A KerML project archive: the model files of a project with a project record and metadata, for exchange.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "*.kpar",
+        "qualifiedName": "SurfaceFormats::FormatProjectFiles::'*.kpar'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatProjectFiles::'*.kpar'"
+      },
+      "5": {
+       "props": {
+        "documentation": "The agent configuration that sysml mcp install writes at the workspace root, so that an agent starts the sysml MCP bridge.",
+        "isUsage": true,
+        "kind": "item",
+        "name": ".mcp.json",
+        "qualifiedName": "SurfaceFormats::FormatProjectFiles::'.mcp.json'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatProjectFiles::'.mcp.json'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The files of a project: the manifest, the lock, the ID file, the archive and the agent configuration.",
+   "geometry": {
+    "h": 218,
+    "w": 252,
+    "x": 640,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«item def»",
+   "label": "FormatProjectFiles",
+   "props": {
+    "documentation": "The files of a project: the manifest, the lock, the ID file, the archive and the agent configuration.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "FormatProjectFiles",
+    "qualifiedName": "SurfaceFormats::FormatProjectFiles"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      ".sysml/server.json and .sysml/server.<pid>.json : FileFormat",
+      "~/.sysml-editor/servers/<hash>.json : FileFormat",
+      "command envelope : FileFormat",
+      "MCP tool contract : FileFormat"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The discovery record that a running language server leaves in the workspace: process, socket, version and workspace.",
+        "isUsage": true,
+        "kind": "item",
+        "name": ".sysml/server.json and .sysml/server.<pid>.json",
+        "qualifiedName": "SurfaceFormats::FormatRecords::'.sysml/server.json and .sysml/server.<pid>.json'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatRecords::'.sysml/server.json and .sysml/server.<pid>.json'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The discovery record of the MCP server that the extension hosts: port, token and workspace, one file for each workspace folder.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "~/.sysml-editor/servers/<hash>.json",
+        "qualifiedName": "SurfaceFormats::FormatRecords::'~/.sysml-editor/servers/<hash>.json'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatRecords::'~/.sysml-editor/servers/<hash>.json'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The result of a command with --format json: one JSON object on standard output with the command, ok, the exit code, the data and the diagnostics.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "command envelope",
+        "qualifiedName": "SurfaceFormats::FormatRecords::'command envelope'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatRecords::'command envelope'"
+      },
+      "3": {
+       "props": {
+        "documentation": "The list of agent tools with their descriptions, input schemas, output schemas and read-only flag. It is the hand-kept source of truth: a person edits it when a tool is added or changed.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "MCP tool contract",
+        "qualifiedName": "SurfaceFormats::FormatRecords::'MCP tool contract'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatRecords::'MCP tool contract'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The records programs leave for each other: discovery records, the command envelope and the tool contract.",
+   "geometry": {
+    "h": 170,
+    "w": 339,
+    "x": 20,
+    "y": 278
+   },
+   "id": "n5",
+   "keyword": "«item def»",
+   "label": "FormatRecords",
+   "props": {
+    "documentation": "The records programs leave for each other: discovery records, the command envelope and the tool contract.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "FormatRecords",
+    "qualifiedName": "SurfaceFormats::FormatRecords"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "requirements specification : FileFormat",
+      "DoDAF document : FileFormat",
+      "SKILL.md : FileFormat",
+      "*.md with diagram links : FileFormat",
+      "viewer/manifest.json : FileFormat",
+      "viewer/diagrams/<id>.json : FileFormat",
+      "viewer/details/<id>.json : FileFormat"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The requirements of a package as one Markdown document, or its verification matrix as a table.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements specification",
+        "qualifiedName": "SurfaceFormats::FormatPublishedFiles::'requirements specification'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatPublishedFiles::'requirements specification'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The DoDAF architecture description: Markdown with the tables and images of the views, written beside the model.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "DoDAF document",
+        "qualifiedName": "SurfaceFormats::FormatPublishedFiles::'DoDAF document'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatPublishedFiles::'DoDAF document'"
+      },
+      "2": {
+       "props": {
+        "documentation": "An agent skill: instructions that an AI agent loads to work with the model, bundled in the program.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "SKILL.md",
+        "qualifiedName": "SurfaceFormats::FormatPublishedFiles::'SKILL.md'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatPublishedFiles::'SKILL.md'"
+      },
+      "3": {
+       "props": {
+        "documentation": "A Markdown file that links diagrams: a link to a .sysmld file is drawn in the Markdown preview.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "*.md with diagram links",
+        "qualifiedName": "SurfaceFormats::FormatPublishedFiles::'*.md with diagram links'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatPublishedFiles::'*.md with diagram links'"
+      },
+      "4": {
+       "props": {
+        "documentation": "The viewer data of a case: its diagrams, with the ID, title and kind of each.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "viewer/manifest.json",
+        "qualifiedName": "SurfaceFormats::FormatPublishedFiles::'viewer/manifest.json'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatPublishedFiles::'viewer/manifest.json'"
+      },
+      "5": {
+       "props": {
+        "documentation": "The view model of one diagram for the viewer: nodes, lines and layout, ready to draw.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "viewer/diagrams/<id>.json",
+        "qualifiedName": "SurfaceFormats::FormatPublishedFiles::'viewer/diagrams/<id>.json'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatPublishedFiles::'viewer/diagrams/<id>.json'"
+      },
+      "6": {
+       "props": {
+        "documentation": "The details of the items of one diagram for the viewer: what the element is and how it relates to others.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "viewer/details/<id>.json",
+        "qualifiedName": "SurfaceFormats::FormatPublishedFiles::'viewer/details/<id>.json'",
+        "type": "FileFormat"
+       },
+       "qualifiedName": "SurfaceFormats::FormatPublishedFiles::'viewer/details/<id>.json'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The files made for people and for the viewer: documents, skills, Markdown with diagram links and the viewer data.",
+   "geometry": {
+    "h": 234,
+    "w": 258,
+    "x": 399,
+    "y": 278
+   },
+   "id": "n6",
+   "keyword": "«item def»",
+   "label": "FormatPublishedFiles",
+   "props": {
+    "documentation": "The files made for people and for the viewer: documents, skills, Markdown with diagram links and the viewer data.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "FormatPublishedFiles",
+    "qualifiedName": "SurfaceFormats::FormatPublishedFiles"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "SurfaceFormats"
+}

@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Context::Modeler",
+  "sources": [
+    "logical/context.sysml",
+    "logical/surfaces/cli.sysml",
+    "logical/surfaces/formats.sysml",
+    "logical/surfaces/lsp.sysml",
+    "logical/surfaces/mcp.sysml",
+    "logical/surfaces/vscode.sysml",
+    "logical/surfaces/webview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "SurfaceCli",
+      "x": 20,
+      "y": 20,
+      "w": 258,
+      "h": 82
+    },
+    {
+      "id": "n3",
+      "ref": "SurfaceFormats",
+      "x": 20,
+      "y": 142,
+      "w": 256,
+      "h": 82
+    },
+    {
+      "id": "n4",
+      "ref": "SurfaceLsp",
+      "x": 316,
+      "y": 142,
+      "w": 245,
+      "h": 82
+    },
+    {
+      "id": "n5",
+      "ref": "SurfaceMcp",
+      "x": 20,
+      "y": 264,
+      "w": 239,
+      "h": 82
+    },
+    {
+      "id": "n6",
+      "ref": "SurfaceVscode",
+      "x": 299,
+      "y": 264,
+      "w": 252,
+      "h": 82
+    },
+    {
+      "id": "n7",
+      "ref": "SurfaceWebview",
+      "x": 20,
+      "y": 386,
+      "w": 256,
+      "h": 82
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which interfaces does the SysML Editor offer: command line, agent tools, VS Code, language server, page messages, file formats?\nOpen a node to see the groups of that interface.",
+    "title": "Map: the interfaces"
+  }
+}

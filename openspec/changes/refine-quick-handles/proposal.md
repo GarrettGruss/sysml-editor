@@ -1,6 +1,6 @@
 ## Why
 
-The v0.8.1 quick-connect handles (four boxes on a hovered node, State Transition and Action Flow only) were accepted but are thin. A drag to empty canvas reuses the generic quick bar, a click does nothing, there is no keyboard path, and Sequence and the other behavior views have no handles. Building a small activity or sequence diagram still needs the palette for every node.
+The v0.8.1 quick-connect handles (four boxes on a node, first on hover, State Transition and Action Flow only) were accepted but are thin. A drag to empty canvas reuses the generic quick bar, a click does nothing, there is no keyboard path, and Sequence and the other behavior views have no handles. Building a small activity or sequence diagram still needs the palette for every node.
 
 ## What Changes
 
@@ -9,7 +9,7 @@ The v0.8.1 quick-connect handles (four boxes on a hovered node, State Transition
 - A click on a handle creates and connects a default successor in that direction, placed one grid step away, and selects its name for rename.
 - Keyboard: with a node selected, Alt+Arrow creates the default successor on that side; Alt+Shift+Arrow opens the picker; Tab moves among the picker items, Enter chooses, Escape cancels.
 - Handles extend to Action Flow kinds action, decision, merge, fork, join and final, and to Sequence View lifelines (handle down creates a message to a new or existing lifeline, in time order).
-- The 200 ms hover grace stays; handles also show on a keyboard-selected node.
+- Handles show on the one selected node, by mouse or keyboard, and not on hover (#1036); the 200 ms hover grace is gone.
 
 ## Capabilities
 

@@ -1,0 +1,116 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "ibd",
+  "legend": "The code of the leaves is in: Code ownership: Api.",
+  "title": "Api: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The thin faces of the crate that other programs call.",
+   "geometry": {
+    "h": 232,
+    "w": 374,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "Api",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The thin faces of the crate that other programs call.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Api",
+    "qualifiedName": "RustCoreEditStructure::Api"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 140,
+    "x": 30,
+    "y": 90
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "modelApi : ModelApi",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "modelApi",
+    "qualifiedName": "RustCoreEditStructure::Api::modelApi",
+    "type": "ModelApi"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 163,
+    "x": 30,
+    "y": 176
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "batchApply : BatchApply",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "batchApply",
+    "qualifiedName": "RustCoreEditStructure::Api::batchApply",
+    "type": "BatchApply"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 111,
+    "x": 233,
+    "y": 176
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "facade : Facade",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "facade",
+    "qualifiedName": "RustCoreEditStructure::Api::facade",
+    "type": "Facade"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "RustCoreEditStructure::Api"
+}

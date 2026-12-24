@@ -1,0 +1,356 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowTextEditing::FormatProjectFlow",
+  "sources": [
+    "logical/flows/text-editing.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowTextEditing::FormatProjectFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1679,
+      "h": 618
+    },
+    {
+      "id": "n10",
+      "ref": "FlowTextEditing::FormatProjectFlow::core::proveSameTokens",
+      "x": 1352,
+      "y": 445,
+      "w": 258,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "locator": {
+        "owner": "FlowTextEditing::FormatProjectFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 219,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "locator": {
+        "owner": "FlowTextEditing::FormatProjectFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 487,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowTextEditing::FormatProjectFlow::fileParses",
+      "x": 1461,
+      "y": 346,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowTextEditing::FormatProjectFlow::modeler::runCommand",
+      "x": 134,
+      "y": 195,
+      "w": 243,
+      "h": 68,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowTextEditing::FormatProjectFlow::modeler::seeSummary",
+      "x": 128,
+      "y": 450,
+      "w": 255,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowTextEditing::FormatProjectFlow::host::askEdits",
+      "x": 523,
+      "y": 179,
+      "w": 254,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowTextEditing::FormatProjectFlow::host::applyEdits",
+      "x": 523,
+      "y": 450,
+      "w": 253,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowTextEditing::FormatProjectFlow::server::takeProjectRequest",
+      "x": 949,
+      "y": 163,
+      "w": 268,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowTextEditing::FormatProjectFlow::server::sendProjectEdits",
+      "x": 956,
+      "y": 426,
+      "w": 254,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowTextEditing::FormatProjectFlow::core::layOutFiles",
+      "x": 1359,
+      "y": 152,
+      "w": 244,
+      "h": 154,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowTextEditing::FormatProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.runCommand"
+        ]
+      },
+      "source": "n11",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 249
+        },
+        {
+          "x": 154,
+          "y": 249
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowTextEditing::FormatProjectFlow::projectEdits",
+      "source": "n8",
+      "target": "n6",
+      "points": [
+        {
+          "x": 976,
+          "y": 520
+        },
+        {
+          "x": 796,
+          "y": 520
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowTextEditing::FormatProjectFlow::summary",
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 543,
+          "y": 520
+        },
+        {
+          "x": 403,
+          "y": 520
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowTextEditing::FormatProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeSummary",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n12",
+      "points": [
+        {
+          "x": 148,
+          "y": 520
+        },
+        {
+          "x": 66,
+          "y": 520
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowTextEditing::FormatProjectFlow::formatProject",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 397,
+          "y": 249
+        },
+        {
+          "x": 543,
+          "y": 249
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowTextEditing::FormatProjectFlow::formatProjectRequest",
+      "source": "n5",
+      "target": "n7",
+      "points": [
+        {
+          "x": 797,
+          "y": 249
+        },
+        {
+          "x": 969,
+          "y": 249
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "FlowTextEditing::FormatProjectFlow::projectFiles",
+      "source": "n7",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1237,
+          "y": 249
+        },
+        {
+          "x": 1379,
+          "y": 249
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowTextEditing::FormatProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "core.layOutFiles",
+          "fileParses"
+        ]
+      },
+      "source": "n9",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1501,
+          "y": 326
+        },
+        {
+          "x": 1501,
+          "y": 366
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowTextEditing::FormatProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "core.proveSameTokens"
+        ]
+      },
+      "source": "n2",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1521,
+          "y": 386
+        },
+        {
+          "x": 1540,
+          "y": 386
+        },
+        {
+          "x": 1540,
+          "y": 465
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowTextEditing::FormatProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "server.sendProjectEdits"
+        ]
+      },
+      "source": "n2",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1481,
+          "y": 386
+        },
+        {
+          "x": 1252,
+          "y": 386
+        },
+        {
+          "x": 1252,
+          "y": 468
+        },
+        {
+          "x": 1230,
+          "y": 468
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowTextEditing::FormatProjectFlow::formattedFiles",
+      "source": "n10",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1372,
+          "y": 520
+        },
+        {
+          "x": 1230,
+          "y": 520
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler formats every own file of the project with one command (SysML: Format Project) and is told how many files changed, were already formatted or were skipped.",
+    "title": "Flow: Format project"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

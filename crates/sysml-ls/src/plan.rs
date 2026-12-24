@@ -98,7 +98,8 @@ fn resolve_names(
 ) -> Result<(), String> {
     let fix = |s: &mut Value| -> Result<(), String> {
         if let Some(t) = s.as_str() {
-            if !is_valid_id(t) {
+            // `qn:`: a dependency's element, found above (`dependency_ref`).
+            if !is_valid_id(t) && !t.starts_with("qn:") {
                 *s = Value::String(find(&Value::String(t.to_string()))?);
             }
         }
@@ -128,12 +129,17 @@ fn plan_all(
     sidecar: &sysml_core::ids::Sidecar,
     diagrams: Vec<LoadedDiagram>,
     ops: &[Op],
+    follow: &mut Option<sysml_core::edit::Dependents>,
 ) -> sysml_core::edit::PlanResult {
     let first = Project::new(files, sidecar)
         .with_dependencies(deps.to_vec())
         .with_diagrams(diagrams.clone());
     if let [op] = ops {
-        return first.plan(op);
+        let p = first.plan(op)?;
+        if let Some(d) = follow.as_mut() {
+            d.step(&p)?;
+        }
+        return Ok(p);
     }
     let original: Vec<(String, String)> = files
         .iter()
@@ -166,6 +172,9 @@ fn plan_all(
                 .with_diagrams(diags.clone());
         }
         let p = project.plan(op)?;
+        if let Some(d) = follow.as_mut() {
+            d.step(&p)?;
+        }
         let mut by_uri: Vec<(String, Vec<&sysml_core::edit::TextEdit>)> = Vec::new();
         for e in &p.edits {
             match by_uri.iter_mut().find(|(u, _)| *u == e.uri) {
@@ -202,6 +211,7 @@ fn plan_all(
                         None => m.diagram_updates.push(u),
                     }
                 }
+                m.diagram_list_notes.extend(p.diagram_list_notes);
                 m.unjudged += p.unjudged;
                 for sd in p.skipped_diagrams {
                     if !m.skipped_diagrams.contains(&sd) {
@@ -265,12 +275,12 @@ fn plan_all(
 }
 
 impl Server {
-    fn directory(&self) -> Dir {
+    fn directory(&self, mi: usize) -> Dir {
         let mut by_qn: HashMap<String, Vec<(String, String)>> = HashMap::new();
         let mut qn = HashMap::new();
-        for (_, d) in self.engine.ws.workspace_docs() {
+        for (_, d) in self.models[mi].engine.ws.workspace_docs() {
             for (i, e) in d.tree.elements.iter().enumerate() {
-                if let Some(id) = self.ids.id_of(&d.uri, i) {
+                if let Some(id) = self.models[mi].ids.id_of(&d.uri, i) {
                     qn.insert(id.to_string(), e.qualified_name.clone());
                     if let Some(q) = &e.qualified_name {
                         by_qn
@@ -284,8 +294,23 @@ impl Server {
         Dir { by_qn, qn }
     }
 
+    /// The reference to an element of another open project that model `mi` holds as a dependency: it
+    /// has an ID in its own project only (D246), so the planner finds it by its name.
+    fn dependency_ref(&self, mi: usize, q: &str) -> Option<String> {
+        if !self.divided {
+            return None;
+        }
+        let ws = &self.models[mi].engine.ws;
+        let mut found = ws
+            .with_qualified_name(q)
+            .into_iter()
+            .filter(|e| !ws.is_library(*e));
+        let one = found.next()?;
+        (found.next().is_none() && self.owner(ws.uri(one.doc)) != mi).then(|| format!("qn:{q}"))
+    }
+
     /// The stable ID a reference of an intent stands for, or why there is none.
-    fn find_ref(&self, dir: &Dir, r: &Value) -> Result<String, String> {
+    fn find_ref(&self, mi: usize, dir: &Dir, r: &Value) -> Result<String, String> {
         match r {
             Value::String(q) => match dir.by_qn.get(q).map(Vec::as_slice) {
                 Some([(id, _)]) => Ok(id.clone()),
@@ -297,7 +322,9 @@ impl Server {
                         .collect::<Vec<_>>()
                         .join(", ")
                 )),
-                None => Err(format!("'{q}' does not name an element of the model.")),
+                None => self
+                    .dependency_ref(mi, q)
+                    .ok_or_else(|| format!("'{q}' does not name an element of the model.")),
             },
             Value::Object(o) => {
                 let missing = || {
@@ -318,8 +345,12 @@ impl Server {
                     }
                     u += c.len_utf16();
                 }
-                let slot = self.engine.ws.slot_of(&key).ok_or_else(missing)?;
-                let best = self
+                let slot = self.models[mi]
+                    .engine
+                    .ws
+                    .slot_of(&key)
+                    .ok_or_else(missing)?;
+                let best = self.models[mi]
                     .engine
                     .ws
                     .tree(slot)
@@ -329,7 +360,8 @@ impl Server {
                     .filter(|(_, e)| e.span.start == byte)
                     .min_by_key(|(_, e)| e.span.end)
                     .ok_or_else(missing)?;
-                self.ids
+                self.models[mi]
+                    .ids
                     .id_of(&key, best.0)
                     .map(str::to_string)
                     .ok_or_else(missing)
@@ -339,12 +371,15 @@ impl Server {
     }
 
     /// The documents and closed diagram files the request works on: every document as the server holds it.
-    fn inputs_of(&self, params: &Value) -> (Vec<SourceFile>, Vec<LoadedDiagram>) {
+    pub(crate) fn inputs_of(
+        &self,
+        mi: usize,
+        params: &Value,
+    ) -> (Vec<SourceFile>, Vec<LoadedDiagram>) {
         let mut files = Vec::new();
-        let mut keys = self.all_keys();
-        keys.sort();
+        let keys = self.model_keys(mi);
         for k in keys {
-            let Some(text) = self.text_of(&k) else {
+            let Some(text) = self.models[mi].engine.text_string(&k) else {
                 continue;
             };
             let uri = self
@@ -352,7 +387,7 @@ impl Server {
                 .map_or_else(|| k.clone(), |u| u.as_str().to_string());
             files.push(SourceFile {
                 uri,
-                file: self.rel_of(&k),
+                file: self.rel_in(mi, &k),
                 text: text.clone(),
             });
         }
@@ -373,11 +408,18 @@ impl Server {
         (files, diagrams)
     }
 
+    /// Whether a diagram file belongs to model `mi` (D243): the client sends those of every project,
+    /// and another one may show elements of the same names.
+    fn owns_diagram(&self, mi: usize, uri: &str) -> bool {
+        uri_to_path(uri).is_none_or(|p| self.owner_of_path(&p) == mi)
+    }
+
     /// The project the request works on.
-    fn project_of(&self, params: &Value) -> Project {
-        let (files, diagrams) = self.inputs_of(params);
-        let (files, deps) = self.split_dependencies(files);
-        Project::new(&files, self.ids.sidecar())
+    fn project_of(&self, mi: usize, params: &Value) -> Project {
+        let (files, mut diagrams) = self.inputs_of(mi, params);
+        diagrams.retain(|d| self.owns_diagram(mi, &d.uri));
+        let (files, deps) = self.split_dependencies(mi, files);
+        Project::new(&files, self.models[mi].ids.sidecar())
             .with_dependencies(deps)
             .with_diagrams(diagrams)
     }
@@ -385,8 +427,12 @@ impl Server {
     /// `model/preview`: read-only reports of the planner. `{kind: "findReplace", options}` is the list of
     /// planned changes; `{kind: "deleteImpact", id, diagrams?, refs?}` is what deleting an element affects;
     /// `{kind: "relationshipKinds", source, target?, deep?}` is the kinds between two elements (or the candidates for the other end).
-    pub(crate) fn preview_request(&self, params: &Value) -> Result<Value, (ErrorCode, String)> {
-        let project = self.project_of(params);
+    pub(crate) fn preview_request(
+        &self,
+        mi: usize,
+        params: &Value,
+    ) -> Result<Value, (ErrorCode, String)> {
+        let project = self.project_of(mi, params);
         match params.get("kind").and_then(Value::as_str) {
             Some("findReplace") => {
                 let o = params.get("options").cloned().unwrap_or(Value::Null);
@@ -399,19 +445,33 @@ impl Server {
                     match_case: flag("matchCase"),
                     whole_word: flag("wholeWord"),
                 };
-                serde_json::to_value(project.preview_find_replace(&opts))
-                    .map_err(|e| (ErrorCode::InternalError, e.to_string()))
+                let mut out = serde_json::to_value(project.preview_find_replace(&opts))
+                    .map_err(|e| (ErrorCode::InternalError, e.to_string()))?;
+                if out["ok"] == Value::Bool(true) {
+                    let op = sysml_core::edit::Op::FindReplace {
+                        find: opts.find.clone(),
+                        replace: opts.replace.clone(),
+                        scope: o.get("scope").and_then(Value::as_str).map(String::from),
+                        match_case: Some(opts.match_case),
+                        whole_word: Some(opts.whole_word),
+                        only: None,
+                    };
+                    if let Value::Object(m) = &mut out {
+                        m.extend(self.find_replace_dependents(mi, &project, &op));
+                    }
+                }
+                Ok(out)
             }
             Some("deleteImpact") => {
-                let dir = self.directory();
+                let dir = self.directory(mi);
                 let mut id = params.get("id").cloned().unwrap_or(Value::Null);
                 if let Value::Object(_) = id {
                     id = json!({"$el": id["$el"].clone()});
-                    if let Err(e) = resolve_refs(&mut id, &|r| self.find_ref(&dir, r)) {
+                    if let Err(e) = resolve_refs(&mut id, &|r| self.find_ref(mi, &dir, r)) {
                         return Ok(json!({"refused": e}));
                     }
                 } else if let Some(q) = id.as_str().filter(|q| !is_valid_id(q)) {
-                    match self.find_ref(&dir, &Value::String(q.to_string())) {
+                    match self.find_ref(mi, &dir, &Value::String(q.to_string())) {
                         Ok(i) => id = Value::String(i),
                         Err(e) => return Ok(json!({"refused": e})),
                     }
@@ -436,12 +496,36 @@ impl Server {
                                         .collect(),
                                 })
                             })
+                            .filter(|d: &sysml_core::edit::DiagramRefs| {
+                                self.owns_diagram(mi, &d.uri)
+                            })
                             .collect()
                     })
                     .unwrap_or_default();
                 match project.delete_impact(&id, &refs) {
-                    Ok(r) => serde_json::to_value(r)
-                        .map_err(|e| (ErrorCode::InternalError, e.to_string())),
+                    Ok(r) => {
+                        let mut v = serde_json::to_value(r)
+                            .map_err(|e| (ErrorCode::InternalError, e.to_string()))?;
+                        // The uses in the open projects that depend on this one (D247).
+                        if let Some(sysml_core::edit::Followable::Delete { uri, start, end }) =
+                            project.follow_of_delete(&id)
+                        {
+                            let all = open_diagrams(params);
+                            let inputs =
+                                self.dependent_inputs(mi, &|d| self.diagrams_owned_by(d, &all));
+                            if !inputs.is_empty() {
+                                let reports = sysml_core::edit::Dependents::preview_delete(
+                                    inputs, &uri, start, end,
+                                );
+                                v["dependents"] = json!(reports);
+                            }
+                            let nu = self.unloaded_dependents(mi);
+                            if !nu.is_empty() {
+                                v["notUpdated"] = json!(nu);
+                            }
+                        }
+                        Ok(v)
+                    }
                     Err(r) => Ok(json!({"refused": r.refused})),
                 }
             }
@@ -527,7 +611,11 @@ impl Server {
 
     /// `model/plan`: `{intent, docVersions?, diagrams?}` to `{edit, plan, selection, description}` or `{refused}`.
     /// Nothing is changed: the client applies the edit.
-    pub(crate) fn plan_request(&self, params: &Value) -> Result<Value, (ErrorCode, String)> {
+    pub(crate) fn plan_request(
+        &self,
+        mi: usize,
+        params: &Value,
+    ) -> Result<Value, (ErrorCode, String)> {
         let mut intent = params
             .get("intent")
             .cloned()
@@ -546,8 +634,8 @@ impl Server {
                 }
             }
         }
-        let dir = self.directory();
-        let find = |r: &Value| self.find_ref(&dir, r);
+        let dir = self.directory(mi);
+        let find = |r: &Value| self.find_ref(mi, &dir, r);
         if let Err(e) = resolve_refs(&mut intent, &find) {
             return Ok(json!({"refused": e}));
         }
@@ -566,14 +654,49 @@ impl Server {
             .map(serde_json::from_value)
             .collect::<Result<_, _>>()
             .map_err(|e| (ErrorCode::InvalidParams, format!("invalid intent: {e}")))?;
-        let (files, diagrams) = self.inputs_of(params);
-        let (files, deps) = self.split_dependencies(files);
-        let project = Project::new(&files, self.ids.sidecar())
+        let (files, mut diagrams) = self.inputs_of(mi, params);
+        // The client sends the diagram files of every project; a diagram belongs to the project of its
+        // file (D243). Those of the open projects that depend on this one follow with them (D247).
+        diagrams.retain(|d| self.owns_diagram(mi, &d.uri));
+        let all_diagrams = open_diagrams(params);
+        let inputs = self.dependent_inputs(mi, &|d| self.diagrams_owned_by(d, &all_diagrams));
+        let held: HashMap<String, String> = inputs
+            .iter()
+            .flat_map(|i| i.sources.iter().map(|f| (f.uri.clone(), f.text.clone())))
+            .collect();
+        let mut follow = (!inputs.is_empty()).then(|| sysml_core::edit::Dependents::new(inputs));
+        let (files, deps) = self.split_dependencies(mi, files);
+        let project = Project::new(&files, self.models[mi].ids.sidecar())
             .with_dependencies(deps.clone())
             .with_diagrams(diagrams.clone());
-        match plan_all(&files, &deps, self.ids.sidecar(), diagrams, &ops) {
+        let planned = plan_all(
+            &files,
+            &deps,
+            self.models[mi].ids.sidecar(),
+            diagrams,
+            &ops,
+            &mut follow,
+        );
+        match planned {
             Err(r) => Ok(json!({"refused": r.refused})),
-            Ok(plan) => {
+            Ok(mut plan) => {
+                // A project never plans an edit of a dependency's file (D246).
+                if let Some(e) = plan
+                    .edits
+                    .iter()
+                    .find(|e| deps.iter().any(|d| d.uri == e.uri))
+                {
+                    return Ok(json!({"refused": format!(
+                        "{} belongs to a dependency of this project; edit it in its own project.",
+                        e.uri
+                    )}));
+                }
+                let mut followed = Vec::new();
+                if let Some(d) = follow {
+                    let done = d.finish();
+                    done.merge_into(&mut plan);
+                    followed = done.reports;
+                }
                 if let Some(why) = self.stale_reason(params, &plan) {
                     return Ok(json!({"refused": why, "stale": true}));
                 }
@@ -584,7 +707,12 @@ impl Server {
                         None => by_uri.push((e.uri.clone(), vec![e])),
                     }
                 }
-                let text_of = |uri: &str| project.doc_by_uri(uri).map(|d| d.text.as_str());
+                let text_of = |uri: &str| {
+                    project
+                        .doc_by_uri(uri)
+                        .map(|d| d.text.as_str())
+                        .or_else(|| held.get(uri).map(String::as_str))
+                };
                 let changes: Vec<Value> = by_uri
                     .iter()
                     .map(|(uri, es)| {
@@ -603,19 +731,31 @@ impl Server {
                     })
                     .collect();
                 let pj = ts_plan(&plan, &text_of);
-                Ok(json!({
+                let mut reply = json!({
                     "edit": {"documentChanges": changes},
                     "plan": pj,
                     "selection": plan.affected_ids,
                     "description": plan.description,
-                }))
+                });
+                if !plan.follows.is_empty() {
+                    reply["followed"] = json!(followed);
+                    let not_updated = self.unloaded_dependents(mi);
+                    if !not_updated.is_empty() {
+                        reply["notUpdated"] = json!(not_updated);
+                    }
+                }
+                Ok(reply)
             }
         }
     }
 
     /// `model/diagram`: `{uri}` (a `.sysmld` file, read from disk) or `{text}`; the version 2 diagram (a
     /// version 1 file is upgraded in memory, nothing is written), what each element currently is, and `server_ms`.
-    pub(crate) fn diagram_request(&self, params: &Value) -> Result<Value, (ErrorCode, String)> {
+    pub(crate) fn diagram_request(
+        &self,
+        mi: usize,
+        params: &Value,
+    ) -> Result<Value, (ErrorCode, String)> {
         let t0 = Instant::now();
         let text = match params.get("text").and_then(Value::as_str) {
             Some(t) => t.to_string(),
@@ -630,7 +770,7 @@ impl Server {
                     .map_err(|e| (ErrorCode::RequestFailed, format!("cannot read {uri}: {e}")))?
             }
         };
-        let dir = self.directory();
+        let dir = self.directory(mi);
         let read = diagram::read(&text).map_err(|e| (ErrorCode::RequestFailed, e))?;
         let (mut d, report, migrated) = match read {
             Versioned::V2(mut d) => {
@@ -655,9 +795,9 @@ impl Server {
             if elements.contains_key(id) {
                 continue;
             }
-            if let Some((key, el)) = self.ids.locate(id) {
-                if let Some(slot) = self.engine.ws.slot_of(key) {
-                    let e = &self.engine.ws.tree(slot).elements[el];
+            if let Some((key, el)) = self.models[mi].ids.locate(id) {
+                if let Some(slot) = self.models[mi].engine.ws.slot_of(key) {
+                    let e = &self.models[mi].engine.ws.tree(slot).elements[el];
                     elements.insert(
                         id.clone(),
                         json!({

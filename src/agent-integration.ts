@@ -6,10 +6,10 @@ import * as vscode from "vscode";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { planChannels, type ChannelPlan } from "./agent-channels.js";
-import { callTool, toolDefinitions, type DiagramService, type EditContext, type ToolContext, type ToolResult, type UiDriver } from "./agent-tools/index.js";
-import { fsPathToToolPath, type FolderInfo } from "./agent-paths.js";
+import { callTool, toolDefinitions, ToolError, type BuildPlan, type BuildReport, type DiagramBuildHost, type DiagramService, type EditContext, type ToolContext, type ToolResult, type UiDriver } from "./agent-tools/index.js";
+import { fsPathToToolPath, toolPathToFsPath, type FolderInfo } from "./agent-paths.js";
 import { workspaceFiles } from "./dodaf/workspace-files.js";
-import { routeTool, type ToolRouter } from "./client/tool-routing.js";
+import { routeTool, runHere, type ToolRouter } from "./client/tool-routing.js";
 import { McpServerController } from "./mcp/server-controller.js";
 import { startMcpServer } from "./mcp/server.js";
 import type { ModelReader } from "./shared/model/reader.js";
@@ -81,18 +81,64 @@ export class AgentIntegration implements vscode.Disposable {
       ...(this.diagrams ? { diagrams: this.diagrams } : {}),
       ...(this.edits ? { edits: this.edits } : {}),
       ...(this.ui ? { ui: this.ui } : {}),
+      ...(this.router ? { diagramBuild: this.buildHost(this.router, uriToPath) } : {}),
       diagramMaxElements: () => vscode.workspace.getConfiguration("sysml.diagram").get<number>("maxElements", 20),
       diagramCrossingLint: () => { const c = vscode.workspace.getConfiguration("sysml.diagram.lint"); return { severity: c.get<"off" | "info" | "warning">("crossings", "warning"), min: c.get<number>("crossingsMin", 1) }; },
       dodaf: workspaceFiles(() => this.folders, () => vscode.workspace.isTrusted),
     };
   }
 
+  /** The file steps of the diagram build run in the server (`sysml_build_diagrams` of the core); the layout steps in the editor (D218). */
+  private buildHost(router: ToolRouter, uriToPath: (uri: string) => string | undefined): DiagramBuildHost {
+    return {
+      plan: async (input): Promise<BuildPlan> => {
+        await router.syncDocuments?.();
+        await router.settled?.();
+        // A document that an editor holds without a file on the disk is not a diagram the build can leave as it is: it writes the file.
+        const diagrams = (await router.openFiles?.(true)) ?? router.openContents?.() ?? [];
+        // The list of a project names its diagrams below the project's root; the editor knows them below the workspace folder.
+        const root = input.project === undefined ? undefined : [{ name: "", fsPath: input.project }];
+        const inProject = (p: string): string[] => { const fs = root && toolPathToFsPath(this.folders, p); const own = fs === undefined ? undefined : fsPathToToolPath(root!, fs); return root ? (own === undefined ? [] : [own]) : [p]; };
+        const here = (p: string): string => { const fs = root && toolPathToFsPath(root, p); return (fs === undefined ? undefined : fsPathToToolPath(this.folders, fs)) ?? p; };
+        const r = await router.request({ name: "sysml_build_diagrams", arguments: { ...input, unsaved: input.unsaved.flatMap(inProject) }, trusted: router.trusted(), ...(diagrams.length ? { diagrams } : {}) });
+        if (r.isError) throw new ToolError(r.text);
+        const s = (r.structured ?? {}) as { diagrams?: BuildReport[]; needsLayout?: string[] };
+        const plan = (r.tsPlan ?? {}) as { newFiles?: { uri: string; text: string }[]; diagramUpdates?: { uri: string; text: string }[]; sources?: { uri: string; length: number; hash: string }[] };
+        const files = [...(plan.newFiles ?? []).map((f) => ({ ...f, created: true })), ...(plan.diagramUpdates ?? []).map((f) => ({ ...f, created: false }))].flatMap((f) => {
+          const path = uriToPath(f.uri) ?? (f.uri.startsWith("file:") ? fsPathToToolPath(this.folders, vscode.Uri.parse(f.uri).fsPath) : undefined);
+          const source = f.created ? undefined : plan.sources?.find((x) => x.uri === f.uri);
+          return path === undefined ? [] : [{ path, text: f.text, created: f.created, ...(source ? { source } : {}) }];
+        });
+        return { reports: (s.diagrams ?? []).map((d) => ({ ...d, path: here(d.path) })), needsLayout: (s.needsLayout ?? []).map(here), files };
+      },
+      withProgress: (run) =>
+        Promise.resolve(
+          vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: "Building diagrams", cancellable: true }, (progress, token) => {
+            let last = 0;
+            return run(
+              (done, total, path) => {
+                const at = total > 0 ? (done / total) * 100 : 0;
+                progress.report({ message: `${done + 1} of ${total}: ${path}`, increment: Math.max(0, at - last) });
+                last = Math.max(last, at);
+              },
+              () => token.isCancellationRequested,
+            );
+          }),
+        ),
+    };
+  }
+
   /**
-   * Run a tool as the agent channels do (used by commands that share a tool). With `sysml.core` rust, model tools go to the
+   * Run a tool as the agent channels do (used by commands that share a tool). Model tools go to the
    * server's `sysml/tool` and never touch the TypeScript index; UI and live-session tools run in-process.
    */
   call(name: string, input: object): Promise<ToolResult> {
     return this.router ? routeTool(name, input, this.router) : this.callLocal(name, input);
+  }
+
+  /** Run a tool the server hands over (a call over its socket) in-process, in the project it means. */
+  callHere(name: string, input: object): Promise<ToolResult> {
+    return this.router ? runHere(name, input, this.router) : this.callLocal(name, input);
   }
 
   /** Run a tool in-process with the TypeScript handlers. */
@@ -108,12 +154,12 @@ export class AgentIntegration implements vscode.Disposable {
   private router: ToolRouter | undefined;
   private reader: { readonly ready: Promise<void>; readonly index: ModelReader } | undefined;
 
-  /** Set with `sysml.core` rust: the model the in-process read tools (DoDAF generation) read instead of the TypeScript index. */
+  /** The model the in-process read tools (DoDAF generation) read. */
   useReader(r: { readonly ready: Promise<void>; readonly index: ModelReader }): void {
     this.reader = r;
   }
 
-  /** Set with `sysml.core` rust: where model tools go. */
+  /** Where model tools go. */
   useServer(r: Omit<ToolRouter, "local">): void {
     this.router = { ...r, local: (n, i) => this.callLocal(n, i) };
   }

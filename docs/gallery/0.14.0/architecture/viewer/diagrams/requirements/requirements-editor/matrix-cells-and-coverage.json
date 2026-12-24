@@ -1,0 +1,305 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 79
+    },
+    {
+     "x": 315,
+     "y": 79
+    },
+    {
+     "x": 315,
+     "y": 233
+    },
+    {
+     "x": 471,
+     "y": 233
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 406
+    },
+    {
+     "x": 471,
+     "y": 406
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 104
+    },
+    {
+     "x": 295,
+     "y": 104
+    },
+    {
+     "x": 295,
+     "y": 373
+    },
+    {
+     "x": 471,
+     "y": 373
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 347
+    },
+    {
+     "x": 303,
+     "y": 347
+    },
+    {
+     "x": 303,
+     "y": 126
+    },
+    {
+     "x": 471,
+     "y": 126
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 54
+    },
+    {
+     "x": 323,
+     "y": 54
+    },
+    {
+     "x": 323,
+     "y": 93
+    },
+    {
+     "x": 471,
+     "y": 93
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 381
+    },
+    {
+     "x": 313,
+     "y": 381
+    },
+    {
+     "x": 313,
+     "y": 266
+    },
+    {
+     "x": 471,
+     "y": 266
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n2"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about matrix cells and coverage (requirements editor), and which parts do it?\nRQE: The requirements document and verification matrix editor.",
+  "title": "Requirements editor: matrix cells and coverage"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The requirements editor SHALL provide a verification matrix with one row per requirement, hierarchical and numbered, and columns for id and name, satisfied by, verification method, verified by, and status. The matrix SHALL be derived from the model.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 471,
+    "y": 199
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<RQE-22> VerificationMatrix",
+   "props": {
+    "documentation": "The requirements editor SHALL provide a verification matrix with one row per requirement, hierarchical and numbered, and columns for id and name, satisfied by, verification method, verified by, and status. The matrix SHALL be derived from the model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "VerificationMatrix",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::VerificationMatrix",
+    "shortName": "RQE-22"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The method SHALL be read from `VerificationMethod` metadata on the verification case (inspect, analyze, demo, test). Cells SHALL link to their declaration. The matrix SHALL be read-only, except that a row's action palette adds `satisfy`, `verify`, a derivation or a sub-requirement and deletes the requirement, and that a satisfying element or verification case in a cell can be removed.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 471,
+    "y": 339
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<RQE-23> MatrixCells",
+   "props": {
+    "documentation": "The method SHALL be read from `VerificationMethod` metadata on the verification case (inspect, analyze, demo, test). Cells SHALL link to their declaration. The matrix SHALL be read-only, except that a row's action palette adds `satisfy`, `verify`, a derivation or a sub-requirement and deletes the requirement, and that a satisfying element or verification case in a cell can be removed.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "MatrixCells",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::MatrixCells",
+    "shortName": "RQE-23"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Status SHALL be one of \"not satisfied\", \"partly satisfied\", \"no verification\", or \"covered\". A child SHALL count its parent's `satisfy` and `verify`, and a requirement definition (with the requirements it owns) SHALL count as satisfied only when every usage of it is satisfied. A coverage summary and filters for the gaps SHALL be shown.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 471,
+    "y": 59
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<RQE-24> MatrixStatusAndCoverage",
+   "props": {
+    "documentation": "Status SHALL be one of \"not satisfied\", \"partly satisfied\", \"no verification\", or \"covered\". A child SHALL count its parent's `satisfy` and `verify`, and a requirement definition (with the requirements it owns) SHALL count as satisfied only when every usage of it is satisfied. A coverage summary and filters for the gaps SHALL be shown.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "MatrixStatusAndCoverage",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::MatrixStatusAndCoverage",
+    "shortName": "RQE-24"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 22,
+    "y": 331
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "RequirementsModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsModel",
+    "qualifiedName": "ExtensionHostStructure::RequirementsModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The verification matrix and the configurations table: the code that draws their rows and cells in the page.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "MatrixTables",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The verification matrix and the configurations table: the code that draws their rows and cells in the page.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "MatrixTables",
+    "qualifiedName": "RequirementsWebviewStructure::MatrixTables"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqRequirementsEditor::RequirementsEditorCapability"
+}

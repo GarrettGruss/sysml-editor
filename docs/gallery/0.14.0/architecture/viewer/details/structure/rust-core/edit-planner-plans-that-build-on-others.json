@@ -1,0 +1,210 @@
+{
+ "e3": {
+  "kind": "interface",
+  "name": "behaviourEditsPlanningToolkit",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "behaviourEdits : BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planCore : PlanCore"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "interface",
+  "name": "requirementEditsPlanningToolkit",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "requirementEdits : RequirementEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planCore : PlanCore"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "interface",
+  "name": "behaviourStatementWriting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "behaviourEdits : BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "relationEdits : RelationEdits"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "interface",
+  "name": "requirementStatementWriting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "requirementEdits : RequirementEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "relationEdits : RelationEdits"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "interface",
+  "name": "behaviourRefactoringCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "behaviourEdits : BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "renameMove : RenameMove"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "interface",
+  "name": "requirementRefactoringCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "requirementEdits : RequirementEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "renameMove : RenameMove"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Turns an operation on elements into a plan of text edits per file, without touching any file.",
+  "kind": "part def",
+  "name": "EditPlanner",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::EditPlanner"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "planCore",
+  "owner": "RustCoreEditStructure::EditPlanner",
+  "qualifiedName": "RustCoreEditStructure::EditPlanner::planCore",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "behaviourEdits : BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "requirementEdits : RequirementEdits"
+   }
+  ],
+  "type": "PlanCore"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "renameMove",
+  "owner": "RustCoreEditStructure::EditPlanner",
+  "qualifiedName": "RustCoreEditStructure::EditPlanner::renameMove",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "behaviourEdits : BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "requirementEdits : RequirementEdits"
+   }
+  ],
+  "type": "RenameMove"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "relationEdits",
+  "owner": "RustCoreEditStructure::EditPlanner",
+  "qualifiedName": "RustCoreEditStructure::EditPlanner::relationEdits",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "behaviourEdits : BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "requirementEdits : RequirementEdits"
+   }
+  ],
+  "type": "RelationEdits"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "behaviourEdits",
+  "owner": "RustCoreEditStructure::EditPlanner",
+  "qualifiedName": "RustCoreEditStructure::EditPlanner::behaviourEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "planCore : PlanCore"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "relationEdits : RelationEdits"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "renameMove : RenameMove"
+   }
+  ],
+  "type": "BehaviourEdits"
+ },
+ "n6": {
+  "kind": "part",
+  "name": "requirementEdits",
+  "owner": "RustCoreEditStructure::EditPlanner",
+  "qualifiedName": "RustCoreEditStructure::EditPlanner::requirementEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "planCore : PlanCore"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "relationEdits : RelationEdits"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "renameMove : RenameMove"
+   }
+  ],
+  "type": "RequirementEdits"
+ }
+}

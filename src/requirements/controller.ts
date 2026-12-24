@@ -3,6 +3,7 @@
  * Questions to the user and navigation are interfaces (`RequirementsUi`, `Navigation`), so this is testable without
  * VS Code. No `vscode`, no DOM.
  */
+import { lastNames } from "../shared/model/names.js";
 import { findVariationPoint, variantName, variantsOf } from "../shared/model/variability.js";
 import { type Element } from "../shared/model/types.js";
 import { type ModelReader } from "../shared/model/reader.js";
@@ -43,6 +44,8 @@ export interface Navigation {
 export interface ControllerResult {
   ok: boolean;
   message?: string;
+  /** What was done, for the live region of the editor (D195). */
+  said?: string;
   /** The edit was not applied: the element's current text differs from the one the field was opened with. */
   conflict?: { fieldKey: string; current: string };
 }
@@ -128,7 +131,7 @@ export class RequirementsController {
   private async run(p: Promise<OpResult>, what: string): Promise<ControllerResult> {
     const r = await p;
     this.ui.report(r, what);
-    return done(r);
+    return r.ok ? { ok: true, said: lastNames(what) } : done(r);
   }
 
   private elementCandidates(): PickItem[] {
@@ -298,6 +301,8 @@ export class RequirementsController {
         const c = this.byKey(intent.connectionKey, (e) => e.kind === "connection");
         if (!c) return gone("The derivation");
         const derived = intent.derivedQn ? this.requirement(intent.derivedQn) : undefined;
+        // Without it the whole connection would go, with the other requirements it derives.
+        if (intent.derivedQn && !derived) return gone("The derived requirement");
         return this.run(this.service.removeDerivation(c, derived), "Removed a derivation");
       }
       case "navigate": {

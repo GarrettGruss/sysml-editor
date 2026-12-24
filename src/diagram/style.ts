@@ -4,7 +4,7 @@
  */
 import type { DiagramDocument, DiagramNode } from "../shared/diagram-format.js";
 
-export type NodeFlag = "hidden" | "faded" | "pinned";
+export type NodeFlag = "hidden" | "faded" | "pinned" | "placed";
 export const isFlagged = (n: Pick<DiagramNode, "style">, flag: NodeFlag): boolean => n.style?.[flag] === true;
 export const showsIcons = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.icons === true;
 export const hidesInherited = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.hideInherited === true;
@@ -90,6 +90,9 @@ export const showsLegend = (doc: Pick<DiagramDocument, "style">): boolean => doc
 
 /** Quick handles are on unless the diagram stores `style.quickHandles: false` (#680). */
 export const showsQuickHandles = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.quickHandles !== false;
+
+/** An Action Flow View draws one lane per performer when the diagram stores `style.swimlanes: true` (add-action-swimlanes D222, #791). Absent: no lanes. */
+export const showsSwimlanes = (doc: Pick<DiagramDocument, "kind" | "style">): boolean => doc.kind === "actionFlow" && doc.style?.swimlanes === true;
 
 /** A Sequence View draws its owner as the context unless the diagram stores `style.sequenceContext: false` (#788). */
 export const showsSequenceContext = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.sequenceContext !== false;

@@ -113,14 +113,19 @@ pub enum Command {
         #[command(flatten)]
         server: ServerSel,
     },
-    /// Format files
-    Format {
-        files: Vec<PathBuf>,
-        /// Exit 1 when a file would change
+    /// Format the project's SysML and KerML files (alias: `format`)
+    #[command(alias = "format")]
+    Fmt {
+        /// Files or folders; default: the project's own files
+        paths: Vec<PathBuf>,
+        /// Write nothing; exit 1 when a file would change
         #[arg(long, conflicts_with = "write")]
         check: bool,
-        /// Write changes in place
-        #[arg(long)]
+        /// Read one text from standard input and write the result to standard output
+        #[arg(long, conflicts_with_all = ["check", "write"])]
+        stdin: bool,
+        /// Accepted for scripts written for `sysml format`; files are written by default
+        #[arg(long, hide = true)]
         write: bool,
     },
     /// Create an element in an owner
@@ -237,6 +242,11 @@ pub enum Command {
     Diagram {
         #[command(subcommand)]
         action: DiagramAction,
+    },
+    /// Create, lay out, check and save many diagrams in one call, from a list (diagrams.toml)
+    Diagrams {
+        #[command(subcommand)]
+        action: DiagramsAction,
     },
     /// Run a model tool by name
     Tool {
@@ -420,7 +430,7 @@ pub enum PhysicalAction {
         /// Name of the generated package
         #[arg(long, value_name = "NAME", default_value = "PhysicalModel")]
         package: String,
-        /// Write nothing; exit 1 when the files would change
+        /// Write nothing; exit 1 when the model differs structurally (elements, renames, moves, @CodeRef, call edges); symbol-hash-only differences pass
         #[arg(long)]
         check: bool,
     },
@@ -470,10 +480,19 @@ pub enum ServerSub {
 
 #[derive(Subcommand, Debug)]
 pub enum DiagramAction {
-    /// Migrate diagram files to version 2 (stable IDs); the original is kept as FILE.v1.bak
+    /// Migrate diagram files to version 2 (stable IDs, the editor cannot open them yet; needs
+    /// --allow-version-2) or back to version 1 (--to 1). The original is kept as FILE.v1.bak
+    /// (FILE.v2.bak with --to 1)
     Migrate {
         #[arg(required = true)]
         files: Vec<PathBuf>,
+        /// Write version 2 anyway: the editor, Markdown preview and web viewer cannot read it
+        #[arg(long)]
+        allow_version_2: bool,
+        /// Write this version: 1 turns version 2 files back into version 1 (from the IDs, falling
+        /// back to the stored hint)
+        #[arg(long, value_name = "VERSION", value_parser = clap::value_parser!(u8).range(1..=2))]
+        to: Option<u8>,
     },
     /// Check .sysmld files (files or folders, recursively; default the workspace)
     Check {
@@ -481,6 +500,44 @@ pub enum DiagramAction {
         /// Fail (exit 1) on warnings too
         #[arg(long)]
         strict: bool,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum DiagramsAction {
+    /// Write diagrams.toml from the existing .sysmld files (all, or those below FOLDER) or from a JSON list
+    Init {
+        folder: Option<String>,
+        /// Take the entries from a JSON file ("-": stdin): an array of { path, kind, root, elements, lines, ... }, or an object with it as `diagrams`; an existing diagrams.toml keeps its other entries
+        #[arg(long, value_name = "FILE", conflicts_with_all = ["folder", "force"])]
+        from: Option<PathBuf>,
+        /// Replace an existing diagrams.toml
+        #[arg(long)]
+        force: bool,
+    },
+    /// Check the listed diagrams against the list and the bar, without the editor
+    Check {
+        /// Only the diagrams whose path matches (`*` and `**`)
+        patterns: Vec<String>,
+    },
+    /// Create or update all listed diagrams in one call: files, layout, check, save. Needs the project open in VS Code for the layout
+    Build {
+        /// Only the diagrams whose path matches (`*` and `**`)
+        patterns: Vec<String>,
+        /// Lay out every diagram again, not only those that miss the bar
+        #[arg(long)]
+        force: bool,
+        /// Remove the nodes and lines that the list does not name; without this they are kept and reported
+        #[arg(long)]
+        remove_surplus: bool,
+        /// Print a line for every diagram, not only for those that need attention
+        #[arg(long)]
+        all: bool,
+        /// Lay out the nodes the user placed by hand, too
+        #[arg(long)]
+        replace_placed: bool,
+        #[command(flatten)]
+        server: ServerSel,
     },
 }
 
@@ -492,7 +549,7 @@ impl Command {
             Command::Validate { .. } => "validate",
             Command::Check { .. } => "check",
             Command::Apply { .. } => "apply",
-            Command::Format { .. } => "format",
+            Command::Fmt { .. } => "fmt",
             Command::Create { .. } => "create",
             Command::Index { .. } => "index",
             Command::Query { .. } => "query",
@@ -501,6 +558,7 @@ impl Command {
             Command::Set { .. } => "set",
             Command::Relate { .. } => "relate",
             Command::Diagram { .. } => "diagram",
+            Command::Diagrams { .. } => "diagrams",
             Command::Tool { .. } => "tool",
             Command::Server { .. } => "server",
             Command::Mcp { .. } => "mcp",

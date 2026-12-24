@@ -52,7 +52,8 @@ describe("run 21 OV-5b (#270)", () => {
     expect(page.height, `${page.width}x${page.height}`).toBeLessThanOrEqual(700);
     for (const f of vm.edges.filter((e) => e.style === "flow")) {
       const g = svg.content.match(new RegExp(`<g data-edge-label="${f.id}">(.*?)</g>`))![1]!;
-      expect(g, f.id).toContain("«succession flow»");
+      expect(g, f.id).not.toContain("«succession flow»");
+      expect(g, f.id).toContain("succession flow");
     }
   });
 });

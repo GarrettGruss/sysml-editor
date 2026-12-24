@@ -1,0 +1,652 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which flows are there for diagram authoring?\nThe flows of creating and editing diagrams: create, save, move, edit the model from a diagram, undo, arrange, groups, drill-down, build the list, keyboard and a file that changes on disk.",
+  "title": "Diagram authoring: drawing and arranging"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "host : ExtensionHost",
+      "page : DiagramWebview"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::host"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "page",
+        "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::page",
+        "type": "DiagramWebviewStructure::DiagramWebview"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::page"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "The extension makes an unsaved diagram document for the element, builds its view model, the page lays the nodes out and draws them, and the layout is held in memory.",
+   "geometry": {
+    "h": 170,
+    "w": 247,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«action def»",
+   "label": "CreateDiagramFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension makes an unsaved diagram document for the element, builds its view model, the page lays the nodes out and draws them, and the layout is held in memory.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "CreateDiagramFlow",
+    "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "attributes",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "host : ExtensionHost"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::host"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "documentDoesNotParse : Boolean",
+      "diagramIsNew : Boolean",
+      "fileChangedOnDisk : Boolean",
+      "overwriteChosen : Boolean",
+      "revertChosen : Boolean"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "documentDoesNotParse",
+        "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::documentDoesNotParse",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::documentDoesNotParse"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "diagramIsNew",
+        "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::diagramIsNew",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::diagramIsNew"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "fileChangedOnDisk",
+        "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::fileChangedOnDisk",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::fileChangedOnDisk"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "overwriteChosen",
+        "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::overwriteChosen",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::overwriteChosen"
+      },
+      "4": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "revertChosen",
+        "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::revertChosen",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::revertChosen"
+      }
+     },
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "whatToSave",
+      "conflictAnswer"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "whatToSave",
+        "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::whatToSave"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::whatToSave"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "conflictAnswer",
+        "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::conflictAnswer"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::conflictAnswer"
+      }
+     },
+     "title": "decides"
+    }
+   ],
+   "doc": "The extension reads the file on disk and decides: a file that does not parse is refused, a new diagram is written under a free name, a file that changed on disk is a question for the user, and anything else is written in one piece.",
+   "geometry": {
+    "h": 310,
+    "w": 259,
+    "x": 307,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«action def»",
+   "label": "SaveDiagramFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension reads the file on disk and decides: a file that does not parse is refused, a new diagram is written under a free name, a file that changed on disk is a question for the user, and anything else is written in one piece.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "SaveDiagramFlow",
+    "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "attributes",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "page : DiagramWebview",
+      "host : ExtensionHost"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "page",
+        "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::page",
+        "type": "DiagramWebviewStructure::DiagramWebview"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::page"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "generationMatches : Boolean"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "generationMatches",
+        "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::generationMatches",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::generationMatches"
+      }
+     },
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "drawingIsCurrent"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "drawingIsCurrent",
+        "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::drawingIsCurrent"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::drawingIsCurrent"
+      }
+     },
+     "title": "decides"
+    }
+   ],
+   "doc": "The page sends the layout edit, the extension checks it came from the current drawing and records it as one undo step, and the page draws the result.",
+   "geometry": {
+    "h": 246,
+    "w": 249,
+    "x": 606,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«action def»",
+   "label": "MoveNodeOnDiagramFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page sends the layout edit, the extension checks it came from the current drawing and records it as one undo step, and the page draws the result.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "MoveNodeOnDiagramFlow",
+    "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "attributes",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "shell : PageEntry",
+      "layout : AutoLayout",
+      "routing : EdgeRouting",
+      "diagramState : DiagramState"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "shell",
+        "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::shell",
+        "type": "DiagramWebviewStructure::PageEntry"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::shell"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "layout",
+        "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout",
+        "type": "DiagramWebviewStructure::AutoLayout"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "routing",
+        "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::routing",
+        "type": "DiagramWebviewStructure::EdgeRouting"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::routing"
+      },
+      "4": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "diagramState",
+        "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::diagramState",
+        "type": "ExtensionHostDiagramStructure::DiagramState"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::diagramState"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "meetsReadabilityBar : Boolean"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "meetsReadabilityBar",
+        "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::meetsReadabilityBar",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::meetsReadabilityBar"
+      }
+     },
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "barIsMet"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "barIsMet",
+        "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::barIsMet"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::barIsMet"
+      }
+     },
+     "title": "decides"
+    }
+   ],
+   "doc": "The page picks an arrangement from the lines between the units of each level, places groups and nodes, routes the lines and measures the result; the first layout is kept when it meets the bar, else the other arrangements are tried and the best kept; the result goes to the host as one edit that stays in memory.",
+   "geometry": {
+    "h": 278,
+    "w": 255,
+    "x": 895,
+    "y": 20
+   },
+   "id": "n5",
+   "keyword": "«action def»",
+   "label": "ArrangeAutomaticallyFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page picks an arrangement from the lines between the units of each level, places groups and nodes, routes the lines and measures the result; the first layout is kept when it meets the bar, else the other arrangements are tried and the best kept; the result goes to the host as one edit that stays in memory.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "ArrangeAutomaticallyFlow",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "host : ExtensionHost",
+      "page : DiagramWebview"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "page",
+        "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page",
+        "type": "DiagramWebviewStructure::DiagramWebview"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "The extension changes the groups in the diagram document, which never touches the model, and the page lays out only the groups that changed.",
+   "geometry": {
+    "h": 170,
+    "w": 259,
+    "x": 20,
+    "y": 370
+   },
+   "id": "n6",
+   "keyword": "«action def»",
+   "label": "ArrangeLayoutGroupsFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension changes the groups in the diagram document, which never touches the model, and the page lays out only the groups that changed.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "ArrangeLayoutGroupsFlow",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "attributes",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "page : DiagramWebview",
+      "host : ExtensionHost"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "page",
+        "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page",
+        "type": "DiagramWebviewStructure::DiagramWebview"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::host"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "editChangesTheModel : Boolean"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "editChangesTheModel",
+        "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::editChangesTheModel",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::editChangesTheModel"
+      }
+     },
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "changesModel"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "changesModel",
+        "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::changesModel"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::changesModel"
+      }
+     },
+     "title": "decides"
+    }
+   ],
+   "doc": "The page turns keys into actions through one key map, enters a mode that replaces dragging and says what is selected; the edit it ends in is the same one a drag sends. A model edit is put in words by the host, a layout edit by the page itself.",
+   "geometry": {
+    "h": 246,
+    "w": 259,
+    "x": 319,
+    "y": 370
+   },
+   "id": "n7",
+   "keyword": "«action def»",
+   "label": "EditByKeyboardAloneFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page turns keys into actions through one key map, enters a mode that replaces dragging and says what is selected; the edit it ends in is the same one a drag sends. A model edit is put in words by the host, a layout edit by the page itself.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "EditByKeyboardAloneFlow",
+    "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "FlowDiagramAuthoring"
+}

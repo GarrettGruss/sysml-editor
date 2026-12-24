@@ -13,7 +13,7 @@
 //!   `{ok, reason?, stale?, unsaved?}`; the server then answers the socket client.
 //! - With no editor attached (a server whose client does not answer reverse requests) the server
 //!   writes the plan to disk itself and reloads the files, which also updates `.sysml/ids.json`.
-//! - Tools only the editor serves (`sysml_ui_*`, and tools the core refuses with "VS Code must be
+//! - Tools only the editor serves (`sysml_ui_*`, `sysml_build_diagrams`, and tools the core refuses with "VS Code must be
 //!   open") go to the editor as the reverse request `sysml/uiTool` `{name, arguments}`, answered
 //!   with the tool result `{text, isError, structured?, image?}`. Without an editor they are
 //!   refused.
@@ -32,8 +32,25 @@ use std::collections::HashMap;
 enum Kind {
     /// The tool's own reply, sent once the editor applied the plan; with the sidecar to go back
     /// to when it did not (`sysml/applyOps` adopts the transaction's IDs before it applies).
-    Apply(Value, Option<sysml_core::ids::Sidecar>),
+    Apply(Value, Option<Before>),
     Ui,
+}
+
+/// The IDs of a model before a transaction, and the layout of the models it was made in.
+struct Before {
+    model: usize,
+    layout: u64,
+    ids: sysml_core::ids::Sidecar,
+}
+
+impl Before {
+    /// Give the model its IDs back. When the models were rebuilt since (D248) they were reconciled
+    /// with the files as they are, and the model may be another one: nothing is put back then.
+    fn restore(self, server: &mut Server) {
+        if self.layout == server.layout {
+            server.models[self.model].ids.adopt(self.ids);
+        }
+    }
 }
 
 struct Pending {
@@ -84,6 +101,9 @@ impl Hub {
             return; // notifications (`initialized`, `exit`) need nothing
         };
         let params = msg.get("params").cloned().unwrap_or(Value::Null);
+        if crate::SYNC_METHODS.contains(&method) {
+            server.sync_disk(conn);
+        }
         let out = match method {
             "initialize" => ok(
                 &id,
@@ -91,6 +111,7 @@ impl Hub {
                         "serverInfo": { "name": "sysml", "version": env!("CARGO_PKG_VERSION") } }),
             ),
             "shutdown" => ok(&id, Value::Null),
+            "sysml/unsaved" => ok(&id, server.unsaved(&params)),
             "sysml/applyOps" => match self.apply_ops(server, conn, client, &id, &params) {
                 Some(v) => ok(&id, v),
                 None => return, // answered when the editor replies
@@ -139,8 +160,10 @@ impl Hub {
         let apply = params.get("apply").and_then(Value::as_bool).unwrap_or(true);
         // The physical-model tools run on the files of the workspace (D179); they plan nothing.
         if sysml_physical::tools::is_physical_tool(name) {
-            let Some(root) = server.root.clone() else {
-                return Some(tool_error("No workspace folder is open.".to_string()));
+            let root = match server.physical_root(params) {
+                Ok(Some(r)) => r,
+                Ok(None) => return Some(tool_error("No workspace folder is open.".to_string())),
+                Err(e) => return Some(tool_error(e)),
             };
             return Some(
                 match sysml_physical::tools::call(&root, name, &args, Self::trusted(server)) {
@@ -157,16 +180,45 @@ impl Hub {
             && name == "sysml_dodaf_generate"
             && args["plan"].as_bool() != Some(true)
             && args["addLibrary"].as_bool() != Some(true);
-        let ui = name.starts_with("sysml_ui_") || draws_images;
+        // The diagram build (D218) lays diagrams out in the editor's diagram view; with an editor attached it runs there.
+        let builds = server.reverse && name == "sysml_build_diagrams";
+        let ui = name.starts_with("sysml_ui_") || draws_images || builds;
         // The diagrams open in the editor, as it holds them now (the tool plans against these, not the files on disk).
         let open = crate::open_diagrams(params);
-        let out = (!ui).then(|| server.tool(name, &args, Self::trusted(server), &open));
+        let mut tool_mi = 0;
+        let mut args = args;
+        let out = if ui {
+            // What the editor runs on the model needs its project too, the folder of the call included (D244).
+            if server.divided && !name.starts_with("sysml_ui_") {
+                match server.model_for("sysml/tool", params) {
+                    Ok(mi) => server.name_project(mi, &mut args),
+                    Err(e) => return Some(server.refusal(e)),
+                }
+            }
+            None
+        } else {
+            match server.model_for("sysml/tool", params) {
+                Ok(_) if server.lists_all(params) => {
+                    Some(server.tool_all(name, &args, Self::trusted(server), &open))
+                }
+                Ok(mi) => {
+                    tool_mi = mi;
+                    let mut o = server.tool(mi, name, &args, Self::trusted(server), &open);
+                    server.narrow_to_project(params, &mut o);
+                    Some(o)
+                }
+                Err(e) => return Some(server.refusal(e)),
+            }
+        };
         let editor_only = ui
             || out
                 .as_ref()
                 .is_some_and(|o| o.result.is_error && sysml_core::tools::needs_editor(name, &args));
         if editor_only {
             if server.reverse {
+                if !ui {
+                    server.name_project(tool_mi, &mut args);
+                }
                 let p = Pending {
                     client,
                     id: id.clone(),
@@ -190,6 +242,20 @@ impl Hub {
             "isError": out.result.is_error,
             "structured": out.result.structured(),
         });
+        if !server.lists_all(params) {
+            server.tag_reply(tool_mi, &mut reply);
+            if let Some(p) = out.plan.as_ref().filter(|p| p.nest.is_some()) {
+                let mut probe = json!({
+                    "plan": serde_json::to_value(p).unwrap_or(Value::Null),
+                    "text": reply["text"].clone(),
+                });
+                server.annotate_move(tool_mi, &mut probe);
+                if let Some(u) = probe.get("unresolvedInDependents") {
+                    reply["unresolvedInDependents"] = u.clone();
+                    reply["text"] = probe["text"].clone();
+                }
+            }
+        }
         let Some(plan) = out.plan.filter(|_| !out.result.is_error) else {
             return Some(reply);
         };
@@ -237,7 +303,11 @@ impl Hub {
             Err(e) => return Some(tool_error(e)),
         };
         let apply = params.get("apply").and_then(Value::as_bool).unwrap_or(true);
-        let done = match server.run_ops(&ops, Self::trusted(server)) {
+        let mi = match server.model_for("sysml/applyOps", params) {
+            Ok(mi) => mi,
+            Err(e) => return Some(server.refusal(e)),
+        };
+        let done = match server.run_ops(mi, &ops, Self::trusted(server)) {
             Ok(d) => d,
             Err(f) => {
                 return Some(json!({
@@ -257,6 +327,17 @@ impl Hub {
                 "filesWritten": done.files.iter().map(|f| f.0.clone()).collect::<Vec<_>>(),
             },
         });
+        server.tag_reply(mi, &mut reply);
+        if !done.followed.is_empty() {
+            reply["structured"]["followed"] = json!(done.followed);
+        }
+        let not_updated = match done.follows {
+            true => server.unloaded_dependents(mi),
+            false => Vec::new(),
+        };
+        if !not_updated.is_empty() {
+            reply["structured"]["notUpdated"] = json!(not_updated);
+        }
         if done.files.is_empty() {
             return Some(reply);
         }
@@ -264,8 +345,12 @@ impl Hub {
             reply["plan"] = serde_json::to_value(&done.plan).unwrap_or(Value::Null);
             return Some(reply);
         }
-        let before = server.ids.sidecar().clone();
-        server.ids.adopt(done.sidecar.clone());
+        let before = Before {
+            model: mi,
+            layout: server.layout,
+            ids: server.models[mi].ids.sidecar().clone(),
+        };
+        server.models[mi].ids.adopt(done.sidecar.clone());
         if server.reverse {
             let text_of = |uri: &str| server.text_of(&crate::canonical(uri)).map(String::as_str);
             let params = json!({ "tool": "sysml/applyOps", "plan": crate::plan::ts_plan(&done.plan, &text_of) });
@@ -280,7 +365,7 @@ impl Hub {
         match server.apply_to_disk(conn, &done.plan) {
             Ok(()) => Some(reply),
             Err(e) => {
-                server.ids.adopt(before);
+                before.restore(server);
                 Some(tool_error(format!("The edit was not applied: {e}")))
             }
         }
@@ -296,7 +381,7 @@ impl Hub {
             Err(e) => match p.kind {
                 Kind::Apply(_, back) => {
                     if let Some(b) = back {
-                        server.ids.adopt(b);
+                        b.restore(server);
                     }
                     tool_error(format!("The edit was not applied: {}", e.message))
                 }
@@ -307,7 +392,7 @@ impl Hub {
                 Kind::Apply(mut reply, back) => {
                     if r.get("ok").and_then(Value::as_bool) != Some(true) {
                         if let Some(b) = back {
-                            server.ids.adopt(b);
+                            b.restore(server);
                         }
                     }
                     if r.get("ok").and_then(Value::as_bool) == Some(true) {

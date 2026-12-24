@@ -1,0 +1,385 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "RustCoreStructure::Model",
+  "sources": [
+    "logical/structure/rust-core.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "PhysicalModel::crates__sysml_core__resolve",
+      "x": 466,
+      "y": 47,
+      "w": 191,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "PhysicalModel::crates__sysml_core__snapshot",
+      "x": 475,
+      "y": 778,
+      "w": 202,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "PhysicalModel::crates__sysml_core__snapshot_codec",
+      "x": 475,
+      "y": 950,
+      "w": 243,
+      "h": 46
+    },
+    {
+      "id": "n13",
+      "ref": "PhysicalModel::crates__sysml_core__workspace",
+      "x": 471,
+      "y": 302,
+      "w": 211,
+      "h": 46
+    },
+    {
+      "id": "n14",
+      "ref": "RustCoreStructure::ElementIds",
+      "x": 20,
+      "y": 599,
+      "w": 242,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n15",
+      "ref": "RustCoreStructure::ElementModel",
+      "x": 20,
+      "y": 140,
+      "w": 260,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n16",
+      "ref": "RustCoreStructure::LibrarySnapshot",
+      "x": 20,
+      "y": 837,
+      "w": 257,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n17",
+      "ref": "RustCoreStructure::NameResolution",
+      "x": 20,
+      "y": 20,
+      "w": 248,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n18",
+      "ref": "RustCoreStructure::WorkspaceIndex",
+      "x": 20,
+      "y": 361,
+      "w": 253,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n2",
+      "ref": "PhysicalModel::crates__sysml_core__cache",
+      "x": 475,
+      "y": 864,
+      "w": 183,
+      "h": 46
+    },
+    {
+      "id": "n3",
+      "ref": "PhysicalModel::crates__sysml_core__engine",
+      "x": 471,
+      "y": 388,
+      "w": 187,
+      "h": 46
+    },
+    {
+      "id": "n4",
+      "ref": "PhysicalModel::crates__sysml_core__ids",
+      "x": 460,
+      "y": 712,
+      "w": 166,
+      "h": 46
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::crates__sysml_core__ids__live",
+      "x": 460,
+      "y": 540,
+      "w": 199,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::crates__sysml_core__ids__migrate",
+      "x": 460,
+      "y": 626,
+      "w": 223,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::crates__sysml_core__model",
+      "x": 478,
+      "y": 150,
+      "w": 184,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "PhysicalModel::crates__sysml_core__model__names",
+      "x": 478,
+      "y": 236,
+      "w": 235,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "PhysicalModel::crates__sysml_core__pipeline",
+      "x": 471,
+      "y": 474,
+      "w": 194,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n14:n4": {
+      "points": [
+        {
+          "x": 262,
+          "y": 674
+        },
+        {
+          "x": 278,
+          "y": 674
+        },
+        {
+          "x": 278,
+          "y": 735
+        },
+        {
+          "x": 460,
+          "y": 735
+        }
+      ]
+    },
+    "d:allocation:n14:n5": {
+      "points": [
+        {
+          "x": 262,
+          "y": 624
+        },
+        {
+          "x": 278,
+          "y": 624
+        },
+        {
+          "x": 278,
+          "y": 563
+        },
+        {
+          "x": 460,
+          "y": 563
+        }
+      ]
+    },
+    "d:allocation:n14:n6": {
+      "points": [
+        {
+          "x": 262,
+          "y": 649
+        },
+        {
+          "x": 460,
+          "y": 649
+        }
+      ]
+    },
+    "d:allocation:n15:n7": {
+      "points": [
+        {
+          "x": 280,
+          "y": 173
+        },
+        {
+          "x": 478,
+          "y": 173
+        }
+      ]
+    },
+    "d:allocation:n15:n8": {
+      "points": [
+        {
+          "x": 280,
+          "y": 207
+        },
+        {
+          "x": 296,
+          "y": 207
+        },
+        {
+          "x": 296,
+          "y": 259
+        },
+        {
+          "x": 478,
+          "y": 259
+        }
+      ]
+    },
+    "d:allocation:n16:n11": {
+      "points": [
+        {
+          "x": 277,
+          "y": 862
+        },
+        {
+          "x": 293,
+          "y": 862
+        },
+        {
+          "x": 293,
+          "y": 801
+        },
+        {
+          "x": 475,
+          "y": 801
+        }
+      ]
+    },
+    "d:allocation:n16:n12": {
+      "points": [
+        {
+          "x": 277,
+          "y": 912
+        },
+        {
+          "x": 293,
+          "y": 912
+        },
+        {
+          "x": 293,
+          "y": 973
+        },
+        {
+          "x": 475,
+          "y": 973
+        }
+      ]
+    },
+    "d:allocation:n16:n2": {
+      "points": [
+        {
+          "x": 277,
+          "y": 887
+        },
+        {
+          "x": 475,
+          "y": 887
+        }
+      ]
+    },
+    "d:allocation:n17:n10": {
+      "points": [
+        {
+          "x": 268,
+          "y": 70
+        },
+        {
+          "x": 466,
+          "y": 70
+        }
+      ]
+    },
+    "d:allocation:n18:n13": {
+      "points": [
+        {
+          "x": 273,
+          "y": 386
+        },
+        {
+          "x": 289,
+          "y": 386
+        },
+        {
+          "x": 289,
+          "y": 325
+        },
+        {
+          "x": 471,
+          "y": 325
+        }
+      ]
+    },
+    "d:allocation:n18:n3": {
+      "points": [
+        {
+          "x": 273,
+          "y": 411
+        },
+        {
+          "x": 471,
+          "y": 411
+        }
+      ]
+    },
+    "d:allocation:n18:n9": {
+      "points": [
+        {
+          "x": 273,
+          "y": 436
+        },
+        {
+          "x": 289,
+          "y": 436
+        },
+        {
+          "x": 289,
+          "y": 497
+        },
+        {
+          "x": 471,
+          "y": 497
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Model own?\nElement IDs owns 5 modules; the 3 with most entry points are shown, 2 more are in crates/sysml-core/src/ids (2).",
+    "title": "Code ownership: Model"
+  }
+}

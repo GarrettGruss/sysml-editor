@@ -1,0 +1,508 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowProjectManifest::SetUpProjectFlow",
+  "sources": [
+    "logical/flows/project-manifest.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowProjectManifest::SetUpProjectFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1814,
+      "h": 1284
+    },
+    {
+      "id": "n10",
+      "ref": "FlowProjectManifest::SetUpProjectFlow::cli::printResult",
+      "x": 997,
+      "y": 1092,
+      "w": 251,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowProjectManifest::SetUpProjectFlow::cli::refuseDependency",
+      "x": 995,
+      "y": 716,
+      "w": 256,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowProjectManifest::SetUpProjectFlow::rustCore::readManifest",
+      "x": 1465,
+      "y": 351,
+      "w": 242,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowProjectManifest::SetUpProjectFlow::rustCore::findDependency",
+      "x": 1456,
+      "y": 528,
+      "w": 260,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowProjectManifest::SetUpProjectFlow::rustCore::writeLock",
+      "x": 1461,
+      "y": 904,
+      "w": 251,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "FlowProjectManifest::SetUpProjectFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 216,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "locator": {
+        "owner": "FlowProjectManifest::SetUpProjectFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 1153,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowProjectManifest::SetUpProjectFlow::canResolve",
+      "x": 1566,
+      "y": 770,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowProjectManifest::SetUpProjectFlow::modeler::chooseInitialise",
+      "x": 125,
+      "y": 176,
+      "w": 253,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowProjectManifest::SetUpProjectFlow::modeler::typeAddCommand",
+      "x": 128,
+      "y": 372,
+      "w": 247,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowProjectManifest::SetUpProjectFlow::modeler::readOutcome",
+      "x": 139,
+      "y": 1124,
+      "w": 226,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowProjectManifest::SetUpProjectFlow::extensionHost::initialiseProject",
+      "x": 514,
+      "y": 152,
+      "w": 267,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowProjectManifest::SetUpProjectFlow::cli::createManifest",
+      "x": 1003,
+      "y": 152,
+      "w": 240,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowProjectManifest::SetUpProjectFlow::cli::addDependency",
+      "x": 974,
+      "y": 340,
+      "w": 298,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowProjectManifest::SetUpProjectFlow::cli::writeManifest",
+      "x": 982,
+      "y": 912,
+      "w": 282,
+      "h": 132,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowProjectManifest::SetUpProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.chooseInitialise"
+        ]
+      },
+      "source": "n15",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 246
+        },
+        {
+          "x": 145,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowProjectManifest::SetUpProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "canResolve",
+          "cli.refuseDependency"
+        ]
+      },
+      "source": "n2",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1586,
+          "y": 810
+        },
+        {
+          "x": 1271,
+          "y": 810
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowProjectManifest::SetUpProjectFlow::lockRequest",
+      "source": "n9",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1284,
+          "y": 988
+        },
+        {
+          "x": 1481,
+          "y": 988
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "FlowProjectManifest::SetUpProjectFlow::lockWritten",
+      "source": "n14",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1481,
+          "y": 1020
+        },
+        {
+          "x": 1308,
+          "y": 1020
+        },
+        {
+          "x": 1308,
+          "y": 1132
+        },
+        {
+          "x": 1268,
+          "y": 1132
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "FlowProjectManifest::SetUpProjectFlow::printedResult",
+      "source": "n10",
+      "target": "n5",
+      "points": [
+        {
+          "x": 1017,
+          "y": 1186
+        },
+        {
+          "x": 385,
+          "y": 1186
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "ref": "FlowProjectManifest::SetUpProjectFlow::printedProblems",
+      "source": "n11",
+      "target": "n5",
+      "points": [
+        {
+          "x": 1015,
+          "y": 836
+        },
+        {
+          "x": 404,
+          "y": 836
+        },
+        {
+          "x": 404,
+          "y": 1164
+        },
+        {
+          "x": 385,
+          "y": 1164
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "FlowProjectManifest::SetUpProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.readOutcome",
+          "done"
+        ]
+      },
+      "source": "n5",
+      "target": "n16",
+      "points": [
+        {
+          "x": 159,
+          "y": 1186
+        },
+        {
+          "x": 66,
+          "y": 1186
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowProjectManifest::SetUpProjectFlow::pickCommand",
+      "source": "n3",
+      "target": "n6",
+      "points": [
+        {
+          "x": 398,
+          "y": 246
+        },
+        {
+          "x": 534,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowProjectManifest::SetUpProjectFlow::runInit",
+      "source": "n6",
+      "target": "n7",
+      "points": [
+        {
+          "x": 801,
+          "y": 236
+        },
+        {
+          "x": 1023,
+          "y": 236
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowProjectManifest::SetUpProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "cli.createManifest",
+          "modeler.typeAddCommand"
+        ]
+      },
+      "source": "n7",
+      "target": "n4",
+      "points": [
+        {
+          "x": 1023,
+          "y": 268
+        },
+        {
+          "x": 828,
+          "y": 268
+        },
+        {
+          "x": 828,
+          "y": 404
+        },
+        {
+          "x": 412,
+          "y": 404
+        },
+        {
+          "x": 412,
+          "y": 412
+        },
+        {
+          "x": 395,
+          "y": 412
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "FlowProjectManifest::SetUpProjectFlow::typedAdd",
+      "source": "n4",
+      "target": "n8",
+      "points": [
+        {
+          "x": 395,
+          "y": 434
+        },
+        {
+          "x": 994,
+          "y": 434
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "FlowProjectManifest::SetUpProjectFlow::askManifest",
+      "source": "n8",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1292,
+          "y": 434
+        },
+        {
+          "x": 1485,
+          "y": 434
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowProjectManifest::SetUpProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "rustCore.readManifest",
+          "rustCore.findDependency"
+        ]
+      },
+      "source": "n12",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1606,
+          "y": 497
+        },
+        {
+          "x": 1606,
+          "y": 548
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowProjectManifest::SetUpProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "rustCore.findDependency",
+          "canResolve"
+        ]
+      },
+      "source": "n13",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1606,
+          "y": 696
+        },
+        {
+          "x": 1606,
+          "y": 790
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowProjectManifest::SetUpProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "canResolve",
+          "cli.writeManifest"
+        ]
+      },
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1626,
+          "y": 810
+        },
+        {
+          "x": 1644,
+          "y": 810
+        },
+        {
+          "x": 1644,
+          "y": 908
+        },
+        {
+          "x": 1300,
+          "y": 908
+        },
+        {
+          "x": 1300,
+          "y": 948
+        },
+        {
+          "x": 1284,
+          "y": 948
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler creates a project with a manifest and a starter model, then adds a library that the model depends on.",
+    "title": "Flow: Set up project"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

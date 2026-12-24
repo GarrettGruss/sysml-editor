@@ -1,84 +1,89 @@
-/* Structure of the RequirementsEditor: level 3 subcomponents, ports and their code. */
-package StructureRequirementsWebview {
-    private import SysMLEditorMetadata::*;
-    private import SysMLEditorData::*;
-    private import SysMLEditorFunctions::*;
+package RequirementsWebviewStructure {
+    private import Arch::*;
     private import DoDAF::*;
+    private import InterfacesL1::*;
+    private import ContextInterfaces::*;
+    private import InnerRequirementsWebview::*;
+    private import FnRequirementsWebview::*;
+    doc /* The parts of RequirementsWebview: its components and, below them, the leaf components that own the code. */
 
-    doc /* Level 3 part defs of RequirementsEditor and their ports. Each is nested as a part usage in its level 2 part def in structure/system.sysml. The Code line of each names the source files it covers: every source file is covered by exactly one leaf component. */
-
-    /* ---- RequirementsHost ---- */
-    #System part def RequirementsEditorPanel {
-        doc /* The requirements editor panel: opens the webview of a package or file, guards each intent for shape, and sends every change through the model service; the webview protocol and view model builder.
-            Code: src/requirements/{editor,controller,intent-guard,protocol,view-model,layout}.ts. */
-        perform action panel : HostRequirementsEditor;
-        port fromRequirementsCommandSet : ~CallPort;
-        port panel : WebviewPort;
-        port toConfigurationsTable : ModelPort;
-        port toExtensionHost : ModelPort;
-        port toRequirementsDocumentModel : ModelPort;
-        port toVerificationMatrixBuilder : ModelPort;
-        port vscodeApi : VsCodeApiPort;
-    }
-    #System part def RequirementsDocumentModel {
-        doc /* The document view of a package as a projection of the model: requirements within a scope with their satisfy, verify and derivation relations, the gaps where a requirement can land, numbering and Markdown for agents.
-            Code: src/requirements/{document-model,document-markdown,markdown,gaps,queries,relations}.ts. */
-        perform action document : BuildRequirementsDocument;
-        perform action exportMarkdown : ExportRequirementsMarkdown;
-        port fromRequirementsEditorPanel : ~ModelPort;
-        port fromToolchain : ~CallPort;
-        port fromVerificationMatrixBuilder : ~ModelPort;
-    }
-    #System part def VerificationMatrixBuilder {
-        doc /* The verification matrix: one row per requirement, nested and numbered, with attribute columns and filters, derived from the model.
-            Code: src/requirements/{matrix,matrix-attributes,matrix-shape}.ts. */
-        perform action matrix : BuildVerificationMatrix;
-        port fromRequirementsEditorPanel : ~ModelPort;
-        port toRequirementsDocumentModel : ModelPort;
-    }
-    #System part def ConfigurationsTable {
-        doc /* The configurations table: one row per feature path of a root usage or definition, with variation points and their variants.
-            Code: src/requirements/{configurations,configurations-shape}.ts. */
-        perform action configurations : BuildConfigurationsTable;
-        port fromRequirementsCommandSet : ~ModelPort;
-        port fromRequirementsEditorPanel : ~ModelPort;
-    }
-    #System part def RequirementsCommandSet {
-        doc /* Registers the requirements commands and ships the document annotations library.
-            Code: src/requirements/commands.ts; src/requirements/DocumentAnnotations.sysml. */
-        perform action commands : RegisterRequirementsCommands;
-        perform action copyAnnotations : CopyDocumentAnnotations;
-        perform action openRequirementsEditor : SysMLEditorVsCode::'sysml.openRequirementsEditor';
-        perform action openConfigurationsTable : SysMLEditorVsCode::'sysml.openConfigurationsTable';
-        perform action copyDocumentAnnotations : SysMLEditorVsCode::'sysml.copyDocumentAnnotations';
-        port toConfigurationsTable : ModelPort;
-        port toExtensionHost : ModelPort;
-        port toRequirementsEditorPanel : CallPort;
+    #System #Subsystem part def RequirementsWebview {
+        doc /* The browser page of the requirements editor: a Document view of a package, the verification matrix, the configurations table of a usage and an older table. It posts intents to the extension host and draws what the host sends. */
+        part requirementsUi : RequirementsUi;
+        port requirementsPageMessages : ~RequirementsPageMessagesPort;
+        port webpageHelpers : WebpageHelpersPort;
+        port requirementsGestureContract : ~RequirementsGestureContractPort;
+        port requirementsPageBundle : ~RequirementsPageBundlePort;
+        bind requirementsPageMessages = requirementsUi.requirementsPageMessages;
+        bind webpageHelpers = requirementsUi.webpageHelpers;
+        bind requirementsGestureContract = requirementsUi.requirementsGestureContract;
+        bind requirementsPageBundle = requirementsUi.requirementsPageBundle;
     }
 
-    /* ---- RequirementsView ---- */
-    #System part def RequirementsDocumentView {
-        doc /* The Table and Document view of the requirements webview: the action palette, tree-line gutters, status classes and inline editing.
-            Code: src/webview/requirements/{main,doc-menu}.ts; src/webview/requirements/requirements.css. */
-        perform action edit : EditRequirements;
-        port host : ~WebviewPort;
-        port toConfigurationsView : CallPort;
-        port toExtensionHost : ModelPort;
-        port toMatrixView : CallPort;
-    }
-    #System part def MatrixView {
-        doc /* The verification matrix of the webview: rows, cells that link to declarations, summary, filters and export.
-            Code: src/webview/requirements/matrix-view.ts. */
-        perform action showMatrix : ShowVerificationMatrix;
-        port fromRequirementsDocumentView : ~CallPort;
-        port host : ~WebviewPort;
-    }
-    #System part def ConfigurationsView {
-        doc /* The configurations table of the webview: one row per feature path, a choice list per variation point.
-            Code: src/webview/requirements/configurations-view.ts. */
-        perform action showConfigurations : ShowConfigurationsTable;
-        port fromRequirementsDocumentView : ~CallPort;
-        port host : ~WebviewPort;
+    #Component part def RequirementsUi {
+        doc /* The page, its two table views and the definitions of the messages it exchanges with the host. */
+        part requirementsPage : RequirementsPage;
+        part matrixTables : MatrixTables;
+        part requirementsProtocol : RequirementsProtocol;
+        port requirementsPageMessages : ~RequirementsPageMessagesPort;
+        port webpageHelpers : WebpageHelpersPort;
+        port requirementsGestureContract : ~RequirementsGestureContractPort;
+        port requirementsPageBundle : ~RequirementsPageBundlePort;
+        bind requirementsPageMessages = requirementsProtocol.requirementsPageMessages;
+        bind webpageHelpers = requirementsPage.webpageHelpers;
+        bind requirementsGestureContract = requirementsProtocol.requirementsGestureContract;
+        bind requirementsPageBundle = requirementsPage.requirementsPageBundle;
+        interface tableViewCalls : TableViewCalls connect requirementsPage.tableViewCalls to matrixTables.tableViewCalls;
+        interface pageMessageShapes : RequirementsMessageShapes connect requirementsPage.pageMessageShapes to requirementsProtocol.pageMessageShapes;
+        interface tableMessageShapes : RequirementsMessageShapes connect matrixTables.tableMessageShapes to requirementsProtocol.tableMessageShapes;
     }
 
+    #Leaf part def RequirementsPage {
+        doc /* The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools. */
+        @Owns { glob = "src/webview/requirements/{main,selection,focus,doc-menu}.ts"; }
+        @Owns { glob = "src/webview/requirements/requirements.css"; }
+        @Owns { glob = "src/requirements/{layout,gaps,markdown}.ts"; }
+        port tableViewCalls : TableViewCallsPort;
+        port pageMessageShapes : RequirementsMessageShapesPort;
+        port webpageHelpers : WebpageHelpersPort;
+        port requirementsPageBundle : ~RequirementsPageBundlePort;
+        perform action drawRequirementsDocument : Page::DrawRequirementsDocument;
+        perform action drawRequirementsTable : Page::DrawRequirementsTable;
+        perform action editRequirementFields : Page::EditRequirementFields;
+        perform action showRequirementActionMenu : Page::ShowRequirementActionMenu;
+        perform action sendRequirementIntent : Page::SendRequirementIntent;
+        perform action reportRequirementSelection : Page::ReportRequirementSelection;
+        perform action findRequirementDropPlaces : Page::FindRequirementDropPlaces;
+        perform action placeRequirementAtDropPlace : Page::PlaceRequirementAtDropPlace;
+        perform action keepFocusAcrossRedraws : Page::KeepFocusAcrossRedraws;
+        perform action chooseRequirementsLayout : Page::ChooseRequirementsLayout;
+        perform action formatParagraphText : Page::FormatParagraphText;
+        perform action announceRequirementsChanges : Page::AnnounceRequirementsChanges;
+        perform action keepRequirementsPageState : Page::KeepRequirementsPageState;
+        perform action reportRequirementsPageMetrics : Page::ReportRequirementsPageMetrics;
+        perform action exportRequirementsPagePng : Page::ExportRequirementsPagePng;
+        perform action performRequirementsPageGesture : Page::PerformRequirementsPageGesture;
+        perform action spotlightRequirementsElement : Page::SpotlightRequirementsElement;
+    }
+
+    #Leaf part def MatrixTables {
+        doc /* The verification matrix and the configurations table: the code that draws their rows and cells in the page. */
+        @Owns { glob = "src/webview/requirements/{matrix-view,configurations-view}.ts"; }
+        port tableViewCalls : ~TableViewCallsPort;
+        port tableMessageShapes : RequirementsMessageShapesPort;
+        perform action drawVerificationMatrix : Tables::DrawVerificationMatrix;
+        perform action filterVerificationMatrix : Tables::FilterVerificationMatrix;
+        perform action drawConfigurationsTable : Tables::DrawConfigurationsTable;
+    }
+
+    #Leaf part def RequirementsProtocol {
+        doc /* The messages between the host and the requirements page, and the shapes of the view models they carry, including those of the matrix and the configurations table. The host and the agent UI driver depend on this leaf. */
+        @Owns { glob = "src/requirements/{protocol,matrix-shape,configurations-shape}.ts"; }
+        port requirementsPageMessages : ~RequirementsPageMessagesPort;
+        port requirementsGestureContract : ~RequirementsGestureContractPort;
+        port pageMessageShapes : ~RequirementsMessageShapesPort;
+        port tableMessageShapes : ~RequirementsMessageShapesPort;
+        perform action defineRequirementsMessages : Messages::DefineRequirementsMessages;
+        perform action defineTableShapes : Messages::DefineTableShapes;
+    }
 }

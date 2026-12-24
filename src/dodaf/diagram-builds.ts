@@ -1,4 +1,5 @@
 /** Which element and content each DoDAF diagram view is drawn from when the architecture root is a package (#137, #138). No `vscode` import. */
+import { withDefaultLanes } from "../diagram/lanes.js";
 import { createDiagram, addElement, addElements, isStructure, rootProblem } from "../diagram/create.js";
 import type { DiagramDocument, DiagramEdge, DiagramKind } from "../shared/diagram-format.js";
 import { nodesWithMessages } from "../diagram/lint.js";
@@ -199,7 +200,7 @@ function tagKeywords(doc: DiagramDocument): DiagramDocument {
 
 function buildDiagram(index: ModelReader, b: DiagramBuild, sourceOf: SourceMapper, keepFrame: boolean): DiagramDocument {
   let doc = createDiagram(index, b.root.qualifiedName!, b.kind, { sourceOf, ...(b.only ? { elements: b.only } : {}) });
-  if (b.extra.length) doc = addElements(doc, index, b.extra, { sourceOf }).doc;
+  if (b.extra.length) doc = addElements(doc, index, b.extra, { sourceOf, lines: "all" }).doc;
   // Edges drawn while only the root's direct members were shown end on those members: draw them again once the nested ends are shown.
   if (b.deep) doc = { ...doc, edges: [] };
   if (b.deep || b.scan) doc = addNested(doc, index, b, sourceOf);
@@ -236,6 +237,7 @@ function buildDiagram(index: ModelReader, b: DiagramBuild, sourceOf: SourceMappe
   if (b.dropRefItems) doc = dropRefItemNodes(doc, index, sourceOf);
   doc = dropContainerAllocations(doc, index, sourceOf);
   doc = dropStrayEdges(doc, b.root);
+  doc = withDefaultLanes(doc, index, { sourceOf });
   return keepFrame ? doc : dropPackageFrame(doc, b.root);
 }
 

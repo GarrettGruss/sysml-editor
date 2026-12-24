@@ -57,10 +57,10 @@ describe("sysml_dodaf_generate", () => {
     expect(lmToolManifest().some((e) => e.name === "sysml_dodaf_generate" && !e.tags.includes("read-only"))).toBe(true);
   });
 
-  it("reads the server's reader, never the TypeScript index (sysml.core rust)", async () => {
+  it("reads the server's reader", async () => {
     const { ctx: base, index: ts } = await setup();
     // As `ServerIndex` offers it: only the `ModelReader` members. The context's `index` must not be read at all.
-    const allowed = new Set(["uris", "getDocument", "onDidChange", "resolve", "resolveAll", "findByQualifiedName", "isReadOnly", "settled", "pendingDetails", "revision"]);
+    const allowed = new Set(["uris", "getDocument", "onDidChange", "resolve", "resolveAll", "findByQualifiedName", "isReadOnly", "settled", "pendingDetails", "revision", "readerFor", "readerForProject", "explainMissing"]);
     const reader = new Proxy({}, {
       get: (_t, k) => {
         if (typeof k !== "string" || !allowed.has(k)) throw new Error(`the reader has no ${String(k)}`);
@@ -213,7 +213,7 @@ describe("Generate DoDAF Document command flow", () => {
     const calls: unknown[] = [];
     const msgs: string[] = [];
     await runGenerateCommand(index, {
-      pickRoot: async (items) => items.find((i) => i.label === "M")?.label,
+      pickRoot: async (items) => items.find((i) => i.label === "M"),
       inputFolder: async (initial) => (expect(initial).toBe("docs/dodaf"), "out/d"),
       run: async (input) => (calls.push(input), callTool("sysml_dodaf_generate", input, ctx)),
       info: (m) => msgs.push(m),
@@ -279,7 +279,7 @@ describe("bundled DoDAF library path", () => {
     let offered = 0;
     const msgs: string[] = [];
     await runGenerateCommand(index, {
-      pickRoot: async () => "M",
+      pickRoot: async () => ({ label: "M" }),
       inputFolder: async () => "out",
       run: (input) => callTool("sysml_dodaf_generate", input, ctx),
       info: (m) => msgs.push(m),

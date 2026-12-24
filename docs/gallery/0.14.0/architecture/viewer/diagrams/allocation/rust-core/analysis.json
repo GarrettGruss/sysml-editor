@@ -1,0 +1,368 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n10:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 271,
+     "y": 41
+    },
+    {
+     "x": 469,
+     "y": 41
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n7:n2",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 264,
+     "y": 392
+    },
+    {
+     "x": 462,
+     "y": 392
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "allocation",
+   "target": "n2"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n7:n4",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 264,
+     "y": 420
+    },
+    {
+     "x": 280,
+     "y": 420
+    },
+    {
+     "x": 280,
+     "y": 478
+    },
+    {
+     "x": 462,
+     "y": 478
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "allocation",
+   "target": "n4"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n9:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 279,
+     "y": 174
+    },
+    {
+     "x": 477,
+     "y": 174
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n8:n3",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 294
+    },
+    {
+     "x": 475,
+     "y": 294
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "allocation",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Analysis own?",
+  "title": "Code ownership: Analysis"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Finds syntax errors, unresolved names and breaks of the specification rules in a file.",
+   "geometry": {
+    "h": 84,
+    "w": 251,
+    "x": 20,
+    "y": 20
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "Validator",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Finds syntax errors, unresolved names and breaks of the specification rules in a file.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Validator",
+    "qualifiedName": "RustCoreStructure::Validator"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 183,
+    "x": 462,
+    "y": 369
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__assist",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__assist",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__assist"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 183,
+    "x": 475,
+    "y": 271
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__check",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__check",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__check"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 176,
+    "x": 462,
+    "y": 455
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__inlay",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__inlay",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__inlay"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 169,
+    "x": 477,
+    "y": 151
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__nav",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__nav",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__nav"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 193,
+    "x": 469,
+    "y": 39
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__validate",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__validate",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__validate"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Hover text, completion lists and inlay hints for the text editor.",
+   "geometry": {
+    "h": 84,
+    "w": 244,
+    "x": 20,
+    "y": 364
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "Assist",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Hover text, completion lists and inlay hints for the text editor.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Assist",
+    "qualifiedName": "RustCoreStructure::Assist"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Builds the one problem list an author reads after writing text: validation, the rule that a usage must not change an inherited feature, duplicate and shadowed names across files, DoDAF plan gaps, rename hints and layout drift, each problem with a fix hint.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 244
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "CheckReport",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Builds the one problem list an author reads after writing text: validation, the rule that a usage must not change an inherited feature, duplicate and shadowed names across files, DoDAF plan gaps, rename hints and layout drift, each problem with a fix hint.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "CheckReport",
+    "qualifiedName": "RustCoreStructure::CheckReport"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Finds the element and the reference at a text position and answers definition, references, rename edits, symbol searches and semantic tokens.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 124
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "Navigation",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Finds the element and the reference at a text position and answers definition, references, rename edits, symbol searches and semantic tokens.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Navigation",
+    "qualifiedName": "RustCoreStructure::Navigation"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "RustCoreStructure::Analysis"
+}

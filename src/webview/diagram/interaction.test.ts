@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { DiagramEdit } from "../../diagram/protocol.js";
 import type { Box } from "./geometry.js";
-import { GRID, Interaction, dropFeedbackAt, dropTargetAt, Scene, handleAt, hitTest, describeMove, planMove, planResize, rubberBand, snap, tabOrder, type InteractionHost, type PointerInput, type SceneItem } from "./interaction.js";
+import { GRID, Interaction, dropFeedbackAt, dropTargetAt, Scene, handleAt, hitTest, describeMove, planMove, planResize, rubberBand, snap, stepTab, tabOrder, type InteractionHost, type PointerInput, type SceneItem } from "./interaction.js";
 
 /** A container (parent) with a child and a port, plus a free node. Absolute origin of the container is (100, 100). */
 function scene(): Scene {
@@ -129,8 +129,24 @@ describe("rubber band and tab order", () => {
     expect(rubberBand(scene(), { x: 90, y: 90, w: 430, h: 330 }).sort()).toEqual(["box", "kid", "port"]);
     expect(rubberBand(scene(), { x: 130, y: 170, w: 140, h: 80 })).toEqual(["kid"]);
   });
-  it("orders by reading position", () => {
-    expect(tabOrder(scene())).toEqual(["box", "free", "kid", "port"]);
+  it("orders by reading position, with the ports and the inside of a node right after it", () => {
+    expect(tabOrder(scene())).toEqual(["box", "port", "kid", "free"]);
+  });
+  it("puts each line after its source, ordered by where it ends", () => {
+    const lines = [{ id: "l2", source: "box", target: "kid" }, { id: "l1", source: "box", target: "free" }, { id: "l3", source: "kid", target: "port" }];
+    // `free` lies above `kid`, so the line to it comes first.
+    expect(tabOrder(scene(), lines)).toEqual(["box", "l1", "l2", "port", "kid", "l3", "free"]);
+  });
+  it("keeps a line whose source is not drawn reachable, at the end", () => {
+    expect(tabOrder(scene(), [{ id: "z", source: "gone", target: "box" }, { id: "a", source: "gone", target: "box" }])).toEqual(["box", "port", "kid", "free", "a", "z"]);
+  });
+  it("steps through the order and leaves it at both ends", () => {
+    const o = ["a", "b", "c"];
+    expect(stepTab(o, "a", 1)).toBe("b");
+    expect(stepTab(o, "c", 1)).toBeUndefined();
+    expect(stepTab(o, "a", -1)).toBeUndefined();
+    expect(stepTab(o, undefined, 1)).toBe("a");
+    expect(stepTab(o, undefined, -1)).toBe("c");
   });
 });
 
@@ -225,7 +241,7 @@ describe("Interaction", () => {
     for (let i = 1; i <= 20; i++) t.ia.pointerMove(t.ptr(600 + i * 3, 120 + i));
     expect(t.edits).toEqual([]);
     t.ia.pointerUp(t.ptr(660, 140));
-    expect(t.edits).toEqual([{ kind: "layout", label: "Move", boxes: [{ id: "free", x: 664, y: 120 }] }]);
+    expect(t.edits).toEqual([{ kind: "layout", label: "Move", boxes: [{ id: "free", x: 664, y: 120 }], placed: ["free"] }]);
   });
 
   it("does not move on a click, and a drag of a child outside its container is held at the edge", () => {
@@ -237,13 +253,21 @@ describe("Interaction", () => {
     expect(e.boxes[0]).toEqual({ id: "kid", x: 10, y: 80 });
   });
 
+  it("names the nodes the user placed, not the container that grew round one (D217)", () => {
+    const t = setup();
+    t.ia.pointerDown(t.ptr(150, 200)); t.ia.pointerMove(t.ptr(900, 900)); t.ia.pointerUp(t.ptr(900, 900));
+    const e = t.edits[0] as Extract<DiagramEdit, { kind: "layout" }>;
+    expect(e.boxes.map((b) => b.id).sort()).toEqual(["box", "kid"]);
+    expect(e.placed).toEqual(["kid"]);
+  });
+
   it("resizes through a handle with one edit", () => {
     const t = setup();
     t.ia.setSelection(["free"]);
     t.ia.pointerDown(t.ptr(700, 160)); // se handle
     t.ia.pointerMove(t.ptr(740, 190)); t.ia.pointerMove(t.ptr(752, 200));
     t.ia.pointerUp(t.ptr(752, 200));
-    expect(t.edits).toEqual([{ kind: "layout", label: "Resize", boxes: [{ id: "free", x: 600, y: 100, w: 152, h: 100 }] }]);
+    expect(t.edits).toEqual([{ kind: "layout", label: "Resize", boxes: [{ id: "free", x: 600, y: 100, w: 152, h: 100 }], placed: ["free"] }]);
   });
 
   it("rubber-bands with shift on the background and pans without it", () => {
@@ -255,6 +279,17 @@ describe("Interaction", () => {
     expect(t.ia.selection.length).toBe(3); // a pan does not clear the selection
     t.ia.pointerDown(t.ptr(800, 600)); t.ia.pointerUp(t.ptr(800, 600));
     expect(t.ia.selection).toEqual([]);
+  });
+
+  it("the arrow keys do not take a node out of its lane either (add-action-swimlanes D225)", () => {
+    const t = setup();
+    const free = t.ia.scene.get("free")!.abs;
+    t.ia.lanes = { of: new Map([["free", { x: free.x - 10, y: free.y - 10, w: free.w + 20, h: 900 }]]), down: true };
+    t.ia.setSelection(["free"]);
+    for (let i = 0; i < 40; i++) t.ia.keyDown({ key: "ArrowRight", shift: true, mod: false });
+    t.ia.keyDown({ key: "ArrowDown", shift: true, mod: false });
+    t.ia.flushNudge();
+    expect(t.edits).toMatchObject([{ kind: "layout", label: "Nudge", boxes: [{ id: "free", x: free.x }] }]);
   });
 
   it("pans with space-drag even over a node", () => {
@@ -274,7 +309,7 @@ describe("Interaction", () => {
     expect(t.timers).toHaveLength(1);
     expect(t.timers[0]!.ms).toBe(500);
     t.timers[0]!.fn();
-    expect(t.edits).toEqual([{ kind: "layout", label: "Nudge", boxes: [{ id: "free", x: 616, y: 108 }] }]);
+    expect(t.edits).toEqual([{ kind: "layout", label: "Nudge", boxes: [{ id: "free", x: 616, y: 108 }], placed: ["free"] }]);
   });
 
   it("flushes a pending nudge before the next action", () => {
@@ -282,7 +317,7 @@ describe("Interaction", () => {
     t.ia.setSelection(["free"]);
     t.ia.keyDown({ key: "ArrowLeft", shift: false, mod: false });
     t.ia.pointerDown(t.ptr(5, 5)); t.ia.pointerUp(t.ptr(5, 5));
-    expect(t.edits).toEqual([{ kind: "layout", label: "Nudge", boxes: [{ id: "free", x: 592, y: 100 }] }]);
+    expect(t.edits).toEqual([{ kind: "layout", label: "Nudge", boxes: [{ id: "free", x: 592, y: 100 }], placed: ["free"] }]);
   });
 
   it("Delete removes the selection in one edit and Backspace does nothing; Ctrl+A selects all; Tab walks the nodes", () => {
@@ -300,7 +335,7 @@ describe("Interaction", () => {
     t.ia.keyDown({ key: "Tab", shift: false, mod: false });
     expect(t.ia.selection).toEqual(["box"]);
     t.ia.keyDown({ key: "Tab", shift: false, mod: false });
-    expect(t.ia.selection).toEqual(["free"]);
+    expect(t.ia.selection).toEqual(["port"]);
     t.ia.keyDown({ key: "Tab", shift: true, mod: false });
     expect(t.ia.selection).toEqual(["box"]);
     expect(t.ia.keyDown({ key: "Tab", shift: true, mod: false })).toBe(false);
@@ -488,5 +523,20 @@ describe("parent frame growth (issue 728)", () => {
     const plan = planMove(scene(), ["kid"], -500, -500, false);
     expect(plan.get("kid")!.x).toBeGreaterThanOrEqual(0);
     expect(plan.has("box")).toBe(false);
+  });
+});
+
+describe("a drop in another lane (add-action-swimlanes D225)", () => {
+  it("goes back to its own lane across the flow, inside it", async () => {
+    const { keepInLanes, Scene } = await import("./interaction.js");
+    const box = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
+    const scene = new Scene([{ id: "a", rel: box(10, 10, 40, 20), abs: box(10, 10, 40, 20), min: { w: 10, h: 10 }, headerH: 10 }]);
+    const lanes = { of: new Map([["a", box(0, 0, 100, 200)]]), down: true };
+    const inside = keepInLanes(new Map([["a", { x: 30, y: 80 }]]), scene, lanes);
+    expect(inside.returned).toBe(false);
+    expect(inside.plan.get("a")).toEqual({ x: 30, y: 80 });
+    const out = keepInLanes(new Map([["a", { x: 150, y: 80 }]]), scene, lanes);
+    expect(out.returned).toBe(true);
+    expect(out.plan.get("a")).toEqual({ x: 50, y: 80 });
   });
 });

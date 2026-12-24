@@ -3,8 +3,9 @@
 export type MenuAction =
   | "add-child" | "add-sibling" | "add-assume" | "add-require" | "add-subject" | "add-attribute" | "add-stakeholder" | "add-frame"
   | "satisfied-by" | "verified-by" | "derive-from"
+  | "remove-derivation" | "show-in-diagram"
   | "add-sub" | "remove-from-table"
-  | "hide-children" | "show-children" | "move-up" | "move-down" | "rename" | "reveal" | "delete";
+  | "hide-children" | "show-children" | "move-up" | "move-down" | "nest" | "unnest" | "rename" | "reveal" | "delete";
 
 export interface MenuItem {
   action: MenuAction;
@@ -13,6 +14,23 @@ export interface MenuItem {
   /** The keyboard shortcut shown at the right. */
   key?: string;
   disabled: boolean;
+  /** Which derivation of the requirement a "remove-derivation" item removes (index into `MenuContext.derivations`). */
+  arg?: number;
+  /** Why the action is refused: the item stays in the menu and says this when chosen (a disabled item could not be reached by keyboard). */
+  reason?: string;
+}
+
+/** One derivation of a requirement: `from` is the original this one derives from, `to` a requirement derived from this one. */
+export interface DerivationEntry { dir: "from" | "to"; label: string; blocked?: string }
+
+/** The label of the "Remove derivation" item of one derivation. */
+export function removeDerivationLabel(d: DerivationEntry): string {
+  return `Remove derivation ${d.dir} ${d.label}`;
+}
+
+/** The derivation items of the Trace group, shared by the Document and Matrix palettes. */
+function derivationItems(list: readonly DerivationEntry[] | undefined, w: boolean): MenuItem[] {
+  return (list ?? []).map((d, k) => ({ group: "Trace" as const, action: "remove-derivation" as const, label: removeDerivationLabel(d), disabled: w, arg: k, ...(d.blocked ? { reason: d.blocked } : {}) }));
 }
 
 export interface MenuContext {
@@ -21,8 +39,14 @@ export interface MenuContext {
   childrenHidden: boolean;
   canMoveUp: boolean;
   canMoveDown: boolean;
+  /** There is a requirement before this one at its level to nest into (D202). */
+  canNest?: boolean;
+  /** This requirement is nested in another one, so it can move out next to it. */
+  canUnnest?: boolean;
   /** A subject, its own or inherited: only one is allowed. */
   hasSubject: boolean;
+  /** The derivations of the requirement, each removable from the palette. */
+  derivations?: readonly DerivationEntry[];
 }
 
 /** The palette items of one requirement, in the order of the approved design; items that do not apply are disabled. */
@@ -41,18 +65,34 @@ export function menuItems(c: MenuContext): MenuItem[] {
     item("Trace", "satisfied-by", "Satisfied by…", w),
     item("Trace", "verified-by", "Verified by…", w),
     item("Trace", "derive-from", "Derive from…", w),
+    ...derivationItems(c.derivations, w),
     item("View", "hide-children", "Hide children", !c.hasChildren || c.childrenHidden),
     item("View", "show-children", "Show children", !c.hasChildren || !c.childrenHidden),
     item("Edit", "move-up", "Move up", w || !c.canMoveUp, "Alt+Up"),
     item("Edit", "move-down", "Move down", w || !c.canMoveDown, "Alt+Down"),
+    item("Edit", "nest", "Nest", w || !c.canNest, "Alt+Shift+Right"),
+    item("Edit", "unnest", "Un-nest", w || !c.canUnnest, "Alt+Shift+Left"),
     item("Edit", "rename", "Rename", w, "F2"),
+    item("Edit", "show-in-diagram", "Show in Diagram", false),
     item("Edit", "reveal", "Reveal in Model view", false),
     item("Edit", "delete", "Delete", w),
   ];
 }
 
+/** Where a requirement sits: the one before it at its level, and the requirement it is nested in with that one's owner and next sibling. */
+export interface NestContext { prevQn?: string; parent?: { qn: string; ownerQn: string; nextQn?: string } }
+
+/**
+ * The `moveRequirement` target of Nest (last child of the requirement before) or Un-nest (next to its parent, after it), the same
+ * intent as dragging, so refusals and undo are those of dragging. Undefined when the move does not apply.
+ */
+export function nestHow(c: NestContext, action: "nest" | "unnest"): { ownerQn: string; beforeQn?: string } | undefined {
+  if (action === "nest") return c.prevQn !== undefined ? { ownerQn: c.prevQn } : undefined;
+  return c.parent ? { ownerQn: c.parent.ownerQn, ...(c.parent.nextQn !== undefined ? { beforeQn: c.parent.nextQn } : {}) } : undefined;
+}
+
 /** The palette items of one Matrix row: the matrix actions first, then the Document actions that make sense in a table. */
-export function matrixMenuItems(c: { editable: boolean }): MenuItem[] {
+export function matrixMenuItems(c: { editable: boolean; derivations?: readonly DerivationEntry[] }): MenuItem[] {
   const w = !c.editable;
   const item = (group: MenuItem["group"], action: MenuAction, label: string, disabled: boolean): MenuItem => ({ group, action, label, disabled });
   return [
@@ -60,7 +100,9 @@ export function matrixMenuItems(c: { editable: boolean }): MenuItem[] {
     item("Trace", "satisfied-by", "Satisfied by…", w),
     item("Trace", "verified-by", "Verified by…", w),
     item("Trace", "derive-from", "Derive from…", w),
+    ...derivationItems(c.derivations, w),
     item("View", "remove-from-table", "Remove from table", false),
+    item("Edit", "show-in-diagram", "Show in Diagram", false),
     item("Edit", "reveal", "Reveal in Model view", false),
     item("Edit", "delete", "Delete", w),
   ];

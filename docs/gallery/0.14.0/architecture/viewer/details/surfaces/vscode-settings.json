@@ -1,0 +1,37 @@
+{
+ "n2": {
+  "documentation": "Settings of the server, the files of the model, libraries and the project manifest.",
+  "kind": "item def",
+  "name": "VsCodeProjectSettings",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeProjectSettings"
+ },
+ "n3": {
+  "documentation": "Settings of the editor features of the language server: inlay hints.",
+  "kind": "item def",
+  "name": "VsCodeLanguageSettings",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeLanguageSettings"
+ },
+ "n4": {
+  "documentation": "Settings of the diagram editor and its lint.",
+  "kind": "item def",
+  "name": "VsCodeDiagramSettings",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeDiagramSettings"
+ },
+ "n5": {
+  "documentation": "Settings of the Model tree.",
+  "kind": "item def",
+  "name": "VsCodeTreeSettings",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeTreeSettings"
+ },
+ "n6": {
+  "documentation": "Settings that let agents use and drive the editor.",
+  "kind": "item def",
+  "name": "VsCodeAgentSettings",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeAgentSettings"
+ }
+}

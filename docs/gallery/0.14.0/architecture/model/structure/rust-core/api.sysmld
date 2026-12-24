@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "RustCoreEditStructure::Api",
+  "sources": [
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "RustCoreEditStructure::Api",
+      "x": 20,
+      "y": 20,
+      "w": 374,
+      "h": 232
+    },
+    {
+      "id": "n2",
+      "ref": "RustCoreEditStructure::Api::modelApi",
+      "x": 30,
+      "y": 90,
+      "w": 140,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "RustCoreEditStructure::Api::batchApply",
+      "x": 30,
+      "y": 176,
+      "w": 163,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "RustCoreEditStructure::Api::facade",
+      "x": 233,
+      "y": 176,
+      "w": 111,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "ibd",
+    "legend": "The code of the leaves is in: Code ownership: Api.",
+    "title": "Api: structure"
+  }
+}

@@ -1,0 +1,891 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 53,
+     "y": 228
+    },
+    {
+     "x": 53,
+     "y": 212
+    },
+    {
+     "x": 154,
+     "y": 212
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e10",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 650,
+     "y": 656
+    },
+    {
+     "x": 650,
+     "y": 612
+    },
+    {
+     "x": 84,
+     "y": 612
+    },
+    {
+     "x": 84,
+     "y": 399
+    },
+    {
+     "x": 66,
+     "y": 399
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e13",
+   "label": "fileToRead : CoreRequest",
+   "points": [
+    {
+     "x": 1138,
+     "y": 238
+    },
+    {
+     "x": 1239,
+     "y": 238
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e14",
+   "label": "newFileText : CoreResult",
+   "points": [
+    {
+     "x": 1239,
+     "y": 260
+    },
+    {
+     "x": 1156,
+     "y": 260
+    },
+    {
+     "x": 1156,
+     "y": 364
+    },
+    {
+     "x": 1140,
+     "y": 364
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession-flow",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e15",
+   "label": "modelChanged : LspReply",
+   "points": [
+    {
+     "x": 880,
+     "y": 436
+    },
+    {
+     "x": 788,
+     "y": 436
+    },
+    {
+     "x": 788,
+     "y": 916
+    },
+    {
+     "x": 412,
+     "y": 916
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e16",
+   "points": [
+    {
+     "x": 282.5,
+     "y": 634
+    },
+    {
+     "x": 282.5,
+     "y": 594
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e17",
+   "points": [
+    {
+     "x": 153,
+     "y": 916
+    },
+    {
+     "x": 53,
+     "y": 916
+    },
+    {
+     "x": 53,
+     "y": 412
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e2",
+   "points": [
+    {
+     "x": 63,
+     "y": 238
+    },
+    {
+     "x": 140,
+     "y": 238
+    },
+    {
+     "x": 140,
+     "y": 172
+    },
+    {
+     "x": 860,
+     "y": 172
+    },
+    {
+     "x": 860,
+     "y": 196
+    },
+    {
+     "x": 881,
+     "y": 196
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 282.5,
+     "y": 288
+    },
+    {
+     "x": 282.5,
+     "y": 379
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "label": "[editsAreUnsaved]",
+   "points": [
+    {
+     "x": 303,
+     "y": 399
+    },
+    {
+     "x": 324,
+     "y": 399
+    },
+    {
+     "x": 324,
+     "y": 494
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 263,
+     "y": 399
+    },
+    {
+     "x": 108,
+     "y": 399
+    },
+    {
+     "x": 108,
+     "y": 364
+    },
+    {
+     "x": 53,
+     "y": 364
+    },
+    {
+     "x": 53,
+     "y": 386
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e6",
+   "label": "notice : ScreenUpdate",
+   "points": [
+    {
+     "x": 413,
+     "y": 544
+    },
+    {
+     "x": 526,
+     "y": 544
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "points": [
+    {
+     "x": 692,
+     "y": 586
+    },
+    {
+     "x": 692,
+     "y": 676
+    },
+    {
+     "x": 670,
+     "y": 676
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "label": "[compareChosen]",
+   "points": [
+    {
+     "x": 630,
+     "y": 676
+    },
+    {
+     "x": 405,
+     "y": 676
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e9",
+   "label": "[useDiskChosen]",
+   "points": [
+    {
+     "x": 650,
+     "y": 696
+    },
+    {
+     "x": 650,
+     "y": 780
+    },
+    {
+     "x": 406,
+     "y": 780
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n8"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "Another program (git, an agent, a script) changes a model file on disk.  A file without unsaved edits is read again; a file with unsaved edits keeps them and the modeler chooses Compare, Keep Mine or Use the File on Disk.",
+  "title": "Flow: Keep edits when file changes on disk"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Two things happen at once: the server reads the file again, keeping the editor text of an open file with unsaved edits; and the extension compares the file with the open text and, on a real conflict, tells the user and waits for the choice, never overwriting the edits.",
+   "geometry": {
+    "h": 1032,
+    "w": 1526,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "KeepEditsWhenFileChangesOnDiskFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Two things happen at once: the server reads the file again, keeping the editor text of an open file with unsaved edits; and the extension compares the file with the open text and, on a real conflict, tells the user and waits for the choice, never overwriting the edits.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "KeepEditsWhenFileChangesOnDiskFlow",
+    "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server takes the event of the file watcher; a file that is open with unsaved edits keeps the editor text, any other file is loaded again.",
+   "geometry": {
+    "h": 126,
+    "w": 257,
+    "x": 861,
+    "y": 155
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "takeFileEvent : WatchWorkspaceFiles",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server takes the event of the file watcher; a file that is open with unsaved edits keeps the editor text, any other file is loaded again.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takeFileEvent",
+    "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::server::takeFileEvent",
+    "type": "FnLanguageServer::Serving::WatchWorkspaceFiles"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server tells the client which documents changed.",
+   "geometry": {
+    "h": 110,
+    "w": 260,
+    "x": 860,
+    "y": 324
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "announceModel : AnnounceModelChange",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server tells the client which documents changed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "announceModel",
+    "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::server::announceModel",
+    "type": "FnLanguageServer::Serving::AnnounceModelChange"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core replaces the text of that file and refreshes the indexes it touches.",
+   "geometry": {
+    "h": 132,
+    "w": 238,
+    "x": 1219,
+    "y": 152
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "readFileAgain : UpdateDocument",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core replaces the text of that file and refreshes the indexes it touches.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readFileAgain",
+    "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::core::readFileAgain",
+    "type": "FnRustCore::Indexing::UpdateDocument"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 208
+   },
+   "id": "n13",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 366
+   },
+   "id": "n14",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 243,
+    "y": 359
+   },
+   "id": "n2",
+   "label": "unsavedEditsAndNewFile",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "unsavedEditsAndNewFile",
+    "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::unsavedEditsAndNewFile"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 610,
+    "y": 636
+   },
+   "id": "n3",
+   "label": "userChoice",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "userChoice",
+    "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::userChoice"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler reads the notice and chooses one of the three buttons, or ignores it.",
+   "geometry": {
+    "h": 84,
+    "w": 248,
+    "x": 506,
+    "y": 482
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "chooseAction",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler reads the notice and chooses one of the three buttons, or ignores it.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "chooseAction",
+    "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::modeler::chooseAction"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension compares the file on disk with the open document by content, not by time, and says whether unsaved edits and a changed file meet.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 134,
+    "y": 168
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "checkConflict : SyncOpenDocuments",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension compares the file on disk with the open document by content, not by time, and says whether unsaved edits and a changed file meet.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkConflict",
+    "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host::checkConflict",
+    "type": "FnExtensionHost::Requests::SyncOpenDocuments"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension tells the user once, without a dialog that blocks, and offers Compare, Keep Mine and Use the File on Disk.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 133,
+    "y": 474
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "tellUser : NotifyDiskChange",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension tells the user once, without a dialog that blocks, and offers Compare, Keep Mine and Use the File on Disk.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "tellUser",
+    "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host::tellUser",
+    "type": "FnExtensionHost::Requests::NotifyDiskChange"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Compare opens the file on disk beside the editor text; nothing is changed.",
+   "geometry": {
+    "h": 84,
+    "w": 245,
+    "x": 140,
+    "y": 614
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "showDifference : NotifyDiskChange",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "Compare opens the file on disk beside the editor text; nothing is changed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "showDifference",
+    "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host::showDifference",
+    "type": "FnExtensionHost::Requests::NotifyDiskChange"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Use the File on Disk reverts the open document to the file; the unsaved edits are gone and Undo brings them back.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 139,
+    "y": 738
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "loadDiskText : NotifyDiskChange",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "Use the File on Disk reverts the open document to the file; the unsaved edits are gone and Undo brings them back.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "loadDiskText",
+    "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host::loadDiskText",
+    "type": "FnExtensionHost::Requests::NotifyDiskChange"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension takes the changed documents into its copy of the model.",
+   "geometry": {
+    "h": 110,
+    "w": 259,
+    "x": 133,
+    "y": 878
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "copyModel : MirrorServerModel",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension takes the changed documents into its copy of the model.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "copyModel",
+    "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host::copyModel",
+    "type": "FnExtensionHost::Mirror::MirrorServerModel"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:lspMessage",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::WatchWorkspaceFiles"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::WatchWorkspaceFiles::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnLanguageServer::Serving::WatchWorkspaceFiles::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspMessage : LspMessage (inherited from WatchWorkspaceFiles)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:lspReply",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::AnnounceModelChange"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::AnnounceModelChange::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnLanguageServer::Serving::AnnounceModelChange::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspReply : LspReply (inherited from AnnounceModelChange)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:sourceText",
+   "inherited": {
+    "from": "FnRustCore::Indexing::UpdateDocument"
+   },
+   "label": "sourceText",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Indexing::UpdateDocument::sourceText",
+    "type": "SourceText"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "sourceText",
+    "qualifiedName": "FnRustCore::Indexing::UpdateDocument::sourceText",
+    "type": "SourceText"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in sourceText : SourceText (inherited from UpdateDocument)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:documentsToCheck",
+   "inherited": {
+    "from": "FnRustCore::Indexing::UpdateDocument"
+   },
+   "label": "documentsToCheck",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Indexing::UpdateDocument::documentsToCheck",
+    "type": "DocumentsToCheck"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "documentsToCheck",
+    "qualifiedName": "FnRustCore::Indexing::UpdateDocument::documentsToCheck",
+    "type": "DocumentsToCheck"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out documentsToCheck : DocumentsToCheck (inherited from UpdateDocument)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:modelDocuments",
+   "inherited": {
+    "from": "FnExtensionHost::Mirror::MirrorServerModel"
+   },
+   "label": "modelDocuments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Mirror::MirrorServerModel::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "modelDocuments",
+    "qualifiedName": "FnExtensionHost::Mirror::MirrorServerModel::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in modelDocuments : ModelDocuments (inherited from MirrorServerModel)"
+  }
+ ],
+ "root": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+ "swimlanes": true
+}

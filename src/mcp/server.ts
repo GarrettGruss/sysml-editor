@@ -20,7 +20,7 @@ const MAX_BODY = 1_000_000;
 export interface McpServerOptions {
   /** Called per tool call, so handlers always see the current model. */
   context: () => ToolContext;
-  /** Runs a tool call instead of the in-process handlers (`sysml.core` rust routes model tools to the server). */
+  /** Runs a tool call instead of the in-process handlers (model tools go to the server). */
   call?: (name: string, input: object) => Promise<ToolResult>;
   /** Workspace folder paths; a discovery entry is written for each on start and removed on stop. */
   workspaces?: string[];

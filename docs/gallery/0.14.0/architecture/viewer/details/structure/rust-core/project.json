@@ -1,0 +1,114 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "kparManifestCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "kpar : Kpar"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "manifest : Manifest"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "scopeManifestCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "scope : Scope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "manifest : Manifest"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "kparScopeCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "kpar : Kpar"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "scope : Scope"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Reads the project manifest, finds the project's files, resolves dependencies and writes archives.",
+  "kind": "part def",
+  "name": "Project",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Project"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "manifest",
+  "owner": "RustCoreStructure::Project",
+  "qualifiedName": "RustCoreStructure::Project::manifest",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "kpar : Kpar"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "scope : Scope"
+   }
+  ],
+  "type": "Manifest"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "scope",
+  "owner": "RustCoreStructure::Project",
+  "qualifiedName": "RustCoreStructure::Project::scope",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "kpar : Kpar"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "manifest : Manifest"
+   }
+  ],
+  "type": "Scope"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "kpar",
+  "owner": "RustCoreStructure::Project",
+  "qualifiedName": "RustCoreStructure::Project::kpar",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "manifest : Manifest"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "scope : Scope"
+   }
+  ],
+  "type": "Kpar"
+ }
+}

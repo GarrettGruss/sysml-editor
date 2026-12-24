@@ -1,0 +1,718 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n13",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 276,
+     "y": 342
+    },
+    {
+     "x": 292,
+     "y": 342
+    },
+    {
+     "x": 292,
+     "y": 281
+    },
+    {
+     "x": 474,
+     "y": 281
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n13"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n15",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 276,
+     "y": 367
+    },
+    {
+     "x": 474,
+     "y": 367
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n15"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n17",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 276,
+     "y": 392
+    },
+    {
+     "x": 292,
+     "y": 392
+    },
+    {
+     "x": 292,
+     "y": 453
+    },
+    {
+     "x": 474,
+     "y": 453
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n17"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n11",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 280,
+     "y": 104
+    },
+    {
+     "x": 296,
+     "y": 104
+    },
+    {
+     "x": 296,
+     "y": 43
+    },
+    {
+     "x": 478,
+     "y": 43
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n11"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n12",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 280,
+     "y": 129
+    },
+    {
+     "x": 478,
+     "y": 129
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n12"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n16",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 280,
+     "y": 154
+    },
+    {
+     "x": 296,
+     "y": 154
+    },
+    {
+     "x": 296,
+     "y": 215
+    },
+    {
+     "x": 478,
+     "y": 215
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n16"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 273,
+     "y": 843
+    },
+    {
+     "x": 471,
+     "y": 843
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 273,
+     "y": 818
+    },
+    {
+     "x": 289,
+     "y": 818
+    },
+    {
+     "x": 289,
+     "y": 757
+    },
+    {
+     "x": 471,
+     "y": 757
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n9",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 273,
+     "y": 868
+    },
+    {
+     "x": 289,
+     "y": 868
+    },
+    {
+     "x": 289,
+     "y": 929
+    },
+    {
+     "x": 471,
+     "y": 929
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n9"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n10",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 605
+    },
+    {
+     "x": 475,
+     "y": 605
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n10"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n14",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 630
+    },
+    {
+     "x": 293,
+     "y": 630
+    },
+    {
+     "x": 293,
+     "y": 691
+    },
+    {
+     "x": 475,
+     "y": 691
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n14"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 580
+    },
+    {
+     "x": 293,
+     "y": 580
+    },
+    {
+     "x": 293,
+     "y": 519
+    },
+    {
+     "x": 475,
+     "y": 519
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n8"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Diagram editor own?\nDiagram state owns 17 modules; the 3 with most entry points are shown, 14 more are in src/diagram (14).\nDiagram view model owns 9 modules; the 3 with most entry points are shown, 6 more are in src/diagram (6).\nDiagram agent service owns 6 modules; the 3 with most entry points are shown, 3 more are in src/diagram (3).",
+  "title": "Code ownership: Diagram editor: Diagram commands, Diagram state, Diagram view model and Diagram agent service"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 162,
+    "x": 475,
+    "y": 582
+   },
+   "id": "n10",
+   "keyword": "«part»",
+   "label": "src_diagram_commands",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_commands",
+    "qualifiedName": "PhysicalModel::src_diagram_commands"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 134,
+    "x": 478,
+    "y": 20
+   },
+   "id": "n11",
+   "keyword": "«part»",
+   "label": "src_diagram_create",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_create",
+    "qualifiedName": "PhysicalModel::src_diagram_create"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 139,
+    "x": 478,
+    "y": 106
+   },
+   "id": "n12",
+   "keyword": "«part»",
+   "label": "src_diagram_groups",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_groups",
+    "qualifiedName": "PhysicalModel::src_diagram_groups"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 154,
+    "x": 474,
+    "y": 258
+   },
+   "id": "n13",
+   "keyword": "«part»",
+   "label": "src_diagram_lane_plan",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_lane_plan",
+    "qualifiedName": "PhysicalModel::src_diagram_lane_plan"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 175,
+    "x": 475,
+    "y": 668
+   },
+   "id": "n14",
+   "keyword": "«part»",
+   "label": "src_diagram_new_diagram",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_new_diagram",
+    "qualifiedName": "PhysicalModel::src_diagram_new_diagram"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 141,
+    "x": 474,
+    "y": 344
+   },
+   "id": "n15",
+   "keyword": "«part»",
+   "label": "src_diagram_spoken",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_spoken",
+    "qualifiedName": "PhysicalModel::src_diagram_spoken"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 126,
+    "x": 478,
+    "y": 192
+   },
+   "id": "n16",
+   "keyword": "«part»",
+   "label": "src_diagram_style",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_style",
+    "qualifiedName": "PhysicalModel::src_diagram_style"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 167,
+    "x": 474,
+    "y": 430
+   },
+   "id": "n17",
+   "keyword": "«part»",
+   "label": "src_diagram_view_model",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_view_model",
+    "qualifiedName": "PhysicalModel::src_diagram_view_model"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The diagram service for the agent tools in the open editor: the diagram tools that need the open editor (writes, images, the editor context), the render queue, the image size cap, the descriptions of diagrams and the build steps.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 20,
+    "y": 793
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "DiagramAgentService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The diagram service for the agent tools in the open editor: the diagram tools that need the open editor (writes, images, the editor context), the render queue, the image size cap, the descriptions of diagrams and the build steps.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramAgentService",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramAgentService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 555
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "DiagramCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramCommands",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 79
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "DiagramState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramState",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 20,
+    "y": 317
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "DiagramViewModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramViewModel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 219,
+    "x": 471,
+    "y": 820
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "src_diagram_agent_diagram_tools",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_agent_diagram_tools",
+    "qualifiedName": "PhysicalModel::src_diagram_agent_diagram_tools"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 177,
+    "x": 471,
+    "y": 734
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "src_diagram_agent_guards",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_agent_guards",
+    "qualifiedName": "PhysicalModel::src_diagram_agent_guards"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 191,
+    "x": 475,
+    "y": 496
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "src_diagram_build_command",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_build_command",
+    "qualifiedName": "PhysicalModel::src_diagram_build_command"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 187,
+    "x": 471,
+    "y": 906
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "src_diagram_build_diagrams",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_build_diagrams",
+    "qualifiedName": "PhysicalModel::src_diagram_build_diagrams"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "ExtensionHostDiagramStructure::DiagramEditor"
+}

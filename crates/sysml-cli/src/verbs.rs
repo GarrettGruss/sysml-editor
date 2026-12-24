@@ -26,7 +26,7 @@ fn fail(exit: i32, msg: String) -> Outcome {
 }
 
 /// A refusal: nothing changed, exit 1, the planner's reason as an error diagnostic (D136).
-fn refused(reason: String) -> Outcome {
+pub(crate) fn refused(reason: String) -> Outcome {
     Outcome {
         exit: EXIT_FINDINGS,
         data: json!({}),
@@ -44,9 +44,14 @@ fn refused(reason: String) -> Outcome {
 
 /// The workspace root whose server to use: the nearest ancestor of `ws` (itself included) that
 /// has a live discovery record, so a subfolder of an open workspace reaches its server.
-fn server_root(ws: &Path) -> PathBuf {
+pub(crate) fn server_root(ws: &Path) -> PathBuf {
     let ws = crate::headless::canon(ws).unwrap_or_else(|_| ws.to_path_buf());
     for dir in ws.ancestors() {
+        // A server does not read hidden, `node_modules` and `target` folders (a worktree in
+        // `.claude/`, say), so it does not serve a folder in one.
+        if ws.strip_prefix(dir).is_ok_and(headless::excluded) {
+            break;
+        }
         if !discovery::live_records(dir).is_empty() {
             return dir.to_path_buf();
         }
@@ -114,6 +119,49 @@ pub(crate) fn pick_server(
     }
 }
 
+/// The unsaved text of the live server for a read command (`query`, `validate`): `Ok(None)` with
+/// no server, the exit-4 outcome when several match or the server does not answer. A server that
+/// cannot tell (no socket, or an older version) leaves the disk to be read, with a note.
+pub(crate) fn unsaved(ws: &Path, sel: &ServerSel) -> Result<Option<mcp::Unsaved>, Outcome> {
+    let root = server_root(ws);
+    let rec = match discovery::select(discovery::live_records(&root), sel.pid, sel.prefer_dev) {
+        Selection::None => return Ok(None),
+        Selection::One(r) => r,
+        Selection::Unavailable(msg) => return Err(fail(EXIT_SERVER, msg)),
+    };
+    let answer = match rec.socket {
+        Some(_) => mcp::unsaved_once(&rec, &root, ws),
+        None => Ok(None),
+    };
+    match answer {
+        Ok(Some(u)) => Ok(Some(u)),
+        Ok(None) => {
+            eprintln!(
+                "note: the running SysML server (pid {}, version {}) cannot report unsaved text; the files on disk were read.",
+                rec.pid, rec.server_version
+            );
+            Ok(Some(mcp::Unsaved::default()))
+        }
+        Err(CallError::Unreachable(m) | CallError::OutcomeUnknown(m)) => Err(fail(EXIT_SERVER, m)),
+        Err(CallError::InvalidInput(m)) => Err(fail(EXIT_USAGE, m)),
+        Err(CallError::Server(m)) => Err(refused(m)),
+    }
+}
+
+/// Say that the answer comes from text in the editor: `data.unsaved` lists the files, and a note
+/// goes to stderr. Nothing is added when the files on disk were read.
+pub(crate) fn note_unsaved(data: &mut Value, mut files: Vec<String>) {
+    if files.is_empty() {
+        return;
+    }
+    files.sort();
+    eprintln!(
+        "note: read the unsaved text in the editor, not the file on disk (line numbers are those of the editor): {}",
+        files.join(", ")
+    );
+    data["unsaved"] = json!(files);
+}
+
 fn via_server(
     ws: &Path,
     sel: &ServerSel,
@@ -126,7 +174,7 @@ fn via_server(
         Ok(Some(x)) => x,
         Err(o) => return Some(o),
     };
-    let (r, plan) = match mcp::call_once(&rec, &root, tool, input.clone(), !dry_run) {
+    let (r, plan) = match mcp::call_once(&rec, &root, ws, tool, input.clone(), !dry_run) {
         Ok(v) => v,
         Err(CallError::Unreachable(m) | CallError::OutcomeUnknown(m)) => {
             return Some(fail(EXIT_SERVER, m))
@@ -166,6 +214,9 @@ fn execute(
     dry_run: bool,
     guard: &dyn Fn(&Value, &Plan) -> Result<(), String>,
 ) -> Result<Exec, Outcome> {
+    if !sysml_physical::tools::is_physical_tool(tool) {
+        headless::check_project(ws, input).map_err(refused)?;
+    }
     let before = headless::load(ws, false, !dry_run).map_err(|e| fail(EXIT_IO, e))?;
     let ctx = ToolContext {
         project: &before.project,
@@ -226,6 +277,7 @@ fn render(structured: Value, has_plan: bool, changes: Vec<Value>, dry_run: bool)
         .or_else(|| data.get("text").and_then(Value::as_str))
         .map(String::from)
         .unwrap_or(fallback);
+    let desc = format!("{desc}{}", left_out_notes(&data));
     let text = if dry_run && has_plan {
         let mut t = format!("Dry run, nothing written: {desc}");
         for c in &changes {
@@ -246,6 +298,45 @@ fn render(structured: Value, has_plan: bool, changes: Vec<Value>, dry_run: bool)
         error: None,
         text,
     }
+}
+
+/// What a diagram tool left out, one line each, so the text answer does not say only "done" (#975).
+fn left_out_notes(data: &Value) -> String {
+    let mut t = String::new();
+    let list = |k: &str| {
+        data.get(k)
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
+    };
+    for n in list("notFound") {
+        t.push_str(&format!(
+            "\n  not found: {}",
+            n.as_str().unwrap_or_default()
+        ));
+    }
+    for n in list("notPlaced") {
+        t.push_str(&format!(
+            "\n  not placed: {} ({})",
+            n["element"].as_str().unwrap_or_default(),
+            n["reason"].as_str().unwrap_or_default()
+        ));
+    }
+    for n in list("linesNotDrawn") {
+        t.push_str(&format!(
+            "\n  line not drawn: {} ({})",
+            n["line"].as_str().unwrap_or_default(),
+            n["reason"].as_str().unwrap_or_default()
+        ));
+    }
+    if let Some(l) = data.get("linesLeftOut") {
+        t.push_str(&format!(
+            "\n  lines left out: {} ({})",
+            l["count"],
+            l["toAdd"].as_str().unwrap_or_default()
+        ));
+    }
+    t
 }
 
 /// Qualified name of a target given by `--qualified-name` or `--id`.
@@ -564,6 +655,7 @@ fn create(
                 prev_ids: Default::default(),
                 prev_tombstones: Default::default(),
                 ambiguities: vec![],
+                broken: vec![],
             };
             (&virt, false)
         }

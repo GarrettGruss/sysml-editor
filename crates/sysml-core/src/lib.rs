@@ -8,8 +8,10 @@ pub mod check;
 pub mod cst;
 pub mod dependencies;
 pub mod diagram;
+pub mod diagram_list;
 pub mod edit;
 pub mod engine;
+pub mod format;
 pub mod glob;
 pub mod ids;
 pub mod inlay;
@@ -63,20 +65,10 @@ pub struct Diagnostic {
     pub message: String,
 }
 
-/// PLACEHOLDER: the real formatter replaces this function. Returns the input unchanged.
-pub fn format_stub(text: &str) -> String {
-    text.to_string()
-}
-
 #[cfg(test)]
 mod tests {
     #[test]
     fn has_name() {
         assert_eq!(super::name(), "sysml-core");
-    }
-
-    #[test]
-    fn format_stub_is_neutral() {
-        assert_eq!(super::format_stub("x"), "x");
     }
 }

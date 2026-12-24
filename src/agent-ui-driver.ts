@@ -4,11 +4,14 @@
  * `agent-tools/ui-support.ts`.
  */
 import * as vscode from "vscode";
+import { existsSync } from "node:fs";
+import { isLibraryUri } from "./shared/model/library-uri.js";
+import { projectNameOf, projectOf, type ModelReader } from "./shared/model/reader.js";
 import {
   type AnswerOutcome, type CommandOutcome, type DiagramGesture, type DiagramObservation, type RequirementsAction, type RequirementsObservation, type RequirementsScopeArg,
   type HighlightOutcome, type HighlightTarget, type ScreenshotTarget, type UserEvent, type TreeNodeInfo, type TreeOutcome, type UiAnswer, type UiDriver, type UiGate, type UiPrompt, type UiState,
 } from "./agent-tools/ui-driver.js";
-import { MessageLog, PromptBroker, UserEventQueue, ActionGrace, isDiagramPath, resolveInWorkspace, saveAnswerAllowed, runUntilPromptOrDone, type PromptResult } from "./agent-tools/ui-support.js";
+import { breadcrumbOf, MessageLog, PromptBroker, UserEventQueue, ActionGrace, isDiagramPath, resolveInWorkspace, saveAnswerAllowed, modalRefusal, nativeDialogNote, runUntilPromptOrDone, type PromptResult } from "./agent-tools/ui-support.js";
 import type { DiagramEditorProvider, DiagramUi } from "./diagram/diagram-editor.js";
 import { VIEW_TYPE as DIAGRAM_VIEW_TYPE } from "./diagram/diagram-editor.js";
 import type { RequirementsEditor } from "./requirements/editor.js";
@@ -25,8 +28,6 @@ export const AGENT_UI_CHANNEL = "SysML Agent UI";
 /** Id of the New File / New Folder input box in the prompt list (it is not recorded by the broker). */
 export const NEW_ENTRY_PROMPT_ID = 999_999;
 
-/** VS Code gives extensions no access to its own modal dialogs (for example "file changed on disk"), so they cannot be listed in `prompts` (#740). */
-const NATIVE_DIALOG_NOTE = "The command has not finished and no editor prompt is open. A VS Code modal dialog (for example 'file changed on disk') may be waiting; it is not visible to this tool. Take a screenshot with sysml_ui_screenshot, and close the editor with workbench.action.closeActiveEditor or workbench.action.closeAllEditors to avoid it.";
 
 /** The file of the active tab, which is what `workbench.action.files.save` writes. */
 function activeFile(): vscode.Uri | undefined {
@@ -43,6 +44,8 @@ function dirtyFiles(only?: vscode.Uri): string[] {
 const COMMAND_WAIT_MS = 15_000;
 
 export interface UiDriverDeps {
+  /** The server's model, to tell which projects declare a name. */
+  reader?: { index: ModelReader };
   diagrams: DiagramEditorProvider;
   requirements: RequirementsEditor;
   newEntry(): NewEntryTestApi | undefined;
@@ -118,6 +121,24 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
     } finally {
       this.action.leave();
     }
+  }
+
+  fileExists(absolutePath: string): boolean {
+    // A new diagram that is not saved yet is only in its editor.
+    return existsSync(absolutePath) || this.deps.diagrams.openDocument(vscode.Uri.file(absolutePath)) !== undefined;
+  }
+
+  packageProjects(qualifiedName: string): { name?: string; root: string }[] {
+    const index = this.deps.reader?.index;
+    if (!index) return [];
+    const found = new Map<string, { name?: string; root: string }>();
+    for (const e of index.findByQualifiedName(qualifiedName)) {
+      const root = projectOf(index, e);
+      if (e.kind !== "package" || root === undefined || isLibraryUri(e.uri) || found.has(root)) continue;
+      const name = projectNameOf(index, root);
+      found.set(root, { ...(name !== undefined ? { name } : {}), root });
+    }
+    return [...found.values()];
   }
 
   workspaceRoots(): string[] {
@@ -248,6 +269,10 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
 
   private async executeInner(id: string, args: unknown[]): Promise<CommandOutcome> {
     this.touch();
+    // A command that would open a VS Code modal ("save changes?") is refused: no tool can answer that dialog.
+    const act = activeFile();
+    const refusal = modalRefusal(id, dirtyFiles(), act ? dirtyFiles(act)[0] : undefined);
+    if (refusal) return { ok: false, reason: refusal, prompts: this.prompts() };
     let run: Promise<unknown>;
     const saved = id === "workbench.action.files.save" ? activeFile() : undefined;
     try {
@@ -266,9 +291,7 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
       if (!r.settled) {
         const prompts = this.prompts();
         // The modal itself cannot be read, but a save or close that hangs with unsaved files open names the likely one.
-        const dirty = dirtyFiles();
-        const likely = dirty.length && /save|close/i.test(id) ? ` Likely cause: ${dirty.join(", ")} ${dirty.length === 1 ? "has" : "have"} unsaved changes and the save or close is waiting on a VS Code dialog ("file changed on disk" or "save changes?"), which sysml_ui_answer cannot reach.` : "";
-        return { ok: true, completed: false, prompts, ...(prompts.length === 0 ? { note: NATIVE_DIALOG_NOTE + likely } : {}) };
+        return { ok: true, completed: false, prompts, ...(prompts.length === 0 ? { note: nativeDialogNote(id, dirtyFiles()) } : {}) };
       }
       if (saved || id === "workbench.action.files.saveAll") {
         // `save` reports success even when VS Code refused to write (the file is newer on disk): say which files stayed dirty.
@@ -341,7 +364,12 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
       messages: this.messages.drain(),
       prompts: this.prompts(),
       navigation: this.deps.requirements.testApi.navigation(),
+      diagrams: this.deps.diagrams.insideStates().map((d) => breadcrumbOf(rel(vscode.Uri.parse(d.uri)), d.state)),
       clipboard,
+      announcements: [
+        ...this.deps.diagrams.announcements().map((a) => ({ editor: "diagram" as const, name: rel(vscode.Uri.parse(a.uri)), text: a.text })),
+        ...this.deps.requirements.announcements().map((a) => ({ editor: "requirements" as const, ...a })),
+      ],
     };
   }
 
@@ -356,18 +384,29 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
     const uri = vscode.Uri.file(path);
     const api = this.deps.diagrams.testApi;
     await api.open(uri);
+    const steps = api.drillCount();
     const outcome = await api.gesture(uri, gesture);
+    // Open Inside, Go Up, a path level (also by Enter, a menu item or a toolbar button) open a diagram, maybe a new tab: observe the one that is
+    // active now (D189). The page asks the host for the step before it answers the gesture, so any other gesture does not wait.
+    let seen = uri;
+    if (api.drillCount() !== steps) seen = await this.afterDrill(uri);
     // A gesture that edits redraws a moment later: read until the boxes stop changing.
-    let m = await api.metrics(uri);
+    let m = await api.metrics(seen);
     for (let i = 0; i < 6; i++) {
       await new Promise((r) => setTimeout(r, 100));
-      const next = await api.metrics(uri);
+      const next = await api.metrics(seen);
       const same = JSON.stringify(next.nodes) === JSON.stringify(m.nodes) && next.selected.join() === m.selected.join();
       m = next;
       if (same) break;
     }
+    const inside = api.inside(seen);
+    const drill = inside ? breadcrumbOf("", inside) : undefined;
     return {
       path: vscode.workspace.asRelativePath(uri, false),
+      opened: vscode.workspace.asRelativePath(seen, false),
+      unsaved: inside?.unsaved ?? api.state(seen).pending,
+      ...(drill ? { breadcrumb: drill.breadcrumb, markers: inside!.markers } : {}),
+      prompts: this.prompts(),
       selected: m.selected,
       menu: m.menu,
       nodes: m.nodes.slice(0, 300).map((n) => ({ id: n.id, x: Math.round(n.x), y: Math.round(n.y), w: Math.round(n.w), h: Math.round(n.h) })),
@@ -390,8 +429,21 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
     };
   }
 
+  /** Waits until the drill-down step the gesture started is done (or waits for an answer: a chooser is open), then returns the active diagram. */
+  private async afterDrill(asked: vscode.Uri): Promise<vscode.Uri> {
+    const api = this.deps.diagrams.testApi;
+    const end = Date.now() + 30_000;
+    while (api.drilling() && this.prompts().length === 0 && Date.now() < end) await new Promise((r) => setTimeout(r, 50));
+    const active = api.activeUri();
+    const now = active ? vscode.Uri.parse(active) : asked;
+    // The page reports the path a moment after it drew: give it the time that takes.
+    for (let i = 0; i < 40 && this.prompts().length === 0 && api.inside(now) === undefined; i++) await new Promise((r) => setTimeout(r, 50));
+    await new Promise((r) => setTimeout(r, 150));
+    return now;
+  }
+
   private scopeOf(s: RequirementsScopeArg): RequirementsScope {
-    return s.kind === "package" ? { kind: "package", qualifiedName: s.qualifiedName } : { kind: "file", uri: vscode.Uri.file(s.path).toString() };
+    return s.kind === "package" ? { kind: "package", qualifiedName: s.qualifiedName, ...(s.project !== undefined ? { project: s.project } : {}) } : { kind: "file", uri: vscode.Uri.file(s.path).toString() };
   }
 
   requirements(scopeArg: RequirementsScopeArg, action: RequirementsAction): Promise<RequirementsObservation> {

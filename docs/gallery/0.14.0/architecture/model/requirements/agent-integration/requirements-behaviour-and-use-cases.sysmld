@@ -1,0 +1,354 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqAgentIntegration::AgentIntegrationCapability::EditRequirements",
+  "sources": [
+    "logical/requirements/agent-integration.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::EditRequirements",
+      "x": 472,
+      "y": 420,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::AgentToolsEditBehaviour",
+      "x": 472,
+      "y": 733,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::UseCaseTools",
+      "x": 472,
+      "y": 593,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ExtensionHostDiagramStructure::DiagramAgentService",
+      "x": 26,
+      "y": 160,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "RustCoreEditStructure::BehaviourEdits",
+      "x": 55,
+      "y": 700,
+      "w": 225,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "RustCoreEditStructure::DiagramTools",
+      "x": 20,
+      "y": 20,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "RustCoreEditStructure::ModelEditTools",
+      "x": 30,
+      "y": 840,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "RustCoreEditStructure::RelationEdits",
+      "x": 48,
+      "y": 560,
+      "w": 232,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "RustCoreEditStructure::RequirementEdits",
+      "x": 21,
+      "y": 280,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "RustCoreEditStructure::RequirementsTools",
+      "x": 20,
+      "y": 420,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::AgentToolsCoverBehaviourDiagrams",
+      "x": 471,
+      "y": 37,
+      "w": 289,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::EditRequirements",
+          "RustCoreEditStructure::RequirementsTools"
+        ]
+      },
+      "source": "n8",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 470
+        },
+        {
+          "x": 472,
+          "y": 470
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::EditRequirements",
+          "RustCoreEditStructure::RequirementEdits"
+        ]
+      },
+      "source": "n7",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 330
+        },
+        {
+          "x": 412,
+          "y": 330
+        },
+        {
+          "x": 412,
+          "y": 445
+        },
+        {
+          "x": 472,
+          "y": 445
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::EditRequirements",
+          "RustCoreEditStructure::RelationEdits"
+        ]
+      },
+      "source": "n6",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 593
+        },
+        {
+          "x": 412,
+          "y": 593
+        },
+        {
+          "x": 412,
+          "y": 495
+        },
+        {
+          "x": 472,
+          "y": 495
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::AgentToolsCoverBehaviourDiagrams",
+          "RustCoreEditStructure::DiagramTools"
+        ]
+      },
+      "source": "n4",
+      "target": "n9",
+      "points": [
+        {
+          "x": 279,
+          "y": 70
+        },
+        {
+          "x": 471,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::AgentToolsCoverBehaviourDiagrams",
+          "ExtensionHostDiagramStructure::DiagramAgentService"
+        ]
+      },
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 279,
+          "y": 210
+        },
+        {
+          "x": 411,
+          "y": 210
+        },
+        {
+          "x": 411,
+          "y": 103
+        },
+        {
+          "x": 471,
+          "y": 103
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::AgentToolsEditBehaviour",
+          "RustCoreEditStructure::ModelEditTools"
+        ]
+      },
+      "source": "n5",
+      "target": "n10",
+      "points": [
+        {
+          "x": 280,
+          "y": 890
+        },
+        {
+          "x": 412,
+          "y": 890
+        },
+        {
+          "x": 412,
+          "y": 800
+        },
+        {
+          "x": 472,
+          "y": 800
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::AgentToolsEditBehaviour",
+          "RustCoreEditStructure::BehaviourEdits"
+        ]
+      },
+      "source": "n3",
+      "target": "n10",
+      "points": [
+        {
+          "x": 280,
+          "y": 767
+        },
+        {
+          "x": 472,
+          "y": 767
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::UseCaseTools",
+          "RustCoreEditStructure::BehaviourEdits"
+        ]
+      },
+      "source": "n3",
+      "target": "n11",
+      "points": [
+        {
+          "x": 280,
+          "y": 733
+        },
+        {
+          "x": 412,
+          "y": 733
+        },
+        {
+          "x": 412,
+          "y": 660
+        },
+        {
+          "x": 472,
+          "y": 660
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::UseCaseTools",
+          "RustCoreEditStructure::RelationEdits"
+        ]
+      },
+      "source": "n6",
+      "target": "n11",
+      "points": [
+        {
+          "x": 280,
+          "y": 627
+        },
+        {
+          "x": 472,
+          "y": 627
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about requirements, behaviour and use cases (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+    "title": "Agent integration: requirements, behaviour and use cases"
+  }
+}

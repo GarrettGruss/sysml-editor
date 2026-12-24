@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowWorkspaceAndTree::BrowseModelTreeSequence",
+  "sources": [
+    "logical/flows/workspace-and-tree.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeSequence"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeSequence::host"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeSequence::server"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeSequence::core"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeSequence::initialize",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeSequence::filesToRead",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeSequence::documentsRequest",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeSequence::indexedFiles",
+      "source": "n4",
+      "target": "n3"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeSequence::elementsRequest",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeSequence::elements",
+      "source": "n4",
+      "target": "n3"
+    },
+    {
+      "id": "e7",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeSequence::documents",
+      "source": "n3",
+      "target": "n2"
+    }
+  ],
+  "frame": {
+    "kind": "sd",
+    "legend": "The modeler opens a folder with SysML files and sees its model as a tree in the Model view, ready to open, search and edit.",
+    "title": "Sequence: Browse model tree"
+  }
+}

@@ -1,0 +1,107 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsWebview"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC> AccessibilityCapability"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsWebview"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC> AccessibilityCapability"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsWebview"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE> RequirementsEditorCapability"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The browser page of the requirements editor: a Document view of a package, the verification matrix, the configurations table of a usage and an older table. It posts intents to the extension host and draws what the host sends.",
+  "kind": "part def",
+  "name": "RequirementsWebview",
+  "owner": "RequirementsWebviewStructure",
+  "qualifiedName": "RequirementsWebviewStructure::RequirementsWebview",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC> AccessibilityCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC> AccessibilityCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE> RequirementsEditorCapability"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.",
+  "kind": "requirement",
+  "name": "AccessibilityCapability",
+  "owner": "ReqAccessibility",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsWebview"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsWebview"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The requirements document and verification matrix editor.",
+  "kind": "requirement",
+  "name": "RequirementsEditorCapability",
+  "owner": "ReqRequirementsEditor",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsWebview"
+   }
+  ]
+ }
+}

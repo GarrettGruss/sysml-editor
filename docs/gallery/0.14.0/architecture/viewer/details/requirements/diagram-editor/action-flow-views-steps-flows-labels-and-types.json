@@ -1,0 +1,501 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-120> StepsPerformedByPartsOfTheAction"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-121> FlowsBetweenSteps"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-121> FlowsBetweenSteps"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Gestures"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-121> FlowsBetweenSteps"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-122> LabelsOfLinesKeepOffBoxesAndTheirText"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-122> LabelsOfLinesKeepOffBoxesAndTheirText"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-120> StepsPerformedByPartsOfTheAction"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-125> ADescriptionUsesTheWidthOfItsBox"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-124> ADiagramShowsTheLastNameOfAType"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-124> ADiagramShowsTheLastNameOfAType"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-123> AParameterIsDrawnOnce"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-121> FlowsBetweenSteps"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelReader"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-121> FlowsBetweenSteps"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-121> FlowsBetweenSteps"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "A new Action Flow View SHALL hold, besides the actions that its root owns, the actions that part usages owned by the root perform, at any depth of part usages, and SHALL place them in the frame of the root with its control nodes, start and done. The same SHALL hold for each action shown in the view that has steps of its own. The performers may be parts, items, actors or occurrences, also as references. Actions performed by a part that the root does not own, and actions that are declared in the definition of a part, SHALL NOT be added by default, and SHALL stand outside the frame of the root when they are listed. An Action Flow View that the editor makes with inherited members SHALL also hold the actions that inherited part usages perform. Diagrams that are stored SHALL NOT get these actions by themselves.",
+  "kind": "requirement",
+  "name": "StepsPerformedByPartsOfTheAction",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::StepsPerformedByPartsOfTheAction",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramTools"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+  "kind": "part def",
+  "name": "DiagramTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::DiagramTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-120> StepsPerformedByPartsOfTheAction"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "The description in a frame or box SHALL use the width of the box, at most three lines, with an ellipsis only when more follows.",
+  "kind": "requirement",
+  "name": "ADescriptionUsesTheWidthOfItsBox",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ADescriptionUsesTheWidthOfItsBox",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EdgeRouting"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "Titles, compartments, lane headers, pins and labels of lines SHALL show a type by its last name (`saveDiagram : SaveDiagram`). Where two different types in one diagram have the same last name, each SHALL be shown with the owner before it (`DiagramEditing::SaveDiagram`), but never with more than the model writes. Only types are shortened: names, guards and other expressions SHALL stay as written. The types written after a colon in the actions of a state (`do locate : Pkg::Locate`) and in the effect of a transition SHALL be shortened too; the tooltip keeps the path. Find in the diagram SHALL still find a node by the whole path of its type. A quoted name that contains `::` SHALL stay whole. The tooltip, Properties, the inline editor of the type and the model text SHALL keep what is written; the answers of agent tools keep qualified names.",
+  "kind": "requirement",
+  "name": "ADiagramShowsTheLastNameOfAType",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ADiagramShowsTheLastNameOfAType",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Keyboard"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "An Action Flow view SHALL draw each parameter of an action as a pin and SHALL NOT list it again in the `items` compartment; the list stays for parameters that have no pin. The label of a pin SHALL NOT lie on other text of the box.",
+  "kind": "requirement",
+  "name": "AParameterIsDrawnOnce",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::AParameterIsDrawnOnce",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "An Action Flow View SHALL draw a `flow`, a `succession flow` and a `message` whose ends are steps of the action, or features of these steps, from step to step or from pin to pin, with the item as label. An end that goes through the part usages of the action to an action they own (`user.press`) SHALL be read as that step. A `succession flow` SHALL be a line kind of its own, `succession-flow`; how the two kinds look is said in \"Labels of lines keep off boxes and their text\". `lines` and `exclude-lines` of a diagram list SHALL treat `flow` and `succession-flow` as two kinds. A `flow` or a `succession flow` between the same two steps as a succession SHALL be drawn on the line of the succession, unless the user routed it. The ends of a `succession flow` SHALL be movable by the same rules as those of a flow.",
+  "kind": "requirement",
+  "name": "FlowsBetweenSteps",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::FlowsBetweenSteps",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Gestures"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelReader"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "No label of a line SHALL lie on a node or its text, or on another label. The gap between two swimlanes SHALL be wide enough for the labels of the lines that stand in it (a long label breaks after the colon of `name : Type`); where it is not, the label SHALL go to a free piece of its line. The text of a label SHALL stand on a ground in the colour of what lies behind it, so that no line or border runs through its letters; the ground SHALL NOT cover a node or an arrow head and SHALL take no pointer events. As in the graphical notation (SysML 2.1 beta 2, page 222), a flow SHALL be a solid line and a succession flow a dashed line, both with a filled head; an item flow drawn on the line of a succession is drawn as a succession flow. A succession flow SHALL carry no keyword on its line: its style, its tooltip and the legend say what it is. Stored diagrams keep their nodes, places, routes and lines; only text and the widths that follow from it change, and a box whose width a user has set keeps it.",
+  "kind": "requirement",
+  "name": "LabelsOfLinesKeepOffBoxesAndTheirText",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::LabelsOfLinesKeepOffBoxesAndTheirText",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+  "kind": "part def",
+  "name": "EdgeRouting",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::EdgeRouting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-122> LabelsOfLinesKeepOffBoxesAndTheirText"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-125> ADescriptionUsesTheWidthOfItsBox"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+  "kind": "part def",
+  "name": "Gestures",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Gestures",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-121> FlowsBetweenSteps"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+  "kind": "part def",
+  "name": "Keyboard",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Keyboard",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-124> ADiagramShowsTheLastNameOfAType"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+  "kind": "part def",
+  "name": "Renderer",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-121> FlowsBetweenSteps"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-122> LabelsOfLinesKeepOffBoxesAndTheirText"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+  "kind": "part def",
+  "name": "DiagramState",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramState",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-120> StepsPerformedByPartsOfTheAction"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-121> FlowsBetweenSteps"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+  "kind": "part def",
+  "name": "DiagramViewModel",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-121> FlowsBetweenSteps"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-123> AParameterIsDrawnOnce"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-124> ADiagramShowsTheLastNameOfAType"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The read side of the element model in TypeScript: the element types, the reader that the client's copy of the model implements, and facts derived from it: inherited features, behaviour (successions, transitions, messages), variability, names and tokens.",
+  "kind": "part def",
+  "name": "ModelReader",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelReader",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-121> FlowsBetweenSteps"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Plans and reading for behaviour: successions, transitions, state actions, messages, use cases and variability.",
+  "kind": "part def",
+  "name": "BehaviourEdits",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::BehaviourEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-121> FlowsBetweenSteps"
+   }
+  ]
+ }
+}

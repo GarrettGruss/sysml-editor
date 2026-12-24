@@ -1,9 +1,9 @@
 import * as vscode from "vscode";
 import { crossingStore } from "../diagram/crossing-store.js";
-import { parseDiagram } from "../shared/diagram-format.js";
+import { parseDiagram, VERSION_2_MESSAGE } from "../shared/diagram-format.js";
 import { DEFAULT_MAX_ELEMENTS, lintDiagram, type CrossingSeverity } from "../diagram/lint.js";
-import { makeSourceMapper } from "../diagram/resolve.js";
-import type { ModelReader } from "../shared/model/reader.js";
+import { workspaceSourceMapper } from "../diagram/source-mapper.js";
+import { readerFor, type ModelReader } from "../shared/model/reader.js";
 
 import { indexUsable, planFileChange, planIndexChange, runBatched } from "./lint-plan.js";
 
@@ -23,15 +23,23 @@ export function registerDiagramDiagnostics(index: ModelReader, ready: () => Prom
       if (disposed) return;
       const text = new TextDecoder().decode(await vscode.workspace.fs.readFile(uri));
       const parsed = parseDiagram(text);
-      if (!parsed.ok) return void collection.delete(uri);
+      if (!parsed.ok) {
+        // A version 2 file is a whole diagram the editor cannot open: say so and how to get back (#912).
+        const v2 = parsed.problems.find((p) => p.message === VERSION_2_MESSAGE);
+        if (!v2) return void collection.delete(uri);
+        const d = new vscode.Diagnostic(new vscode.Range(0, 0, 0, 1), v2.message, vscode.DiagnosticSeverity.Error);
+        d.source = "sysml";
+        d.code = "diagram-unreadable";
+        return void collection.set(uri, [d]);
+      }
       const maxElements = vscode.workspace.getConfiguration("sysml.diagram").get<number>("maxElements", DEFAULT_MAX_ELEMENTS);
-      const sourceOf = makeSourceMapper(vscode.workspace.getWorkspaceFolder(uri)?.uri.toString(), uri.toString());
+      const sourceOf = workspaceSourceMapper(uri, uri.toString());
       if (disposed) return;
       const lint = vscode.workspace.getConfiguration("sysml.diagram.lint");
       const measured = crossingStore.get(uri.toString());
       const crossings = measured ? { ...measured, open: openDiagrams().includes(uri.toString()) } : undefined;
       const options = { maxElements, crossingsSeverity: lint.get<CrossingSeverity>("crossings", "warning"), crossingsMin: lint.get<number>("crossingsMin", 1), ...(crossings ? { crossings } : {}) };
-      collection.set(uri, lintDiagram(parsed.doc, index, sourceOf, options).map((w) => {
+      collection.set(uri, lintDiagram(parsed.doc, readerFor(index, uri.toString()), sourceOf, options).map((w) => {
         const d = new vscode.Diagnostic(new vscode.Range(0, 0, 0, 1), w.message, w.severity === "info" ? vscode.DiagnosticSeverity.Information : vscode.DiagnosticSeverity.Warning);
         d.source = "sysml";
         d.code = w.code;

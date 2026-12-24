@@ -1,0 +1,190 @@
+{
+ "d:allocation:n2:n4": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_cli__commands"
+   }
+  ]
+ },
+ "d:allocation:n2:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_cli__envelope"
+   }
+  ]
+ },
+ "d:allocation:n2:n8": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_cli__help"
+   }
+  ]
+ },
+ "d:allocation:n3:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "HeadlessAccess"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_cli__discovery"
+   }
+  ]
+ },
+ "d:allocation:n3:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "HeadlessAccess"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_cli__headless"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+  "kind": "part def",
+  "name": "Dispatch",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::Dispatch",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_cli__commands"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_cli__envelope"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_cli__help"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Loads the workspace from disk, plans with the core, applies a plan to the files atomically, keeps the ID file in step, and reads the discovery records of the language servers that are running for a workspace.",
+  "kind": "part def",
+  "name": "HeadlessAccess",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::HeadlessAccess",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_cli__discovery"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_cli__headless"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "part",
+  "name": "crates__sysml_cli__commands",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_cli__commands",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Dispatch"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "crates__sysml_cli__discovery",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_cli__discovery",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "HeadlessAccess"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "crates__sysml_cli__envelope",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_cli__envelope",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Dispatch"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "crates__sysml_cli__headless",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_cli__headless",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "HeadlessAccess"
+   }
+  ]
+ },
+ "n8": {
+  "kind": "part",
+  "name": "crates__sysml_cli__help",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_cli__help",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Dispatch"
+   }
+  ]
+ }
+}

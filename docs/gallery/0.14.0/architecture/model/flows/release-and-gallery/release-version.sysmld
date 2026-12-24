@@ -1,0 +1,567 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowReleaseAndGallery::ReleaseVersionFlow",
+  "sources": [
+    "logical/flows/release-and-gallery.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowReleaseAndGallery::ReleaseVersionFlow",
+      "x": 20,
+      "y": 20,
+      "w": 2020,
+      "h": 1656
+    },
+    {
+      "id": "n10",
+      "ref": "FlowReleaseAndGallery::ReleaseVersionFlow::workflows::stageAndTest",
+      "x": 928,
+      "y": 952,
+      "w": 252,
+      "h": 214,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowReleaseAndGallery::ReleaseVersionFlow::workflows::createRelease",
+      "x": 925,
+      "y": 1372,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowReleaseAndGallery::ReleaseVersionFlow::bundling::bundleTheExtension",
+      "x": 1345,
+      "y": 614,
+      "w": 259,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowReleaseAndGallery::ReleaseVersionFlow::bundling::packageEachPlatform",
+      "x": 1329,
+      "y": 780,
+      "w": 291,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowReleaseAndGallery::ReleaseVersionFlow::bundling::checkEachPackage",
+      "x": 1335,
+      "y": 996,
+      "w": 279,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "ref": "FlowReleaseAndGallery::ReleaseVersionFlow::installer::testInstallScript",
+      "x": 1713,
+      "y": 1206,
+      "w": 257,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::ReleaseVersionFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 221,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n17",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::ReleaseVersionFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 1549,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowReleaseAndGallery::ReleaseVersionFlow::versionCheck",
+      "x": 1034,
+      "y": 657,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowReleaseAndGallery::ReleaseVersionFlow::installerCheck",
+      "x": 1822,
+      "y": 1402,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowReleaseAndGallery::ReleaseVersionFlow::maintainer::pushTag",
+      "x": 133,
+      "y": 189,
+      "w": 258,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowReleaseAndGallery::ReleaseVersionFlow::gitHub::startReleaseWorkflow",
+      "x": 525,
+      "y": 189,
+      "w": 241,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowReleaseAndGallery::ReleaseVersionFlow::workflows::buildBinaries",
+      "x": 927,
+      "y": 168,
+      "w": 255,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowReleaseAndGallery::ReleaseVersionFlow::workflows::signBinaries",
+      "x": 927,
+      "y": 334,
+      "w": 255,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowReleaseAndGallery::ReleaseVersionFlow::workflows::checkVersion",
+      "x": 926,
+      "y": 474,
+      "w": 256,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowReleaseAndGallery::ReleaseVersionFlow::workflows::stopRelease",
+      "x": 933,
+      "y": 1512,
+      "w": 242,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::ReleaseVersionFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "maintainer.pushTag"
+        ]
+      },
+      "source": "n16",
+      "target": "n4",
+      "points": [
+        {
+          "x": 63,
+          "y": 251
+        },
+        {
+          "x": 153,
+          "y": 251
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::ReleaseVersionFlow",
+        "kind": "succession",
+        "ends": [
+          "bundling.bundleTheExtension",
+          "bundling.packageEachPlatform"
+        ]
+      },
+      "source": "n12",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1494.5,
+          "y": 760
+        },
+        {
+          "x": 1494.5,
+          "y": 800
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::ReleaseVersionFlow",
+        "kind": "succession",
+        "ends": [
+          "bundling.packageEachPlatform",
+          "bundling.checkEachPackage"
+        ]
+      },
+      "source": "n13",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1494.5,
+          "y": 932
+        },
+        {
+          "x": 1494.5,
+          "y": 1016
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "FlowReleaseAndGallery::ReleaseVersionFlow::packagesChecked",
+      "source": "n14",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1355,
+          "y": 1079
+        },
+        {
+          "x": 1200,
+          "y": 1079
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowReleaseAndGallery::ReleaseVersionFlow::installerRun",
+      "source": "n10",
+      "target": "n15",
+      "points": [
+        {
+          "x": 1184,
+          "y": 1186
+        },
+        {
+          "x": 1184,
+          "y": 1244
+        },
+        {
+          "x": 1733,
+          "y": 1244
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::ReleaseVersionFlow",
+        "kind": "succession",
+        "ends": [
+          "installer.testInstallScript",
+          "installerCheck"
+        ]
+      },
+      "source": "n15",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1861.5,
+          "y": 1352
+        },
+        {
+          "x": 1861.5,
+          "y": 1422
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::ReleaseVersionFlow",
+        "kind": "succession",
+        "ends": [
+          "installerCheck",
+          "workflows.createRelease"
+        ]
+      },
+      "source": "n3",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1842,
+          "y": 1442
+        },
+        {
+          "x": 1204,
+          "y": 1442
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::ReleaseVersionFlow",
+        "kind": "succession",
+        "ends": [
+          "installerCheck",
+          "workflows.stopRelease"
+        ]
+      },
+      "source": "n3",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1882,
+          "y": 1442
+        },
+        {
+          "x": 1904,
+          "y": 1442
+        },
+        {
+          "x": 1904,
+          "y": 1554
+        },
+        {
+          "x": 1195,
+          "y": 1554
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::ReleaseVersionFlow",
+        "kind": "succession",
+        "ends": [
+          "workflows.createRelease",
+          "done"
+        ]
+      },
+      "source": "n11",
+      "target": "n17",
+      "points": [
+        {
+          "x": 945,
+          "y": 1474
+        },
+        {
+          "x": 53,
+          "y": 1474
+        },
+        {
+          "x": 53,
+          "y": 1569
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::ReleaseVersionFlow",
+        "kind": "succession",
+        "ends": [
+          "workflows.stopRelease",
+          "done"
+        ]
+      },
+      "source": "n9",
+      "target": "n17",
+      "points": [
+        {
+          "x": 953,
+          "y": 1582
+        },
+        {
+          "x": 66,
+          "y": 1582
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowReleaseAndGallery::ReleaseVersionFlow::tagPushed",
+      "source": "n4",
+      "target": "n5",
+      "points": [
+        {
+          "x": 411,
+          "y": 251
+        },
+        {
+          "x": 545,
+          "y": 251
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowReleaseAndGallery::ReleaseVersionFlow::runWorkflow",
+      "source": "n5",
+      "target": "n6",
+      "points": [
+        {
+          "x": 786,
+          "y": 251
+        },
+        {
+          "x": 947,
+          "y": 251
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::ReleaseVersionFlow",
+        "kind": "succession",
+        "ends": [
+          "workflows.buildBinaries",
+          "workflows.signBinaries"
+        ]
+      },
+      "source": "n6",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1074,
+          "y": 314
+        },
+        {
+          "x": 1074,
+          "y": 354
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::ReleaseVersionFlow",
+        "kind": "succession",
+        "ends": [
+          "workflows.signBinaries",
+          "workflows.checkVersion"
+        ]
+      },
+      "source": "n7",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1074,
+          "y": 454
+        },
+        {
+          "x": 1074,
+          "y": 494
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::ReleaseVersionFlow",
+        "kind": "succession",
+        "ends": [
+          "workflows.checkVersion",
+          "versionCheck"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1074,
+          "y": 594
+        },
+        {
+          "x": 1074,
+          "y": 677
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::ReleaseVersionFlow",
+        "kind": "succession",
+        "ends": [
+          "versionCheck",
+          "bundling.bundleTheExtension"
+        ]
+      },
+      "source": "n2",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1094,
+          "y": 697
+        },
+        {
+          "x": 1365,
+          "y": 697
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::ReleaseVersionFlow",
+        "kind": "succession",
+        "ends": [
+          "versionCheck",
+          "workflows.stopRelease"
+        ]
+      },
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1054,
+          "y": 697
+        },
+        {
+          "x": 924,
+          "y": 697
+        },
+        {
+          "x": 924,
+          "y": 1554
+        },
+        {
+          "x": 953,
+          "y": 1554
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The maintainer tags a version; GitHub builds the program for six platforms, packages the extension for each, checks the installer and creates the release.",
+    "title": "Flow: Release version"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

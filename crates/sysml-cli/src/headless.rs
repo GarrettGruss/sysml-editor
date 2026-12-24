@@ -3,11 +3,11 @@
 //! this layer: see `verbs::via_server`.
 
 use serde_json::{json, Value};
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use sysml_core::edit::LoadedDiagram;
 use sysml_core::edit::{apply_edits, Plan, Project, SourceFile, TextEdit};
-use sysml_core::ids::{reconcile, Ambiguity, FileInput, Sidecar};
+use sysml_core::ids::{reconcile_broken, Ambiguity, FileInput, Sidecar};
 use sysml_core::model::ElementTree;
 use sysml_core::parser::{parse_with, Dialect};
 
@@ -32,6 +32,27 @@ pub fn dependency_files(ws: &Path) -> Vec<SourceFile> {
     sysml_core::dependencies::dependency_sources(&root, &m, lib)
 }
 
+/// Without a server a call works on the project at `ws` only: refuse one that names another
+/// (`project`), so its edit does not land here.
+pub fn check_project(ws: &Path, args: &Value) -> Result<(), String> {
+    let Some(p) = args.get("project").and_then(Value::as_str) else {
+        return Ok(());
+    };
+    let root = canon(ws).unwrap_or_else(|_| ws.to_path_buf());
+    let name = sysml_core::project::load_project(&root)
+        .and_then(|p| p.manifest)
+        .map(|m| m.project.name)
+        .or_else(|| Some(root.file_name()?.to_string_lossy().into_owned()));
+    let here = |q: &Path| q.is_absolute() && canon(q).is_ok_and(|q| q == root);
+    if name.as_deref() == Some(p) || here(Path::new(p)) {
+        return Ok(());
+    }
+    Err(format!(
+        "No SysML server is running, so only the project at {} can be used, not \"{p}\". Leave out `project`, or start in that project's folder.",
+        root.display()
+    ))
+}
+
 pub struct Headless {
     pub root: PathBuf,
     pub project: Project,
@@ -40,6 +61,8 @@ pub struct Headless {
     pub prev_ids: BTreeSet<String>,
     pub prev_tombstones: BTreeSet<String>,
     pub ambiguities: Vec<Ambiguity>,
+    /// Files with syntax errors: their ID entries were left as they are.
+    pub broken: Vec<String>,
 }
 
 fn walk(dir: &Path, out: &mut Vec<PathBuf>, exts: &[&str]) -> std::io::Result<()> {
@@ -61,6 +84,120 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>, exts: &[&str]) -> std::io::Result<()
         }
     }
     Ok(())
+}
+
+/// Whether a path below a root lies in a folder the walk leaves out.
+pub fn excluded(rel: &Path) -> bool {
+    rel.components().any(|c| {
+        let n = c.as_os_str().to_string_lossy();
+        n.starts_with('.') || n == "node_modules" || n == "target"
+    })
+}
+
+/// Lay unsaved `texts` over the files `paths`: the text of each file that has one, by its path in
+/// `paths`. A document that is not on disk is added when it lies in one of `dirs`, at the place
+/// the walk of that folder would give it.
+pub fn overlay(
+    paths: &mut Vec<PathBuf>,
+    dirs: &[PathBuf],
+    texts: &[(PathBuf, String)],
+) -> HashMap<PathBuf, String> {
+    let mut out = HashMap::new();
+    if texts.is_empty() {
+        return out;
+    }
+    let full = |p: &Path| {
+        canon(p)
+            .or_else(|e| match (p.parent(), p.file_name()) {
+                (Some(d), Some(n)) => canon(d).map(|d| d.join(n)),
+                _ => Err(e),
+            })
+            .unwrap_or_else(|_| p.to_path_buf())
+    };
+    let known: Vec<PathBuf> = paths.iter().map(|p| full(p)).collect();
+    for (t, text) in texts {
+        let real = full(t);
+        let mut found = false;
+        for (p, _) in paths.iter().zip(&known).filter(|(_, k)| **k == real) {
+            out.insert(p.clone(), text.clone());
+            found = true;
+        }
+        if found {
+            continue;
+        }
+        let ext = t.extension().and_then(|e| e.to_str()).unwrap_or("");
+        if t.exists() || !matches!(ext, "sysml" | "kerml") {
+            continue; // on disk, but not among the files asked for
+        }
+        if let Some((d, rel)) = dirs.iter().find_map(|d| {
+            let rel = real.strip_prefix(full(d)).ok()?;
+            (!excluded(rel)).then(|| (d, rel.to_path_buf()))
+        }) {
+            out.insert(d.join(rel), text.clone());
+        }
+    }
+    for p in out.keys() {
+        if paths.contains(p) {
+            continue;
+        }
+        let Some(d) = dirs.iter().find(|d| p.starts_with(d)) else {
+            continue;
+        };
+        let at = paths
+            .iter()
+            .rposition(|q| q.starts_with(d) && q < p)
+            .map(|i| i + 1)
+            .or_else(|| paths.iter().position(|q| q.starts_with(d)))
+            .unwrap_or(paths.len());
+        paths.insert(at, p.clone());
+    }
+    out
+}
+
+/// The IDs of the files below `ws` in the ID file of `ids_root`, a folder above it.
+fn ids_from_above(ws: &Path, ids_root: &Path) -> Option<Sidecar> {
+    let above = canon(ids_root).ok()?;
+    let below = rel(&above, ws);
+    if above == ws || !ws.starts_with(&above) || Sidecar::path_for(ws).exists() {
+        return None;
+    }
+    let (mut sc, _) = Sidecar::load(&Sidecar::path_for(&above), &above).ok()?;
+    sc.tombstones.clear();
+    sc.elements.retain(|_, e| {
+        match e
+            .file
+            .strip_prefix(&below)
+            .and_then(|f| f.strip_prefix('/'))
+        {
+            Some(f) => {
+                e.file = f.to_string();
+                true
+            }
+            None => false,
+        }
+    });
+    Some(sc)
+}
+
+/// Load the workspace as a live server sees it: its unsaved text over the files on disk. Nothing
+/// is written. Also gives the files (relative) whose unsaved text was read.
+pub fn load_unsaved(
+    ws: &Path,
+    unsaved: &crate::mcp::Unsaved,
+) -> Result<(Headless, Vec<String>), String> {
+    let root = canon(ws).map_err(|e| format!("{}: {e}", ws.display()))?;
+    let basis = unsaved
+        .ids_root
+        .as_deref()
+        .and_then(|r| ids_from_above(&root, r));
+    load_texts(ws, false, false, basis, &unsaved.texts)
+}
+
+/// Every model file below `root`, the ones [`load`] reads.
+pub fn model_files(root: &Path) -> Result<Vec<PathBuf>, String> {
+    let mut paths = Vec::new();
+    walk(root, &mut paths, &["sysml", "kerml"]).map_err(|e| format!("{}: {e}", root.display()))?;
+    Ok(paths)
 }
 
 /// `canonicalize` without the `\\?\` verbatim prefix Windows adds, so paths compare with the
@@ -145,6 +282,21 @@ fn now() -> u64 {
     sysml_core::ids::live::now_secs()
 }
 
+/// Save the sidecar when it changed. A project whose files all have syntax errors and that has no
+/// IDs yet gets no empty ID file.
+pub fn save_sidecar(root: &Path, sc: &Sidecar, broken: &[String]) -> Result<(), String> {
+    let path = Sidecar::path_for(root);
+    let same = match std::fs::read_to_string(&path) {
+        Ok(t) => t == sc.to_text(),
+        Err(_) => !path.exists() && !broken.is_empty() && sc.elements.is_empty(),
+    };
+    if same {
+        return Ok(());
+    }
+    sc.save(&path)
+        .map_err(|e| format!("{}: {e}", path.display()))
+}
+
 /// Load the workspace. `fresh` ignores the stored sidecar (all IDs minted again). With `write`
 /// the reconciled sidecar is saved when it changed.
 pub fn load(ws: &Path, fresh: bool, write: bool) -> Result<Headless, String> {
@@ -159,15 +311,36 @@ pub fn load_with(
     write: bool,
     basis: Option<Sidecar>,
 ) -> Result<Headless, String> {
+    load_texts(ws, fresh, write, basis, &[]).map(|(h, _)| h)
+}
+
+/// [`load_with`] with unsaved `texts` (path and text) over the files on disk, and the files that
+/// had one.
+fn load_texts(
+    ws: &Path,
+    fresh: bool,
+    write: bool,
+    basis: Option<Sidecar>,
+    texts: &[(PathBuf, String)],
+) -> Result<(Headless, Vec<String>), String> {
     let root = canon(ws).map_err(|e| format!("{}: {e}", ws.display()))?;
-    let mut paths = Vec::new();
-    walk(&root, &mut paths, &["sysml", "kerml"]).map_err(|e| format!("{}: {e}", root.display()))?;
+    let mut paths = model_files(&root)?;
+    let held = overlay(&mut paths, std::slice::from_ref(&root), texts);
+    let mut used: Vec<String> = held.keys().map(|p| rel(&root, p)).collect();
     let mut files = Vec::new();
     let mut trees = Vec::new();
+    let mut broken: Vec<String> = Vec::new();
     for p in &paths {
-        let text = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
+        let text = match held.get(p) {
+            Some(t) => t.clone(),
+            None => std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?,
+        };
         let dialect = Dialect::from_extension(p.extension().and_then(|e| e.to_str()).unwrap_or(""));
-        trees.push(ElementTree::build(&parse_with(&text, dialect).cst));
+        let parsed = parse_with(&text, dialect);
+        if !parsed.is_clean() {
+            broken.push(rel(&root, p));
+        }
+        trees.push(ElementTree::build(&parsed.cst));
         files.push(SourceFile {
             uri: uri_of(p),
             file: rel(&root, p),
@@ -177,7 +350,13 @@ pub fn load_with(
     let sc_path = Sidecar::path_for(&root);
     let (prev, _warnings) = Sidecar::load(&sc_path, &root)?;
     let basis = if fresh {
-        Sidecar::default()
+        // A file with syntax errors keeps its IDs also when the others get new ones.
+        let mut kept = Sidecar {
+            elements: prev.elements.clone(),
+            ..Default::default()
+        };
+        kept.elements.retain(|_, e| broken.contains(&e.file));
+        kept
     } else {
         basis.unwrap_or_else(|| prev.clone())
     };
@@ -190,32 +369,46 @@ pub fn load_with(
             source: &f.text,
         })
         .collect();
-    let r = reconcile(&basis, &inputs, now())?;
+    let is_broken: Vec<bool> = files.iter().map(|f| broken.contains(&f.file)).collect();
+    let r = reconcile_broken(&basis, &inputs, &is_broken, now())?;
     drop(inputs);
-    if write && (!sc_path.exists() || r.sidecar.to_text() != prev.to_text()) {
-        r.sidecar
-            .save(&sc_path)
-            .map_err(|e| format!("{}: {e}", sc_path.display()))?;
+    if write {
+        save_sidecar(&root, &r.sidecar, &broken)?;
     }
     let mut diagrams = Vec::new();
     let mut dpaths = Vec::new();
-    let _ = walk(&root, &mut dpaths, &["sysmld"]);
+    let _ = walk(&root, &mut dpaths, &["sysmld", "toml"]);
+    dpaths.retain(|p| {
+        let name = p.to_string_lossy();
+        name.ends_with(".sysmld") || sysml_core::diagram_list::is_list(&name)
+    });
     for p in dpaths {
         if let Ok(t) = std::fs::read_to_string(&p) {
             diagrams.push(LoadedDiagram::new(uri_of(&p), t));
         }
     }
+    let mut dependencies = dependency_files(&root);
+    let mut dep_paths: Vec<PathBuf> = dependencies.iter().map(|f| path_of(&f.uri)).collect();
+    let held = overlay(&mut dep_paths, &[], texts);
+    for (f, p) in dependencies.iter_mut().zip(&dep_paths) {
+        if let Some(t) = held.get(p) {
+            f.text = t.clone();
+            used.push(f.file.clone());
+        }
+    }
     let project = Project::new(&files, &r.sidecar)
         .with_diagrams(diagrams)
-        .with_dependencies(dependency_files(&root));
-    Ok(Headless {
+        .with_dependencies(dependencies);
+    let h = Headless {
         root,
         project,
         prev_ids: prev.elements.keys().cloned().collect(),
         prev_tombstones: prev.tombstones.keys().cloned().collect(),
         sidecar: r.sidecar,
         ambiguities: r.ambiguities,
-    })
+        broken,
+    };
+    Ok((h, used))
 }
 
 /// 0-based line and UTF-16 column of a byte offset.

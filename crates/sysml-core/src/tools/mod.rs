@@ -36,6 +36,9 @@ use serde_json::{json, Value};
 use std::sync::OnceLock;
 
 pub use diagram_tools::check::{check_diagrams, diagnostic_json};
+pub use diagram_tools::list::{
+    list_build, list_check, list_init, missing_list, reports_json, BuildOptions, ListRun,
+};
 pub use schema::validate_schema;
 
 /// What a tool handler can use: the project and the trust state of the workspace.
@@ -155,6 +158,7 @@ pub const CORE_TOOLS: &[&str] = &[
     "sysml_read_diagram",
     "sysml_remove_from_diagram",
     "sysml_layout_diagram",
+    "sysml_build_diagrams",
     "sysml_apply_diagram_aspect",
     "sysml_diagram_view",
     "sysml_show_hide_diagram_members",
@@ -257,6 +261,7 @@ pub fn call(ctx: &ToolContext, name: &str, input: &Value) -> ToolOutcome {
         | "sysml_read_diagram"
         | "sysml_remove_from_diagram"
         | "sysml_layout_diagram"
+        | "sysml_build_diagrams"
         | "sysml_apply_diagram_aspect"
         | "sysml_diagram_view"
         | "sysml_show_hide_diagram_members"
@@ -328,7 +333,7 @@ fn encode_path(p: &str) -> String {
     out
 }
 
-fn decode_path(p: &str) -> String {
+pub(crate) fn decode_path(p: &str) -> String {
     let b = p.as_bytes();
     let mut out = Vec::new();
     let mut i = 0;

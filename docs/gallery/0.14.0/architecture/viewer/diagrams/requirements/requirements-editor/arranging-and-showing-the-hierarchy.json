@@ -1,0 +1,423 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 613
+    },
+    {
+     "x": 296,
+     "y": 613
+    },
+    {
+     "x": 296,
+     "y": 523
+    },
+    {
+     "x": 472,
+     "y": 523
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 476.33
+    },
+    {
+     "x": 472,
+     "y": 476.33
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e19",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 425
+    },
+    {
+     "x": 296,
+     "y": 425
+    },
+    {
+     "x": 296,
+     "y": 103
+    },
+    {
+     "x": 472,
+     "y": 103
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e20",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 70
+    },
+    {
+     "x": 472,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e32",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 441
+    },
+    {
+     "x": 308,
+     "y": 441
+    },
+    {
+     "x": 308,
+     "y": 227
+    },
+    {
+     "x": 472,
+     "y": 227
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e33",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 457
+    },
+    {
+     "x": 320,
+     "y": 457
+    },
+    {
+     "x": 320,
+     "y": 367
+    },
+    {
+     "x": 472,
+     "y": 367
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e34",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 493
+    },
+    {
+     "x": 310,
+     "y": 493
+    },
+    {
+     "x": 310,
+     "y": 630
+    },
+    {
+     "x": 472,
+     "y": 630
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e35",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 663
+    },
+    {
+     "x": 472,
+     "y": 663
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about arranging and showing the hierarchy (requirements editor), and which parts do it?\nRQE: The requirements document and verification matrix editor.",
+  "title": "Requirements editor: arranging and showing the hierarchy"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A requirement that owns requirements SHALL be a heading with its requirements as sub-headings at any depth. Numbers SHALL be computed from nesting and order and never stored. The TOC SHALL include requirement headings.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 472,
+    "y": 457
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<RQE-18> RequirementHierarchy",
+   "props": {
+    "documentation": "A requirement that owns requirements SHALL be a heading with its requirements as sub-headings at any depth. Numbers SHALL be computed from nesting and order and never stored. The TOC SHALL include requirement headings.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RequirementHierarchy",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::RequirementHierarchy",
+    "shortName": "RQE-18"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Dragging a requirement SHALL use the same ghost and live gaps. Dropping between items SHALL move the declaration with its leading comments (model edit, saved at once, undoable); dropping onto a requirement SHALL nest it, creating `{ }` if needed; dragging out SHALL un-nest. A move that would change what a name resolves to SHALL be refused with a reason. \"Move up\" and \"Move down\" SHALL be available from the keyboard and menu.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 472,
+    "y": 37
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<RQE-21> ReorderAndNestByDragging",
+   "props": {
+    "documentation": "Dragging a requirement SHALL use the same ghost and live gaps. Dropping between items SHALL move the declaration with its leading comments (model edit, saved at once, undoable); dropping onto a requirement SHALL nest it, creating `{ }` if needed; dragging out SHALL un-nest. A move that would change what a name resolves to SHALL be refused with a reason. \"Move up\" and \"Move down\" SHALL be available from the keyboard and menu.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ReorderAndNestByDragging",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::ReorderAndNestByDragging",
+    "shortName": "RQE-21"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Hide children and Show children SHALL hide and reveal the nested requirements of a requirement in the view only; nothing SHALL be written to the model or a file.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 472,
+    "y": 177
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<RQE-32> HideAndShowChildren",
+   "props": {
+    "documentation": "Hide children and Show children SHALL hide and reveal the nested requirements of a requirement in the view only; nothing SHALL be written to the model or a file.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "HideAndShowChildren",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::HideAndShowChildren",
+    "shortName": "RQE-32"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Nesting in the document view SHALL be shown with tree lines (branch, elbow and continuing vertical lines), 16 px per level, with no expand markers. The number, ID and title SHALL be 6 px apart and the description SHALL be aligned under the ID.",
+   "geometry": {
+    "h": 100,
+    "w": 249,
+    "x": 472,
+    "y": 317
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<RQE-33> TreeLinesAndSpacing",
+   "props": {
+    "documentation": "Nesting in the document view SHALL be shown with tree lines (branch, elbow and continuing vertical lines), 16 px per level, with no expand markers. The number, ID and title SHALL be 6 px apart and the description SHALL be aligned under the ID.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TreeLinesAndSpacing",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::TreeLinesAndSpacing",
+    "shortName": "RQE-33"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The trace status of a requirement SHALL be shown as a light tint over its whole block (title row and text) with a 3 px left border flush to the list's left edge: red when not satisfied, amber when partly satisfied, blue when satisfied without verification, and none when covered. There SHALL be no separate \"not satisfied\" label. A legend panel SHALL explain the colours and be collapsible.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 472,
+    "y": 597
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<RQE-34> StatusTintAndLegend",
+   "props": {
+    "documentation": "The trace status of a requirement SHALL be shown as a light tint over its whole block (title row and text) with a 3 px left border flush to the list's left edge: red when not satisfied, amber when partly satisfied, blue when satisfied without verification, and none when covered. There SHALL be no separate \"not satisfied\" label. A legend panel SHALL explain the colours and be collapsible.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "StatusTintAndLegend",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::StatusTintAndLegend",
+    "shortName": "RQE-34"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 23,
+    "y": 597
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "RequirementsModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsModel",
+    "qualifiedName": "ExtensionHostStructure::RequirementsModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 28,
+    "y": 409
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "RequirementsPage",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsPage",
+    "qualifiedName": "RequirementsWebviewStructure::RequirementsPage"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "RenameMove",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RenameMove",
+    "qualifiedName": "RustCoreEditStructure::RenameMove"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqRequirementsEditor::RequirementsEditorCapability"
+}

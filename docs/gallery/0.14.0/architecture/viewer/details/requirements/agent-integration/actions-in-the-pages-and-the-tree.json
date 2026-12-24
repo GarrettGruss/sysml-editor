@@ -1,0 +1,282 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-24> DiagramWebviewActions"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditorUiDriver"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-24> DiagramWebviewActions"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-44> DriverGesturesSendTheRealSequence"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "WebviewSupport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-44> DriverGesturesSendTheRealSequence"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-25> RequirementsEditorActions"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditorUiDriver"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-25> RequirementsEditorActions"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-26> TreeActions"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditorUiDriver"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-26> TreeActions"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "`sysml_ui_diagram` SHALL perform on an open diagram the gestures the integration tests use (select, multi-select, drag, resize, rubber-band, keys, context menu and its items, palette, drop, inline edit, toggles) and SHALL return the observed state after the gesture settles.",
+  "kind": "requirement",
+  "name": "DiagramWebviewActions",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::DiagramWebviewActions",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EditorUiDriver"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+  "kind": "part def",
+  "name": "Renderer",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-44> DriverGesturesSendTheRealSequence"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Helpers shared by the web pages: the screen-reader live region, the tutor highlight overlay and the test gesture types.",
+  "kind": "part def",
+  "name": "WebviewSupport",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::WebviewSupport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-44> DriverGesturesSendTheRealSequence"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The tool layer in TypeScript: the tool list built from the contract file, the check of every input against its schema, the UI-control tools (run a command, answer prompts, read the UI state, screenshots, highlights) and the reader of what the user selected.",
+  "kind": "part def",
+  "name": "AgentTools",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::AgentTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-24> DiagramWebviewActions"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-25> RequirementsEditorActions"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-26> TreeActions"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Runs the commands and gestures of the UI tools in the editor behind the gate and writes the audit line. It also owns command-events.ts, through which the commands of eight leaves of the extension are registered so that wait-for-user can see what the user did; a command registered with VS Code directly would be invisible to the tutor.",
+  "kind": "part def",
+  "name": "EditorUiDriver",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::EditorUiDriver",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-24> DiagramWebviewActions"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-25> RequirementsEditorActions"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-26> TreeActions"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The `dblclick` gesture of `sysml_ui_diagram` SHALL send pointerdown, pointerup and click twice, so it follows the path a user takes.",
+  "kind": "requirement",
+  "name": "DriverGesturesSendTheRealSequence",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::DriverGesturesSendTheRealSequence",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "WebviewSupport"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "`sysml_ui_requirements` SHALL, for a package or file scope, switch between Document and Matrix, add a requirement inline, edit its text, drag a requirement in the table of contents to reorder or nest it, expand or collapse, and export the matrix. It SHALL return the metrics the integration tests read: outline, items, matrix rows, pending edits, and notice.",
+  "kind": "requirement",
+  "name": "RequirementsEditorActions",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::RequirementsEditorActions",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EditorUiDriver"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "`sysml_ui_tree` SHALL list the visible tree nodes with labels and context values, select one node, collapse the tree, and invoke a view title command or a node context command offered for that node. It SHALL refuse a command not offered for the node.",
+  "kind": "requirement",
+  "name": "TreeActions",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::TreeActions",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EditorUiDriver"
+   }
+  ]
+ }
+}

@@ -5,12 +5,12 @@
  * saves the touched files, and forces the resulting changes onto diagram files (design D6, D11, D18).
  */
 import type { ServerIntent } from "../client/plan-requests.js";
-import { endOf, redefineArgs, ref, valueExpr } from "./server-ops.js";
+import { endOf, redefineArgs, ref, referencedElements, valueExpr } from "./server-ops.js";
 import { logEvent, noopLogger, startTimer, type Logger } from "../logger.js";
 import { type RedefineSpec, resolveRedefinePath } from "../shared/edit/redefine.js";
 import { type ConnectorForm, type FlowSpec } from "../shared/edit/connect.js";
 import { type MetadataValue, type MetadataSpec } from "../shared/edit/tagging.js";
-import { sourceMatches, sourceOf, staleSources } from "../shared/edit/hash.js";
+import { sourceOf, staleSources } from "../shared/edit/hash.js";
 import { enclosingPackage } from "../shared/edit/refs.js";
 import { type MoveTarget } from "../shared/edit/requirements.js";
 import { freeNodeName, type StateActionKind, type MessageSpec, type TransitionParts } from "../shared/edit/behavior.js";
@@ -20,17 +20,17 @@ import { parseShorthand } from "../shared/edit/shorthand.js";
 import { type DeleteImpactReport } from "../shared/edit/delete-impact.js";
 import { type DuplicateOptions } from "../shared/edit/duplicate.js";
 import { type FindReplaceOptions, type FindReplaceResult } from "../shared/edit/find-replace.js";
-import { type DiagramUpdate, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences } from "../shared/edit/types.js";
+import { type FollowedProject, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences } from "../shared/edit/types.js";
 import { type LoadedDiagram } from "../shared/edit/rename.js";
-import { libraryRefusal } from "../tree/filters.js";
-import type { ModelReader } from "../shared/model/reader.js";
+import { inLibraryFolder, libraryRefusal } from "../tree/filters.js";
+import { projectName, projectOf, readerFor, type ModelReader } from "../shared/model/reader.js";
 import { inheritedVia, locate } from "../shared/model/inherited.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { quoteName } from "../shared/model/names.js";
 import { type Element } from "../shared/model/types.js";
 import { ALL_KINDS, DEFINITION_KINDS, USAGE_KINDS, allowedChildKinds, kindProblem } from "./kinds.js";
 import type { RelationshipKind } from "../shared/edit/relationship-kinds.js";
-import { composeChanges, perDiagramChange, nestChange, nameNodesChange, placeElementChange, placeNodeAndLineChange, reconnectChange, addStatementChange, removeEntriesChange, retargetChange, type DiagramChange, type Placement } from "./diagram-changes.js";
+import { composeChanges, limitChange, perDiagramChange, nestChange, nameNodesChange, placeElementChange, placeNodeAndLineChange, reconnectChange, addStatementChange, removeEntriesChange, retargetChange, type DiagramChange, type Placement } from "./diagram-changes.js";
 import { referenceFor } from "../diagram/resolve.js";
 import { analyze, isSynthetic, virtualNode } from "../shared/model/behavior.js";
 import { makeRecord, planRedo, planUndo, type EditRecord } from "./undo.js";
@@ -77,6 +77,12 @@ export interface OpOk {
   remainingReferences?: RemainingReferences;
   /** Rename: diagram files that could not be parsed and were not updated. */
   skippedDiagrams?: string[];
+  /** Rename and delete: what the open projects that depend on the edited one took; the same undo step reverses it (D247). */
+  followed?: FollowedProject[];
+  /** Projects inside the workspace folders that depend on the edited one and were not loaded, so were not changed. */
+  notUpdated?: string[];
+  /** `diagrams.toml` names the edit could not follow; the user changes them by hand. */
+  diagramListNotes?: string[];
   /** What the operation did to the text, for undo and redo. */
   record: EditRecord;
   /** What it forced on diagram files, if anything. */
@@ -92,7 +98,21 @@ export interface OpOk {
   diagramProblems?: { failed: string[]; skipped: string[] };
   /** Closed diagram files that changed on disk after the plan was made and so were not updated. */
   diagramsChangedMeanwhile?: string[];
+  /** Closed diagram files the plan rewrote, with the text before and after: undo and redo restore them (#862). */
+  closedWrites?: ClosedText[];
+  /** The same for closed files `diagramChange` was forced on: only an undo in the text editor needs them. */
+  forcedWrites?: ClosedText[];
 }
+
+/** A closed diagram file an edit rewrote. */
+export interface ClosedText {
+  uri: string;
+  before: string;
+  after: string;
+}
+
+/** `open`: an editor holds the diagram, so its file was not touched; `changed`: the file has other text; `gone`: there is no file. */
+export type ClosedWrite = "written" | "open" | "changed" | "gone";
 
 export type OpResult = OpOk | OpFailure;
 
@@ -115,21 +135,31 @@ export interface ModelHost {
   applyAndSave(edits: readonly TextEdit[], sources: readonly PlanSource[]): Promise<ApplyOutcome>;
   /** Saved state of the diagram files that are not open in an editor (open ones follow renames themselves). */
   closedDiagrams(): Promise<LoadedDiagram[]>;
+  /** The project's `diagrams.toml` files (current text, unsaved changes included); sent with every plan that changes names. */
+  diagramLists?(): Promise<LoadedDiagram[]>;
   /** In-memory state (unsaved changes included) of the diagrams open in editors; used by read-only reports. */
   openDiagrams?(): Promise<LoadedDiagram[]>;
-  writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void>;
+  /**
+   * Rewrites the file of a closed diagram that still holds `expect` (one that already holds `text` counts as written). Whether an
+   * editor holds the diagram is decided here, right before the write: the file of an open diagram is never written behind it.
+   */
+  writeClosedDiagram(uri: string, expect: string, text: string): Promise<ClosedWrite>;
+  /** The text of a file on disk, whatever an editor holds. */
+  savedText(uri: string): Promise<string | undefined>;
   /** A server plan's nodes and lines to drop from the diagram open in an editor (in memory); false when it is not open. */
-  followOpenDiagramItems?(uri: string, items: { nodes: readonly string[]; edges: readonly string[] }): Promise<false | { change?: DiagramChange }>;
+  followOpenDiagramItems?(uri: string, items: { nodes: readonly string[]; edges: readonly string[] }, base?: string): Promise<false | { change?: DiagramChange }>;
   /** Create new `.sysml` files with this text (saved at once) and add them to the model; rejects when one exists. */
   createFiles?(files: readonly { uri: string; text: string; createOnly?: boolean }[]): Promise<void>;
   /** Delete files made by `createFiles` and drop them from the model. */
   removeFiles?(uris: readonly string[]): Promise<void>;
   /** Apply or revert a forced change on the matching diagram files. */
-  forceDiagramChange(change: DiagramChange, mode: "apply" | "revert"): Promise<ForceOutcome>;
+  forceDiagramChange(change: DiagramChange, mode: "apply" | "revert", closedOnly?: boolean): Promise<ForceOutcome>;
   /** Why a document must not be edited (outside every workspace folder, excluded by `sysml.exclude`, ...), or undefined. */
   editBlocker?(uri: string): string | undefined;
   /** URIs of the user library folders (setting `sysml.libraries.folders`, D118); files below them are read-only. */
   libraryFolders?(): string[];
+  /** URIs of the folders of the dependencies of the open projects (a part of `libraryFolders`): read-only, but not because of the setting. */
+  dependencyFolderUris?(): string[];
   /** Show the user a warning, with an optional action (a VS Code command). */
   warn?(message: string, action?: { label: string; command: string }): void;
   /**
@@ -140,16 +170,17 @@ export interface ModelHost {
   /**
    * A diagram open in the diagram editor takes the reference changes of a planned update into its in-memory document (its
    * unsaved layout is kept) instead of having its file rewritten. False when the diagram is not open; else what the open
-   * diagram took (`change`, reverted by the edit's undo).
+   * diagram took (`change`, reverted by the edit's undo). `base` is the text the update was computed from: only the differences
+   * between the two are taken, so unsaved nodes the planner did not see stay.
    */
-  followOpenDiagram?(uri: string, text: string): Promise<false | { change?: DiagramChange }>;
+  followOpenDiagram?(uri: string, text: string, base?: string): Promise<false | { change?: DiagramChange }>;
   /**
    * Why a file must not be written, checked only when an edit is applied (it may resolve symlinks on disk, so it is not
    * part of `editBlocker`, which views ask on every render).
    */
   writeBlocker?(uri: string): string | undefined;
   /** Plan an operation on the server (`model/plan`); the plan is applied by `applyAndSave`. Every model edit is planned there. */
-  serverPlan(intent: ServerIntent | ServerIntent[], diagrams: readonly LoadedDiagram[]): Promise<PlanResult>;
+  serverPlan(intent: ServerIntent | ServerIntent[], diagrams: readonly LoadedDiagram[], project?: string): Promise<PlanResult>;
   /** With the Rust core: the text the server's model holds for a document (what a server plan was computed from). */
   planText?(uri: string): string | undefined;
   /**
@@ -168,6 +199,8 @@ export interface ForceOutcome {
   failed: string[];
   /** URIs the change could not be applied to (the diagram has parse errors). */
   skipped: string[];
+  /** The closed files written, with their text before and after. */
+  closed?: ClosedText[];
 }
 
 export interface Origin {
@@ -241,6 +274,9 @@ const nameOfUri = (uri: string) => decodeURIComponent(uri.split(/[?#]/, 1)[0]!.s
 const unsavedMessage = (unsaved: readonly string[]): string =>
   `The edit was applied, but ${unsaved.map(nameOfUri).join(", ")} could not be saved. ${unsaved.length === 1 ? "It keeps" : "They keep"} the change as unsaved edits in the editor; save ${unsaved.length === 1 ? "it" : "them"} to keep the change on disk.`;
 
+const keptMessage = (kept: readonly string[]): string =>
+  `${kept.map(nameOfUri).join(", ")} changed on disk after the edit (or could not be written) and ${kept.length === 1 ? "was kept as it is; it" : "were kept as they are; they"} may refer to names the model no longer has.`;
+
 const fail = (reason: string, extra: Partial<OpFailure> = {}): OpFailure => ({ ok: false, reason, ...extra });
 const info = (e: Element): ElementInfo => ({ uri: e.uri, kind: e.kind, ...(e.name !== undefined ? { name: e.name } : {}), ...(e.qualifiedName !== undefined ? { qualifiedName: e.qualifiedName } : {}) });
 
@@ -260,6 +296,9 @@ function gone(what: string, el?: Element | Target | string): string {
   const name = typeof e === "string" ? e : e?.qualifiedName ?? e?.name;
   return `${what}${name ? ` (${name})` : ""} is no longer in the model: it was renamed, moved or deleted since it was read. Refresh and try again.`;
 }
+
+/** How many edits an undo in the text editor can still be matched with. */
+const HISTORY = 50;
 
 export class ModelService {
   /** Operations are serialised: two edits never plan against the same text at once. */
@@ -300,21 +339,22 @@ export class ModelService {
    * reader only knows names the server resolved for text that exists, so a name about to be written needs this.
    */
   private nameInScope(name: string, el: Element): boolean {
-    if (this.index.findByQualifiedName(name).length) return true;
+    const ix = this.rd(el);
+    if (ix.findByQualifiedName(name).length) return true;
     for (let o = el.owner; o; o = o.owner) {
-      if (o.qualifiedName !== undefined && this.index.findByQualifiedName(`${o.qualifiedName}::${name.replace(/\./g, "::")}`).length) return true;
+      if (o.qualifiedName !== undefined && ix.findByQualifiedName(`${o.qualifiedName}::${name.replace(/\./g, "::")}`).length) return true;
     }
     return false;
   }
 
   /** The element as it is in the current model (it may have been re-parsed since the caller read it). */
-  private fresh(el: Element): Element | undefined {
-    const state = this.index.getDocument(el.uri);
+  private fresh(el: Element, ix: ModelReader = this.rd(el)): Element | undefined {
+    const state = ix.getDocument(el.uri);
     if (!state) return undefined;
     let root = el;
     while (root.owner) root = root.owner;
     if (state.model.roots.includes(root)) return el;
-    if (el.qualifiedName !== undefined) return this.index.findByQualifiedName(el.qualifiedName).find((x) => x.kind === el.kind && x.uri === el.uri);
+    if (el.qualifiedName !== undefined) return ix.findByQualifiedName(el.qualifiedName).find((x) => x.kind === el.kind && x.uri === el.uri);
     // An unnamed element of another model of the same text (the Rust server's mirror, #536): the one declared at the same place.
     if (state.text === undefined) return undefined;
     const at = (list: readonly Element[]): Element | undefined => {
@@ -347,10 +387,16 @@ export class ModelService {
   blockedReason(uri: string): string | undefined {
     const n = nameOfUri(uri);
     if (isLibraryUri(uri)) return `${n} is standard library content, which is read-only.`;
+    if (inLibraryFolder(uri, this.host.dependencyFolderUris?.() ?? []) && !inLibraryFolder(uri, this.configuredFolders())) return `${n} belongs to a dependency of this project, which is read-only here. Change it in its own project.`;
     const lib = libraryRefusal(uri, this.host.libraryFolders?.() ?? [], n);
     if (lib) return lib;
     if (!uri.startsWith("file:")) return `${n} is not a file on disk, so it cannot be edited.`;
     return this.host.editBlocker?.(uri);
+  }
+
+  private configuredFolders(): string[] {
+    const deps = new Set(this.host.dependencyFolderUris?.() ?? []);
+    return (this.host.libraryFolders?.() ?? []).filter((f) => !deps.has(f));
   }
 
   private guard(uris: readonly string[], writing = false): OpFailure | undefined {
@@ -367,8 +413,44 @@ export class ModelService {
   }
 
   /** With the Rust core: the server plans (`model/plan`). */
-  private srv(op: ServerIntent | ServerIntent[], closed: readonly LoadedDiagram[] = []): Promise<PlanResult> {
-    return this.host.serverPlan(op, closed);
+  private srv(op: ServerIntent | ServerIntent[], closed: readonly LoadedDiagram[] = [], chosen?: string): Promise<PlanResult> {
+    // With several projects the plan names the project of the file it edits: an element of an open dependency is planned in its
+    // own project, also when the edit is made from a dependent (D246).
+    const els = referencedElements(op);
+    const at = this.homeOf(this.planUris, els) ?? this.planUris[0];
+    const project = chosen ?? (at === undefined ? undefined : projectOf(this.index, at));
+    if (at !== undefined && project !== undefined) {
+      const named = (e: Element) => `'${e.name ?? e.kind}' is in project ${projectName(this.index, e)}`;
+      const moves = !Array.isArray(op) && ["moveMember", "nest", "duplicate"].includes(op.op);
+      const away = moves ? els.find((e) => projectOf(this.index, e) !== projectOf(this.index, els[0]!)) : undefined;
+      if (away) return Promise.resolve({ ok: false, reason: `${named(els[0]!)} and ${named(away)}. Elements are not moved or copied between projects. Nothing was changed.` });
+      // The server finds elements by name in that project: one it does not hold would be taken for its own of the same name.
+      const strange = els.find((e) => !this.rd(at).getDocument(e.uri));
+      if (strange) return Promise.resolve({ ok: false, reason: `${named(strange)}, which project ${projectName(this.index, at)} does not depend on. Nothing was changed.` });
+    }
+    return this.host.serverPlan(op, closed, project);
+  }
+
+  /** The first of `uris` whose project holds all the elements: of a project and its dependency, the one that can refer to both. */
+  private homeOf(uris: readonly string[], els: readonly Element[]): string | undefined {
+    return uris.find((u) => els.every((e) => this.rd(u).getDocument(e.uri)));
+  }
+
+  /** What an edit forces on diagrams, for those of the edited project and the one the edit was made on. */
+  private ownDiagrams(change: DiagramChange, p: PlanOk, origin: Origin | undefined): DiagramChange {
+    // The edits of the project itself come before those that follow in its dependents.
+    const at = p.edits[0]?.uri ?? p.newFiles?.[0]?.uri ?? this.planUris[0];
+    const project = at === undefined ? undefined : projectOf(this.index, at);
+    if (project === undefined || change.target !== "all") return change;
+    return limitChange(change, (uri) => uri === origin?.diagram || projectOf(this.index, uri) === project);
+  }
+
+  /** The files the edit being planned works on (set by `run`; edits run one at a time). */
+  private planUris: string[] = [];
+
+  /** The model of a file or element: its project's, with several projects. */
+  private rd(target: string | { uri: string }): ModelReader {
+    return readerFor(this.index, target);
   }
 
   private warn(message: string, action?: { label: string; command: string }): void {
@@ -387,6 +469,7 @@ export class ModelService {
     const timer = startTimer(this.logger, "debug", "model.edit", {}, origin?.logId);
     for (let attempt = 0; attempt < 2; attempt++) {
       await this.host.sync();
+      this.planUris = touched();
       const p = await plan();
       if (!p.ok) return this.failure(p.reason, touched());
       // A server plan may change diagram files only (the server's `sysml_add_to_diagram` placing a new element on a closed diagram).
@@ -420,7 +503,14 @@ export class ModelService {
         base.set(uri, t);
       }
       const record = makeRecord(p.edits, base, p.newFiles);
-      const hooks = after(p, { before: base });
+      const wanted = after(p, { before: base });
+      const hooks = {
+        ...wanted,
+        change: () => {
+          const c = wanted.change?.();
+          return c && this.ownDiagrams(c, p, origin);
+        },
+      };
       const made = p.newFiles ?? [];
       if (made.length) {
         if (!this.host.createFiles) return fail("This host cannot create files.");
@@ -447,7 +537,8 @@ export class ModelService {
       const done = new Promise<OpOk>((r) => (settle = r));
       if (origin?.diagram && p.edits.length > 0) this.host.recordUndoEntry?.(origin.diagram, p.description, done);
       try {
-        const result = await this.finish(p, record, base, sources, outcome, hooks);
+        const result = await this.finish(p, record, base, present, outcome, hooks);
+        this.remember(result);
         settle(result);
         return result;
       } catch (e) {
@@ -465,7 +556,7 @@ export class ModelService {
     p: PlanOk,
     record: EditRecord,
     base: ReadonlyMap<string, string>,
-    sources: readonly PlanSource[],
+    present: ReadonlyMap<string, string | undefined>,
     outcome: { unsaved?: string[] },
     hooks: { element?: () => Element | undefined; change?: () => DiagramChange | undefined; extra?: Partial<OpOk> },
   ): Promise<OpOk> {
@@ -474,38 +565,41 @@ export class ModelService {
       await this.host.sync();
       const diagramFiles: string[] = [];
       const changedMeanwhile: string[] = [];
+      const closedWrites: ClosedText[] = [];
       // A plan the server made against the open diagrams names what a delete drops from them.
       // What open diagrams take from a server plan is part of the edit: its undo reverts it with the text.
       const followed: DiagramChange[] = [];
+      const inProject = p.edits[0] !== undefined && projectOf(this.index, p.edits[0].uri) !== undefined;
       const took = (uri: string, f: false | { change?: DiagramChange } | undefined) => {
-        if (f && f.change && this.externalPlan) {
+        if (f && f.change && (this.externalPlan || inProject)) {
           followed.push(f.change);
           this.followedUris.push(uri);
         }
         return f !== false && f !== undefined;
       };
       const followedItems = new Set<string>();
-      if (this.externalPlan) for (const it of p.diagramItems ?? []) if (took(it.uri, await this.host.followOpenDiagramItems?.(it.uri, it))) followedItems.add(it.uri);
+      if (this.externalPlan) for (const it of p.diagramItems ?? []) if (took(it.uri, await this.host.followOpenDiagramItems?.(it.uri, it, present.get(it.uri)))) followedItems.add(it.uri);
       if (p.diagramUpdates?.length) {
-        // A closed diagram is only written when its file still has the text the update was computed from.
-        const fresh: DiagramUpdate[] = [];
+        // A closed diagram is only written when its file still has the text the update was computed from (`present`, checked against the plan's sources).
         for (const u of p.diagramUpdates) {
           // An open diagram that already dropped the deleted items from its memory does not take the file text too.
           if (followedItems.has(u.uri)) continue;
-          if (took(u.uri, await this.host.followOpenDiagram?.(u.uri, u.text))) continue;
-          const src = sources.find((x) => x.uri === u.uri);
-          if (src && sourceMatches(src, await this.host.currentText(u.uri))) fresh.push(u);
-          else changedMeanwhile.push(u.uri);
+          const before = present.get(u.uri);
+          const w = await this.writeOrFollow(u.uri, before, u.text, (f) => took(u.uri, f));
+          if (w === "written") {
+            diagramFiles.push(u.uri);
+            closedWrites.push({ uri: u.uri, before: before!, after: u.text });
+          } else if (w !== "open") changedMeanwhile.push(u.uri);
         }
-        if (fresh.length) await this.host.writeDiagramFiles(fresh);
-        diagramFiles.push(...fresh.map((u) => u.uri));
       }
       const el = hooks.element?.();
       const forced = hooks.change?.();
       let diagramProblems: { failed: string[]; skipped: string[] } | undefined;
+      let forcedWrites: ClosedText[] = [];
       if (forced) {
         const f = await this.host.forceDiagramChange(forced, "apply");
         diagramFiles.push(...f.written);
+        forcedWrites = f.closed ?? [];
         if (f.failed.length || f.skipped.length) diagramProblems = { failed: f.failed, skipped: f.skipped };
       }
       const change = perDiagramChange([...followed, ...(forced ? [forced] : [])], p.description);
@@ -519,9 +613,14 @@ export class ModelService {
         ...(p.created ? { created: p.created } : {}),
         ...(p.remainingReferences ? { remainingReferences: p.remainingReferences } : {}),
         ...(p.skippedDiagrams?.length ? { skippedDiagrams: p.skippedDiagrams } : {}),
+        ...(p.followed?.length ? { followed: p.followed } : {}),
+        ...(p.notUpdated?.length ? { notUpdated: p.notUpdated } : {}),
+        ...(p.diagramListNotes?.length ? { diagramListNotes: p.diagramListNotes } : {}),
         record,
         ...(change ? { diagramChange: change } : {}),
         diagramFiles,
+        ...(closedWrites.length ? { closedWrites } : {}),
+        ...(forcedWrites.length ? { forcedWrites } : {}),
         ...(unsaved.length ? { saveError: { unsaved, message: unsavedMessage(unsaved) } } : {}),
         ...(diagramProblems ? { diagramProblems } : {}),
         ...(changedMeanwhile.length ? { diagramsChangedMeanwhile: changedMeanwhile } : {}),
@@ -533,10 +632,22 @@ export class ModelService {
         this.warn(`${p.description}: ${names.length} diagram file${names.length === 1 ? "" : "s"} could not be updated (${names.join(", ")}); ${names.length === 1 ? "it" : "they"} may not match the model.`);
       }
       if (changedMeanwhile.length) {
-        this.warn(`${p.description}: ${changedMeanwhile.map(nameOfUri).join(", ")} changed on disk while the edit was being made and ${changedMeanwhile.length === 1 ? "was" : "were"} not updated; ${changedMeanwhile.length === 1 ? "it" : "they"} may refer to the old name.`);
+        this.warn(`${p.description}: ${changedMeanwhile.map(nameOfUri).join(", ")} changed on disk while the edit was being made (or has unsaved changes) and ${changedMeanwhile.length === 1 ? "was" : "were"} not updated; ${changedMeanwhile.length === 1 ? "it" : "they"} may refer to the old name.`);
       }
       return result;
     }
+  }
+
+  /** The file of a closed diagram is rewritten; a diagram an editor holds takes the difference in memory instead. */
+  private async writeOrFollow(uri: string, before: string | undefined, after: string, took: (f: false | { change?: DiagramChange } | undefined) => boolean): Promise<ClosedWrite> {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (took(await this.host.followOpenDiagram?.(uri, after, before))) return "open";
+      if (before === undefined) return "changed";
+      // "open": an editor opened it since it was asked above, so ask again.
+      const w = await this.host.writeClosedDiagram(uri, before, after);
+      if (w !== "open") return w;
+    }
+    return "changed";
   }
 
   /** The user is told which files could not be saved, with a "Save All" action. */
@@ -563,8 +674,10 @@ export class ModelService {
   private inheritedRefusal(t: Target, what: string): OpFailure | undefined {
     if (!t.context) return undefined;
     // A target built from another model of the same text (the server's mirror, #536) is looked up in this index: the walk compares by identity.
-    const element = this.fresh(t.element) ?? t.element, context = this.fresh(t.context) ?? t.context;
-    const via = inheritedVia(this.index, element, context);
+    // The walk stays in the model of the context: with several projects that one holds its own copy of a dependency's elements.
+    const ix = this.rd(t.context);
+    const element = this.fresh(t.element, ix) ?? t.element, context = this.fresh(t.context, ix) ?? t.context;
+    const via = inheritedVia(ix, element, context);
     if (!via) return undefined;
     const from = via.declaredIn;
     const def = from.name ?? from.kind;
@@ -589,14 +702,15 @@ export class ModelService {
   private inScope(text: string, from: Element): Element | undefined {
     for (let o: Element | undefined = from.owner; o; o = o.owner) {
       if (o.qualifiedName === undefined) continue;
-      const hit = this.index.findByQualifiedName(`${o.qualifiedName}::${text}`)[0];
+      const hit = this.rd(from).findByQualifiedName(`${o.qualifiedName}::${text}`)[0];
       if (hit) return hit;
     }
     return undefined;
   }
 
   private resolveType(text: string, from: Element): Element | OpFailure {
-    const direct = this.index.findByQualifiedName(text)[0] ?? this.index.resolve(text, from) ?? this.inScope(text, from) ?? (/^\w+$/.test(text) ? this.index.findByQualifiedName(`ScalarValues::${text}`)[0] : undefined);
+    const ix = this.rd(from);
+    const direct = ix.findByQualifiedName(text)[0] ?? ix.resolve(text, from) ?? this.inScope(text, from) ?? (/^\w+$/.test(text) ? ix.findByQualifiedName(`ScalarValues::${text}`)[0] : undefined);
     return direct ?? fail(`No element named '${text}' was found to use as a type.`);
   }
 
@@ -614,7 +728,7 @@ export class ModelService {
       const sig = (m: Element) => `${m.kind}\0${m.name ?? ""}\0${m.ends.join("|")}`;
       let ownerNow: Element | undefined;
       const findOwner = (): Element | undefined => {
-        if (ownerQn !== undefined) return this.index.findByQualifiedName(ownerQn).find((x) => x.uri === owner.uri && x.kind === owner.kind) ?? this.index.findByQualifiedName(ownerQn)[0];
+        if (ownerQn !== undefined) return this.rd(owner).findByQualifiedName(ownerQn).find((x) => x.uri === owner.uri && x.kind === owner.kind) ?? this.rd(owner).findByQualifiedName(ownerQn)[0];
         return this.fresh(owner);
       };
       return this.run(
@@ -674,7 +788,7 @@ export class ModelService {
       // Unnamed statements (successions, transitions, messages) are found in diagrams by their locators.
       const keys: string[] = [];
       return this.run(
-        () => {
+        async () => {
           const el = this.fresh(t.element);
           if (!el) return fail(gone("The element", t.element));
           keys.length = 0;
@@ -685,7 +799,7 @@ export class ModelService {
           // Start, done and implied successions come from the client's behaviour analysis, not the server: refused as the planner does.
           const implied = isSynthetic(el) || (el.kind === "succession" && el.owner !== undefined && analyze(this.index, el.owner).successions.some((x) => x.statement === el && x.implied));
           if (implied) return fail("A start, done or implied succession is derived from the model's behaviour, not written; nothing was changed.");
-          return this.srv({ op: "deleteBehavior", id: ref(el) });
+          return this.srv({ op: "deleteBehavior", id: ref(el) }, (await this.host.diagramLists?.()) ?? []);
         },
         () => ({ ...(top.length || keys.length ? { change: () => removeEntriesChange(top, `Delete ${t.element.name ?? t.element.kind}`, keys) } : {}) }),
         origin,
@@ -748,7 +862,7 @@ export class ModelService {
           () =>
             place
               ? {
-                  element: () => (created = insertedElement(this.index, plan.edits, place.created)),
+                  element: () => (created = insertedElement(plan.edits[0] ? this.rd(plan.edits[0].uri) : this.index, plan.edits, place.created)),
                   change: () => {
                     if (!created) return undefined;
                     const label = `Add ${created.name ?? created.kind}`;
@@ -778,7 +892,8 @@ export class ModelService {
     const fresh = this.fresh(el) ?? el;
     {
       const open = (await this.host.openDiagrams?.()) ?? [];
-      const r = (await this.host.serverPreview({ kind: "deleteImpact", id: ref(fresh), diagrams: (await this.host.closedDiagrams()).map((d) => ({ uri: d.uri, text: d.text })), refs: open.map((d) => ({ uri: d.uri, refs: (d.doc?.nodes ?? []).flatMap((n) => (n.ref !== undefined ? [n.ref] : [])) })) })) as DeleteImpactReport & { refused?: string };
+      const project = projectOf(this.index, fresh.uri);
+      const r = (await this.host.serverPreview({ kind: "deleteImpact", id: ref(fresh), ...(project !== undefined ? { project } : {}), diagrams: (await this.host.closedDiagrams()).map((d) => ({ uri: d.uri, text: d.text })), refs: open.map((d) => ({ uri: d.uri, refs: (d.doc?.nodes ?? []).flatMap((n) => (n.ref !== undefined ? [n.ref] : [])) })) })) as DeleteImpactReport & { refused?: string };
       if (r.refused !== undefined) throw new Error(r.refused);
       return r;
     }
@@ -803,10 +918,10 @@ export class ModelService {
   }
 
   /** Find and Replace in Model: the list of planned changes (nothing is changed). */
-  previewFindReplace(o: FindReplaceOptions): Promise<FindReplaceResult> {
+  previewFindReplace(o: FindReplaceOptions, project?: string): Promise<FindReplaceResult> {
     return this.serial(async () => {
       await this.host.sync();
-      return (await this.host.serverPreview({ kind: "findReplace", options: o, diagrams: [] })) as FindReplaceResult;
+      return (await this.host.serverPreview({ kind: "findReplace", options: o, ...(project !== undefined ? { project } : {}), diagrams: [] })) as FindReplaceResult;
     });
   }
 
@@ -814,10 +929,11 @@ export class ModelService {
    * Apply a find and replace as ONE edit (one undo entry, saved at once): names (declarations, references and
    * diagram files) and, when asked, documentation text. `only` limits it to the checked items of the preview.
    */
-  findReplace(o: FindReplaceOptions, only?: ReadonlySet<string>, origin?: Origin): Promise<OpResult> {
+  findReplace(o: FindReplaceOptions, only?: ReadonlySet<string>, origin?: Origin, project?: string): Promise<OpResult> {
+    // Without a scope the server refuses with several projects: the caller names the project (D244).
     return this.serial(() =>
       this.run(
-        async () => (this.srv({ op: "findReplace", find: o.find, replace: o.replace, ...(o.scope ? { scope: o.scope } : {}), ...(o.matchCase !== undefined ? { matchCase: o.matchCase } : {}), ...(o.wholeWord !== undefined ? { wholeWord: o.wholeWord } : {}), ...(only ? { only: [...only] } : {}) }, await this.host.closedDiagrams())),
+        async () => (this.srv({ op: "findReplace", find: o.find, replace: o.replace, ...(o.scope ? { scope: o.scope } : {}), ...(o.matchCase !== undefined ? { matchCase: o.matchCase } : {}), ...(o.wholeWord !== undefined ? { wholeWord: o.wholeWord } : {}), ...(only ? { only: [...only] } : {}) }, await this.host.closedDiagrams(), project)),
         () => ({ extra: {} }),
         origin,
         () => [],
@@ -829,7 +945,7 @@ export class ModelService {
     if (old.qualifiedName === undefined) return undefined;
     const parts = old.qualifiedName.split("::");
     parts[parts.length - 1] = quoteName(newName);
-    return this.index.findByQualifiedName(parts.join("::"))[0];
+    return this.rd(old).findByQualifiedName(parts.join("::"))[0];
   }
 
   setProperties(t: Target, props: Properties, origin?: Origin): Promise<OpResult> {
@@ -909,7 +1025,7 @@ export class ModelService {
       const sig = (m: Element) => `${m.kind}\0${m.name ?? ""}\0${m.ends.join("|")}`;
       const pre = new Map<string, number>();
       const ownerQn = owner.qualifiedName;
-      const findOwner = () => (ownerQn !== undefined ? this.index.findByQualifiedName(ownerQn).find((x) => x.uri === owner.uri) : this.fresh(owner));
+      const findOwner = () => (ownerQn !== undefined ? this.rd(owner).findByQualifiedName(ownerQn).find((x) => x.uri === owner.uri) : this.fresh(owner));
       return this.run(
         () => {
           const o = findOwner();
@@ -949,7 +1065,7 @@ export class ModelService {
       const sig = (m: Element) => `${m.kind}\0${m.name ?? ""}\0${m.ends.join("|")}\0${this.index.getDocument(m.uri)?.text.slice(m.range.start.offset, m.range.end.offset) ?? ""}`;
       const pre = new Map<string, number>();
       const ownerQn = owner.qualifiedName;
-      const findOwner = () => (ownerQn !== undefined ? this.index.findByQualifiedName(ownerQn).find((x) => x.uri === owner.uri && x.kind === owner.kind) ?? this.index.findByQualifiedName(ownerQn)[0] : this.fresh(owner));
+      const findOwner = () => (ownerQn !== undefined ? this.rd(owner).findByQualifiedName(ownerQn).find((x) => x.uri === owner.uri && x.kind === owner.kind) ?? this.rd(owner).findByQualifiedName(ownerQn)[0] : this.fresh(owner));
       let named: NonNullable<PlanOk["namedNodes"]> = [];
       return this.run(
         async () => {
@@ -1005,7 +1121,7 @@ export class ModelService {
     return this.statementIn(owner, "flow", (o2) => {
       const spec: FlowSpec = { ...(opts.name ? { name: opts.name } : {}), ...(opts.documentation ? { documentation: opts.documentation } : {}) };
       const it = opts.itemType?.trim();
-      if (it) spec.itemType = this.index.findByQualifiedName(it)[0] ?? this.index.resolve(it, o2) ?? it;
+      if (it) spec.itemType = this.rd(o2).findByQualifiedName(it)[0] ?? this.index.resolve(it, o2) ?? it;
       {
         const base = { op: "flow", owner: ref(o2), from, to, ...(opts.name ? { name: opts.name } : {}), ...(opts.documentation ? { documentation: opts.documentation } : {}), ...(it ? { itemType: endOf(spec.itemType as Element | string) } : {}) };
         return this.srv(opts.metadata?.length ? { op: "withMetadata", base, owner: ref(o2), keyword: "flow", specs: opts.metadata } : base);
@@ -1076,7 +1192,7 @@ export class ModelService {
     return this.statementIn(owner, "message", (o) => {
       const ms: MessageSpec = { ...(spec.name !== undefined && spec.name !== "" ? { name: spec.name } : {}), ...(spec.newPart ? { newPart: true } : {}) };
       if (spec.itemType !== undefined && spec.itemType.trim() !== "") {
-        const t = this.index.findByQualifiedName(spec.itemType.trim())[0] ?? this.index.resolve(spec.itemType.trim(), o);
+        const t = this.rd(o).findByQualifiedName(spec.itemType.trim())[0] ?? this.index.resolve(spec.itemType.trim(), o);
         ms.itemType = t ?? spec.itemType.trim();
       }
       return this.srv({ op: "addMessage", owner: ref(o), from, to, ...(ms.newPart ? { newPart: true } : {}), ...(spec.after !== undefined ? { after: spec.after } : {}), ...(ms.name ? { name: ms.name } : {}), ...(ms.itemType ? { itemType: endOf(ms.itemType as Element | string) } : {}) });
@@ -1104,7 +1220,7 @@ export class ModelService {
         () => ({
           element: () => {
             // The rewritten statement names its source: find it again by its ends and parts.
-            const o = ownerQn !== undefined ? this.index.findByQualifiedName(ownerQn).find((x) => x.uri === transition.uri) : undefined;
+            const o = ownerQn !== undefined ? this.rd(transition).findByQualifiedName(ownerQn).find((x) => x.uri === transition.uri) : undefined;
             if (!o || !want) return undefined;
             const w = want;
             now = analyze(this.index, o).transitions.find((t) => (t.source.name ?? t.source.kind) === w.src && (t.target.name ?? t.target.kind) === w.tgt && norm(t.trigger) === norm(w.trigger) && norm(t.guard) === norm(w.guard) && norm(t.effect) === norm(w.effect))?.statement;
@@ -1137,7 +1253,7 @@ export class ModelService {
       const ownerQn = owner.qualifiedName;
       const sig = (m: Element) => `${m.kind}\0${m.name ?? ""}\0${m.ends.join("|")}\0${this.index.getDocument(m.uri)?.text.slice(m.range.start.offset, m.range.end.offset) ?? ""}`;
       const pre = new Map<string, number>();
-      const findOwner = () => (ownerQn !== undefined ? this.index.findByQualifiedName(ownerQn).find((x) => x.uri === owner.uri && x.kind === owner.kind) ?? this.index.findByQualifiedName(ownerQn)[0] : this.fresh(owner));
+      const findOwner = () => (ownerQn !== undefined ? this.rd(owner).findByQualifiedName(ownerQn).find((x) => x.uri === owner.uri && x.kind === owner.kind) ?? this.rd(owner).findByQualifiedName(ownerQn)[0] : this.fresh(owner));
       const label = `Add ${kind} and ${relation}`;
       // Looked up again on every apply, so a redo does not use elements of an older index.
       // `done` is the action's one final node (virtual, no declaration): the line is found by what is new.
@@ -1204,7 +1320,7 @@ export class ModelService {
       let named: NonNullable<PlanOk["namedNodes"]> = [];
       let at = -1;
       const ownerQn = statement.owner?.qualifiedName;
-      const findOwner = () => (ownerQn !== undefined ? this.index.findByQualifiedName(ownerQn).find((x) => x.uri === statement.uri) : statement.owner ? this.fresh(statement.owner) : undefined);
+      const findOwner = () => (ownerQn !== undefined ? this.rd(statement).findByQualifiedName(ownerQn).find((x) => x.uri === statement.uri) : statement.owner ? this.fresh(statement.owner) : undefined);
       const label = `Move ${end} of line`;
       return this.run(
         async () => {
@@ -1244,7 +1360,7 @@ export class ModelService {
       if (el.owner?.qualifiedName !== undefined && el.owner.qualifiedName !== owner.qualifiedName) return `The ${role} ${el.kind} node belongs to ${el.owner.name ?? el.owner.kind}, not to ${owner.name ?? owner.kind}.`;
       return virtualNode(owner, el.kind);
     }
-    const now = el.qualifiedName !== undefined ? this.index.findByQualifiedName(el.qualifiedName).find((x) => x.uri === el.uri && x.kind === el.kind) ?? this.index.findByQualifiedName(el.qualifiedName)[0] : this.fresh(el);
+    const now = el.qualifiedName !== undefined ? this.rd(el).findByQualifiedName(el.qualifiedName).find((x) => x.uri === el.uri && x.kind === el.kind) ?? this.rd(el).findByQualifiedName(el.qualifiedName)[0] : this.fresh(el);
     if (!now) return `The ${role} ${el.name ?? el.kind} no longer exists in the model (it was renamed, moved or deleted since the diagram was drawn); reopen or refresh the diagram.`;
     return now;
   }
@@ -1319,7 +1435,8 @@ export class ModelService {
     // The server's table decides (`model/preview` relationshipKinds); the ends are mapped by qualified name, never matched by identity.
     const [kindSource, kindTarget] = [this.fresh(source) ?? source, this.fresh(target) ?? target];
     const end = (e: Element) => ({ qualifiedName: e.qualifiedName, uri: e.uri });
-    const answer = (await this.host.serverPreview({ kind: "relationshipKinds", source: end(kindSource), target: end(kindTarget) })) as { refused?: string; kinds?: { kind: string; valid: boolean; reason?: string }[] };
+    const project = projectOf(this.index, this.homeOf([source.uri, target.uri], [source, target]) ?? source);
+    const answer = (await this.host.serverPreview({ kind: "relationshipKinds", source: end(kindSource), target: end(kindTarget), ...(project !== undefined ? { project } : {}) })) as { refused?: string; kinds?: { kind: string; valid: boolean; reason?: string }[] };
     if (answer.refused !== undefined) return { ok: false, reason: answer.refused };
     const entry = answer.kinds?.find((k) => k.kind === kind);
     if (!entry) return { ok: false, reason: `Unknown relationship kind ${kind}.` };
@@ -1593,12 +1710,12 @@ export class ModelService {
           const ow = this.fresh(owner);
           if (!el) return fail(gone("The element", t.element));
           if (!ow) return fail(gone("The target", owner));
-          const r = await this.srv({ op: "nest", id: ref(el), owner: ref(ow) });
+          const r = await this.srv({ op: "nest", id: ref(el), owner: ref(ow) }, (await this.host.diagramLists?.()) ?? []);
           if (r.ok && r.nest?.newQn) nested = { oldQn: r.nest.oldQn, newQn: r.nest.newQn, ends: r.nest.endsChanges };
           return r;
         },
         () => ({
-          element: () => (nested ? this.index.findByQualifiedName(nested.newQn)[0] : undefined),
+          element: () => (nested ? this.rd(owner).findByQualifiedName(nested.newQn)[0] : undefined),
           change: () => (nested ? nestChange(nested.oldQn, nested.newQn, owner.qualifiedName ?? "", nested.ends, "Move into owner") : undefined),
         }),
         origin,
@@ -1624,7 +1741,7 @@ export class ModelService {
     }, () => [...new Set([...elements.map((e) => e.uri), ...(opts.owner ? [opts.owner.uri] : [])])], origin, () => ({
       element: () => {
         const first = createdFor.find((n): n is string => n !== null);
-        return first ? this.index.findByQualifiedName(first)[0] : undefined;
+        return first ? this.rd(opts.owner ?? elements[0]!).findByQualifiedName(first)[0] : undefined;
       },
       ...(origin?.diagram
         ? {
@@ -1636,7 +1753,7 @@ export class ModelService {
                 if (qn === null || seen.has(qn)) return;
                 seen.add(qn);
                 const pos = at.get(elements[i]!);
-                changes.push(placeElementChange(this.index, () => this.index.findByQualifiedName(qn)[0], { diagram, ...(pos?.parentNode !== undefined ? { parentNode: pos.parentNode } : {}), ...(pos?.x !== undefined ? { x: pos.x } : {}), ...(pos?.y !== undefined ? { y: pos.y } : {}) }, "Duplicate"));
+                changes.push(placeElementChange(this.index, () => this.rd(opts.owner ?? elements[0]!).findByQualifiedName(qn)[0], { diagram, ...(pos?.parentNode !== undefined ? { parentNode: pos.parentNode } : {}), ...(pos?.x !== undefined ? { x: pos.x } : {}), ...(pos?.y !== undefined ? { y: pos.y } : {}) }, "Duplicate"));
               });
               return changes.reduce<DiagramChange | undefined>((acc, c) => (acc ? composeChanges(acc, c, "Duplicate") : c), undefined);
             },
@@ -1720,8 +1837,90 @@ export class ModelService {
       }
       await this.host.sync();
       for (const f of created) if ((await this.host.currentText(f.uri)) === f.text) await this.host.removeFiles?.([f.uri]);
+      this.markUndone(result, true);
       if (result.diagramChange) await this.host.forceDiagramChange(result.diagramChange, "revert");
+      const kept = await this.swapClosed(result.closedWrites ?? [], "revert");
+      if (kept.length) {
+        const w = keptMessage(kept);
+        this.warn(`Undo: ${w}`);
+        return { textReverted: true, warning: w };
+      }
       return { textReverted: true };
+    });
+  }
+
+  /** Puts the diagram files an edit wrote while they were closed back (revert) or forward (apply); returns those with other text now, which are kept. */
+  private async swapClosed(writes: readonly ClosedText[], mode: "apply" | "revert"): Promise<string[]> {
+    const kept: string[] = [];
+    // A file written twice by one edit goes back in reverse order.
+    for (const w of mode === "revert" ? [...writes].reverse() : writes) {
+      const [from, to] = mode === "revert" ? [w.after, w.before] : [w.before, w.after];
+      try {
+        if ((await this.writeOrFollow(w.uri, from, to, (f) => f !== false && f !== undefined)) === "changed") kept.push(w.uri);
+      } catch {
+        kept.push(w.uri);
+      }
+    }
+    return [...new Set(kept)];
+  }
+
+  /** The latest edits, oldest first, with whether their text is undone now: Undo in the text editor reverses the text only. */
+  private readonly history: { result: OpOk; undone: boolean }[] = [];
+
+  private remember(result: OpOk): void {
+    if (result.record.after.size === 0) return;
+    this.history.push({ result, undone: false });
+    if (this.history.length > HISTORY) this.history.shift();
+  }
+
+  private markUndone(result: OpOk, undone: boolean): void {
+    const h = this.history.find((x) => x.result.record === result.record);
+    if (h) h.undone = undone;
+  }
+
+  /**
+   * A SysML file was saved. When the files on disk hold the text from before an edit again (Undo in the text editor, which is all
+   * there is with no diagram open), the diagram files that edit wrote while they were closed are put back; when they hold its text
+   * again (Redo), they are written again. Open diagrams follow the text themselves. Several edits undone before one save are
+   * reversed newest first. A diagram file with other text is kept and named (#862).
+   */
+  followSavedText(uri: string): Promise<void> {
+    if (!this.history.some((h) => h.result.record.after.has(uri))) return Promise.resolve();
+    return this.serial(async () => {
+      const h = this.history;
+      const now = new Map<string, string | undefined>([[uri, await this.host.savedText(uri)]]);
+      const latest = [...h].reverse().find((x) => !x.undone && x.result.record.after.has(uri));
+      if (latest && latest.result.record.after.get(uri) === now.get(uri)) return; // the edit's own save
+      for (const x of h) for (const u of x.result.record.after.keys()) if (!now.has(u)) now.set(u, await this.host.savedText(u));
+      const holds = (x: OpOk, side: "before" | "after", others: readonly { result: OpOk; undone: boolean }[], undone: boolean): boolean => {
+        const uris = [...x.record.after.keys()];
+        const other = side === "before" ? "after" : "before";
+        return (
+          uris.every((u) => x.record[side].get(u) === now.get(u) || others.some((y) => y.undone === undone && y.result.record[side].has(u) && y.result.record[side].get(u) === now.get(u))) &&
+          !uris.every((u) => x.record[other].get(u) === now.get(u))
+        );
+      };
+      const flip = async (x: { result: OpOk; undone: boolean }, mode: "apply" | "revert"): Promise<void> => {
+        x.undone = mode === "revert";
+        const r = x.result;
+        let kept = await this.swapClosed([...(r.closedWrites ?? []), ...(r.forcedWrites ?? [])], mode);
+        if (r.diagramChange) {
+          // By item, not by text: also reaches a file whose layout changed since, and a diagram that was open for the edit and is closed now.
+          const f = await this.host.forceDiagramChange(r.diagramChange, mode, true);
+          const missed = new Set([...(r.closedWrites ?? []).map((w) => w.uri), ...f.failed, ...f.skipped]);
+          kept = kept.filter((u) => missed.has(u));
+        }
+        if (kept.length) this.warn(`${mode === "revert" ? "Undo" : "Redo"} of "${r.description}": ${keptMessage(kept)}`);
+      };
+      const reverted = new Set<object>();
+      for (let i = h.length - 1; i >= 0; i--) {
+        if (h[i]!.undone || !holds(h[i]!.result, "before", h.slice(0, i), false)) continue;
+        reverted.add(h[i]!);
+        await flip(h[i]!, "revert");
+      }
+      for (let i = 0; i < h.length; i++) {
+        if (h[i]!.undone && !reverted.has(h[i]!) && holds(h[i]!.result, "after", h.slice(i + 1), true)) await flip(h[i]!, "apply");
+      }
     });
   }
 
@@ -1760,7 +1959,14 @@ export class ModelService {
         return { textApplied: false, warning };
       }
       await this.host.sync();
+      this.markUndone(result, false);
       if (result.diagramChange) await this.host.forceDiagramChange(result.diagramChange, "apply");
+      const kept = await this.swapClosed(result.closedWrites ?? [], "apply");
+      if (kept.length) {
+        const w = keptMessage(kept);
+        this.warn(`Redo: ${w}`);
+        return { textApplied: true, warning: w };
+      }
       return { textApplied: true };
     });
   }

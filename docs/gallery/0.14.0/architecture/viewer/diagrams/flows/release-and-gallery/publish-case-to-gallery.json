@@ -1,0 +1,1253 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 222
+    },
+    {
+     "x": 170,
+     "y": 222
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "documentsJson : Envelope",
+   "points": [
+    {
+     "x": 1070,
+     "y": 731
+    },
+    {
+     "x": 857,
+     "y": 731
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "askResolution : DiagramLink",
+   "points": [
+    {
+     "x": 857,
+     "y": 754
+    },
+    {
+     "x": 1044,
+     "y": 754
+    },
+    {
+     "x": 1044,
+     "y": 884
+    },
+    {
+     "x": 1859,
+     "y": 884
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e12",
+   "label": "resolvedDiagram : ResolvedDiagram",
+   "points": [
+    {
+     "x": 1859,
+     "y": 941
+    },
+    {
+     "x": 852,
+     "y": 941
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e13",
+   "label": "askLevels : ModelDocuments",
+   "points": [
+    {
+     "x": 852,
+     "y": 956
+    },
+    {
+     "x": 1812,
+     "y": 956
+    },
+    {
+     "x": 1812,
+     "y": 1086
+    },
+    {
+     "x": 2178,
+     "y": 1086
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e14",
+   "label": "levels : ModelIndex",
+   "points": [
+    {
+     "x": 2178,
+     "y": 1102
+    },
+    {
+     "x": 1796,
+     "y": 1102
+    },
+    {
+     "x": 1796,
+     "y": 972
+    },
+    {
+     "x": 852,
+     "y": 972
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e15",
+   "points": [
+    {
+     "x": 604,
+     "y": 954
+    },
+    {
+     "x": 53,
+     "y": 954
+    },
+    {
+     "x": 53,
+     "y": 1108
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e16",
+   "points": [
+    {
+     "x": 601,
+     "y": 1121
+    },
+    {
+     "x": 66,
+     "y": 1121
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "addCase : AcceptanceRun",
+   "points": [
+    {
+     "x": 415,
+     "y": 222
+    },
+    {
+     "x": 602,
+     "y": 222
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 728,
+     "y": 272
+    },
+    {
+     "x": 728,
+     "y": 334
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "label": "[documentIsComplete]",
+   "points": [
+    {
+     "x": 708,
+     "y": 354
+    },
+    {
+     "x": 421,
+     "y": 354
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "label": "[not documentIsComplete]",
+   "points": [
+    {
+     "x": 748,
+     "y": 354
+    },
+    {
+     "x": 804,
+     "y": 354
+    },
+    {
+     "x": 804,
+     "y": 424
+    },
+    {
+     "x": 574,
+     "y": 424
+    },
+    {
+     "x": 574,
+     "y": 1104
+    },
+    {
+     "x": 601,
+     "y": 1104
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e6",
+   "label": "makeViewerData : AcceptanceRun",
+   "points": [
+    {
+     "x": 421,
+     "y": 374
+    },
+    {
+     "x": 624,
+     "y": 374
+    },
+    {
+     "x": 624,
+     "y": 436
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e7",
+   "label": "listModel : CommandArguments",
+   "points": [
+    {
+     "x": 849,
+     "y": 521
+    },
+    {
+     "x": 1073,
+     "y": 521
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e8",
+   "label": "askSnapshot : ServerStartRequest",
+   "points": [
+    {
+     "x": 1324,
+     "y": 521
+    },
+    {
+     "x": 1493,
+     "y": 521
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "documents : ModelDocuments",
+   "points": [
+    {
+     "x": 1493,
+     "y": 564
+    },
+    {
+     "x": 1354,
+     "y": 564
+    },
+    {
+     "x": 1354,
+     "y": 684
+    },
+    {
+     "x": 1328,
+     "y": 684
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession-flow",
+   "target": "n11"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The maintainer adds a curated acceptance run to the gallery of a version, with the data the web viewer needs to draw its diagrams.",
+  "title": "Flow: Publish case to gallery"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Two scripts run one after the other. gallery-add copies the case into the gallery, and refuses a document without pictures or with links to missing pictures. viewer-data then makes the files the viewer reads: the sysml program lists the model, each diagram is resolved with the editor's own code, and the levels a reader can open are worked out.",
+   "geometry": {
+    "h": 1200,
+    "w": 2460,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "PublishCaseToGalleryFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Two scripts run one after the other. gallery-add copies the case into the gallery, and refuses a document without pictures or with links to missing pictures. viewer-data then makes the files the viewer reads: the sysml program lists the model, each diagram is resolved with the editor's own code, and the levels a reader can open are worked out.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "PublishCaseToGalleryFlow",
+    "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command sysml model documents prints the element model of the folder with the library documents.",
+   "geometry": {
+    "h": 148,
+    "w": 251,
+    "x": 1053,
+    "y": 427
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "printDocuments : PrintModelDocuments",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command sysml model documents prints the element model of the folder with the library documents.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "printDocuments",
+    "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::cli::printDocuments",
+    "type": "FnCli::Commands::PrintModelDocuments"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command prints the documents as JSON.",
+   "geometry": {
+    "h": 132,
+    "w": 258,
+    "x": 1050,
+    "y": 645
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "answerWithDocuments : WrapInEnvelope",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command prints the documents as JSON.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "answerWithDocuments",
+    "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::cli::answerWithDocuments",
+    "type": "FnCli::Commands::WrapInEnvelope"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server code builds the same model of documents from the files on disk, as the running server would.",
+   "geometry": {
+    "h": 126,
+    "w": 272,
+    "x": 1473,
+    "y": 438
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "snapshotModel : SnapshotWorkspaceModel",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::languageServer",
+    "path": "languageServer",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server code builds the same model of documents from the files on disk, as the running server would.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "snapshotModel",
+    "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::languageServer::snapshotModel",
+    "type": "FnLanguageServer::Snapshots::SnapshotWorkspaceModel"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The preview's resolver turns one diagram file into the plain view model that the page draws.",
+   "geometry": {
+    "h": 148,
+    "w": 259,
+    "x": 1839,
+    "y": 847
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "resolveDiagram : ResolveLinkedDiagram",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::markdownPreview",
+    "path": "markdownPreview",
+    "type": "MarkdownPreview"
+   },
+   "props": {
+    "documentation": "The preview's resolver turns one diagram file into the plain view model that the page draws.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "resolveDiagram",
+    "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::markdownPreview::resolveDiagram",
+    "type": "FnMarkdownPreview::Resolve::ResolveLinkedDiagram"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor's code finds the diagrams that lie inside a node.",
+   "geometry": {
+    "h": 110,
+    "w": 252,
+    "x": 2158,
+    "y": 1046
+   },
+   "id": "n14",
+   "keyword": "«perform»",
+   "label": "findInside : FindDiagramsInside",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::extensionHost",
+    "path": "extensionHost",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The editor's code finds the diagrams that lie inside a node.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "findInside",
+    "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::extensionHost::findInside",
+    "type": "FnExtensionHostDiagram::State::FindDiagramsInside"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 192
+   },
+   "id": "n15",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 1088
+   },
+   "id": "n16",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 688,
+    "y": 314
+   },
+   "id": "n2",
+   "label": "caseCheck",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "caseCheck",
+    "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::caseCheck"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The maintainer runs gallery-add with the version, the case name, the run folder and the report.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 150,
+    "y": 152
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "runGalleryAdd",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::maintainer",
+    "path": "maintainer",
+    "type": "Maintainer"
+   },
+   "props": {
+    "documentation": "The maintainer runs gallery-add with the version, the case name, the run folder and the report.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "runGalleryAdd",
+    "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::maintainer::runGalleryAdd"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The maintainer then runs viewer-data for the same run and case.",
+   "geometry": {
+    "h": 84,
+    "w": 257,
+    "x": 144,
+    "y": 292
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "runViewerData",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::maintainer",
+    "path": "maintainer",
+    "type": "Maintainer"
+   },
+   "props": {
+    "documentation": "The maintainer then runs viewer-data for the same run and case.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "runViewerData",
+    "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::maintainer::runViewerData"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The script copies the report, the model files, the document and its diagrams and pictures into the gallery folder.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 582,
+    "y": 152
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "copyCase : AddCaseToGallery",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::webViewer",
+    "path": "webViewer",
+    "type": "WebViewer"
+   },
+   "props": {
+    "documentation": "The script copies the report, the model files, the document and its diagrams and pictures into the gallery folder.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "copyCase",
+    "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::webViewer::copyCase",
+    "type": "FnWebViewer::Build::AddCaseToGallery"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The script stops with a message that names the missing pictures.",
+   "geometry": {
+    "h": 84,
+    "w": 255,
+    "x": 581,
+    "y": 1059
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "refuseCase : AddCaseToGallery",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::webViewer",
+    "path": "webViewer",
+    "type": "WebViewer"
+   },
+   "props": {
+    "documentation": "The script stops with a message that names the missing pictures.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "refuseCase",
+    "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::webViewer::refuseCase",
+    "type": "FnWebViewer::Build::AddCaseToGallery"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The script copies the run into a temporary folder and asks the sysml program for the model of its documents.",
+   "geometry": {
+    "h": 170,
+    "w": 242,
+    "x": 587,
+    "y": 416
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "readModel : ExportViewerData",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::webViewer",
+    "path": "webViewer",
+    "type": "WebViewer"
+   },
+   "props": {
+    "documentation": "The script copies the run into a temporary folder and asks the sysml program for the model of its documents.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readModel",
+    "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::webViewer::readModel",
+    "type": "FnWebViewer::Build::ExportViewerData"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The script resolves each diagram file against the model, as the preview does, and writes its view model and details.",
+   "geometry": {
+    "h": 170,
+    "w": 258,
+    "x": 579,
+    "y": 626
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "resolveDiagrams : ExportViewerData",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::webViewer",
+    "path": "webViewer",
+    "type": "WebViewer"
+   },
+   "props": {
+    "documentation": "The script resolves each diagram file against the model, as the preview does, and writes its view model and details.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "resolveDiagrams",
+    "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::webViewer::resolveDiagrams",
+    "type": "FnWebViewer::Build::ExportViewerData"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The script writes the levels with the editor's own drill-down code: what is inside which node, the path, and the parent diagram.",
+   "geometry": {
+    "h": 170,
+    "w": 248,
+    "x": 584,
+    "y": 836
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "writeLevels : ExportViewerData",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::webViewer",
+    "path": "webViewer",
+    "type": "WebViewer"
+   },
+   "props": {
+    "documentation": "The script writes the levels with the editor's own drill-down code: what is inside which node, the path, and the parent diagram.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "writeLevels",
+    "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::webViewer::writeLevels",
+    "type": "FnWebViewer::Build::ExportViewerData"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:commandArguments",
+   "inherited": {
+    "from": "FnCli::Commands::PrintModelDocuments"
+   },
+   "label": "commandArguments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Commands::PrintModelDocuments::commandArguments",
+    "type": "CommandArguments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "commandArguments",
+    "qualifiedName": "FnCli::Commands::PrintModelDocuments::commandArguments",
+    "type": "CommandArguments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in commandArguments : CommandArguments (inherited from PrintModelDocuments)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:modelDocuments",
+   "inherited": {
+    "from": "FnCli::Commands::PrintModelDocuments"
+   },
+   "label": "modelDocuments",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Commands::PrintModelDocuments::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "modelDocuments",
+    "qualifiedName": "FnCli::Commands::PrintModelDocuments::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out modelDocuments : ModelDocuments (inherited from PrintModelDocuments)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in cliCommandOutcome : CliCommandOutcome (inherited from WrapInEnvelope)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:envelope",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "envelope",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "envelope",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out envelope : Envelope (inherited from WrapInEnvelope)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:modelDocuments",
+   "inherited": {
+    "from": "FnLanguageServer::Snapshots::SnapshotWorkspaceModel"
+   },
+   "label": "modelDocuments",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Snapshots::SnapshotWorkspaceModel::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "modelDocuments",
+    "qualifiedName": "FnLanguageServer::Snapshots::SnapshotWorkspaceModel::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out modelDocuments : ModelDocuments (inherited from SnapshotWorkspaceModel)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:diagramLink",
+   "inherited": {
+    "from": "FnMarkdownPreview::Resolve::ResolveLinkedDiagram"
+   },
+   "label": "diagramLink",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMarkdownPreview::Resolve::ResolveLinkedDiagram::diagramLink",
+    "type": "DiagramLink"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramLink",
+    "qualifiedName": "FnMarkdownPreview::Resolve::ResolveLinkedDiagram::diagramLink",
+    "type": "DiagramLink"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in diagramLink : DiagramLink (inherited from ResolveLinkedDiagram)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:resolvedDiagram",
+   "inherited": {
+    "from": "FnMarkdownPreview::Resolve::ResolveLinkedDiagram"
+   },
+   "label": "resolvedDiagram",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMarkdownPreview::Resolve::ResolveLinkedDiagram::resolvedDiagram",
+    "type": "ResolvedDiagram"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "resolvedDiagram",
+    "qualifiedName": "FnMarkdownPreview::Resolve::ResolveLinkedDiagram::resolvedDiagram",
+    "type": "ResolvedDiagram"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out resolvedDiagram : ResolvedDiagram (inherited from ResolveLinkedDiagram)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:diagramHits",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::FindDiagramsInside"
+   },
+   "label": "diagramHits",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::State::FindDiagramsInside::diagramHits",
+    "type": "DiagramHits"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramHits",
+    "qualifiedName": "FnExtensionHostDiagram::State::FindDiagramsInside::diagramHits",
+    "type": "DiagramHits"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramHits : DiagramHits (inherited from FindDiagramsInside)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:modelDocuments",
+   "inherited": {
+    "from": "FnWebViewer::Build::ExportViewerData"
+   },
+   "label": "modelDocuments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnWebViewer::Build::ExportViewerData::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "modelDocuments",
+    "qualifiedName": "FnWebViewer::Build::ExportViewerData::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in modelDocuments : ModelDocuments (inherited from ExportViewerData)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:resolvedDiagram",
+   "inherited": {
+    "from": "FnWebViewer::Build::ExportViewerData"
+   },
+   "label": "resolvedDiagram",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnWebViewer::Build::ExportViewerData::resolvedDiagram",
+    "type": "ResolvedDiagram"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "resolvedDiagram",
+    "qualifiedName": "FnWebViewer::Build::ExportViewerData::resolvedDiagram",
+    "type": "ResolvedDiagram"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in resolvedDiagram : ResolvedDiagram (inherited from ExportViewerData)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:viewerData",
+   "inherited": {
+    "from": "FnWebViewer::Build::ExportViewerData"
+   },
+   "label": "viewerData",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnWebViewer::Build::ExportViewerData::viewerData",
+    "type": "ViewerCaseFiles"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "viewerData",
+    "qualifiedName": "FnWebViewer::Build::ExportViewerData::viewerData",
+    "type": "ViewerCaseFiles"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out viewerData : ViewerCaseFiles (inherited from ExportViewerData)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:modelDocuments",
+   "inherited": {
+    "from": "FnWebViewer::Build::ExportViewerData"
+   },
+   "label": "modelDocuments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnWebViewer::Build::ExportViewerData::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "modelDocuments",
+    "qualifiedName": "FnWebViewer::Build::ExportViewerData::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in modelDocuments : ModelDocuments (inherited from ExportViewerData)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:resolvedDiagram",
+   "inherited": {
+    "from": "FnWebViewer::Build::ExportViewerData"
+   },
+   "label": "resolvedDiagram",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnWebViewer::Build::ExportViewerData::resolvedDiagram",
+    "type": "ResolvedDiagram"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "resolvedDiagram",
+    "qualifiedName": "FnWebViewer::Build::ExportViewerData::resolvedDiagram",
+    "type": "ResolvedDiagram"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in resolvedDiagram : ResolvedDiagram (inherited from ExportViewerData)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:viewerData",
+   "inherited": {
+    "from": "FnWebViewer::Build::ExportViewerData"
+   },
+   "label": "viewerData",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnWebViewer::Build::ExportViewerData::viewerData",
+    "type": "ViewerCaseFiles"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "viewerData",
+    "qualifiedName": "FnWebViewer::Build::ExportViewerData::viewerData",
+    "type": "ViewerCaseFiles"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out viewerData : ViewerCaseFiles (inherited from ExportViewerData)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:modelDocuments",
+   "inherited": {
+    "from": "FnWebViewer::Build::ExportViewerData"
+   },
+   "label": "modelDocuments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnWebViewer::Build::ExportViewerData::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "modelDocuments",
+    "qualifiedName": "FnWebViewer::Build::ExportViewerData::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in modelDocuments : ModelDocuments (inherited from ExportViewerData)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:resolvedDiagram",
+   "inherited": {
+    "from": "FnWebViewer::Build::ExportViewerData"
+   },
+   "label": "resolvedDiagram",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnWebViewer::Build::ExportViewerData::resolvedDiagram",
+    "type": "ResolvedDiagram"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "resolvedDiagram",
+    "qualifiedName": "FnWebViewer::Build::ExportViewerData::resolvedDiagram",
+    "type": "ResolvedDiagram"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in resolvedDiagram : ResolvedDiagram (inherited from ExportViewerData)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:viewerData",
+   "inherited": {
+    "from": "FnWebViewer::Build::ExportViewerData"
+   },
+   "label": "viewerData",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnWebViewer::Build::ExportViewerData::viewerData",
+    "type": "ViewerCaseFiles"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "viewerData",
+    "qualifiedName": "FnWebViewer::Build::ExportViewerData::viewerData",
+    "type": "ViewerCaseFiles"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out viewerData : ViewerCaseFiles (inherited from ExportViewerData)"
+  }
+ ],
+ "root": "FlowReleaseAndGallery::PublishCaseToGalleryFlow",
+ "swimlanes": true
+}

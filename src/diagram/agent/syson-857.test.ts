@@ -25,14 +25,14 @@ describe("#857 item 2: derived edges of an open use-case diagram", () => {
     const { ctx, diagrams } = await setup("model.sysml", { "file:///w/usecases.sysml": f("usecases.sysml") });
     load(diagrams, "UseCases.sysmld");
     const d = await read(ctx, "UseCases.sysmld");
-    expect(d.edges.map((e: { relationship: string }) => e.relationship).sort()).toEqual(["association", "association", "include", "include", "typing"]);
+    expect(d.edges.map((e: { relationship: string }) => e.relationship).sort()).toEqual(["association", "association", "include", "typing"]);
   });
   it("reads the variant and time-slice edges", async () => {
     const { ctx, diagrams } = await setup();
     load(diagrams, "ResponderKinds.sysmld");
     const d = await read(ctx, "ResponderKinds.sysmld");
-    // The TS and Rust paths agree: typing and composition lines only (variants sit inside their variation node).
-    expect(d.edges.map((e: { relationship: string }) => e.relationship).sort()).toEqual(["composition", "composition", "typing"]);
+    // The TS and Rust paths agree: a variant line to each drawn variation, a portion line to each drawn occurrence (#865).
+    expect(d.edges.map((e: { relationship: string }) => e.relationship).sort()).toEqual(["portion", "portion", "typing", "variant", "variant", "variant"]);
   });
 });
 

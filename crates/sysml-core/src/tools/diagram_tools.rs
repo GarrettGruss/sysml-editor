@@ -9,14 +9,20 @@
 //! What the view model knows (relations, derived lines, adding elements) is in `diagram_model`.
 //! Left out: the image of `sysml_read_diagram` (it needs the diagram editor).
 
+use super::diagram_model::{Relation, Stated};
 use super::{json_out, Handled, Out, ToolContext};
+use crate::alloc_record::AllocRecord;
 
 pub mod check;
+pub mod list;
 use crate::edit::behavior_model::{self as bm, N};
-use crate::edit::{serialize_v1, source_of, DiagramUpdate, NewFile, Plan};
+use crate::edit::{serialize_v1, source_of, DiagramUpdate, NewFile, Plan, Project};
 use crate::workspace::Eid;
 use serde_json::{json, Map, Value};
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
+use std::marker::PhantomData;
+use std::rc::Rc;
 
 const FILE_CAP: usize = 500;
 const ELEMENT_CAP: usize = 200;
@@ -31,12 +37,218 @@ pub(super) fn needs_editor(tool: &str) -> String {
     format!("{tool} needs the diagram editor: VS Code must be open on the workspace. The core does not serve it.")
 }
 
+/// A member of an owner with the ends a locator compares.
+pub(super) type Owned = (N, Vec<String>);
+
+/// The unnamed members of an owner by kind and ends (`ends_key`), as a locator finds them.
+type Unnamed = HashMap<(String, String), Vec<N>>;
+
+/// What is computed from the model once for a whole tool call or a whole `sysml diagrams` run
+/// and not again for every diagram, node and line. It belongs to one project, which cannot change
+/// while the guard borrows it.
+#[derive(Default)]
+struct RunCache {
+    /// The project the answers are about (its address, only compared); 0 when no guard is live.
+    project: usize,
+    owned: HashMap<Eid, Rc<Vec<Owned>>>,
+    unnamed: HashMap<Eid, Rc<Unnamed>>,
+    allocations: Option<Rc<Vec<Eid>>>,
+    allocation_ends: Option<Rc<Vec<(Eid, Eid)>>>,
+    records: HashMap<Eid, Option<AllocRecord>>,
+    relations: HashMap<N, Option<Relation>>,
+    stated: HashMap<Eid, Rc<Vec<Stated>>>,
+    first: HashMap<(Eid, String), Option<Eid>>,
+    requirement_stated: Option<Rc<Vec<Stated>>>,
+}
+
+thread_local! {
+    static RUN: RefCell<RunCache> = RefCell::default();
+}
+
+/// Keeps the per-run cache while it lives. A guard inside another shares its cache when it is about
+/// the same project; otherwise it starts an empty one and puts the outer one back when dropped
+/// (after an error or a panic too).
+pub(super) struct RunGuard<'a> {
+    outer: Option<RunCache>,
+    _project: PhantomData<&'a Project>,
+}
+
+impl<'a> RunGuard<'a> {
+    pub(super) fn start(p: &'a Project) -> RunGuard<'a> {
+        let project = std::ptr::from_ref(p) as usize;
+        let outer = RUN.with_borrow_mut(|c| {
+            (c.project != project).then(|| {
+                std::mem::replace(
+                    c,
+                    RunCache {
+                        project,
+                        ..RunCache::default()
+                    },
+                )
+            })
+        });
+        RunGuard {
+            outer,
+            _project: PhantomData,
+        }
+    }
+}
+
+impl Drop for RunGuard<'_> {
+    fn drop(&mut self) {
+        if let Some(outer) = self.outer.take() {
+            RUN.set(outer);
+        }
+    }
+}
+
+/// The answer kept for this run, or `compute` (kept when a guard for this project is live).
+fn cached<T: Clone>(
+    p: &Project,
+    get: impl FnOnce(&RunCache) -> Option<T>,
+    put: impl FnOnce(&mut RunCache, T),
+    compute: impl FnOnce() -> T,
+) -> T {
+    let live = |c: &RunCache| c.project == std::ptr::from_ref(p) as usize;
+    if let Some(v) = RUN.with_borrow(|c| live(c).then(|| get(c)).flatten()) {
+        return v;
+    }
+    // Not borrowed here: `compute` may ask for other answers.
+    let v = compute();
+    RUN.with_borrow_mut(|c| {
+        if live(c) {
+            put(c, v.clone());
+        }
+    });
+    v
+}
+
+/// The relationship an element expresses (`relation_of`).
+pub(super) fn cached_relation(
+    p: &Project,
+    n: N,
+    compute: impl FnOnce() -> Option<Relation>,
+) -> Option<Relation> {
+    cached(
+        p,
+        |c| c.relations.get(&n).cloned(),
+        |c, v| {
+            c.relations.insert(n, v);
+        },
+        compute,
+    )
+}
+
+/// The relationship statements of an owner with the candidates of their ends.
+pub(super) fn cached_stated(
+    p: &Project,
+    owner: Eid,
+    compute: impl FnOnce() -> Vec<Stated>,
+) -> Rc<Vec<Stated>> {
+    cached(
+        p,
+        |c| c.stated.get(&owner).cloned(),
+        |c, v| {
+            c.stated.insert(owner, v);
+        },
+        || Rc::new(compute()),
+    )
+}
+
+/// The satisfy, verify and derivation statements of the workspace with the candidates of their ends.
+pub(super) fn cached_requirement_stated(
+    p: &Project,
+    compute: impl FnOnce() -> Vec<Stated>,
+) -> Rc<Vec<Stated>> {
+    cached(
+        p,
+        |c| c.requirement_stated.clone(),
+        |c, v| c.requirement_stated = Some(v),
+        || Rc::new(compute()),
+    )
+}
+
+/// Every allocation of the workspace's documents.
+pub(super) fn workspace_allocations(p: &Project) -> Rc<Vec<Eid>> {
+    fn walk(p: &Project, e: Eid, out: &mut Vec<Eid>) {
+        if bm::eff_kind(p.ws.el(e)) == "allocation" {
+            out.push(e);
+        }
+        for m in bm::members_of(p, e) {
+            walk(p, m, out);
+        }
+    }
+    cached(
+        p,
+        |c| c.allocations.clone(),
+        |c, v| c.allocations = Some(v),
+        || {
+            let mut all = Vec::new();
+            for d in &p.docs {
+                for root in p.ws.doc_roots(d.slot) {
+                    walk(p, root, &mut all);
+                }
+            }
+            Rc::new(all)
+        },
+    )
+}
+
+/// What the first name of an end means in its scope: the statements of one owner share a few.
+pub(super) fn cached_first(
+    p: &Project,
+    scope: Eid,
+    name: &str,
+    compute: impl FnOnce() -> Option<Eid>,
+) -> Option<Eid> {
+    let key = (scope, name.to_string());
+    cached(
+        p,
+        |c| c.first.get(&key).copied(),
+        |c, v| {
+            c.first.insert(key.clone(), v);
+        },
+        compute,
+    )
+}
+
+/// What the two ends of each allocation name.
+pub(super) fn cached_allocation_ends(
+    p: &Project,
+    compute: impl FnOnce() -> Vec<(Eid, Eid)>,
+) -> Rc<Vec<(Eid, Eid)>> {
+    cached(
+        p,
+        |c| c.allocation_ends.clone(),
+        |c, v| c.allocation_ends = Some(v),
+        || Rc::new(compute()),
+    )
+}
+
+/// The `@Allocation { ... }` record written in the text of an allocation.
+pub(super) fn allocation_record(p: &Project, m: Eid) -> Option<AllocRecord> {
+    cached(
+        p,
+        |c| c.records.get(&m).cloned(),
+        |c, v| {
+            c.records.insert(m, v);
+        },
+        || {
+            let d = p.doc_of(m)?;
+            let sp = &p.ws.el(m).span;
+            crate::alloc_record::record_in(d.text.get(sp.start..sp.end)?)
+        },
+    )
+}
+
 pub(super) fn call(ctx: &ToolContext, name: &str, a: &Value) -> Handled {
+    let _run = RunGuard::start(ctx.project);
     match name {
         "sysml_list_diagrams" => list(ctx),
         "sysml_read_diagram" => read(ctx, a),
         "sysml_remove_from_diagram" => remove(ctx, a),
         "sysml_layout_diagram" => layout(ctx, a),
+        "sysml_build_diagrams" => list::build_tool(ctx, a),
         "sysml_apply_diagram_aspect" => aspect(ctx, a),
         "sysml_diagram_view" => view(ctx, a),
         "sysml_show_hide_diagram_members" => show_hide(ctx, a),
@@ -115,6 +327,7 @@ fn files(ctx: &ToolContext) -> Vec<File> {
         .project
         .diagrams
         .iter()
+        .filter(|d| !crate::diagram_list::is_list(&d.uri))
         .filter_map(|d| {
             let path = match &root {
                 Some(r) => d.uri.strip_prefix(r.as_str())?.to_string(),
@@ -142,6 +355,10 @@ pub(super) fn diagram_paths(ctx: &ToolContext) -> Vec<String> {
     files(ctx).into_iter().map(|f| f.path).collect()
 }
 
+/// Said of a version 2 file (written by `sysml diagram migrate`): the editor reads version 1 only.
+/// The same words as `parseDiagram` in `src/shared/diagram-format.ts`.
+const VERSION_2_MESSAGE: &str = "Version 2 diagram (written by `sysml diagram migrate`): the editor cannot open it yet. Run `sysml diagram migrate --to 1 FILE` to write version 1 again, or restore the .v1.bak file next to it.";
+
 /// Why a file is not a readable diagram, as `$.path message`.
 fn problem_of(text: &str) -> String {
     let t = text.strip_prefix('\u{feff}').unwrap_or(text);
@@ -149,6 +366,7 @@ fn problem_of(text: &str) -> String {
         Err(e) => format!("$ Not valid JSON: {e}"),
         Ok(v) => match v.get("version") {
             None => "$.version Missing required field".into(),
+            Some(x) if x.as_u64() == Some(2) => format!("$.version {VERSION_2_MESSAGE}"),
             Some(x) if x.as_u64() != Some(1) => {
                 format!("$.version Unsupported version {x} (expected 1)")
             }
@@ -219,7 +437,39 @@ fn prefer(ctx: &ToolContext, cands: Vec<Eid>, sources: &[String], diagram_uri: &
 /// Members of `owner` as the TypeScript model has them (`ownedCandidates`): its synthetic members
 /// (`start`, `done`, successions implied by `then`), then its members, looking through unnamed
 /// members. Each with the ends a locator compares.
-pub(super) fn owned(ctx: &ToolContext, owner: Eid) -> Vec<(N, Vec<String>)> {
+pub(super) fn owned(ctx: &ToolContext, owner: Eid) -> Rc<Vec<Owned>> {
+    cached(
+        ctx.project,
+        |c| c.owned.get(&owner).cloned(),
+        |c, v| {
+            c.owned.insert(owner, v);
+        },
+        || Rc::new(owned_uncached(ctx, owner)),
+    )
+}
+
+/// The unnamed ones of [`owned`], indexed: an owner can hold thousands of statements.
+fn unnamed_of(ctx: &ToolContext, owner: Eid) -> Rc<Unnamed> {
+    cached(
+        ctx.project,
+        |c| c.unnamed.get(&owner).cloned(),
+        |c, v| {
+            c.unnamed.insert(owner, v);
+        },
+        || {
+            let mut out = Unnamed::new();
+            for (n, ends) in owned(ctx, owner).iter() {
+                if qn_of(ctx, *n).is_none() {
+                    let key = (bm::kind(ctx.project, *n).to_string(), ends_key(ends));
+                    out.entry(key).or_default().push(*n);
+                }
+            }
+            Rc::new(out)
+        },
+    )
+}
+
+fn owned_uncached(ctx: &ToolContext, owner: Eid) -> Vec<Owned> {
     let p = ctx.project;
     let mut out = bm::synthetic_members(p, owner);
     fn walk(p: &crate::edit::Project, e: Eid, out: &mut Vec<(N, Vec<String>)>) {
@@ -277,6 +527,14 @@ pub(super) fn strs(v: &Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// The match a locator means: the one its `index` counts, or the only one.
+fn pick(matches: &[N], loc: &Value) -> Option<N> {
+    match loc.get("index").and_then(Value::as_u64) {
+        None => (matches.len() == 1).then(|| matches[0]),
+        Some(i) => matches.get(i as usize).copied(),
+    }
+}
+
 /// `resolveReference` of one node or edge entry.
 pub(super) fn resolve_item(
     ctx: &ToolContext,
@@ -304,10 +562,22 @@ pub(super) fn resolve_item(
         sources,
         diagram_uri,
     );
+    let at = (kind.to_string(), key.clone());
     for owner in owners {
-        let cands: Vec<(N, Vec<String>)> = owned(ctx, owner)
-            .into_iter()
+        // An import is also found by what it imports, below.
+        let exact = (kind != "import")
+            .then(|| unnamed_of(ctx, owner).get(&at).cloned())
+            .flatten();
+        if let Some(matches) = exact {
+            return pick(&matches, loc);
+        }
+        if kind != "import" && loose.is_none() {
+            continue;
+        }
+        let cands: Vec<Owned> = owned(ctx, owner)
+            .iter()
             .filter(|(c, _)| qn_of(ctx, *c).is_none() && bm::kind(p, *c) == kind)
+            .cloned()
             .collect();
         let mut matches: Vec<N> = cands
             .iter()
@@ -334,10 +604,7 @@ pub(super) fn resolve_item(
             }
         }
         if !matches.is_empty() {
-            return match loc.get("index").and_then(Value::as_u64) {
-                None => (matches.len() == 1).then(|| matches[0]),
-                Some(i) => matches.get(i as usize).copied(),
-            };
+            return pick(&matches, loc);
         }
     }
     None
@@ -428,14 +695,10 @@ pub(super) fn locator_of(ctx: &ToolContext, n: N) -> Option<Value> {
     let owner = o?;
     let kind = bm::kind(p, n);
     let my_ends = ends_of(ctx, n);
-    let key = ends_key(&my_ends);
-    let twins: Vec<N> = owned(ctx, owner)
-        .into_iter()
-        .filter(|(c, c_ends)| {
-            qn_of(ctx, *c).is_none() && bm::kind(p, *c) == kind && ends_key(c_ends) == key
-        })
-        .map(|x| x.0)
-        .collect();
+    let unnamed = unnamed_of(ctx, owner);
+    let twins = unnamed
+        .get(&(kind.to_string(), ends_key(&my_ends)))
+        .map_or(&[][..], |v| v);
     let mut loc = json!({"owner": p.ws.el(owner).qualified_name, "kind": kind, "ends": my_ends});
     if twins.len() > 1 {
         loc["index"] = json!(twins.iter().position(|t| *t == n).unwrap_or(0));
@@ -529,11 +792,11 @@ fn behavior_of(ctx: &ToolContext, n: N) -> Option<Value> {
             }
             Some(o)
         }
-        "flow" => {
+        "flow" | "succession flow" => {
             let a = bm::analyze(p, owner);
             let f = a.flows.iter().find(|f| Some(f.statement) == n.el())?;
             let ends = &p.ws.el(f.statement).ends;
-            let mut o = json!({"type": "flow"});
+            let mut o = json!({"type": bm::kind(p, n)});
             if let Some(i) = &f.item {
                 o["item"] = json!(i);
             }
@@ -588,7 +851,7 @@ fn contains(o: Bx, i: Bx) -> bool {
     i.0 >= o.0 - t && i.1 >= o.1 - t && i.0 + i.2 <= o.0 + o.2 + t && i.1 + i.3 <= o.1 + o.3 + t
 }
 
-fn route_fits(pts: &[(f64, f64)], src: Bx, tgt: Bx) -> bool {
+fn route_fits(pts: &[(f64, f64)], src: Bx, tgt: Bx, tol: (f64, f64)) -> bool {
     if pts.len() < 2 {
         return false;
     }
@@ -599,13 +862,73 @@ fn route_fits(pts: &[(f64, f64)], src: Bx, tgt: Bx) -> bool {
     {
         return false;
     }
-    if !on_border(pts[0], src, 1.5) || !on_border(pts[pts.len() - 1], tgt, 1.5) {
+    if !on_border(pts[0], src, tol.0) || !on_border(pts[pts.len() - 1], tgt, tol.1) {
         return false;
     }
     let nested = contains(src, tgt) || contains(tgt, src);
     nested
         || (!pts.windows(2).any(|w| through(w[0], w[1], src))
             && !pts.windows(2).any(|w| through(w[0], w[1], tgt)))
+}
+
+/// How far from the border of its action a line may end at a pin: the pin (14 px) sits half outside.
+const PIN_REACH: f64 = 8.5;
+
+/// The ids of the stored lines whose saved route no longer joins their ends, so the editor draws
+/// another one. A flow is drawn from pin to pin (#728) while the file names the actions: an end
+/// at a pin may lie on the pin, half outside its action (`staleRoutes` in describe.ts). A line that is not drawn is not told.
+fn stale_routes(
+    ctx: &ToolContext,
+    r: &crate::resolve::Resolver,
+    uri: &str,
+    doc: &Value,
+) -> Vec<String> {
+    let by_id: HashMap<&str, &Value> = items(doc, "nodes")
+        .iter()
+        .map(|n| (n["id"].as_str().unwrap_or_default(), n))
+        .collect();
+    let ends = |e: &Value| {
+        let at = |k: &str| abs_box(&by_id, e[k].as_str().unwrap_or_default(), 0);
+        Some((at("source")?, at("target")?))
+    };
+    let points = |e: &Value| -> Vec<(f64, f64)> {
+        items(e, "points")
+            .iter()
+            .filter_map(|p| Some((num(p, "x")?, num(p, "y")?)))
+            .collect()
+    };
+    let suspects: Vec<&Value> = items(doc, "edges")
+        .iter()
+        .filter(|e| {
+            let pts = points(e);
+            pts.len() >= 2 && ends(e).is_some_and(|(s, t)| !route_fits(&pts, s, t, (1.5, 1.5)))
+        })
+        .collect();
+    if suspects.is_empty() {
+        return Vec::new();
+    }
+    let res = super::diagram_model::resolve_doc(ctx, uri, doc);
+    let vm = super::diagram_model::view_model(ctx, r, doc, &res);
+    let pins = super::diagram_model::pin_nodes(ctx, doc, &res);
+    suspects
+        .into_iter()
+        .filter(|e| {
+            let Some(l) = vm.edges.iter().find(|l| e["id"] == l.id.as_str()) else {
+                return false;
+            };
+            let reach = |end: &str, k: &str| {
+                let pin = |p: &(String, bool, String, Value)| p.0 == end && e[k] == p.2.as_str();
+                if pins.iter().any(pin) {
+                    PIN_REACH
+                } else {
+                    1.5
+                }
+            };
+            let tol = (reach(&l.source, "source"), reach(&l.target, "target"));
+            ends(e).is_some_and(|(s, t)| !route_fits(&points(e), s, t, tol))
+        })
+        .filter_map(|e| e["id"].as_str().map(str::to_string))
+        .collect()
 }
 
 fn abs_box(nodes: &HashMap<&str, &Value>, id: &str, depth: usize) -> Option<Bx> {
@@ -626,12 +949,18 @@ fn describe(ctx: &ToolContext, f: &File, doc: &Value) -> Map<String, Value> {
     let id_of = |i: &Value| i["id"].as_str().unwrap_or_default().to_string();
     let nodes_all = items(doc, "nodes");
     let edges_all = items(doc, "edges");
+    // With swimlanes on, the lanes as drawn and the lane of each node (add-action-swimlanes D226).
+    let (lanes, lane_of) = super::diagram_model::lanes_of(ctx, doc, &res).unzip();
+    let lane_of: HashMap<String, String> = lane_of.unwrap_or_default();
     let nodes: Vec<Value> = nodes_all
         .iter()
         .take(MAX_NODES)
         .map(|n| {
             let id = id_of(n);
             let mut o = describe_item(ctx, &id, res.get(&id).copied().flatten());
+            if let Some(l) = lane_of.get(&id) {
+                o.insert("lane".into(), json!(l));
+            }
             for k in ["parent", "x", "y", "w", "h", "collapsed"] {
                 if let Some(v) = n.get(k) {
                     o.insert(k.into(), v.clone());
@@ -640,10 +969,12 @@ fn describe(ctx: &ToolContext, f: &File, doc: &Value) -> Map<String, Value> {
             Value::Object(o)
         })
         .collect();
-    let by_id: HashMap<&str, &Value> = nodes_all
-        .iter()
-        .map(|n| (n["id"].as_str().unwrap_or_default(), n))
-        .collect();
+    let stale = stale_routes(
+        ctx,
+        &crate::resolve::Resolver::new(&ctx.project.ws),
+        &f.uri,
+        doc,
+    );
     let edges: Vec<Value> = edges_all
         .iter()
         .take(MAX_EDGES)
@@ -658,23 +989,8 @@ fn describe(ctx: &ToolContext, f: &File, doc: &Value) -> Map<String, Value> {
                 .filter(|p| !p.is_empty())
             {
                 o.insert("points".into(), Value::Array(pts.clone()));
-                let ps: Vec<(f64, f64)> = pts
-                    .iter()
-                    .map(|p| {
-                        (
-                            num(p, "x").unwrap_or(f64::NAN),
-                            num(p, "y").unwrap_or(f64::NAN),
-                        )
-                    })
-                    .collect();
-                let sb = abs_box(&by_id, e["source"].as_str().unwrap_or_default(), 0);
-                let tb = abs_box(&by_id, e["target"].as_str().unwrap_or_default(), 0);
-                if let (Some(sb), Some(tb)) = (sb, tb) {
-                    if !ps.iter().all(|p| p.0.is_finite() && p.1.is_finite())
-                        || !route_fits(&ps, sb, tb)
-                    {
-                        o.insert("routeStale".into(), json!(true));
-                    }
+                if stale.contains(&id) {
+                    o.insert("routeStale".into(), json!(true));
                 }
             }
             if let Some(l) = e.get("label") {
@@ -761,6 +1077,9 @@ fn describe(ctx: &ToolContext, f: &File, doc: &Value) -> Map<String, Value> {
     out.insert("nodes".into(), Value::Array(nodes));
     out.insert("edges".into(), Value::Array(edges));
     out.insert("unresolved".into(), Value::Array(unresolved));
+    if let Some(l) = lanes {
+        out.insert("lanes".into(), Value::Array(l));
+    }
     if doc["kind"] == "sequence" {
         let root = doc["root"].as_str().unwrap_or_default();
         let root_el = nodes_all
@@ -829,6 +1148,9 @@ fn list(ctx: &ToolContext) -> Handled {
             Ok(d) => {
                 let unresolved = describe(ctx, f, d)["unresolved"].as_array().map_or(0, Vec::len);
                 let mut m = json!({"path": f.path, "kind": d["kind"], "root": d["root"], "nodeCount": items(d, "nodes").len(), "parses": true, "open": false});
+                if d["style"]["swimlanes"] == true {
+                    m["swimlanes"] = json!(true);
+                }
                 if unresolved > 0 {
                     m["unresolved"] = json!(unresolved);
                 }
@@ -864,8 +1186,22 @@ fn read(ctx: &ToolContext, a: &Value) -> Handled {
                 .collect()
         })
         .unwrap_or_default();
+    let lines = line_ids(ctx, &f.uri, &doc);
     let derived = super::diagram_model::derived_edges(ctx, &f.uri, &doc, &known);
     let pins = super::diagram_model::pin_nodes(ctx, &doc, &resolve_diagram(ctx, &f, &doc));
+    // A Sequence View's root node is drawn as the context box: selectable, not a node to move or remove (#833).
+    let context = (doc["kind"] == "sequence")
+        .then(|| {
+            let res = resolve_diagram(ctx, &f, &doc);
+            let rv = crate::resolve::Resolver::new(&ctx.project.ws);
+            super::diagram_model::view_model(ctx, &rv, &doc, &res).context
+        })
+        .flatten();
+    if let (Some(c), Some(Value::Array(nodes))) = (context, out.get_mut("nodes")) {
+        if let Some(Value::Object(o)) = nodes.iter_mut().find(|n| n["id"].as_str() == Some(&c)) {
+            o.insert("context".into(), json!(true));
+        }
+    }
     if let Some(Value::Array(nodes)) = out.get_mut("nodes") {
         for (id, derived, attached, el) in pins {
             if derived {
@@ -881,14 +1217,49 @@ fn read(ctx: &ToolContext, a: &Value) -> Handled {
     if let Some(Value::Array(edges)) = out.get_mut("edges") {
         edges.extend(derived);
     }
-    out.insert("crossings".into(), saved_crossings(&doc));
+    out.insert("crossings".into(), saved_crossings(&doc, &lines));
     json_out(Value::Object(out))
+}
+
+/// How many of the lines `ids` have a stored route, which crossings can be counted from (#896).
+fn routed_lines(doc: &Value, ids: &HashSet<String>) -> usize {
+    let has_route = |v: &Value| v["points"].as_array().is_some_and(|a| a.len() >= 2);
+    let derived = &doc["derivedEdges"];
+    let stored: HashSet<&str> = items(doc, "edges")
+        .iter()
+        .filter(|e| has_route(e))
+        .filter_map(|e| e["id"].as_str())
+        .collect();
+    ids.iter()
+        .filter(|id| stored.contains(id.as_str()) || has_route(&derived[id.as_str()]))
+        .count()
+}
+
+/// The ids of the lines of a diagram: the stored ones and those derived from the model.
+fn line_ids(ctx: &ToolContext, uri: &str, doc: &Value) -> HashSet<String> {
+    let mut ids: HashSet<String> = items(doc, "edges")
+        .iter()
+        .filter_map(|e| e["id"].as_str().map(str::to_string))
+        .collect();
+    let derived = super::diagram_model::derived_edges(ctx, uri, doc, &ids);
+    ids.extend(
+        derived
+            .iter()
+            .filter_map(|e| e["id"].as_str().map(str::to_string)),
+    );
+    ids
 }
 
 /// The crossings of the saved routes (stored lines and the saved routes of derived lines), as the
 /// editor counts them. `measuredWhileOpen` is false: the editor's own measurement is current only
-/// while the diagram is open. Always present, 0 for a diagram without routes (#759).
-fn saved_crossings(doc: &Value) -> Value {
+/// while the diagram is open. A diagram without lines has 0; one whose lines have no stored route
+/// is not measured (`count` null); with routes for only some, the count covers those and says so.
+fn saved_crossings(doc: &Value, lines: &HashSet<String>) -> Value {
+    let routed = routed_lines(doc, lines);
+    if routed == 0 && !lines.is_empty() {
+        return json!({"count": null, "measured": false, "lines": [], "measuredWhileOpen": false, "source": "saved routes",
+            "note": "not measured: the diagram stores no route for its lines. Open it in the editor to measure its crossings."});
+    }
     fn pts(v: &Value) -> Vec<(f64, f64)> {
         v["points"]
             .as_array()
@@ -904,21 +1275,26 @@ fn saved_crossings(doc: &Value) -> Value {
         .filter_map(|e| Some((e["id"].as_str()?.to_string(), pts(e))))
         .filter(|(_, p)| p.len() >= 2)
         .collect();
+    // A saved route of a line the model no longer derives is not drawn, so it crosses nothing.
     if let Some(de) = doc.get("derivedEdges").and_then(Value::as_object) {
         for (id, l) in de {
             let p = pts(l);
-            if p.len() >= 2 {
+            if p.len() >= 2 && lines.contains(id) {
                 routes.push((id.clone(), p));
             }
         }
     }
     let pairs = crate::diagram::check::crossing_pairs(&routes);
-    let lines: Vec<Value> = pairs
+    let listed: Vec<Value> = pairs
         .iter()
         .take(200)
         .map(|(a, b)| json!({"a": a, "b": b, "aId": a, "bId": b}))
         .collect();
-    json!({"count": pairs.len(), "lines": lines, "measuredWhileOpen": false, "source": "saved routes"})
+    let mut out = json!({"count": pairs.len(), "lines": listed, "measuredWhileOpen": false, "source": "saved routes"});
+    if routed < lines.len() {
+        out["note"] = json!(format!("partly measured: only {routed} of {} lines have a stored route, and the count covers those alone. Open the diagram in the editor to measure all its crossings.", lines.len()));
+    }
+    out
 }
 
 fn shown_in(ctx: &ToolContext, a: &Value) -> Handled {
@@ -1260,6 +1636,9 @@ fn wrote(
         if let Some(n) = d.get("note") {
             m.insert("note".into(), n.clone());
         }
+        if let Some(l) = d.get("lanes") {
+            m.insert("lanes".into(), l.clone());
+        }
         m.insert(
             "summary".into(),
             json!("Pass `full: true` or call sysml_read_diagram for every node and edge."),
@@ -1321,11 +1700,56 @@ fn layout(ctx: &ToolContext, a: &Value) -> Handled {
     writable(ctx)?;
     let dir = a.get("direction");
     check_direction(dir)?;
+    check_strategy(a.get("strategy"))?;
+    check_groups(a.get("groups"))?;
+    if a.get("swimlanes").is_some_and(|v| !v.is_boolean()) {
+        return Err("swimlanes must be true or false.".into());
+    }
     let path = checked_path(a)?;
-    load(ctx, &path)?;
+    let f = load(ctx, &path)?;
+    let named = a.get("strategy").is_some_and(|s| s != "auto");
+    let stored = f.doc.as_ref().ok().and_then(|d| d.get("groups"));
+    let groups = a.get("groups").or(stored).and_then(Value::as_array);
+    if named && groups.is_some_and(|g| !g.is_empty()) {
+        return Err(crate::diagram::groups::GROUPS_WIN.into());
+    }
     Err(format!(
         "sysml_layout_diagram needs {path} open in the diagram editor: the automatic layout is computed by the editor's diagram view. Nothing was changed. Open the diagram (for example with sysml_ui_diagram and gesture {{\"kind\":\"flush\"}}), then call the tool again."
     ))
+}
+
+/// `strategy` of `sysml_layout_diagram`: `auto`, a strategy of the automatic layout or an algorithm
+/// of a group (D216, D217). The TypeScript side has the same words.
+fn check_strategy(s: Option<&Value>) -> Result<(), String> {
+    let Some(v) = s else { return Ok(()) };
+    let name = v.as_str().unwrap_or_default();
+    if name == "auto" || crate::diagram::groups::is_strategy(name) {
+        return Ok(());
+    }
+    Err(crate::diagram::groups::unknown_strategy(name))
+}
+
+/// `groups` of `sysml_layout_diagram`: a list of groups with an `id` and `members`.
+fn check_groups(g: Option<&Value>) -> Result<(), String> {
+    let Some(v) = g else { return Ok(()) };
+    let Some(list) = v.as_array() else {
+        return Err("`groups` must be a list of { id, members, title?, layout?, hull? }; [] removes the groups.".into());
+    };
+    let mut seen = std::collections::HashSet::new();
+    for x in list {
+        let id = x
+            .get("id")
+            .and_then(Value::as_str)
+            .filter(|i| !i.is_empty());
+        let members = x.get("members").and_then(Value::as_array);
+        let (Some(id), Some(_)) = (id, members) else {
+            return Err("Every group needs an `id` (text) and `members` (a list of node ids and group ids).".into());
+        };
+        if !seen.insert(id) {
+            return Err(format!("Group id \"{id}\" is used twice."));
+        }
+    }
+    Ok(())
 }
 
 fn aspect(ctx: &ToolContext, a: &Value) -> Handled {
@@ -1501,6 +1925,7 @@ fn view(ctx: &ToolContext, a: &Value) -> Handled {
     let expose = a.get("expose").and_then(Value::as_str);
     let frame = a.get("frame");
     let banner = a.get("banner").and_then(Value::as_str);
+    let swimlanes = a.get("swimlanes").and_then(Value::as_bool);
     let style_in = a.get("style");
     if let Some(s) = style_in {
         if strs(&s["nodes"]).len() > ELEMENT_CAP {
@@ -1513,15 +1938,17 @@ fn view(ctx: &ToolContext, a: &Value) -> Handled {
         && frame.is_none()
         && banner.is_none()
         && style_in.is_none()
+        && swimlanes.is_none()
         && lists.iter().all(|l| l.0.is_empty())
         && icons.is_none()
         && inherited.is_none()
         && !show_all
         && !stop
     {
-        return Err("Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style.".into());
+        return Err("Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner, swimlanes or style.".into());
     }
     let added = std::cell::Cell::new(0usize);
+    let uri = load(ctx, &path)?.uri;
     edit(
         ctx,
         &path,
@@ -1568,6 +1995,12 @@ fn view(ctx: &ToolContext, a: &Value) -> Handled {
             }
             if let Some(n) = patch_style(&cur, &patch) {
                 cur = n;
+            }
+            if let Some(on) = swimlanes {
+                if doc["kind"] != "actionFlow" {
+                    return Err("swimlanes is for Action Flow views.".into());
+                }
+                cur = patch_style(&cur, &[("swimlanes", Some(json!(on)))]).unwrap_or(cur);
             }
             if stop {
                 cur = patch_style(&cur, &[("expose", None), ("recursive", None)]).unwrap_or(cur);
@@ -1654,12 +2087,18 @@ fn view(ctx: &ToolContext, a: &Value) -> Handled {
             }
             Ok((&cur != doc).then_some(cur))
         },
-        |_| {
-            vec![
+        |d| {
+            let mut v = vec![
                 ("edit", json!("layout")),
                 ("layoutNote", json!(LAYOUT_NOTE)),
                 ("added", json!(added.get())),
-            ]
+            ];
+            if swimlanes.is_some() {
+                if let Some(l) = super::diagram_model::swimlanes_answer(ctx, &uri, d) {
+                    v.push(("swimlanes", l));
+                }
+            }
+            v
         },
         a["full"] == true,
     )
@@ -1904,6 +2343,18 @@ fn create(ctx: &ToolContext, a: &Value) -> Handled {
     if !not_found.is_empty() {
         extra.push(("notFound", json!(not_found)));
     }
+    let left =
+        super::diagram_model::not_placed(ctx, &uri, &doc, elements.as_deref().unwrap_or(&[]));
+    if !left.is_empty() {
+        extra.push(("notPlaced", json!(left)));
+    }
+    let shared = super::diagram_model::shared_lines(ctx, &uri, &doc);
+    if !shared.is_empty() {
+        extra.push(("linesNotDrawn", json!(shared)));
+    }
+    if let Some(l) = super::diagram_model::swimlanes_answer(ctx, &uri, &doc) {
+        extra.push(("swimlanes", l));
+    }
     let out = wrote(ctx, &f, &path, "file", &doc, extra, a["full"] == true);
     let plan = Plan {
         description: "Create Diagram".into(),
@@ -1954,6 +2405,54 @@ fn canonical_qn(ctx: &ToolContext, q: &str) -> String {
     q.to_string()
 }
 
+/// The refusal for names that match nothing. A name that is the end of longer names (written
+/// without the root package) says so and lists those, a few for each name (#889).
+fn missing_elements(ctx: &ToolContext, names: &[String]) -> String {
+    const PER_NAME: usize = 3;
+    const ALL: usize = 10;
+    let ws = &ctx.project.ws;
+    let mut msg = format!(
+        "None of the elements exist: {}. Use sysml_get_element_tree to find qualified names.",
+        names.join(", ")
+    );
+    let mut hints: Vec<&str> = Vec::new();
+    for n in names {
+        if hints.len() >= ALL {
+            break;
+        }
+        for q in ws.qualified_names_ending(&dots_to_colons(n), PER_NAME) {
+            if !hints.contains(&q) {
+                hints.push(q);
+            }
+        }
+    }
+    hints.truncate(ALL);
+    if !hints.is_empty() {
+        msg.push_str(&format!(
+            " Names start at the root package. Did you mean: {}?",
+            hints.join(", ")
+        ));
+    }
+    msg
+}
+
+/// A path written with dots (`unit.radio`) as a qualified name; a dot inside quotes stays.
+fn dots_to_colons(name: &str) -> String {
+    let mut out = String::new();
+    let (mut quoted, mut escaped) = (false, false);
+    for c in name.chars() {
+        match c {
+            '.' if !quoted => out.push_str("::"),
+            _ => out.push(c),
+        }
+        if c == '\'' && !escaped {
+            quoted = !quoted;
+        }
+        escaped = c == '\\' && !escaped;
+    }
+    out
+}
+
 fn add(ctx: &ToolContext, a: &Value) -> Handled {
     writable(ctx)?;
     let path = checked_path(a)?;
@@ -1979,34 +2478,85 @@ fn add(ctx: &ToolContext, a: &Value) -> Handled {
         els.push(N::El(workspace_element(ctx, q)?));
     }
     if els.is_empty() {
-        return Err(format!(
-            "None of the elements exist: {}. Use sysml_get_element_tree to find qualified names.",
-            names
-                .iter()
-                .take(10)
-                .cloned()
-                .collect::<Vec<_>>()
-                .join(", ")
-        ));
+        return Err(missing_elements(ctx, &names));
     }
-    let r = crate::resolve::Resolver::new(&p.ws);
+    let r = super::diagram_model::Reader::new(ctx);
     let added = std::cell::Cell::new(0usize);
+    let lanes_decided = std::cell::Cell::new(false);
+    let uri = load(ctx, &path)?.uri;
+    let drawn = std::cell::RefCell::new(Vec::<String>::new());
+    let left_out = std::cell::RefCell::new(std::collections::BTreeMap::<String, usize>::new());
+    let not_placed = std::cell::RefCell::new(Vec::<Value>::new());
+    let shared = std::cell::RefCell::new(Vec::<Value>::new());
+    let lines = super::diagram_model::Lines::Added {
+        extra: strs(&a["lines"]),
+    };
+    let join_to = a
+        .get("group")
+        .and_then(Value::as_str)
+        .filter(|g| !g.is_empty());
     edit(
         ctx,
         &path,
         "Add to Diagram",
         |f, doc| {
-            let res = super::diagram_model::add_elements(ctx, &r, &f.uri, doc, &els)?;
+            let res = super::diagram_model::add_elements(ctx, &r, &f.uri, doc, &els, &lines)?;
             added.set(res.added.len());
-            Ok((!res.added.is_empty()).then_some(res.doc))
+            *drawn.borrow_mut() = res.drawn;
+            *left_out.borrow_mut() = res.left_out;
+            *not_placed.borrow_mut() =
+                super::diagram_model::not_placed(ctx, &f.uri, &res.doc, &names);
+            *shared.borrow_mut() = super::diagram_model::shared_lines(ctx, &f.uri, &res.doc);
+            lanes_decided.set(res.doc["style"]["swimlanes"] != doc["style"]["swimlanes"]);
+            if res.added.is_empty() {
+                return Ok(None);
+            }
+            // A new node joins the group named in `group`, else the group that holds all its line
+            // partners (D211).
+            let mut out = res.doc;
+            let fresh: Vec<String> = out
+                .get("nodes")
+                .and_then(Value::as_array)
+                .map(|ns| {
+                    ns.iter()
+                        .filter_map(|n| {
+                            n.get("id").or_else(|| n.get("key")).and_then(Value::as_str)
+                        })
+                        .filter(|id| res.added.iter().any(|a| a == id))
+                        .map(str::to_string)
+                        .collect()
+                })
+                .unwrap_or_default();
+            crate::diagram::groups::join_group(&mut out, &fresh, join_to)?;
+            Ok(Some(out))
         },
-        |_| {
+        |d| {
             let mut v = vec![("added", json!(added.get()))];
+            if !drawn.borrow().is_empty() {
+                v.push(("linesDrawn", json!(*drawn.borrow())));
+            }
+            if !left_out.borrow().is_empty() {
+                v.push((
+                    "linesLeftOut",
+                    super::diagram_model::left_out_answer(&left_out.borrow()),
+                ));
+            }
             if added.get() == 0 {
                 v.push(("alreadyShownOrNotPlaceable", json!(true)));
             }
             if !not_found.is_empty() {
                 v.push(("notFound", json!(not_found)));
+            }
+            if !not_placed.borrow().is_empty() {
+                v.push(("notPlaced", json!(*not_placed.borrow())));
+            }
+            if !shared.borrow().is_empty() {
+                v.push(("linesNotDrawn", json!(*shared.borrow())));
+            }
+            if lanes_decided.get() {
+                if let Some(l) = super::diagram_model::swimlanes_answer(ctx, &uri, d) {
+                    v.push(("swimlanes", l));
+                }
             }
             v
         },
@@ -2045,16 +2595,37 @@ mod frame_tests {
     }
 
     #[test]
-    fn saved_crossings_is_always_a_count() {
-        let none = json!({"nodes": [], "edges": []});
-        assert_eq!(saved_crossings(&none)["count"], 0);
+    fn saved_crossings_says_what_was_measured() {
+        let ids = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<HashSet<_>>();
+        // No lines: 0, measured.
+        let none = saved_crossings(&json!({"nodes": [], "edges": []}), &ids(&[]));
+        assert_eq!(none["count"], 0);
+        assert!(none.get("note").is_none() && none.get("measured").is_none());
+        // Lines (stored or derived) without a route: not measured.
+        for doc in [json!({"edges": [{"id": "e1"}]}), json!({"edges": []})] {
+            let c = saved_crossings(&doc, &ids(&["e1"]));
+            assert!(c["count"].is_null());
+            assert_eq!(c["measured"], false);
+            assert!(c["note"].as_str().unwrap().starts_with("not measured"));
+        }
         let two = json!({"edges": [
             {"id": "e1", "points": [{"x": 0, "y": 5}, {"x": 10, "y": 5}]},
             {"id": "e2", "points": [{"x": 5, "y": 0}, {"x": 5, "y": 10}]}
         ]});
-        let c = saved_crossings(&two);
-        assert_eq!(c["count"], 1);
-        assert_eq!(c["measuredWhileOpen"], false);
+        let all = saved_crossings(&two, &ids(&["e1", "e2"]));
+        assert_eq!(all["count"], 1);
+        assert_eq!(all["measuredWhileOpen"], false);
+        assert!(all.get("note").is_none());
+        // Some lines have a route: the count says which it covers.
+        let some = saved_crossings(&two, &ids(&["e1", "e2", "d:x"]));
+        assert_eq!(some["count"], 1);
+        assert!(some["note"].as_str().unwrap().contains("only 2 of 3 lines"));
+    }
+
+    #[test]
+    fn dots_outside_quotes_separate_names() {
+        assert_eq!(super::dots_to_colons("a.'b.c'.d"), "a::'b.c'::d");
+        assert_eq!(super::dots_to_colons("a::b"), "a::b");
     }
 
     #[test]
@@ -2128,5 +2699,66 @@ mod layout_direction_tests {
         assert!(check_direction(None).is_ok());
         let err = check_direction(Some(&json!("sideways"))).unwrap_err();
         assert!(err.contains("\"left\" or \"up\""), "{err}");
+    }
+}
+
+#[cfg(test)]
+mod run_cache_tests {
+    use super::*;
+    use crate::edit::SourceFile;
+
+    fn project(text: &str) -> Project {
+        let file = SourceFile {
+            uri: "file:///m.sysml".into(),
+            file: "m.sysml".into(),
+            text: text.into(),
+        };
+        Project::new(&[file], &Default::default())
+    }
+
+    /// How many members `P` has, through the cache.
+    fn members(p: &Project) -> usize {
+        let ctx = ToolContext {
+            project: p,
+            trusted: true,
+        };
+        owned(&ctx, p.ws.with_qualified_name("P")[0]).len()
+    }
+
+    #[test]
+    fn answers_belong_to_the_project_of_the_guard_and_go_with_it() {
+        let one = project("package P { part a; }");
+        let two = project("package P { part a; part b; }");
+        let live = || RUN.with_borrow(|c| (c.project != 0, c.owned.len()));
+        {
+            let _run = RunGuard::start(&one);
+            assert_eq!(members(&one), 1);
+            // Without a guard of its own another project is computed and not kept.
+            assert_eq!(members(&two), 2);
+            assert_eq!(live(), (true, 1));
+            {
+                let _same = RunGuard::start(&one);
+                assert_eq!(live(), (true, 1));
+            }
+            {
+                let _other = RunGuard::start(&two);
+                assert_eq!(members(&two), 2);
+                assert_eq!(members(&one), 1);
+            }
+            // The outer answers are back, and a panic inside a guard leaves nothing behind.
+            assert_eq!(live(), (true, 1));
+            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                let _other = RunGuard::start(&two);
+                members(&two);
+                panic!("stop");
+            }));
+            assert!(r.is_err());
+            assert_eq!(members(&one), 1);
+            // Another thread has its own.
+            std::thread::spawn(move || assert!(RUN.with_borrow(|c| c.project == 0)))
+                .join()
+                .unwrap();
+        }
+        assert_eq!(live(), (false, 0));
     }
 }

@@ -20,6 +20,23 @@ use sysml_core::tools::{call, ToolContext};
 
 const CONTRACT: &str = include_str!("../../../schemas/mcp-tools.schema.json");
 const PROTOCOL: &str = "2025-06-18";
+const INSTRUCTIONS: &str = include_str!("../../../src/skills/instructions.md");
+
+/// The server instructions, from `src/skills/instructions.md` (the extension's server sends the
+/// same text). Lines marked `@editor ` only apply with a running editor: kept (marker removed)
+/// when `editor`, left out otherwise.
+pub(crate) fn instructions(editor: bool) -> String {
+    INSTRUCTIONS
+        .replace("\r\n", "\n")
+        .trim_end()
+        .lines()
+        .filter_map(|l| match l.strip_prefix("@editor ") {
+            Some(rest) => editor.then_some(rest),
+            None => Some(l),
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
 
 /// What a tool call produced, in MCP terms.
 pub(crate) struct Reply {
@@ -236,11 +253,19 @@ pub(crate) enum CallError {
     Server(String),
 }
 
+/// The folder a command was started in, spelled as the server spells its roots (without the
+/// `\\\\?\\` prefix `canonicalize` adds on Windows).
+fn folder_arg(p: &Path) -> String {
+    let p = crate::headless::canon(p).unwrap_or_else(|_| p.to_path_buf());
+    p.to_string_lossy().into_owned()
+}
+
 /// One call to the workspace server `rec` (the CLI verbs, #508): a fresh connection, `apply`
 /// false for a dry run so the server plans without writing.
 pub(crate) fn call_once(
     rec: &discovery::Record,
     ws: &Path,
+    folder: &Path,
     name: &str,
     args: Value,
     apply: bool,
@@ -254,7 +279,7 @@ pub(crate) fn call_once(
     let r = link
         .request_typed(
             "sysml/tool",
-            json!({ "name": name, "arguments": args, "apply": apply }),
+            json!({ "name": name, "arguments": args, "apply": apply, "folder": folder_arg(folder) }),
         )
         .map_err(|e| match e {
             LinkError::Lost(m) => CallError::OutcomeUnknown(format!(
@@ -276,11 +301,81 @@ pub(crate) fn call_once(
     Ok((reply, plan))
 }
 
+/// What the live server holds that the disk does not (`sysml/unsaved`), for `sysml query` and
+/// `sysml validate`.
+#[derive(Default)]
+pub(crate) struct Unsaved {
+    /// Path and text of the open documents with unsaved edits.
+    pub(crate) texts: Vec<(PathBuf, String)>,
+    /// The folder whose `.sysml/ids.json` holds the IDs of the asked folder.
+    pub(crate) ids_root: Option<PathBuf>,
+}
+
+/// How long a read command waits for the server (it may be busy with loading a large workspace).
+const READ_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// The unsaved documents of the server `rec`; `Ok(None)` when it is too old to tell. A server
+/// that does not answer within [`READ_WAIT`] is unreachable.
+pub(crate) fn unsaved_once(
+    rec: &discovery::Record,
+    ws: &Path,
+    folder: &Path,
+) -> Result<Option<Unsaved>, CallError> {
+    let pid = rec.pid;
+    let (rec, ws, folder) = (rec.clone(), ws.to_path_buf(), folder_arg(folder));
+    let (tx, rx) = std::sync::mpsc::channel();
+    // On a thread of its own: a named pipe has no read timeout.
+    std::thread::spawn(move || {
+        let _ = tx.send(ask_unsaved(&rec, &ws, &folder));
+    });
+    rx.recv_timeout(READ_WAIT).unwrap_or_else(|_| {
+        Err(CallError::Unreachable(format!(
+            "SysML server (pid {pid}) did not answer within {} s; try again, or restart the SysML extension",
+            READ_WAIT.as_secs()
+        )))
+    })
+}
+
+fn ask_unsaved(
+    rec: &discovery::Record,
+    ws: &Path,
+    folder: &str,
+) -> Result<Option<Unsaved>, CallError> {
+    let mut link = Link::open(rec, ws).map_err(|e| {
+        CallError::Unreachable(format!(
+            "SysML server (pid {}) not reachable from the CLI: {e}",
+            rec.pid
+        ))
+    })?;
+    let r = match link.request_typed("sysml/unsaved", json!({ "folder": folder })) {
+        Ok(r) => r,
+        Err(LinkError::Rpc { code: -32601, .. }) => return Ok(None),
+        Err(LinkError::Rpc { message, .. }) => return Err(CallError::Server(message)),
+        Err(LinkError::Lost(m)) => return Err(CallError::Unreachable(m)),
+    };
+    let texts = r["documents"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|d| {
+            Some((
+                crate::headless::path_of(d["uri"].as_str()?),
+                d["text"].as_str()?.to_string(),
+            ))
+        })
+        .collect();
+    Ok(Some(Unsaved {
+        texts,
+        ids_root: r["idsRoot"].as_str().map(PathBuf::from),
+    }))
+}
+
 /// One `sysml/applyOps` call to the workspace server `rec`: the operations run as one transaction
 /// on the server's model and are applied once (by the editor, else to disk).
 pub(crate) fn apply_ops_once(
     rec: &discovery::Record,
     ws: &Path,
+    folder: &Path,
     ops: Value,
 ) -> Result<Reply, CallError> {
     let mut link = Link::open(rec, ws).map_err(|e| {
@@ -290,7 +385,10 @@ pub(crate) fn apply_ops_once(
         ))
     })?;
     let r = link
-        .request_typed("sysml/applyOps", json!({ "ops": ops, "apply": true }))
+        .request_typed(
+            "sysml/applyOps",
+            json!({ "ops": ops, "apply": true, "folder": folder_arg(folder) }),
+        )
         .map_err(|e| match e {
             LinkError::Lost(m) => CallError::OutcomeUnknown(format!(
                 "{m}; the outcome is unknown, check the model before retrying"
@@ -363,11 +461,11 @@ impl Bridge {
         }
         // The server routes the plan: to the attached editor (reverse request `sysml/applyPlan`),
         // or to disk when no editor is attached. Trust is the editor's.
-        let params = json!({ "name": name, "arguments": args, "apply": true });
+        let params = json!({ "name": name, "arguments": args, "apply": true, "folder": folder_arg(&self.ws) });
         let link = self.link.as_mut().expect("link was just opened");
         match link.request("sysml/tool", params) {
             Ok(r) => Reply {
-                text: r["text"].as_str().unwrap_or_default().to_string(),
+                text: with_project(&r),
                 is_error: r["isError"].as_bool().unwrap_or(false),
                 structured: r.get("structured").filter(|s| !s.is_null()).cloned(),
                 image: r.get("image").filter(|s| !s.is_null()).cloned(),
@@ -377,6 +475,15 @@ impl Bridge {
                 Reply::error(e)
             }
         }
+    }
+}
+
+/// The text of a reply, with the project it is about when several are open (D244).
+fn with_project(r: &Value) -> String {
+    let text = r["text"].as_str().unwrap_or_default();
+    match (r["project"]["name"].as_str(), r["project"]["root"].as_str()) {
+        (Some(name), Some(root)) => format!("{text}\n\nProject: {name} ({root})"),
+        _ => text.to_string(),
     }
 }
 
@@ -459,7 +566,7 @@ fn load_files(ws: &Path) -> Vec<SourceFile> {
         .collect()
 }
 
-/// Every `.sysmld` file of the workspace, for plans that keep version 1 references in step.
+/// Every `.sysmld` file and `diagrams.toml` of the workspace, for plans that keep version 1 references in step.
 fn load_diagrams(ws: &Path) -> Vec<sysml_core::edit::LoadedDiagram> {
     fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
         let Ok(rd) = std::fs::read_dir(dir) else {
@@ -472,7 +579,9 @@ fn load_diagrams(ws: &Path) -> Vec<sysml_core::edit::LoadedDiagram> {
                 if !name.starts_with('.') && name != "node_modules" && name != "target" {
                     walk(&p, out);
                 }
-            } else if p.extension().and_then(|x| x.to_str()) == Some("sysmld") {
+            } else if p.extension().and_then(|x| x.to_str()) == Some("sysmld")
+                || sysml_core::diagram_list::is_list(&name)
+            {
                 out.push(p);
             }
         }
@@ -516,6 +625,9 @@ fn headless_call(ws: &Path, trusted: bool, name: &str, args: &Value) -> Reply {
             "{name} drives the editor: VS Code must be open on the workspace. No SysML server is running for {}.",
             ws.display()
         ));
+    }
+    if let Err(e) = crate::headless::check_project(ws, args) {
+        return Reply::error(e);
     }
     let files = load_files(ws);
     let project = Project::new(&files, &load_sidecar(ws))
@@ -620,6 +732,7 @@ fn handle(bridge: &mut Bridge, method: &str, params: &Value) -> Result<Value, (i
                 .unwrap_or(PROTOCOL),
             "capabilities": { "tools": { "listChanged": false } },
             "serverInfo": { "name": "sysml-editor", "version": env!("CARGO_PKG_VERSION") },
+            "instructions": instructions(matches!(bridge.selection(), Selection::One(_))),
         })),
         "ping" => Ok(json!({})),
         "tools/list" => Ok(tool_list()),
@@ -809,5 +922,29 @@ pub fn sub_command(ws: &Path, sub: &McpSub) -> Outcome {
             }
         }
         McpSub::Install => install(&ws),
+    }
+}
+
+#[cfg(test)]
+mod instructions_tests {
+    use super::instructions;
+
+    /// Both channels send the same text: the editor's text is in the generated TypeScript bundle
+    /// (`src/skills/bundle.generated.ts`, from the same `instructions.md`); headless drops only
+    /// the editor-only lines.
+    #[test]
+    fn both_channels_send_the_same_instructions() {
+        let bundle = include_str!("../../../src/skills/bundle.generated.ts");
+        let full = instructions(true);
+        let literal = serde_json::to_string(&full).unwrap();
+        assert!(
+            bundle.contains(&format!("SERVER_INSTRUCTIONS: string = {literal};")),
+            "run `npm run generate:skills`"
+        );
+        let headless = instructions(false);
+        assert!(!full.contains("@editor") && !headless.contains("@editor"));
+        assert!(headless.len() < full.len());
+        assert!(headless.contains("sysml_list_files") && headless.contains("sysml_guide"));
+        assert!(!headless.contains("live-session") && !headless.contains("saved at once"));
     }
 }

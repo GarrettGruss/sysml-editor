@@ -1,117 +1,476 @@
-/* User flow: project manifest (init, add, lock, sync, export kpar, import). */
 package FlowProjectManifest {
-    private import SysMLEditorMetadata::*;
-    private import SysMLEditorData::*;
-    private import SysMLEditorFunctions::*;
-    private import SysMLEditorComponents::*;
-    private import SysMLEditorSystemContext::*;
+    private import Arch::*;
     private import DoDAF::*;
+    private import ScalarValues::*;
+    private import InterfacesL1::*;
+    private import Context::*;
+    private import SystemStructure::*;
+    private import CliStructure::Cli;
+    private import RustCoreStructure::RustCore;
+    private import ExtensionHostStructure::ExtensionHost;
+    private import LanguageServerStructure::LanguageServer;
+    doc /* How a project is set up, locked, shared as an archive, opened next to other projects and renamed across a dependency: the flows of the project manifest sysml.toml. */
 
-    doc /* Use case and action flow for: group models into a project with dependencies and a lock file, and move it as a .kpar archive.
-        Traced through crates/sysml-cli/src/project_cmd.rs (init, add, remove, lock, sync, tree, export, import, project check), crates/sysml-core/src/manifest.rs, lock.rs, dependencies.rs, project.rs and kpar.rs, and src/client/project-commands.ts (the VS Code command sysml.initProject, which runs the bundled binary with the arguments of sysml init).
-        In the editor the only manifest command is sysml.initProject (it asks for the project name and whether to infer the scope globs, then runs sysml init and opens sysml.toml); add, lock, sync, export and import are command line verbs only. Every verb prints text or the JSON envelope and sets the exit code through the envelope writer. sysml add writes the dependency into sysml.toml and updates sysml.lock; lock and sync resolve and write sysml.lock (--locked and --frozen fail instead of changing it); export --kpar writes the archive (checksums unless --no-checksum, diagrams with --with-diagrams); import unpacks into a new, empty folder. */
-
-    #Capability use case def ManageProject {
-        doc /* The modeler creates a project manifest, adds and locks dependencies, and exports or imports a project archive. */
+    #OperationalActivity use case def SetUpProject {
+        doc /* The modeler creates a project with a manifest and a starter model, then adds a library that the model depends on. */
         subject editor : SysMLEditor;
         actor modeler : Modeler;
-        objective { doc /* A sysml.toml and sysml.lock that fix the project scope and dependencies, and a .kpar archive that carries the project. */ }
+        perform action steps : SetUpProjectFlow;
+    }
+    #UserFlow action def SetUpProjectFlow {
+        doc /* The command SysML: Initialise Project runs sysml init. Later the modeler types sysml add in a terminal (VS Code has no command for it): the dependency is put into the manifest text in memory, resolved, and only when it resolves are sysml.toml and sysml.lock written; otherwise nothing is changed. */
+        attribute dependenciesResolve : Boolean;
+        part modeler : Context::Modeler {
+            perform action chooseInitialise {
+                doc /* The modeler picks SysML: Initialise Project, chooses the folder and types the project name. */
+            }
+            perform action typeAddCommand {
+                doc /* Later the modeler types sysml add and the name of a library in a terminal. */
+            }
+            perform action readOutcome {
+                doc /* The modeler reads what the command printed. */
+            }
+        }
+        part extensionHost : ExtensionHost {
+            perform action initialiseProject : FnExtensionHost::Server::InitialiseProjectCommand {
+                doc /* The command asks for the folder and the project name and starts sysml init of the bundled program. */
+            }
+        }
+        part cli : Cli {
+            perform action createManifest : FnCli::Manifests::InitProjectCommand {
+                doc /* sysml init writes sysml.toml and a starter model into the folder, and refuses when a manifest is already there. */
+            }
+            perform action addDependency : FnCli::Manifests::ChangeDependencyCommand {
+                doc /* sysml add checks the name and the version range and puts the dependency into the text of sysml.toml in memory, keeping the comments around the key. */
+            }
+            perform action writeManifest : FnCli::Manifests::ChangeDependencyCommand {
+                doc /* Only when the dependency resolves is the changed manifest written to disk. */
+            }
+            perform action printResult : FnCli::Commands::WrapInEnvelope {
+                doc /* The command prints what it added and that sysml.lock was updated, as text or JSON, with exit code 0. */
+            }
+            perform action refuseDependency : FnCli::Commands::WrapInEnvelope {
+                doc /* The command prints the problems, each placed on its key, says that sysml.toml is not changed, and exits with 1. */
+            }
+        }
+        part rustCore : RustCore {
+            perform action readManifest : FnRustCore::Manifests::ParseManifest {
+                doc /* The core reads the changed manifest text and places each problem on the key it belongs to. */
+            }
+            perform action findDependency : FnRustCore::Scoping::ResolveDependencies {
+                doc /* The core looks each dependency up by path, library folder or bundled project, one version per name. */
+            }
+            perform action writeLock : FnRustCore::Manifests::WriteLockFile {
+                doc /* The core writes sysml.lock with the version, source and content hash of each package, and leaves the file as it is when nothing changed. */
+            }
+        }
+        first start then modeler.chooseInitialise;
+        succession flow pickCommand of ContextInterfaces::UserAction from modeler.chooseInitialise to extensionHost.initialiseProject {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        succession flow runInit of CommandArguments from extensionHost.initialiseProject to cli.createManifest {
+            @Via { interfaceName = "commandLineInvocation"; }
+        }
+        first cli.createManifest then modeler.typeAddCommand;
+        succession flow typedAdd of CommandArguments from modeler.typeAddCommand to cli.addDependency {
+            @Via { interfaceName = "modelerCommandLine"; }
+        }
+        succession flow askManifest of CoreRequest from cli.addDependency to rustCore.readManifest {
+            @Via { interfaceName = "cliCoreCalls"; }
+        }
+        first rustCore.readManifest then rustCore.findDependency;
+        decide canResolve;
+        first rustCore.findDependency then canResolve;
+        first canResolve if dependenciesResolve then cli.writeManifest;
+        first canResolve if not dependenciesResolve then cli.refuseDependency;
+        succession flow lockRequest of CoreRequest from cli.writeManifest to rustCore.writeLock {
+            @Via { interfaceName = "cliCoreCalls"; }
+        }
+        succession flow lockWritten of CoreResult from rustCore.writeLock to cli.printResult {
+            @Via { interfaceName = "cliCoreCalls"; }
+        }
+        flow problemsFound of CoreResult from rustCore.findDependency to cli.refuseDependency {
+            @Via { interfaceName = "cliCoreCalls"; }
+        }
+        succession flow printedResult of Envelope from cli.printResult to modeler.readOutcome {
+            @Via { interfaceName = "modelerCommandLine"; }
+        }
+        succession flow printedProblems of Envelope from cli.refuseDependency to modeler.readOutcome {
+            @Via { interfaceName = "modelerCommandLine"; }
+        }
+        first modeler.readOutcome then done;
     }
 
-    part def ManageProjectFlow {
-        doc /* Action flow of ManageProject. Steps are nested performs, so they are not counted as top-level functions. */
-        @UserFlow { title = "Project manifest: init, add, lock, sync, export, import"; }
-
-        part person : Modeler;
-        part files : WorkspaceFiles;
-        part host : ExtensionHost {
-            doc /* The editor entry: VS Code command sysml.initProject, which spawns the sysml binary. */
-            perform action stepInitCommand : SysMLEditorVsCode::'sysml.initProject';
+    #OperationalActivity use case def LockDependencies {
+        doc /* The modeler or the build pipeline brings sysml.lock in step with the manifest (sysml lock, sysml sync), or only verifies it (--locked, --frozen). */
+        subject editor : SysMLEditor;
+        actor modeler : Modeler;
+        actor ciPipeline : CiPipeline;
+        perform action steps : LockDependenciesFlow;
+    }
+    #UserFlow action def LockDependenciesFlow {
+        doc /* The command reads the manifest and the existing lock and resolves the dependencies; dependencies that do not resolve end it with exit code 1 before any lock is written. sysml lock and sysml sync then write the lock file, while --locked and --frozen only compare and stop with exit code 1 when it is out of date (--frozen also refuses at once when the lock lacks a dependency). */
+        attribute dependenciesResolve : Boolean;
+        attribute onlyVerify : Boolean;
+        attribute lockIsCurrent : Boolean;
+        part modeler : Context::Modeler {
+            perform action typeLockCommand {
+                doc /* The modeler, or a pipeline script, types sysml lock or sysml sync, with --locked or --frozen to only verify. */
+            }
+            perform action readOutcome {
+                doc /* The reader of the output sees the result and the exit code. */
+            }
         }
-        part frontEnd : CliFrontEnd { perform action stepRun : RunCommand; }
-        part project : SysMLEditorCli::ProjectCommands {
-            perform action stepInit : SysMLEditorCli::'sysml init';
-            perform action stepAdd : SysMLEditorCli::'sysml add';
-            perform action stepLock : SysMLEditorCli::'sysml lock';
-            perform action stepSync : SysMLEditorCli::'sysml sync';
-            perform action stepExport : SysMLEditorCli::'sysml export';
-            perform action stepImport : SysMLEditorCli::'sysml import';
+        part cli : Cli {
+            perform action lockDependencies : FnCli::Manifests::LockDependenciesCommand {
+                doc /* The command starts sysml lock, sysml sync, or either of them with --locked or --frozen. */
+            }
+            perform action printLockResult : FnCli::Commands::WrapInEnvelope {
+                doc /* The command says that sysml.lock was written or is up to date, with exit code 0. */
+            }
+            perform action reportProblems : FnCli::Commands::WrapInEnvelope {
+                doc /* The command prints the dependencies that do not resolve, each on its manifest key, and exits with 1; no lock file is written. */
+            }
+            perform action reportStaleLock : FnCli::Commands::WrapInEnvelope {
+                doc /* The command says that sysml.lock is out of date and exits with 1, without writing it. */
+            }
         }
-        part manifest : ManifestLoader {
-            perform action stepInitProject : InitProject;
-            perform action stepResolveAdd : ResolveDependencies;
-            perform action stepResolveLock : ResolveDependencies;
-            perform action stepResolveSync : ResolveDependencies;
+        part rustCore : RustCore {
+            perform action readManifest : FnRustCore::Manifests::ParseManifest {
+                doc /* The core reads and checks the manifest. */
+            }
+            perform action readLock : FnRustCore::Manifests::ReadLockFile {
+                doc /* The core reads the existing lock file, or reports that it is missing or not valid. */
+            }
+            perform action resolveDependencies : FnRustCore::Scoping::ResolveDependencies {
+                doc /* The core resolves every dependency and places each failure on the manifest key that leads to it. */
+            }
+            perform action writeLock : FnRustCore::Manifests::WriteLockFile {
+                doc /* The core writes the lock file for what was resolved. */
+            }
+            perform action compareLock : FnRustCore::Manifests::CheckLockFresh {
+                doc /* The core compares the lock file with the manifest, the content of each package and the standard library of this build. */
+            }
         }
-        part archive : ProjectArchive {
-            perform action stepExportArchive : ExportArchive;
-            perform action stepImportArchive : ImportArchive;
+        first start then modeler.typeLockCommand;
+        succession flow typedLock of CommandArguments from modeler.typeLockCommand to cli.lockDependencies {
+            @Via { interfaceName = "modelerCommandLine"; }
         }
-        part envelope : CliEnvelope { perform action stepWrite : WriteEnvelope; }
+        succession flow askManifest of CoreRequest from cli.lockDependencies to rustCore.readManifest {
+            @Via { interfaceName = "cliCoreCalls"; }
+        }
+        first rustCore.readManifest then rustCore.readLock;
+        first rustCore.readLock then rustCore.resolveDependencies;
+        decide canResolve;
+        first rustCore.resolveDependencies then canResolve;
+        first canResolve if not dependenciesResolve then cli.reportProblems;
+        flow problemsFound of CoreResult from rustCore.resolveDependencies to cli.reportProblems {
+            @Via { interfaceName = "cliCoreCalls"; }
+        }
+        decide verifyOnly;
+        first canResolve if dependenciesResolve then verifyOnly;
+        first verifyOnly if not onlyVerify then rustCore.writeLock;
+        first verifyOnly if onlyVerify then rustCore.compareLock;
+        decide lockCheck;
+        first rustCore.compareLock then lockCheck;
+        first lockCheck if lockIsCurrent then cli.printLockResult;
+        first lockCheck if not lockIsCurrent then cli.reportStaleLock;
+        succession flow lockWritten of CoreResult from rustCore.writeLock to cli.printLockResult {
+            @Via { interfaceName = "cliCoreCalls"; }
+        }
+        flow lockVerified of CoreResult from rustCore.compareLock to cli.printLockResult {
+            @Via { interfaceName = "cliCoreCalls"; }
+        }
+        flow lockStale of CoreResult from rustCore.compareLock to cli.reportStaleLock {
+            @Via { interfaceName = "cliCoreCalls"; }
+        }
+        succession flow lockOutput of Envelope from cli.printLockResult to modeler.readOutcome {
+            @Via { interfaceName = "modelerCommandLine"; }
+        }
+        succession flow problemOutput of Envelope from cli.reportProblems to modeler.readOutcome {
+            @Via { interfaceName = "modelerCommandLine"; }
+        }
+        succession flow staleOutput of Envelope from cli.reportStaleLock to modeler.readOutcome {
+            @Via { interfaceName = "modelerCommandLine"; }
+        }
+        first modeler.readOutcome then done;
+    }
 
-        part cli : Cli { doc /* The sysml command line process; carries the invocation, file and physical ports. */ }
+    #OperationalActivity use case def ShareProjectAsArchive {
+        doc /* The modeler packs a project into one .kpar archive for someone else and that person unpacks it into a new folder. */
+        subject editor : SysMLEditor;
+        actor modeler : Modeler;
+        perform action steps : ShareProjectAsArchiveFlow;
+    }
+    #UserFlow action def ShareProjectAsArchiveFlow {
+        doc /* sysml export --kpar collects the model files of the project into an archive with checksums; sysml import checks every entry and checksum and writes the project into an empty folder, all or nothing. */
+        attribute archiveIsValid : Boolean;
+        part modeler : Context::Modeler {
+            perform action typeExportCommand {
+                doc /* The modeler types sysml export --kpar in the project folder. */
+            }
+            perform action typeImportCommand {
+                doc /* The modeler, or the person who received the file, types sysml import with the archive. */
+            }
+            perform action readOutcome {
+                doc /* The modeler reads what the import printed. */
+            }
+        }
+        part cli : Cli {
+            perform action packArchive : FnCli::Manifests::ExportKparCommand {
+                doc /* sysml export --kpar reads the manifest and asks the core for the archive. */
+            }
+            perform action saveArchive : FnCli::Manifests::ExportKparCommand {
+                doc /* The command writes the archive file next to the project, named after the project and its version. */
+            }
+            perform action unpackArchive : FnCli::Manifests::ImportKparCommand {
+                doc /* sysml import reads the archive file and asks the core to check it. */
+            }
+            perform action printImported : FnCli::Commands::WrapInEnvelope {
+                doc /* The command writes the project into a new or empty folder through a staging folder, so that a failure leaves nothing behind, and prints what it imported. */
+            }
+            perform action refuseArchive : FnCli::Commands::WrapInEnvelope {
+                doc /* The command prints each problem of the archive, says that nothing was written, and exits with 1. */
+            }
+        }
+        part rustCore : RustCore {
+            perform action readManifest : FnRustCore::Manifests::ParseManifest {
+                doc /* The core reads and checks the manifest of the project. */
+            }
+            perform action selectFiles : FnRustCore::Scoping::SelectProjectFiles {
+                doc /* The core lists the model files that the scope of the project selects. */
+            }
+            perform action writeArchive : FnRustCore::Archive::ExportKparArchive {
+                doc /* The core packs the files with a project record and the checksum of each file, the same bytes for the same input. */
+            }
+            perform action readArchive : FnRustCore::Archive::ImportKparArchive {
+                doc /* The core checks every entry, path and checksum of the archive and returns the files to write. */
+            }
+        }
+        first start then modeler.typeExportCommand;
+        succession flow typedExport of CommandArguments from modeler.typeExportCommand to cli.packArchive {
+            @Via { interfaceName = "modelerCommandLine"; }
+        }
+        succession flow askManifest of CoreRequest from cli.packArchive to rustCore.readManifest {
+            @Via { interfaceName = "cliCoreCalls"; }
+        }
+        first rustCore.readManifest then rustCore.selectFiles;
+        first rustCore.selectFiles then rustCore.writeArchive;
+        succession flow archiveBytes of CoreResult from rustCore.writeArchive to cli.saveArchive {
+            @Via { interfaceName = "cliCoreCalls"; }
+        }
+        first cli.saveArchive then modeler.typeImportCommand;
+        succession flow typedImport of CommandArguments from modeler.typeImportCommand to cli.unpackArchive {
+            @Via { interfaceName = "modelerCommandLine"; }
+        }
+        succession flow askArchive of CoreRequest from cli.unpackArchive to rustCore.readArchive {
+            @Via { interfaceName = "cliCoreCalls"; }
+        }
+        decide archiveCheck;
+        first rustCore.readArchive then archiveCheck;
+        first archiveCheck if archiveIsValid then cli.printImported;
+        first archiveCheck if not archiveIsValid then cli.refuseArchive;
+        flow projectFiles of CoreResult from rustCore.readArchive to cli.printImported {
+            @Via { interfaceName = "cliCoreCalls"; }
+        }
+        flow archiveRefused of CoreResult from rustCore.readArchive to cli.refuseArchive {
+            @Via { interfaceName = "cliCoreCalls"; }
+        }
+        succession flow importOutput of Envelope from cli.printImported to modeler.readOutcome {
+            @Via { interfaceName = "modelerCommandLine"; }
+        }
+        succession flow refusalOutput of Envelope from cli.refuseArchive to modeler.readOutcome {
+            @Via { interfaceName = "modelerCommandLine"; }
+        }
+        first modeler.readOutcome then done;
+    }
 
-        interface cliFiles : FileLink connect cli.files to files.store;
+    #OperationalActivity use case def OpenSeveralProjects {
+        doc /* The modeler opens a window on two folders that each have a sysml.toml and sees one model for each project instead of one merged model. */
+        subject editor : SysMLEditor;
+        actor modeler : Modeler;
+        perform action steps : OpenSeveralProjectsFlow;
+    }
+    #UserFlow action def OpenSeveralProjectsFlow {
+        doc /* The extension asks the server for one model per project, the server finds each project root and its dependencies, and the extension keeps one index for each project and draws one tree. */
+        part modeler : Context::Modeler {
+            perform action openWindow {
+                doc /* The modeler opens a window on two folders that each have a sysml.toml. */
+            }
+            perform action seeTree {
+                doc /* The modeler sees one root in the Model view for each project. */
+            }
+        }
+        part extensionHost : ExtensionHost {
+            perform action askForSeparateModels : FnExtensionHost::Server::PassServerOptions {
+                doc /* The extension tells the server at its start to keep one model for each project, unless the setting sysml.project.separateModels is off. */
+            }
+            perform action readProjects : FnExtensionHost::Server::ReadServerProjects {
+                doc /* The extension asks which projects the workspace holds and keeps the folders of their dependencies as read-only library content. */
+            }
+            perform action keepIndexPerProject : FnExtensionHost::Mirror::DivideModelByProject {
+                doc /* With several projects the extension keeps one index for each project over one set of library documents. */
+            }
+            perform action drawTree : FnExtensionHost::Tree::BuildModelTree {
+                doc /* The Model view shows one root for each project. */
+            }
+        }
+        part languageServer : LanguageServer {
+            perform action startOneModelPerProject : FnLanguageServer::Serving::RunLanguageServer {
+                doc /* The server takes the options, turns each folder into the project that holds it and builds one model for each. */
+            }
+            perform action listProjects : FnLanguageServer::Serving::ListProjects {
+                doc /* The server answers the list of projects and the folders of their dependencies. */
+            }
+        }
+        part rustCore : RustCore {
+            perform action findProjectRoot : FnRustCore::Scoping::FindProjectRoot {
+                doc /* The core finds the nearest folder with a sysml.toml above each workspace folder. */
+            }
+            perform action resolveDependencies : FnRustCore::Scoping::ResolveDependencies {
+                doc /* The core resolves the dependencies of each project, so that its model sees the files of the projects it depends on. */
+            }
+            perform action indexProject : FnRustCore::Indexing::IndexWorkspace {
+                doc /* The core loads and indexes the files of each project. */
+            }
+        }
+        first start then modeler.openWindow;
+        succession flow openedFolders of ContextInterfaces::UserAction from modeler.openWindow to extensionHost.askForSeparateModels {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        succession flow sendOptions of LspMessage from extensionHost.askForSeparateModels to languageServer.startOneModelPerProject {
+            @Via { interfaceName = "languageServerProtocol"; }
+        }
+        succession flow askRoot of CoreRequest from languageServer.startOneModelPerProject to rustCore.findProjectRoot {
+            @Via { interfaceName = "serverCoreCalls"; }
+        }
+        first rustCore.findProjectRoot then rustCore.resolveDependencies;
+        first rustCore.resolveDependencies then rustCore.indexProject;
+        succession flow projectModels of CoreResult from rustCore.indexProject to languageServer.listProjects {
+            @Via { interfaceName = "serverCoreCalls"; }
+        }
+        succession flow projectList of LspReply from languageServer.listProjects to extensionHost.readProjects {
+            @Via { interfaceName = "languageServerProtocol"; }
+        }
+        first extensionHost.readProjects then extensionHost.keepIndexPerProject;
+        first extensionHost.keepIndexPerProject then extensionHost.drawTree;
+        succession flow treeShown of ContextInterfaces::ScreenUpdate from extensionHost.drawTree to modeler.seeTree {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.seeTree then done;
+    }
+    part def OpenSeveralProjectsSequence {
+        doc /* The order of the messages when a window opens on several projects. */
+        part extensionHost : ExtensionHost;
+        part languageServer : LanguageServer;
+        part rustCore : RustCore;
+        message sendOptions of LspMessage from extensionHost to languageServer;
+        message askRoot of CoreRequest from languageServer to rustCore;
+        message projectModels of CoreResult from rustCore to languageServer;
+        message projectList of LspReply from languageServer to extensionHost;
+    }
 
-        first host.stepInitCommand then frontEnd.stepRun;
-        first frontEnd.stepRun then project.stepInit;
-        first project.stepInit then manifest.stepInitProject;
-        first manifest.stepInitProject then project.stepAdd;
-        first project.stepAdd then manifest.stepResolveAdd;
-        first manifest.stepResolveAdd then project.stepLock;
-        first project.stepLock then manifest.stepResolveLock;
-        first manifest.stepResolveLock then project.stepSync;
-        first project.stepSync then manifest.stepResolveSync;
-        first manifest.stepResolveSync then project.stepExport;
-        first project.stepExport then archive.stepExportArchive;
-        first archive.stepExportArchive then project.stepImport;
-        first project.stepImport then archive.stepImportArchive;
-        first archive.stepImportArchive then envelope.stepWrite;
-
-        /* Wire names: command sysml.initProject, process spawn of sysml init, files sysml.toml, sysml.lock and NAME-VERSION.kpar, CLI JSON envelope on stdout. Every step of the action flow is the target of a message; the messages are in step order (first ... then), a step inside one part is a message from the part to itself, and each payload is the item or format def of the data that moves. */
-        message msgInitProject of UserGesture from person to host.stepInitCommand;
-        message msgSpawnInit of CliInvocation from host.stepInitCommand to frontEnd.stepRun;
-        message msgInitDispatch of CliInvocation from frontEnd.stepRun to project.stepInit;
-        message msgInitRequest of ProjectInitRequest from project.stepInit to manifest.stepInitProject;
-        message msgManifestFile of SysMLEditorFormats::SysmlTomlFile from manifest.stepInitProject to files;
-        message msgAddCommand of CliInvocation from person to project.stepAdd;
-        message msgAddDependency of SysMLEditorFormats::ManifestDependency from project.stepAdd to manifest.stepResolveAdd;
-        message msgAddedManifest of SysMLEditorFormats::SysmlTomlFile from manifest.stepResolveAdd to files;
-        message msgLockCommand of CliInvocation from person to project.stepLock;
-        message msgLockRequest of SysMLEditorFormats::SysmlTomlFile from project.stepLock to manifest.stepResolveLock;
-        message msgLockFile of SysMLEditorFormats::SysmlLockFile from manifest.stepResolveLock to files;
-        message msgSyncCommand of CliInvocation from person to project.stepSync;
-        message msgSyncRequest of SysMLEditorFormats::SysmlTomlFile from project.stepSync to manifest.stepResolveSync;
-        message msgSyncedLockFile of SysMLEditorFormats::SysmlLockFile from manifest.stepResolveSync to files;
-        message msgExportCommand of CliInvocation from person to project.stepExport;
-        message msgExportRequest of SysMLEditorFormats::SysmlTomlFile from project.stepExport to archive.stepExportArchive;
-        message msgArchiveFile of SysMLEditorFormats::KparArchive from archive.stepExportArchive to files;
-        message msgImportCommand of CliInvocation from person to project.stepImport;
-        message msgImportRequest of SysMLEditorFormats::KparArchive from project.stepImport to archive.stepImportArchive;
-        message msgImportedFiles of SysMLEditorFormats::SysmlSourceFile from archive.stepImportArchive to files;
-        message msgImportOutcome of CommandOutcome from archive.stepImportArchive to envelope.stepWrite;
-        message msgResult of SysMLEditorFormats::CliEnvelope from envelope.stepWrite to person;
-
-        first msgInitProject then msgSpawnInit;
-        first msgSpawnInit then msgInitDispatch;
-        first msgInitDispatch then msgInitRequest;
-        first msgInitRequest then msgManifestFile;
-        first msgManifestFile then msgAddCommand;
-        first msgAddCommand then msgAddDependency;
-        first msgAddDependency then msgAddedManifest;
-        first msgAddedManifest then msgLockCommand;
-        first msgLockCommand then msgLockRequest;
-        first msgLockRequest then msgLockFile;
-        first msgLockFile then msgSyncCommand;
-        first msgSyncCommand then msgSyncRequest;
-        first msgSyncRequest then msgSyncedLockFile;
-        first msgSyncedLockFile then msgExportCommand;
-        first msgExportCommand then msgExportRequest;
-        first msgExportRequest then msgArchiveFile;
-        first msgArchiveFile then msgImportCommand;
-        first msgImportCommand then msgImportRequest;
-        first msgImportRequest then msgImportedFiles;
-        first msgImportedFiles then msgImportOutcome;
-        first msgImportOutcome then msgResult;
+    #OperationalActivity use case def RenameAcrossProjects {
+        doc /* The modeler renames an element in a project that other open projects depend on, and the references in the dependent projects change with it, saved at once. */
+        subject editor : SysMLEditor;
+        actor modeler : Modeler;
+        perform action steps : RenameAcrossProjectsFlow;
+    }
+    #UserFlow action def RenameAcrossProjectsFlow {
+        doc /* The rename is planned in the project that declares the element and then followed into each open project that depends on it; if one of them cannot follow, nothing changes and the error names that project, which VS Code shows to the modeler. */
+        attribute dependentsCanFollow : Boolean;
+        part modeler : Context::Modeler {
+            perform action pressF2 {
+                doc /* The modeler presses F2 on a name in a text editor and types the new name. */
+            }
+            perform action seeResult {
+                doc /* The modeler sees the new name in all files, or the message that names the project that cannot follow. */
+            }
+        }
+        part extensionHost : ExtensionHost {
+            perform action sendRename : FnExtensionHost::Server::ForwardEditorRequests {
+                doc /* The language client sends the rename request that VS Code made for the name under the cursor. */
+            }
+            perform action saveChangedFiles : FnExtensionHost::Requests::SaveRenamedFiles {
+                doc /* VS Code applies the one workspace edit to all files of all projects, so that one undo reverses all of it, and the extension saves the files that were clean before, so that the rename is saved like every other model edit. */
+            }
+            perform action showRefusal : FnExtensionHost::Server::ForwardEditorRequests {
+                doc /* The language client hands the error to VS Code, which shows the message to the modeler; no file is changed. */
+            }
+        }
+        part languageServer : LanguageServer {
+            perform action renameSymbol : FnLanguageServer::Serving::RenameSymbol {
+                doc /* The server receives the rename and asks where the name is declared. */
+            }
+            perform action chooseDeclaringProject : FnLanguageServer::Projects::RouteFileToProject {
+                doc /* The server decides which project declares the element, also when the cursor is on a reference in a dependent project. */
+            }
+            perform action followIntoDependents : FnLanguageServer::Following::FollowIntoDependents {
+                doc /* The server finds the open projects that depend on the declaring one and hands in their texts, open buffers included. */
+            }
+            perform action answerWithOneEdit : FnLanguageServer::Serving::RenameSymbol {
+                doc /* The server answers one workspace edit for the files of all the projects. */
+            }
+            perform action refuseRename : FnLanguageServer::Serving::RenameSymbol {
+                doc /* The server answers an error that names the project that cannot follow. */
+            }
+        }
+        part rustCore : RustCore {
+            perform action planRename : FnRustCoreEdit::Refactoring::PlanRename {
+                doc /* The core plans the rename in the declaring project and refuses when a name would then resolve to something else. */
+            }
+            perform action planInDependents : FnRustCoreEdit::Refactoring::PlanFollowDependents {
+                doc /* The core plans the same rename in each dependent project, in order of dependency, and refuses the whole change naming the project that cannot follow. */
+            }
+        }
+        first start then modeler.pressF2;
+        succession flow typedName of ContextInterfaces::UserAction from modeler.pressF2 to extensionHost.sendRename {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        succession flow askRename of LspMessage from extensionHost.sendRename to languageServer.renameSymbol {
+            @Via { interfaceName = "languageServerProtocol"; }
+        }
+        first languageServer.renameSymbol then languageServer.chooseDeclaringProject;
+        succession flow askPlan of CoreRequest from languageServer.chooseDeclaringProject to rustCore.planRename {
+            @Via { interfaceName = "serverCoreCalls"; }
+        }
+        first rustCore.planRename then languageServer.followIntoDependents;
+        succession flow askFollow of CoreRequest from languageServer.followIntoDependents to rustCore.planInDependents {
+            @Via { interfaceName = "serverCoreCalls"; }
+        }
+        decide dependentsCheck;
+        first rustCore.planInDependents then dependentsCheck;
+        first dependentsCheck if dependentsCanFollow then languageServer.answerWithOneEdit;
+        first dependentsCheck if not dependentsCanFollow then languageServer.refuseRename;
+        flow plannedEverywhere of CoreResult from rustCore.planInDependents to languageServer.answerWithOneEdit {
+            @Via { interfaceName = "serverCoreCalls"; }
+        }
+        flow dependentCannotFollow of CoreResult from rustCore.planInDependents to languageServer.refuseRename {
+            @Via { interfaceName = "serverCoreCalls"; }
+        }
+        succession flow workspaceEdit of LspReply from languageServer.answerWithOneEdit to extensionHost.saveChangedFiles {
+            @Via { interfaceName = "languageServerProtocol"; }
+        }
+        succession flow refusalNamesProject of LspReply from languageServer.refuseRename to extensionHost.showRefusal {
+            @Via { interfaceName = "languageServerProtocol"; }
+        }
+        succession flow renamedEverywhere of ContextInterfaces::ScreenUpdate from extensionHost.saveChangedFiles to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        succession flow messageShown of ContextInterfaces::ScreenUpdate from extensionHost.showRefusal to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.seeResult then done;
+    }
+    part def RenameAcrossProjectsSequence {
+        doc /* The order of the messages when a rename is planned in one project and followed into its dependents. */
+        part extensionHost : ExtensionHost;
+        part languageServer : LanguageServer;
+        part rustCore : RustCore;
+        message askRename of LspMessage from extensionHost to languageServer;
+        message askPlan of CoreRequest from languageServer to rustCore;
+        message askFollow of CoreRequest from languageServer to rustCore;
+        message plannedEverywhere of CoreResult from rustCore to languageServer;
+        message workspaceEdit of LspReply from languageServer to extensionHost;
     }
 }

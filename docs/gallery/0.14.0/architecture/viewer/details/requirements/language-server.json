@@ -1,0 +1,502 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ServerLink"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<LSP-01> LanguageServerProcess"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "WorkspaceIndex"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<LSP-07> PerformanceBudget"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "LibrarySnapshot"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<LSP-07> PerformanceBudget"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ServerLink"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<LSP-08> Distribution"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ServerCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<LSP-09> DiscoveryRecord"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ServerCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<LSP-01> LanguageServerProcess"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ServerLoop"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<LSP-02> LanguageFeaturesOverLSP"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Navigation"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<LSP-02> LanguageFeaturesOverLSP"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ServerLoop"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<LSP-03> CustomModelRequests"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<LSP-03> CustomModelRequests"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<LSP-04> EditPlannerReturnsTextEdits"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ElementIds"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<LSP-05> StableElementIDs"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Parser"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<LSP-06> ParserConformance"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "Each server SHALL write a discovery record (`.sysml/server.json`, or `.sysml/server.PID.json` while another live server holds that file) holding pid, socket, extension version, server version, start time and an Extension Development Host flag, with user-only permissions. Clients SHALL ignore records whose process is dead and delete them.",
+  "kind": "requirement",
+  "name": "DiscoveryRecord",
+  "owner": "ReqLanguageServer::LanguageServerCapability",
+  "qualifiedName": "ReqLanguageServer::LanguageServerCapability::DiscoveryRecord",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ServerCommands"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "server --stdio, which runs the language server in this process, and server status, which lists the running ones.",
+  "kind": "part def",
+  "name": "ServerCommands",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::ServerCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<LSP-01> LanguageServerProcess"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<LSP-09> DiscoveryRecord"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "Finds and starts the sysml server binary, runs the language client over it, supervises it with a restart policy, passes the project settings, answers the server's requests for the editor and decides which project a tool call acts on.",
+  "kind": "part def",
+  "name": "ServerLink",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ServerLink",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<LSP-01> LanguageServerProcess"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<LSP-08> Distribution"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "Answers model/plan, model/preview and model/diagram: edit intents become plans that the client applies, and diagram requests are answered from the model.",
+  "kind": "part def",
+  "name": "PlanService",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::PlanService",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<LSP-03> CustomModelRequests"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<LSP-04> EditPlannerReturnsTextEdits"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "The single-threaded protocol loop: start-up, indexing of the workspace folders, document sync, file watching, diagnostics, hover, completion, definition, references, rename, symbols, inlay hints, semantic tokens, and the custom sysml/* and model/* requests.",
+  "kind": "part def",
+  "name": "ServerLoop",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::ServerLoop",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<LSP-02> LanguageFeaturesOverLSP"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<LSP-03> CustomModelRequests"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "Gives every element an ID that survives renames and moves and keeps the IDs in the project's ids file.",
+  "kind": "part def",
+  "name": "ElementIds",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::ElementIds",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<LSP-05> StableElementIDs"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "Holds the standard library parsed at build time and a per-file parse cache so that start-up is fast; also owns the crate manifest and build script.",
+  "kind": "part def",
+  "name": "LibrarySnapshot",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::LibrarySnapshot",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<LSP-07> PerformanceBudget"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "Finds the element and the reference at a text position and answers definition, references, rename edits, symbol searches and semantic tokens.",
+  "kind": "part def",
+  "name": "Navigation",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Navigation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<LSP-02> LanguageFeaturesOverLSP"
+   }
+  ]
+ },
+ "n18": {
+  "documentation": "Reads the full SysML v2 and KerML grammar by recursive descent and builds the syntax tree, reporting syntax errors.",
+  "kind": "part def",
+  "name": "Parser",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Parser",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<LSP-06> ParserConformance"
+   }
+  ]
+ },
+ "n19": {
+  "documentation": "Keeps the element trees of all project files and the standard library, reads and parses files on all cores, and refreshes only what changed together with the files that depend on it.",
+  "kind": "part def",
+  "name": "WorkspaceIndex",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::WorkspaceIndex",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<LSP-07> PerformanceBudget"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The extension SHALL start one language server per workspace over stdio, and SHALL restart it after a crash up to three times in 60 seconds before reporting an error and keeping plain text editing available.",
+  "kind": "requirement",
+  "name": "LanguageServerProcess",
+  "owner": "ReqLanguageServer::LanguageServerCapability",
+  "qualifiedName": "ReqLanguageServer::LanguageServerCapability::LanguageServerProcess",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ServerCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ServerLink"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The server SHALL answer diagnostics, definition, references, rename, document symbols, workspace symbols, hover, completion, inlay hints, semantic tokens and formatting from the unsaved text of open documents.",
+  "kind": "requirement",
+  "name": "LanguageFeaturesOverLSP",
+  "owner": "ReqLanguageServer::LanguageServerCapability",
+  "qualifiedName": "ReqLanguageServer::LanguageServerCapability::LanguageFeaturesOverLSP",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Navigation"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ServerLoop"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The server SHALL provide the requests `model/tree`, `model/element`, `model/diagram`, `model/validate`, `model/documents`, `model/plan`, `model/preview`, `sysml/tool`, `sysml/applyOps`, `sysml/projects` and `sysml/format`, and SHALL notify `model/changed` with the model revision, the changed documents and the affected documents after each re-parse.",
+  "kind": "requirement",
+  "name": "CustomModelRequests",
+  "owner": "ReqLanguageServer::LanguageServerCapability",
+  "qualifiedName": "ReqLanguageServer::LanguageServerCapability::CustomModelRequests",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanService"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ServerLoop"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "`model/plan` SHALL return a WorkspaceEdit for an intent, validated by re-parsing the edited text, or a refusal with a reason, and SHALL NOT change any file itself.",
+  "kind": "requirement",
+  "name": "EditPlannerReturnsTextEdits",
+  "owner": "ReqLanguageServer::LanguageServerCapability",
+  "qualifiedName": "ReqLanguageServer::LanguageServerCapability::EditPlannerReturnsTextEdits",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanService"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The server SHALL give every element a stable ID kept in `.sysml/ids.json`, and SHALL keep the ID across rename, move and edits made outside the editor when the match is unambiguous.",
+  "kind": "requirement",
+  "name": "StableElementIDs",
+  "owner": "ReqLanguageServer::LanguageServerCapability",
+  "qualifiedName": "ReqLanguageServer::LanguageServerCapability::StableElementIDs",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ElementIds"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The Rust parser SHALL accept every file the reference ANTLR grammar accepts, reject every file in the negative corpus, and produce the same element tree, as measured by `npm run gate:parser:rust`.",
+  "kind": "requirement",
+  "name": "ParserConformance",
+  "owner": "ReqLanguageServer::LanguageServerCapability",
+  "qualifiedName": "ReqLanguageServer::LanguageServerCapability::ParserConformance",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Parser"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The server SHALL index a 10 MB, 150,000-element workspace in under 3 seconds cold and 500 ms warm, and SHALL update diagnostics for a single-file edit within 100 ms.",
+  "kind": "requirement",
+  "name": "PerformanceBudget",
+  "owner": "ReqLanguageServer::LanguageServerCapability",
+  "qualifiedName": "ReqLanguageServer::LanguageServerCapability::PerformanceBudget",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "LibrarySnapshot"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "WorkspaceIndex"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The extension SHALL ship the server binary for linux-x64, linux-arm64, darwin-x64, darwin-arm64, win32-x64 and win32-arm64 in the matching platform vsix, and SHALL refuse to start a server whose version differs from its own.",
+  "kind": "requirement",
+  "name": "Distribution",
+  "owner": "ReqLanguageServer::LanguageServerCapability",
+  "qualifiedName": "ReqLanguageServer::LanguageServerCapability::Distribution",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ServerLink"
+   }
+  ]
+ }
+}

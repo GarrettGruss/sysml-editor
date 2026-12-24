@@ -213,11 +213,13 @@ export function architectureTests(c: Ctx): Test[] {
       await api.diagram.save(uriOf(f));
       await waitFor(() => stored().nodes.find((n) => n.id === "n3")?.style?.pinned === true, 15000, "the saved file carries the pin");
       await close();
-      const r2 = await tool("sysml_layout_diagram", { path: f });
+      const n2 = stored().nodes.find((n) => n.id === "n2")!;
+      const r2 = await tool("sysml_layout_diagram", { path: f, force: true });
       assert.strictEqual(r2.applied, "file");
       const nodes = stored().nodes;
       assert.deepStrictEqual([nodes.find((n) => n.id === "n3")!.x, nodes.find((n) => n.id === "n3")!.y], [700, 500], "the pinned node did not move");
-      assert.strictEqual(nodes.find((n) => n.id === "n2")!.x, undefined, "an unpinned node was laid out again");
+      const moved = nodes.find((n) => n.id === "n2")!;
+      assert.ok(typeof moved.x === "number" && (moved.x !== n2.x || moved.y !== n2.y), "an unpinned node was laid out again");
 
       // Closed: the view tool writes the file.
       const r3 = await tool("sysml_diagram_view", { path: f, show: ["n1"], unpin: ["n3"], icons: true });

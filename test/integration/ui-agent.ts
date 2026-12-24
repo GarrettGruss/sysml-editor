@@ -1,5 +1,5 @@
 import * as assert from "node:assert";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import type { Ctx } from "./diagram-interaction.js";
@@ -366,6 +366,66 @@ export function uiAgentTests(c: Ctx): Test[] {
       await waitFor(async () => (await state()).activeEditor?.dirty === false, 10000, "clean after save");
     })],
 
+    ["A file with unsaved edits that another program changes on disk gets one notice with its name; the same content, or a second look, gives none (#983)", withUi(async () => {
+      const name = "tmp-diskntc.sysml";
+      writeFileSync(abs(name), "package DiskNtc {\n  part def A;\n}\n");
+      try {
+        const doc = await vscode.workspace.openTextDocument(uriOf(name));
+        await vscode.window.showTextDocument(doc);
+        await state(); // drain
+        const edit = new vscode.WorkspaceEdit();
+        edit.insert(doc.uri, new vscode.Position(1, 0), "  part def Mine;\n");
+        await vscode.workspace.applyEdit(edit);
+        assert.ok(doc.isDirty, "the editor holds unsaved edits");
+        // Another program writes the file.
+        writeFileSync(abs(name), "package DiskNtc {\n  part def A;\n  part def Theirs;\n}\n");
+        const mine = (m: { text: string }) => m.text === "tmp-diskntc.sysml was changed on disk and has unsaved edits here.";
+        await waitFor(async () => { await state(); return seen.some(mine); }, 20000, `the notice (messages: ${JSON.stringify(seen.slice(-5))})`);
+        assert.strictEqual(seen.filter(mine).length, 1, "once");
+        // The same change seen again (another watcher event) is not a new change.
+        writeFileSync(abs(name), readFileSync(abs(name), "utf8"));
+        await sleep(2500);
+        await state();
+        assert.strictEqual(seen.filter(mine).length, 1, "still once");
+        assert.ok(doc.isDirty && doc.getText().includes("Mine"), "the editor text was not touched");
+      } finally {
+        await closeEditors();
+        rmSync(abs(name), { force: true });
+      }
+    })],
+
+    ["Use the File on Disk loads that file, not the one in front, and the model and the disk hold the same text (#983)", withUi(async () => {
+      // The installed extension has its own copy of the API, so the answer to its notice cannot be given from here.
+      if (process.env.SYSML_EXPECT_EXTENSIONS_DIR) return;
+      const [name, other] = ["tmp-diskuse.sysml", "tmp-diskfront.sysml"];
+      writeFileSync(abs(name), "package DiskUse {\n  part def A;\n}\n");
+      writeFileSync(abs(other), "package DiskFront {\n  part def F;\n}\n");
+      const win = vscode.window as unknown as { showWarningMessage: (...a: unknown[]) => Thenable<unknown> };
+      const real = win.showWarningMessage;
+      let asked = 0;
+      win.showWarningMessage = (...a) => (String(a[0]).startsWith(`${name} was changed on disk`) ? (asked++, Promise.resolve("Use the File on Disk")) : real.apply(vscode.window, a));
+      try {
+        const doc = await vscode.workspace.openTextDocument(uriOf(name));
+        const front = await vscode.workspace.openTextDocument(uriOf(other));
+        await vscode.window.showTextDocument(doc, { preview: false });
+        await vscode.window.showTextDocument(front, { preview: false, viewColumn: vscode.ViewColumn.Beside });
+        const edit = new vscode.WorkspaceEdit();
+        edit.insert(doc.uri, new vscode.Position(1, 0), "  part def Mine;\n");
+        edit.insert(front.uri, new vscode.Position(1, 0), "  part def Kept;\n");
+        await vscode.workspace.applyEdit(edit);
+        const theirs = "package DiskUse {\n  part def A;\n  part def Theirs;\n}\n";
+        writeFileSync(abs(name), theirs);
+        await waitFor(() => asked > 0 && !doc.isDirty, 20000, "the file on disk is loaded");
+        assert.strictEqual(doc.getText().replace(/\r\n/g, "\n"), theirs);
+        assert.ok(front.isDirty && front.getText().includes("Kept"), "the other file keeps its unsaved edits");
+        await waitFor(() => api.model.index.findByQualifiedName("DiskUse::Theirs").length === 1 && api.model.index.findByQualifiedName("DiskUse::Mine").length === 0, 20000, "the model holds the file's text");
+      } finally {
+        win.showWarningMessage = real;
+        await closeEditors();
+        for (const f of [name, other]) rmSync(abs(f), { force: true });
+      }
+    })],
+
     ["Requirements through the tools: Document view outline, reorder by dragging a section, Matrix view and CSV export", withUi(async () => {
       const files = ["tmp-uireqd.sysml", "tmp-uireqm.sysml", "tmp-uimatrix.csv"];
       writeFileSync(abs(files[0]!), REQ_DOC);
@@ -563,6 +623,79 @@ export function uiAgentTests(c: Ctx): Test[] {
       } finally {
         await closeEditors();
         rmSync(abs(f), { force: true });
+      }
+    })],
+
+    ["Drill-down through sysml_ui_diagram: inside and up name the open diagram, a chooser is listed and answered, and sysml_ui_state is right with two editors open", withFleet({
+      "tmp-ui-a.sysmld": { kind: "general", root: "UiFleet", nodes: nodes3 },
+      "tmp-ui-f1.sysmld": { kind: "general", root: "UiFleet::Frigate", nodes: [{ id: "n1", ref: "UiFleet::Frigate" }] },
+      "tmp-ui-f2.sysmld": { kind: "interconnection", root: "UiFleet::Frigate", nodes: [{ id: "n1", ref: "UiFleet::Frigate" }] },
+    }, async () => {
+      type Level = { label: string; button: boolean; current: boolean };
+      type Drill = { opened: string; unsaved: boolean; breadcrumb?: Level[]; markers?: string[]; prompts: { id: number; kind: string; items?: string[] }[]; selected: string[] };
+      const step = async (path: string, gesture: object) => await g(path, gesture) as unknown as Drill;
+      const a = "tmp-ui-a.sysmld";
+      // The path has a title level when its element has several diagrams (#1032): the diagrams of the tests before this one must be gone first.
+      // The "Model edits" test ends with a delete from the model; the write that takes the node out of its diagram can land after its cleanup and make the file again.
+      rmSync(abs("tmp-ui-ed.sysmld"), { force: true });
+      const others = async () => ({
+        listed: ((ok(await call("sysml_list_diagrams", {}), "list").json.diagrams ?? []) as { path: string; root?: string }[]).filter((d) => d.root === "UiFleet").map((d) => d.path),
+        onDisk: readdirSync(abs(".")).filter((f) => f.endsWith(".sysmld") && /"root": *"UiFleet"/.test(readFileSync(abs(f), "utf8"))),
+        path: (await state() as unknown as { diagrams: { path: string; breadcrumb: Level[] }[] }).diagrams.find((d) => d.path === a)?.breadcrumb.map((l) => l.label),
+      });
+      await step(a, { kind: "flush" });
+      let seenOthers: Awaited<ReturnType<typeof others>> | undefined;
+      await waitFor(async () => (seenOthers = await others()).path?.join() === "UiFleet", 10000, "UiFleet has one diagram").catch(() => assert.fail(`UiFleet has another diagram: ${JSON.stringify(seenOthers)}`));
+      const inside = await step(a, { kind: "openInside", id: "n3" });
+      assert.match(inside.opened, /Destroyer.*\.sysmld$/);
+      assert.strictEqual(inside.unsaved, true);
+      assert.deepStrictEqual(inside.breadcrumb, [{ label: "UiFleet", button: true, current: false }, { label: "Destroyer", button: false, current: true }]);
+      const up = await step(inside.opened, { kind: "goUp" });
+      assert.deepStrictEqual([up.opened, up.selected, up.unsaved], [a, ["n3"], false]);
+
+      // Two editors, side by side: each has its own path, Go Up and unsaved state.
+      const again = await step(a, { kind: "openInside", id: "n3" });
+      await vscode.commands.executeCommand("workbench.action.moveEditorToNextGroup");
+      await g(a, { kind: "select", id: "n2" });
+      let listed: ({ path: string; canGoUp: boolean; unsaved: boolean; breadcrumb: Level[] })[] = [];
+      await waitFor(async () => (listed = (await state() as unknown as { diagrams: typeof listed }).diagrams).length === 2, 15000, "both open diagrams are listed");
+      assert.deepStrictEqual(listed.map((d) => [d.path, d.canGoUp, d.unsaved, d.breadcrumb.at(-1)]).sort(), [
+        [again.opened, true, true, { label: "Destroyer", button: false, current: true }],
+        [a, false, false, { label: "UiFleet", button: false, current: true }],
+      ].sort());
+
+      // Two diagrams: the result lists the question with both, and the answer opens one.
+      const asked = await step(a, { kind: "openInside", id: "n2" });
+      assert.strictEqual(asked.opened, a);
+      assert.deepStrictEqual(asked.prompts[0]?.items, ["tmp-ui-f1.sysmld", "tmp-ui-f2.sysmld", "New diagram…"]);
+      ok(await call("sysml_ui_answer", { prompt: asked.prompts[0]!.id, pick: "tmp-ui-f2.sysmld" }), "choose a diagram");
+      await waitFor(async () => (await state()).activeEditor?.path === "tmp-ui-f2.sysmld", 15000, "the chosen diagram opens");
+      const back = await step("tmp-ui-f2.sysmld", { kind: "breadcrumb", label: "UiFleet" });
+      assert.deepStrictEqual([back.opened, back.selected], [a, ["n2"]]);
+      assert.ok(back.markers?.includes("n2"), `markers: ${JSON.stringify(back.markers)}`);
+    })],
+
+    ["Open Inside on a parameter pin drawn from the model is not answered with the text about a line (#1033)", withUi(async () => {
+      const model = "tmp-uipin.sysml", file = "tmp-uipin.sysmld";
+      writeFileSync(abs(model), "package UiPin { action def Run { in item crate; first start; then done; } }\n");
+      await vscode.workspace.openTextDocument(uriOf(model));
+      await waitFor(() => api.model.index.findByQualifiedName("UiPin::Run").length > 0, 30000, "the model is indexed");
+      writeFileSync(abs(file), JSON.stringify({ version: 1, kind: "actionFlow", root: "UiPin::Run", sources: [model], nodes: [{ id: "n1", ref: "UiPin::Run" }], edges: [] }, null, 2) + "\n");
+      const notes: string[] = [];
+      api.diagram.setUi({ notify: (m: string) => { notes.push(m); }, fail: async () => undefined, pick: async () => undefined });
+      try {
+        await g(file, { kind: "select", id: "n1" });
+        // The new language of .sysmld files (#1038) leaves the diagram editor as the default editor.
+        assert.strictEqual((await state()).activeEditor?.kind, "diagram");
+        assert.strictEqual((await vscode.workspace.openTextDocument(uriOf(file))).languageId, "sysmld");
+        const pin = "pin:n1:crate";
+        const r = await g(file, { kind: "openInside", id: pin }) as unknown as { opened: string; prompts: unknown[] };
+        assert.strictEqual(r.opened, file, "no other diagram opened");
+        assert.deepStrictEqual(r.prompts, []);
+        assert.ok(notes.every((n) => !/not a line|Select a node/i.test(n)), `a pin is a node, not a line: ${JSON.stringify(notes)}`);
+      } finally {
+        await closeEditors();
+        for (const f of [model, file]) rmSync(abs(f), { force: true });
       }
     })],
 

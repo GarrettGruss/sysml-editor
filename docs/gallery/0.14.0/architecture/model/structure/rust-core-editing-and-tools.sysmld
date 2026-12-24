@@ -1,0 +1,273 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "RustCoreStructure::RustCore",
+  "sources": [
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "RustCoreStructure::RustCore",
+      "x": 20,
+      "y": 20,
+      "w": 572,
+      "h": 657
+    },
+    {
+      "id": "n2",
+      "ref": "RustCoreStructure::RustCore::syntax",
+      "x": 403,
+      "y": 515,
+      "w": 109,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "RustCoreStructure::RustCore::model",
+      "x": 403,
+      "y": 429,
+      "w": 101,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "RustCoreStructure::RustCore::'analysis'",
+      "x": 414,
+      "y": 192,
+      "w": 128,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "RustCoreStructure::RustCore::project",
+      "x": 430,
+      "y": 278,
+      "w": 112,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "RustCoreStructure::RustCore::diagrams",
+      "x": 403,
+      "y": 601,
+      "w": 139,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "RustCoreStructure::RustCore::editPlanner",
+      "x": 37,
+      "y": 432,
+      "w": 163,
+      "h": 80,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "RustCoreStructure::RustCore::toolHandlers",
+      "x": 30,
+      "y": 114,
+      "w": 180,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "RustCoreStructure::RustCore::api",
+      "x": 428,
+      "y": 106,
+      "w": 90,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e10",
+      "ref": "RustCoreStructure::RustCore::analysisEditPlannerCalls",
+      "source": "n4",
+      "target": "n7",
+      "points": [
+        {
+          "x": 434,
+          "y": 242
+        },
+        {
+          "x": 248,
+          "y": 242
+        },
+        {
+          "x": 248,
+          "y": 454
+        },
+        {
+          "x": 220,
+          "y": 454
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "RustCoreStructure::RustCore::editPlannerDiagramsCalls",
+      "source": "n7",
+      "target": "n6",
+      "points": [
+        {
+          "x": 220,
+          "y": 530
+        },
+        {
+          "x": 236,
+          "y": 530
+        },
+        {
+          "x": 236,
+          "y": 637
+        },
+        {
+          "x": 423,
+          "y": 637
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "RustCoreStructure::RustCore::projectEditPlannerCalls",
+      "source": "n5",
+      "target": "n7",
+      "points": [
+        {
+          "x": 450,
+          "y": 328
+        },
+        {
+          "x": 260,
+          "y": 328
+        },
+        {
+          "x": 260,
+          "y": 470
+        },
+        {
+          "x": 220,
+          "y": 470
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "RustCoreStructure::RustCore::toolHandlersEditPlannerCalls",
+      "source": "n8",
+      "target": "n7",
+      "points": [
+        {
+          "x": 108,
+          "y": 180
+        },
+        {
+          "x": 108,
+          "y": 452
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "RustCoreStructure::RustCore::apiEditPlannerCalls",
+      "source": "n9",
+      "target": "n7",
+      "points": [
+        {
+          "x": 468,
+          "y": 172
+        },
+        {
+          "x": 468,
+          "y": 196
+        },
+        {
+          "x": 172,
+          "y": 196
+        },
+        {
+          "x": 172,
+          "y": 452
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "ref": "RustCoreStructure::RustCore::toolHandlersApiCalls",
+      "source": "n8",
+      "target": "n9",
+      "points": [
+        {
+          "x": 230,
+          "y": 153
+        },
+        {
+          "x": 448,
+          "y": 153
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "RustCoreStructure::RustCore::editPlannerModelCalls",
+      "source": "n7",
+      "target": "n3",
+      "points": [
+        {
+          "x": 220,
+          "y": 486
+        },
+        {
+          "x": 272,
+          "y": 486
+        },
+        {
+          "x": 272,
+          "y": 472
+        },
+        {
+          "x": 423,
+          "y": 472
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "RustCoreStructure::RustCore::editPlannerSyntaxCalls",
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 220,
+          "y": 514
+        },
+        {
+          "x": 248,
+          "y": 514
+        },
+        {
+          "x": 248,
+          "y": 558
+        },
+        {
+          "x": 423,
+          "y": 558
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How does the core plan edits and run the agent tools?\n13 more interfaces between these parts are drawn in: Rust core: From text to answers; Rust core: What the tools and the API read.",
+    "title": "Rust core: Planning edits and running tools"
+  }
+}

@@ -1,0 +1,1224 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 246
+    },
+    {
+     "x": 160,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e10",
+   "label": "[not dependentsCanFollow]",
+   "points": [
+    {
+     "x": 1608,
+     "y": 810
+    },
+    {
+     "x": 1299,
+     "y": 810
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e13",
+   "label": "workspaceEdit : LspReply",
+   "points": [
+    {
+     "x": 1047,
+     "y": 990
+    },
+    {
+     "x": 829,
+     "y": 990
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e14",
+   "label": "refusalNamesProject : LspReply",
+   "points": [
+    {
+     "x": 1045,
+     "y": 810
+    },
+    {
+     "x": 824,
+     "y": 810
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e15",
+   "label": "renamedEverywhere : ScreenUpdate",
+   "points": [
+    {
+     "x": 576,
+     "y": 990
+    },
+    {
+     "x": 413,
+     "y": 990
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e16",
+   "label": "messageShown : ScreenUpdate",
+   "points": [
+    {
+     "x": 581,
+     "y": 836
+    },
+    {
+     "x": 436,
+     "y": 836
+    },
+    {
+     "x": 436,
+     "y": 956
+    },
+    {
+     "x": 413,
+     "y": 956
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e17",
+   "points": [
+    {
+     "x": 162,
+     "y": 990
+    },
+    {
+     "x": 66,
+     "y": 990
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "typedName : UserAction",
+   "points": [
+    {
+     "x": 416,
+     "y": 246
+    },
+    {
+     "x": 582,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "askRename : LspMessage",
+   "points": [
+    {
+     "x": 824,
+     "y": 246
+    },
+    {
+     "x": 1052,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 1172,
+     "y": 312
+    },
+    {
+     "x": 1172,
+     "y": 360
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e5",
+   "label": "askPlan : CoreRequest",
+   "points": [
+    {
+     "x": 1311,
+     "y": 434
+    },
+    {
+     "x": 1499,
+     "y": 434
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "points": [
+    {
+     "x": 1499,
+     "y": 460
+    },
+    {
+     "x": 1332,
+     "y": 460
+    },
+    {
+     "x": 1332,
+     "y": 564
+    },
+    {
+     "x": 1315,
+     "y": 564
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e7",
+   "label": "askFollow : CoreRequest",
+   "points": [
+    {
+     "x": 1315,
+     "y": 622
+    },
+    {
+     "x": 1495,
+     "y": 622
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "points": [
+    {
+     "x": 1628,
+     "y": 696
+    },
+    {
+     "x": 1628,
+     "y": 790
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e9",
+   "label": "[dependentsCanFollow]",
+   "points": [
+    {
+     "x": 1648,
+     "y": 810
+    },
+    {
+     "x": 1668,
+     "y": 810
+    },
+    {
+     "x": 1668,
+     "y": 940
+    },
+    {
+     "x": 1297,
+     "y": 940
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n11"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler renames an element in a project that other open projects depend on, and the references in the dependent projects change with it, saved at once.",
+  "title": "Flow: Rename across projects"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The rename is planned in the project that declares the element and then followed into each open project that depends on it; if one of them cannot follow, nothing changes and the error names that project, which VS Code shows to the modeler.",
+   "geometry": {
+    "h": 1080,
+    "w": 1838,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "RenameAcrossProjectsFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The rename is planned in the project that declares the element and then followed into each open project that depends on it; if one of them cannot follow, nothing changes and the error names that project, which VS Code shows to the modeler.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "RenameAcrossProjectsFlow",
+    "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server finds the open projects that depend on the declaring one and hands in their texts, open buffers included.",
+   "geometry": {
+    "h": 148,
+    "w": 285,
+    "x": 1010,
+    "y": 528
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "followIntoDependents : FollowIntoDependents",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer",
+    "path": "languageServer",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server finds the open projects that depend on the declaring one and hands in their texts, open buffers included.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "followIntoDependents",
+    "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer::followIntoDependents",
+    "type": "FnLanguageServer::Following::FollowIntoDependents"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server answers one workspace edit for the files of all the projects.",
+   "geometry": {
+    "h": 132,
+    "w": 250,
+    "x": 1027,
+    "y": 904
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "answerWithOneEdit : RenameSymbol",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer",
+    "path": "languageServer",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server answers one workspace edit for the files of all the projects.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "answerWithOneEdit",
+    "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer::answerWithOneEdit",
+    "type": "FnLanguageServer::Serving::RenameSymbol"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server answers an error that names the project that cannot follow.",
+   "geometry": {
+    "h": 132,
+    "w": 254,
+    "x": 1025,
+    "y": 724
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "refuseRename : RenameSymbol",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer",
+    "path": "languageServer",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server answers an error that names the project that cannot follow.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "refuseRename",
+    "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer::refuseRename",
+    "type": "FnLanguageServer::Serving::RenameSymbol"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core plans the rename in the declaring project and refuses when a name would then resolve to something else.",
+   "geometry": {
+    "h": 148,
+    "w": 259,
+    "x": 1479,
+    "y": 340
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "planRename : PlanRename",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::RenameAcrossProjectsFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core plans the rename in the declaring project and refuses when a name would then resolve to something else.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "planRename",
+    "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::rustCore::planRename",
+    "type": "FnRustCoreEdit::Refactoring::PlanRename"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core plans the same rename in each dependent project, in order of dependency, and refuses the whole change naming the project that cannot follow.",
+   "geometry": {
+    "h": 148,
+    "w": 267,
+    "x": 1475,
+    "y": 528
+   },
+   "id": "n14",
+   "keyword": "«perform»",
+   "label": "planInDependents : PlanFollowDependents",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::RenameAcrossProjectsFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core plans the same rename in each dependent project, in order of dependency, and refuses the whole change naming the project that cannot follow.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "planInDependents",
+    "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::rustCore::planInDependents",
+    "type": "FnRustCoreEdit::Refactoring::PlanFollowDependents"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 216
+   },
+   "id": "n15",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 957
+   },
+   "id": "n16",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1588,
+    "y": 770
+   },
+   "id": "n2",
+   "label": "dependentsCheck",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "dependentsCheck",
+    "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::dependentsCheck"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler presses F2 on a name in a text editor and types the new name.",
+   "geometry": {
+    "h": 84,
+    "w": 256,
+    "x": 140,
+    "y": 184
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "pressF2",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::RenameAcrossProjectsFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler presses F2 on a name in a text editor and types the new name.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "pressF2",
+    "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::modeler::pressF2"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the new name in all files, or the message that names the project that cannot follow.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 142,
+    "y": 920
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "seeResult",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::RenameAcrossProjectsFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the new name in all files, or the message that names the project that cannot follow.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeResult",
+    "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::modeler::seeResult"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The language client sends the rename request that VS Code made for the name under the cursor.",
+   "geometry": {
+    "h": 148,
+    "w": 242,
+    "x": 562,
+    "y": 152
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "sendRename : ForwardEditorRequests",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::RenameAcrossProjectsFlow::extensionHost",
+    "path": "extensionHost",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The language client sends the rename request that VS Code made for the name under the cursor.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendRename",
+    "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::extensionHost::sendRename",
+    "type": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "VS Code applies the one workspace edit to all files of all projects, so that one undo reverses all of it, and the extension saves the files that were clean before, so that the rename is saved like every other model edit.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 556,
+    "y": 920
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "saveChangedFiles : SaveRenamedFiles",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::RenameAcrossProjectsFlow::extensionHost",
+    "path": "extensionHost",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "VS Code applies the one workspace edit to all files of all projects, so that one undo reverses all of it, and the extension saves the files that were clean before, so that the rename is saved like every other model edit.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "saveChangedFiles",
+    "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::extensionHost::saveChangedFiles",
+    "type": "FnExtensionHost::Requests::SaveRenamedFiles"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The language client hands the error to VS Code, which shows the message to the modeler; no file is changed.",
+   "geometry": {
+    "h": 148,
+    "w": 243,
+    "x": 561,
+    "y": 716
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "showRefusal : ForwardEditorRequests",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::RenameAcrossProjectsFlow::extensionHost",
+    "path": "extensionHost",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The language client hands the error to VS Code, which shows the message to the modeler; no file is changed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "showRefusal",
+    "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::extensionHost::showRefusal",
+    "type": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server receives the rename and asks where the name is declared.",
+   "geometry": {
+    "h": 132,
+    "w": 241,
+    "x": 1032,
+    "y": 160
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "renameSymbol : RenameSymbol",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer",
+    "path": "languageServer",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server receives the rename and asks where the name is declared.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "renameSymbol",
+    "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer::renameSymbol",
+    "type": "FnLanguageServer::Serving::RenameSymbol"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server decides which project declares the element, also when the cursor is on a reference in a dependent project.",
+   "geometry": {
+    "h": 148,
+    "w": 278,
+    "x": 1013,
+    "y": 340
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "chooseDeclaringProject : RouteFileToProject",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer",
+    "path": "languageServer",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server decides which project declares the element, also when the cursor is on a reference in a dependent project.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "chooseDeclaringProject",
+    "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer::chooseDeclaringProject",
+    "type": "FnLanguageServer::Projects::RouteFileToProject"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:serverFollowRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Following::FollowIntoDependents"
+   },
+   "label": "serverFollowRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Following::FollowIntoDependents::serverFollowRequest",
+    "type": "ServerFollowRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverFollowRequest",
+    "qualifiedName": "FnLanguageServer::Following::FollowIntoDependents::serverFollowRequest",
+    "type": "ServerFollowRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverFollowRequest : ServerFollowRequest (inherited from FollowIntoDependents)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:serverFollowPlan",
+   "inherited": {
+    "from": "FnLanguageServer::Following::FollowIntoDependents"
+   },
+   "label": "serverFollowPlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Following::FollowIntoDependents::serverFollowPlan",
+    "type": "ServerFollowPlan"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverFollowPlan",
+    "qualifiedName": "FnLanguageServer::Following::FollowIntoDependents::serverFollowPlan",
+    "type": "ServerFollowPlan"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverFollowPlan : ServerFollowPlan (inherited from FollowIntoDependents)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:lspMessage",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RenameSymbol"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspMessage : LspMessage (inherited from RenameSymbol)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:lspReply",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RenameSymbol"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspReply : LspReply (inherited from RenameSymbol)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:lspMessage",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RenameSymbol"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspMessage : LspMessage (inherited from RenameSymbol)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:lspReply",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RenameSymbol"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspReply : LspReply (inherited from RenameSymbol)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:operation",
+   "inherited": {
+    "from": "FnRustCoreEdit::Refactoring::PlanRename"
+   },
+   "label": "operation",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::PlanRename::operation",
+    "type": "EditOperation"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "operation",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::PlanRename::operation",
+    "type": "EditOperation"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in operation : EditOperation (inherited from PlanRename)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:plan",
+   "inherited": {
+    "from": "FnRustCoreEdit::Refactoring::PlanRename"
+   },
+   "label": "plan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::PlanRename::plan",
+    "type": "EditPlan"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "plan",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::PlanRename::plan",
+    "type": "EditPlan"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out plan : EditPlan (inherited from PlanRename)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:plan",
+   "inherited": {
+    "from": "FnRustCoreEdit::Refactoring::PlanFollowDependents"
+   },
+   "label": "plan",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::PlanFollowDependents::plan",
+    "type": "EditPlan"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "plan",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::PlanFollowDependents::plan",
+    "type": "EditPlan"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in plan : EditPlan (inherited from PlanFollowDependents)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:editFragment",
+   "inherited": {
+    "from": "FnRustCoreEdit::Refactoring::PlanFollowDependents"
+   },
+   "label": "editFragment",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::PlanFollowDependents::editFragment",
+    "type": "EditFragment"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "editFragment",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::PlanFollowDependents::editFragment",
+    "type": "EditFragment"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out editFragment : EditFragment (inherited from PlanFollowDependents)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:lspMessage",
+   "inherited": {
+    "from": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspMessage : LspMessage (inherited from ForwardEditorRequests)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:lspReply",
+   "inherited": {
+    "from": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspReply : LspReply (inherited from ForwardEditorRequests)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:lspMessage",
+   "inherited": {
+    "from": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspMessage : LspMessage (inherited from ForwardEditorRequests)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:lspReply",
+   "inherited": {
+    "from": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspReply : LspReply (inherited from ForwardEditorRequests)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:lspMessage",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RenameSymbol"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspMessage : LspMessage (inherited from RenameSymbol)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:lspReply",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RenameSymbol"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspReply : LspReply (inherited from RenameSymbol)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:serverProjectQuery",
+   "inherited": {
+    "from": "FnLanguageServer::Projects::RouteFileToProject"
+   },
+   "label": "serverProjectQuery",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Projects::RouteFileToProject::serverProjectQuery",
+    "type": "ServerProjectQuery"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverProjectQuery",
+    "qualifiedName": "FnLanguageServer::Projects::RouteFileToProject::serverProjectQuery",
+    "type": "ServerProjectQuery"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverProjectQuery : ServerProjectQuery (inherited from RouteFileToProject)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:serverProjectChoice",
+   "inherited": {
+    "from": "FnLanguageServer::Projects::RouteFileToProject"
+   },
+   "label": "serverProjectChoice",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Projects::RouteFileToProject::serverProjectChoice",
+    "type": "ServerProjectChoice"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverProjectChoice",
+    "qualifiedName": "FnLanguageServer::Projects::RouteFileToProject::serverProjectChoice",
+    "type": "ServerProjectChoice"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverProjectChoice : ServerProjectChoice (inherited from RouteFileToProject)"
+  }
+ ],
+ "root": "FlowProjectManifest::RenameAcrossProjectsFlow",
+ "swimlanes": true
+}

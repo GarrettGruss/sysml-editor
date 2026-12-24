@@ -62,3 +62,24 @@ describe("composition lines start at the part's row (issue 681)", () => {
     }
   });
 });
+
+describe("rows of other compartments change neither the drawing nor the lines (#1034)", () => {
+  const attr = (withRows: boolean): VmNode => ({
+    ...owner(true),
+    compartments: [...owner(true).compartments!, { title: "attributes", lines: ["speed : Real", "mass : Real"], ...(withRows ? { rows: { 0: { qualifiedName: "P::Arch::speed", props: { ...props("speed"), kind: "attribute" } }, 1: { qualifiedName: "P::Arch::mass", props: { ...props("mass"), kind: "attribute" } } } } : {}) }],
+  });
+  const withNode = (n: VmNode): ViewModel => ({ ...vm(true, [comp("n2", "dispatcher"), comp("n3", "ambulance")]), nodes: [n, part("n2", "Dispatcher"), part("n3", "Ambulance")] });
+  it("describeBox, the drawing and the starts of composition lines are the same with and without them", () => {
+    const boxes = rel(0, 760);
+    expect(describeBox(attr(true), measure).h).toBe(describeBox(attr(false), measure).h);
+    const a = buildSvg(withNode(attr(true)), boxes, measure), b = buildSvg(withNode(attr(false)), boxes, measure);
+    expect(a.content).toBe(b.content);
+    expect([...a.routes]).toEqual([...b.routes]);
+  });
+  it("lists the rows of every compartment as boxes, below the parts rows", () => {
+    const rows = partRows(attr(true), rel(0, 0).get("n1")!, measure);
+    expect(rows.map((r) => r.ref)).toEqual(["P::Arch::dispatcher", "P::Arch::ambulance", "P::Arch::speed", "P::Arch::mass"]);
+    expect(rows[2]!.box.y).toBeGreaterThan(rows[1]!.box.y);
+  });
+});
+

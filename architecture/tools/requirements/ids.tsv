@@ -1,0 +1,1364 @@
+# Fixed numbers of the requirements: ID, capability, title, state. The only source of the numbers; scenarios are "<requirement title> :: <scenario title>". A new title gets the next free number at the end; a retired number (state "retired") is never used again.
+ACC-01	accessibility	Conformance target	
+ACC-01.1	accessibility	Conformance target :: Exceptions documented	
+ACC-02	accessibility	Drawn canvas and reflow	
+ACC-02.1	accessibility	Drawn canvas and reflow :: Fact available as text	
+ACC-03	accessibility	Keyboard operation of the diagram	
+ACC-03.1	accessibility	Keyboard operation of the diagram :: Pointer actions covered	
+ACC-04	accessibility	Keys belong to the canvas	
+ACC-04.1	accessibility	Keys belong to the canvas :: Keys in a text field	
+ACC-04.2	accessibility	Keys belong to the canvas :: No second effect	
+ACC-05	accessibility	No keyboard trap	
+ACC-05.1	accessibility	No keyboard trap :: Leave the canvas	
+ACC-06	accessibility	Zoom and fit keys	
+ACC-06.1	accessibility	Zoom and fit keys :: Zoom keys	
+ACC-07	accessibility	Lines in the Tab order	
+ACC-07.1	accessibility	Lines in the Tab order :: Tab reaches a line	
+ACC-07.2	accessibility	Lines in the Tab order :: Home	
+ACC-08	accessibility	Names of lines	
+ACC-08.1	accessibility	Names of lines :: Named line	
+ACC-09	accessibility	Context menu by keyboard	
+ACC-09.1	accessibility	Context menu by keyboard :: Menu of a line	
+ACC-09.2	accessibility	Context menu by keyboard :: Menu of several nodes	
+ACC-10	accessibility	Add to the selection by keyboard	
+ACC-10.1	accessibility	Add to the selection by keyboard :: Two chosen nodes	
+ACC-10.2	accessibility	Add to the selection by keyboard :: Menu command	
+ACC-10.3	accessibility	Add to the selection by keyboard :: End	
+ACC-11	accessibility	The current item is visible	
+ACC-11.1	accessibility	The current item is visible :: Reached but not selected	
+ACC-12	accessibility	Place an element by keyboard	
+ACC-12.1	accessibility	Place an element by keyboard :: In a container	
+ACC-12.2	accessibility	Place an element by keyboard :: Container cannot hold it	
+ACC-13	accessibility	Connect two nodes by keyboard	
+ACC-13.1	accessibility	Connect two nodes by keyboard :: Connect	
+ACC-13.2	accessibility	Connect two nodes by keyboard :: Cancel	
+ACC-14	accessibility	Alternatives to dragging	
+ACC-14.1	accessibility	Alternatives to dragging :: Nest without dragging	
+ACC-15	accessibility	Reconnect a line without dragging	
+ACC-15.1	accessibility	Reconnect a line without dragging :: Reconnect target	
+ACC-15.2	accessibility	Reconnect a line without dragging :: Invalid target	
+ACC-16	accessibility	Resize, bend and move labels without dragging	
+ACC-16.1	accessibility	Resize, bend and move labels without dragging :: Resize by keyboard	
+ACC-16.2	accessibility	Resize, bend and move labels without dragging :: Cancel a bend	
+ACC-17	accessibility	Announce the selection	
+ACC-17.1	accessibility	Announce the selection :: Node selected with Tab	
+ACC-17.2	accessibility	Announce the selection :: Selection made elsewhere	
+ACC-18	accessibility	Announce results and refusals	
+ACC-18.1	accessibility	Announce results and refusals :: Refusal announced	
+ACC-18.2	accessibility	Announce results and refusals :: Notice with the panel hidden	
+ACC-19	accessibility	Instructions on the canvas	
+ACC-19.1	accessibility	Instructions on the canvas :: Focus enters the canvas	
+ACC-20	accessibility	Tutor callout	
+ACC-20.1	accessibility	Tutor callout :: Callout shown	
+ACC-21	accessibility	Last announcement for agents	
+ACC-21.1	accessibility	Last announcement for agents :: Read after a selection	
+ACC-22	accessibility	Selection stays in view	
+ACC-22.1	accessibility	Selection stays in view :: Tab to an off-screen node	
+ACC-22.2	accessibility	Selection stays in view :: Item already visible	
+ACC-23	accessibility	Diagram outline	
+ACC-23.1	accessibility	Diagram outline :: Content	
+ACC-23.2	accessibility	Diagram outline :: Unresolved node	
+ACC-23.3	accessibility	Diagram outline :: Diagram changes	
+ACC-24	accessibility	Select from the outline	
+ACC-24.1	accessibility	Select from the outline :: Line row	
+ACC-25	accessibility	Relationships in Properties	
+ACC-25.1	accessibility	Relationships in Properties :: Groups	
+ACC-25.2	accessibility	Relationships in Properties :: Row opens the other end	
+ACC-26	accessibility	No meaning by colour alone	
+ACC-26.1	accessibility	No meaning by colour alone :: Status tint	
+ACC-27	accessibility	Contrast	
+ACC-27.1	accessibility	Contrast :: Four theme kinds	
+ACC-28	accessibility	Target size	
+ACC-28.1	accessibility	Target size :: Resize handle	
+ACC-29	accessibility	Nest requirements without dragging	
+ACC-29.1	accessibility	Nest requirements without dragging :: Nest by menu	
+ACC-29.2	accessibility	Nest requirements without dragging :: Un-nest	
+ACC-29.3	accessibility	Nest requirements without dragging :: Not possible	
+ACC-30	accessibility	Focusable drag handle	
+ACC-30.1	accessibility	Focusable drag handle :: Handle by keyboard	
+ACC-31	accessibility	Hide the panels	
+ACC-31.1	accessibility	Hide the panels :: Hide and show the palette	
+ACC-32	accessibility	Resize the panels	
+ACC-32.1	accessibility	Resize the panels :: Resize by keyboard	
+ACC-33	accessibility	Panel state is view state	
+ACC-33.1	accessibility	Panel state is view state :: Diagram stays clean	
+ACC-34	accessibility	Usable at 200% zoom	
+ACC-34.1	accessibility	Usable at 200% zoom :: Open at 200%	
+ACC-35	accessibility	Reduced motion	
+ACC-35.1	accessibility	Reduced motion :: Reduced motion	
+ACC-36	accessibility	Loading message	
+ACC-36.1	accessibility	Loading message :: Slow layout	
+ACC-36.2	accessibility	Loading message :: Fast layout	
+ACC-37	accessibility	Empty message	
+ACC-37.1	accessibility	Empty message :: Empty diagram	
+ACC-38	accessibility	Keyboard shortcut list	
+ACC-38.1	accessibility	Keyboard shortcut list :: Open the list	
+ACC-38.2	accessibility	Keyboard shortcut list :: List and code agree	
+ACC-39	accessibility	Text alternative of an exported SVG	
+ACC-39.1	accessibility	Text alternative of an exported SVG :: SVG export	
+ACC-40	accessibility	Text summary in the Markdown preview	
+ACC-40.1	accessibility	Text summary in the Markdown preview :: Preview	
+ACC-41	accessibility	Rows of the Matrix view	
+ACC-41.1	accessibility	Rows of the Matrix view :: Selected row	
+ACC-42	accessibility	Announce the Matrix filter	
+ACC-42.1	accessibility	Announce the Matrix filter :: Filter result	
+ACC-43	accessibility	Automated accessibility checks	
+ACC-43.1	accessibility	Automated accessibility checks :: New violation	
+ACC-44	accessibility	Names and announcements are tested directly	
+ACC-44.1	accessibility	Names and announcements are tested directly :: Line without a name	
+ACC-45	accessibility	Keyboard-only scenario	
+ACC-45.1	accessibility	Keyboard-only scenario :: Runs without a pointer	
+ACC-46	accessibility	Screen reader record	
+ACC-46.1	accessibility	Screen reader record :: Untested claim	
+AAC-01	agent-acceptance	Acceptance case issue	
+AAC-01.1	agent-acceptance	Acceptance case issue :: Malformed case	
+AAC-02	agent-acceptance	Isolated serialised runs	
+AAC-02.1	agent-acceptance	Isolated serialised runs :: Two runs	
+AAC-03	agent-acceptance	Three-layer scoring	
+AAC-03.1	agent-acceptance	Three-layer scoring :: Unresolved reference	
+AAC-04	agent-acceptance	Summary statistics	
+AAC-04.1	agent-acceptance	Summary statistics :: Three runs	
+AAC-05	agent-acceptance	Publication and human review	
+AAC-05.1	agent-acceptance	Publication and human review :: Awaiting review	
+AAC-06	agent-acceptance	Runs require VS Code	
+AAC-06.1	agent-acceptance	Runs require VS Code :: No editor	
+AGI-01	agent-integration	Extension-hosted MCP server	
+AGI-01.1	agent-integration	Extension-hosted MCP server :: External agent connects	
+AGI-01.2	agent-integration	Extension-hosted MCP server :: Discovery in VS Code	
+AGI-01.3	agent-integration	Extension-hosted MCP server :: VS Code not running	
+AGI-01.4	agent-integration	Extension-hosted MCP server :: Contract unchanged	
+AGI-02	agent-integration	VS Code Language Model Tools channel	
+AGI-02.1	agent-integration	VS Code Language Model Tools channel :: In-editor agent reads an element	
+AGI-02.2	agent-integration	VS Code Language Model Tools channel :: Unsaved buffers visible	
+AGI-02.3	agent-integration	VS Code Language Model Tools channel :: Channel equivalence	
+AGI-03	agent-integration	Read model structure	
+AGI-03.1	agent-integration	Read model structure :: Inspect element	
+AGI-03.2	agent-integration	Read model structure :: Depth limit	
+AGI-04	agent-integration	Validate model	
+AGI-04.1	agent-integration	Validate model :: Agent checks its own edit	
+AGI-04.2	agent-integration	Validate model :: Unresolved name	
+AGI-04.3	agent-integration	Validate model :: Clean model	
+AGI-05	agent-integration	Published tool contract	
+AGI-05.1	agent-integration	Published tool contract :: Text result	
+AGI-05.2	agent-integration	Published tool contract :: Error result	
+AGI-05.3	agent-integration	Published tool contract :: Results validated in tests	
+AGI-05.4	agent-integration	Published tool contract :: Structured result	
+AGI-05.5	agent-integration	Published tool contract :: Contract file stale	
+AGI-06	agent-integration	List diagrams	
+AGI-06.1	agent-integration	List diagrams :: List	
+AGI-07	agent-integration	Read diagram as structure and image	
+AGI-07.1	agent-integration	Read diagram as structure and image :: Read with image	
+AGI-07.2	agent-integration	Read diagram as structure and image :: Diagram not open	
+AGI-07.3	agent-integration	Read diagram as structure and image :: Read without image	
+AGI-07.4	agent-integration	Read diagram as structure and image :: Image through Language Model Tools	
+AGI-08	agent-integration	Generate diagrams	
+AGI-08.1	agent-integration	Generate diagrams :: Generate general view	
+AGI-09	agent-integration	Edit diagram contents	
+AGI-09.1	agent-integration	Edit diagram contents :: Remove from diagram	
+AGI-10	agent-integration	Agent diagram edits apply directly and are undoable	
+AGI-10.1	agent-integration	Agent diagram edits apply directly and are undoable :: User undoes agent change	
+AGI-10.2	agent-integration	Agent diagram edits apply directly and are undoable :: Open diagram stays unsaved	
+AGI-10.3	agent-integration	Agent diagram edits apply directly and are undoable :: Diagram not open	
+AGI-11	agent-integration	Live views reflect agent edits	
+AGI-11.1	agent-integration	Live views reflect agent edits :: Diagram open during agent edit	
+AGI-12	agent-integration	Read what the user is looking at	
+AGI-12.1	agent-integration	Read what the user is looking at :: Element identification	
+AGI-12.2	agent-integration	Read what the user is looking at :: Pointer over a node	
+AGI-12.3	agent-integration	Read what the user is looking at :: Pointer over a line	
+AGI-12.4	agent-integration	Read what the user is looking at :: Pointer outside the diagram	
+AGI-12.5	agent-integration	Read what the user is looking at :: The user is in the chat	
+AGI-12.6	agent-integration	Read what the user is looking at :: No diagram active	
+AGI-13	agent-integration	Behavior parity with the GUI	
+AGI-13.1	agent-integration	Behavior parity with the GUI :: Agent adds a part	
+AGI-14	agent-integration	Edit the model	
+AGI-14.1	agent-integration	Edit the model :: Create and place	
+AGI-14.2	agent-integration	Edit the model :: Delete versus remove	
+AGI-15	agent-integration	Read requirements document	
+AGI-15.1	agent-integration	Read requirements document :: Agent reads specification	
+AGI-16	agent-integration	Edit requirements	
+AGI-16.1	agent-integration	Edit requirements :: Agent adds derivation	
+AGI-17	agent-integration	Agent tools cover behaviour diagrams	
+AGI-17.1	agent-integration	Agent tools cover behaviour diagrams :: Generate a state diagram	
+AGI-18	agent-integration	Agent tools edit behaviour	
+AGI-18.1	agent-integration	Agent tools edit behaviour :: Agent adds a transition	
+AGI-19	agent-integration	Feature direction in read tools	
+AGI-19.1	agent-integration	Feature direction in read tools :: Read a directed feature	
+AGI-20	agent-integration	Read verification matrix tool	
+AGI-20.1	agent-integration	Read verification matrix tool :: Read a matrix	
+AGI-21	agent-integration	Image format and aspect tools	
+AGI-21.1	agent-integration	Image format and aspect tools :: SVG image	
+AGI-21.2	agent-integration	Image format and aspect tools :: Untrusted workspace	
+AGI-22	agent-integration	UI-control gate	
+AGI-22.1	agent-integration	UI-control gate :: Setting off	
+AGI-22.2	agent-integration	UI-control gate :: Workspace setting ignored	
+AGI-22.3	agent-integration	UI-control gate :: Untrusted workspace	
+AGI-22.4	agent-integration	UI-control gate :: Action logged	
+AGI-23	agent-integration	Allowlisted editor commands	
+AGI-23.1	agent-integration	Allowlisted editor commands :: Allowed command	
+AGI-23.2	agent-integration	Allowlisted editor commands :: Delete confirmation	
+AGI-23.3	agent-integration	Allowlisted editor commands :: Unlisted command	
+AGI-23.4	agent-integration	Allowlisted editor commands :: Path outside the workspace	
+AGI-24	agent-integration	Diagram webview actions	
+AGI-24.1	agent-integration	Diagram webview actions :: Context menu listed and clicked	
+AGI-24.2	agent-integration	Diagram webview actions :: Multi-select and align	
+AGI-24.3	agent-integration	Diagram webview actions :: Copy and paste across diagrams	
+AGI-25	agent-integration	Requirements editor actions	
+AGI-25.1	agent-integration	Requirements editor actions :: Switch view	
+AGI-25.2	agent-integration	Requirements editor actions :: Reorder	
+AGI-26	agent-integration	Tree actions	
+AGI-26.1	agent-integration	Tree actions :: Context command	
+AGI-26.2	agent-integration	Tree actions :: Command not offered	
+AGI-27	agent-integration	Answering prompts	
+AGI-27.1	agent-integration	Answering prompts :: Input validation	
+AGI-27.2	agent-integration	Answering prompts :: Pick by label	
+AGI-28	agent-integration	UI state observation	
+AGI-28.1	agent-integration	UI state observation :: Message observed	
+AGI-28.2	agent-integration	UI state observation :: Undo label	
+AGI-29	agent-integration	Webview screenshots	
+AGI-29.1	agent-integration	Webview screenshots :: Legend visible	
+AGI-30	agent-integration	Tutor gate	
+AGI-30.1	agent-integration	Tutor gate :: Tutor on, control off	
+AGI-30.2	agent-integration	Tutor gate :: Workspace setting ignored	
+AGI-30.3	agent-integration	Tutor gate :: Untrusted workspace	
+AGI-30.4	agent-integration	Tutor gate :: Call logged	
+AGI-31	agent-integration	Highlight a target	
+AGI-31.1	agent-integration	Highlight a target :: Webview target	
+AGI-31.2	agent-integration	Highlight a target :: Unknown target	
+AGI-32	agent-integration	VS Code chrome targets	
+AGI-32.1	agent-integration	VS Code chrome targets :: Chrome target	
+AGI-33	agent-integration	Callout text is untrusted	
+AGI-33.1	agent-integration	Callout text is untrusted :: Markup in callout	
+AGI-34	agent-integration	Wait for the user	
+AGI-34.1	agent-integration	Wait for the user :: User acts	
+AGI-34.2	agent-integration	Wait for the user :: Timeout	
+AGI-34.3	agent-integration	Wait for the user :: Agent action not reported	
+AGI-35	agent-integration	Relationship kinds query	
+AGI-35.1	agent-integration	Relationship kinds query :: Query a pair	
+AGI-36	agent-integration	Find and replace tool	
+AGI-36.1	agent-integration	Find and replace tool :: Preview then apply	
+AGI-37	agent-integration	Redefine tool	
+AGI-37.1	agent-integration	Redefine tool :: Redefine through the tool	
+AGI-38	agent-integration	Element read reports relationships and inherited features	
+AGI-38.1	agent-integration	Element read reports relationships and inherited features :: Read a usage	
+AGI-39	agent-integration	Tools for parity features	
+AGI-39.1	agent-integration	Tools for parity features :: Duplicate by tool	
+AGI-40	agent-integration	Validation reports rules	
+AGI-40.1	agent-integration	Validation reports rules :: Rule diagnostic	
+AGI-41	agent-integration	Use case tools	
+AGI-41.1	agent-integration	Use case tools :: Include	
+AGI-42	agent-integration	Editor context reports every selection	
+AGI-42.1	agent-integration	Editor context reports every selection :: Tree selection	
+AGI-42.2	agent-integration	Editor context reports every selection :: Text selection	
+AGI-43	agent-integration	Crossings in validation	
+AGI-43.1	agent-integration	Crossings in validation :: Crossing warning	
+AGI-43.2	agent-integration	Crossings in validation :: Closed diagram	
+AGI-44	agent-integration	Driver gestures send the real sequence	
+AGI-44.1	agent-integration	Driver gestures send the real sequence :: Agent double-click	
+AGI-45	agent-integration	CLI first for model work	
+AGI-45.1	agent-integration	CLI first for model work :: Guide topic	
+AGI-45.2	agent-integration	CLI first for model work :: Agent without a shell	
+AGI-46	agent-integration	Discovery never guesses	
+AGI-46.1	agent-integration	Discovery never guesses :: Issue 453	
+AGI-46.2	agent-integration	Discovery never guesses :: Dev host chosen	
+AGI-47	agent-integration	Text-first server instructions	
+AGI-47.1	agent-integration	Text-first server instructions :: Instructions read	
+AGI-48	agent-integration	A deleted diagram file is not reported as existing	
+AGI-48.1	agent-integration	A deleted diagram file is not reported as existing :: Deleted while open	
+AGI-48.2	agent-integration	A deleted diagram file is not reported as existing :: Deleted while open with changes	
+ARC-01	architecture-constraints	Node toolchain	
+ARC-02	architecture-constraints	No Bun	
+ARC-03	architecture-constraints	Package manager	
+ARC-04	architecture-constraints	Build with esbuild	
+ARC-05	architecture-constraints	Test commands	
+ARC-06	architecture-constraints	Type check	
+ARC-07	architecture-constraints	Node built-ins	
+ARC-08	architecture-constraints	Rust core, server and CLI	
+ARC-09	architecture-constraints	Extension is the only interface	
+ARC-10	architecture-constraints	Core independent of VS Code	
+ARC-11	architecture-constraints	MCP server for agents	
+ARC-12	architecture-constraints	Diagrams drawn only in the webview	
+ARC-13	architecture-constraints	Webviews talk by postMessage	
+ARC-14	architecture-constraints	Fixtures are read-only	
+ARC-15	architecture-constraints	Planning in openspec	
+ARC-16	architecture-constraints	Full grammar	
+ARC-17	architecture-constraints	Edits are saved at once	
+ARC-18	architecture-constraints	Text first for agents	
+ARC-19	architecture-constraints	Layout stays in memory	
+ARC-20	architecture-constraints	Inherited features are not changed	
+ARC-21	architecture-constraints	Merge only through deploy branches	
+ARC-22	architecture-constraints	Cheapest agents	
+ARC-23	architecture-constraints	Order of changes	
+CLI-01	cli	CLI commands	
+CLI-01.1	cli	CLI commands :: Validate in CI	
+CLI-01.2	cli	CLI commands :: Create	
+CLI-02	cli	Machine-readable output	
+CLI-02.1	cli	Machine-readable output :: Envelope	
+CLI-02.2	cli	Machine-readable output :: CI schema check	
+CLI-03	cli	Diagnostic object	
+CLI-03.1	cli	Diagnostic object :: Syntax error	
+CLI-04	cli	Exit codes	
+CLI-04.1	cli	Exit codes :: Usage error	
+CLI-04.2	cli	Exit codes :: Warnings only	
+CLI-05	cli	MCP and skills commands	
+CLI-05.1	cli	MCP and skills commands :: Skills install	
+CLI-06	cli	CLI as the agent interface for model work	
+CLI-06.1	cli	CLI as the agent interface for model work :: Same result as MCP	
+CLI-06.2	cli	CLI as the agent interface for model work :: Unsaved buffer	
+CLI-06.3	cli	CLI as the agent interface for model work :: Nothing unsaved	
+CLI-06.4	cli	CLI as the agent interface for model work :: Server does not answer	
+CLI-06.5	cli	CLI as the agent interface for model work :: No server	
+CLI-06.6	cli	CLI as the agent interface for model work :: Refusal	
+CLI-06.7	cli	CLI as the agent interface for model work :: Generic verb	
+CLI-06.8	cli	CLI as the agent interface for model work :: Contract test	
+CLI-07	cli	CLI output equals MCP output	
+CLI-07.1	cli	CLI output equals MCP output :: Equal data	
+CLI-07.2	cli	CLI output equals MCP output :: Same facts	
+CLI-08	cli	Explicit server selection	
+CLI-08.1	cli	Explicit server selection :: Ambiguous	
+CLI-08.2	cli	Explicit server selection :: Chosen by pid	
+CLI-08.3	cli	Explicit server selection :: Prefer dev	
+CLI-09	cli	Server status listing	
+CLI-09.1	cli	Server status listing :: Status	
+CLI-10	cli	Help with examples	
+CLI-10.1	cli	Help with examples :: Help shows examples	
+CLI-10.2	cli	Help with examples :: Examples stay valid	
+CLI-11	cli	Check command	
+CLI-11.1	cli	Check command :: Inherited feature changed	
+CLI-11.2	cli	Check command :: DoDAF gaps	
+CLI-12	cli	Apply command	
+CLI-12.1	cli	Apply command :: Stdin	
+DED-01	diagram-editor	Diagram editor opens diagram files	
+DED-01.1	diagram-editor	Diagram editor opens diagram files :: Open diagram	
+DED-02	diagram-editor	Supported diagram kinds	
+DED-02.1	diagram-editor	Supported diagram kinds :: Interconnection View	
+DED-03	diagram-editor	Layout editing	
+DED-03.1	diagram-editor	Layout editing :: Resize node	
+DED-04	diagram-editor	Add existing elements	
+DED-04.1	diagram-editor	Add existing elements :: Drag from tree	
+DED-04.2	diagram-editor	Add existing elements :: No Show Element button	
+DED-05	diagram-editor	Remove from diagram	
+DED-05.1	diagram-editor	Remove from diagram :: Remove from diagram	
+DED-06	diagram-editor	Theme and accessibility	
+DED-06.1	diagram-editor	Theme and accessibility :: Keyboard delete	
+DED-07	diagram-editor	Auto-layout of the selection	
+DED-07.1	diagram-editor	Auto-layout of the selection :: Selected nodes only	
+DED-08	diagram-editor	Dragging lines	
+DED-08.1	diagram-editor	Dragging lines :: Drag a segment	
+DED-08.2	diagram-editor	Dragging lines :: Drag beyond a node	
+DED-08.3	diagram-editor	Dragging lines :: Add a bend point	
+DED-08.4	diagram-editor	Dragging lines :: Node moved: the user's route keeps its bends and stays attached	
+DED-08.5	diagram-editor	Dragging lines :: Remove bend points	
+DED-09	diagram-editor	Adjustable labels	
+DED-09.1	diagram-editor	Adjustable labels :: Label layout is stored as layout	
+DED-09.2	diagram-editor	Adjustable labels :: Move and resize a label	
+DED-09.3	diagram-editor	Adjustable labels :: Reset a label	
+DED-09.4	diagram-editor	Adjustable labels :: Turn wrapping off	
+DED-09.5	diagram-editor	Adjustable labels :: A label is read as the name of its own line only (#1014)	
+DED-09.6	diagram-editor	Adjustable labels :: Room for the labels of parallel lines (#1014)	
+DED-09.7	diagram-editor	Adjustable labels :: Nothing outside the frame (#1014)	
+DED-10	diagram-editor	Add elements from palette	
+DED-10.1	diagram-editor	Add elements from palette :: Add part to a part def	
+DED-10.2	diagram-editor	Add elements from palette :: Add connection	
+DED-11	diagram-editor	Delete from model	
+DED-11.1	diagram-editor	Delete from model :: Delete from model	
+DED-11.2	diagram-editor	Delete from model :: Delete key does not delete from model	
+DED-11.3	diagram-editor	Delete from model :: Impact report	
+DED-12	diagram-editor	Inline and property editing	
+DED-12.1	diagram-editor	Inline and property editing :: Change type	
+DED-13	diagram-editor	Inherited features are read-only	
+DED-13.1	diagram-editor	Inherited features are read-only :: Delete refused	
+DED-13.2	diagram-editor	Inherited features are read-only :: Add goes to the usage	
+DED-13.3	diagram-editor	Inherited features are read-only :: Agent edit refused	
+DED-14	diagram-editor	Requirement relationships on diagrams	
+DED-14.1	diagram-editor	Requirement relationships on diagrams :: Draw derivation	
+DED-15	diagram-editor	Action Flow View	
+DED-15.1	diagram-editor	Action Flow View :: Succession	
+DED-15.2	diagram-editor	Action Flow View :: Decision	
+DED-16	diagram-editor	State Transition View	
+DED-16.1	diagram-editor	State Transition View :: Transition	
+DED-16.2	diagram-editor	State Transition View :: Nested states	
+DED-17	diagram-editor	Sequence View	
+DED-17.1	diagram-editor	Sequence View :: Messages in order	
+DED-18	diagram-editor	Use cases in the General View	
+DED-18.1	diagram-editor	Use cases in the General View :: Use case with actor	
+DED-19	diagram-editor	Edit actions from the Action Flow View	
+DED-19.1	diagram-editor	Edit actions from the Action Flow View :: Add action	
+DED-19.2	diagram-editor	Edit actions from the Action Flow View :: Draw succession	
+DED-20	diagram-editor	Edit states from the State Transition View	
+DED-20.1	diagram-editor	Edit states from the State Transition View :: Add state	
+DED-20.2	diagram-editor	Edit states from the State Transition View :: Draw transition	
+DED-20.3	diagram-editor	Edit states from the State Transition View :: Invalid guard text	
+DED-21	diagram-editor	Edit messages from the Sequence View	
+DED-21.1	diagram-editor	Edit messages from the Sequence View :: Add message	
+DED-21.2	diagram-editor	Edit messages from the Sequence View :: Time order is not editable by dragging	
+DED-22	diagram-editor	Layout of behaviour diagrams	
+DED-22.1	diagram-editor	Layout of behaviour diagrams :: Move a state	
+DED-23	diagram-editor	Segment drag routes around nodes	
+DED-23.1	diagram-editor	Segment drag routes around nodes :: Drag past a state	
+DED-24	diagram-editor	Bend drag flips the corner	
+DED-24.1	diagram-editor	Bend drag flips the corner :: Corner beside the end node	
+DED-25	diagram-editor	No flicker on release	
+DED-25.1	diagram-editor	No flicker on release :: Release a line drag	
+DED-26	diagram-editor	Click a label selects its line	
+DED-26.1	diagram-editor	Click a label selects its line :: Resize in one go	
+DED-27	diagram-editor	Selected line highlight	
+DED-27.1	diagram-editor	Selected line highlight :: Select a straight line	
+DED-28	diagram-editor	Labels do not overlap after Auto-layout	
+DED-28.1	diagram-editor	Labels do not overlap after Auto-layout :: Many self-transitions	
+DED-29	diagram-editor	Transitions between nested states	
+DED-29.1	diagram-editor	Transitions between nested states :: Nested end	
+DED-29.2	diagram-editor	Transitions between nested states :: Unnamed control node	
+DED-29.3	diagram-editor	Transitions between nested states :: Unreachable end	
+DED-30	diagram-editor	Directed features	
+DED-30.1	diagram-editor	Directed features :: Directed feature compartment	
+DED-31	diagram-editor	Diagram root rules	
+DED-31.1	diagram-editor	Diagram root rules :: Package root	
+DED-31.2	diagram-editor	Diagram root rules :: Kind choice	
+DED-32	diagram-editor	Fit on first open	
+DED-32.1	diagram-editor	Fit on first open :: New diagram	
+DED-33	diagram-editor	Canvas focus indicator	
+DED-33.1	diagram-editor	Canvas focus indicator :: Click the canvas	
+DED-34	diagram-editor	Wheel zoom speed	
+DED-34.1	diagram-editor	Wheel zoom speed :: Zoom in and out	
+DED-35	diagram-editor	Arrow keys pan	
+DED-35.1	diagram-editor	Arrow keys pan :: Pan with nothing selected	
+DED-35.2	diagram-editor	Arrow keys pan :: Nudge with selection	
+DED-36	diagram-editor	Ghost line for connection tools	
+DED-36.1	diagram-editor	Ghost line for connection tools :: Valid target	
+DED-36.2	diagram-editor	Ghost line for connection tools :: Cancel	
+DED-37	diagram-editor	Quick-connect handles	
+DED-37.1	diagram-editor	Quick-connect handles :: Handle to another state	
+DED-37.2	diagram-editor	Quick-connect handles :: Handle to empty canvas	
+DED-38	diagram-editor	Lines to empty space	
+DED-38.1	diagram-editor	Lines to empty space :: Message to empty space	
+DED-38.2	diagram-editor	Lines to empty space :: Action Flow succession	
+DED-38.3	diagram-editor	Lines to empty space :: Cancel	
+DED-39	diagram-editor	Reconnect line ends	
+DED-39.1	diagram-editor	Reconnect line ends :: Retarget a succession	
+DED-39.2	diagram-editor	Reconnect line ends :: Flow to a fork	
+DED-40	diagram-editor	Palette ghost and inline naming	
+DED-40.1	diagram-editor	Palette ghost and inline naming :: Place a state	
+DED-40.2	diagram-editor	Palette ghost and inline naming :: Duplicate name	
+DED-40.3	diagram-editor	Palette ghost and inline naming :: Escape	
+DED-41	diagram-editor	Inline rename	
+DED-41.1	diagram-editor	Inline rename :: Click outside saves	
+DED-42	diagram-editor	Show documentation on nodes	
+DED-42.1	diagram-editor	Show documentation on nodes :: Long doc	
+DED-43	diagram-editor	Edit documentation inline	
+DED-43.1	diagram-editor	Edit documentation inline :: Edit a doc	
+DED-43.2	diagram-editor	Edit documentation inline :: Empty removes	
+DED-43.3	diagram-editor	Edit documentation inline :: Hide descriptions	
+DED-44	diagram-editor	Nest by dropping	
+DED-44.1	diagram-editor	Nest by dropping :: Nest a state	
+DED-44.2	diagram-editor	Nest by dropping :: Deliberate drop	
+DED-44.3	diagram-editor	Nest by dropping :: Move out	
+DED-44.4	diagram-editor	Nest by dropping :: Edge of a sibling	
+DED-44.5	diagram-editor	Nest by dropping :: Refused move	
+DED-45	diagram-editor	Parameter pins	
+DED-45.1	diagram-editor	Parameter pins :: Pin to pin flow	
+DED-45.2	diagram-editor	Parameter pins :: Slide a pin	
+DED-46	diagram-editor	Show and hide parts and ports	
+DED-46.1	diagram-editor	Show and hide parts and ports :: Show ports	
+DED-46.2	diagram-editor	Show and hide parts and ports :: Hide a part	
+DED-47	diagram-editor	Display related elements	
+DED-47.1	diagram-editor	Display related elements :: Pick a kind	
+DED-47.2	diagram-editor	Display related elements :: Nothing to add	
+DED-48	diagram-editor	Copy and paste nodes	
+DED-48.1	diagram-editor	Copy and paste nodes :: Copy to another diagram	
+DED-48.2	diagram-editor	Copy and paste nodes :: Already drawn	
+DED-49	diagram-editor	Align and distribute	
+DED-49.1	diagram-editor	Align and distribute :: Align left	
+DED-49.2	diagram-editor	Align and distribute :: Distribute needs three	
+DED-50	diagram-editor	Compartment visibility	
+DED-50.1	diagram-editor	Compartment visibility :: Hide attributes	
+DED-51	diagram-editor	Legend	
+DED-51.1	diagram-editor	Legend :: Show legend	
+DED-52	diagram-editor	Aspects	
+DED-52.1	diagram-editor	Aspects :: Apply	
+DED-52.2	diagram-editor	Aspects :: Clear	
+DED-53	diagram-editor	Specialization and dependency tools	
+DED-53.1	diagram-editor	Specialization and dependency tools :: Specialize	
+DED-53.2	diagram-editor	Specialization and dependency tools :: Cycle	
+DED-54	diagram-editor	Diagram navigation history	
+DED-54.1	diagram-editor	Diagram navigation history :: Back and forward	
+DED-55	diagram-editor	Highlight overlay and dismissal	
+DED-55.1	diagram-editor	Highlight overlay and dismissal :: Esc clears	
+DED-55.2	diagram-editor	Highlight overlay and dismissal :: Close button	
+DED-55.3	diagram-editor	Highlight overlay and dismissal :: Target disappears	
+DED-56	diagram-editor	Walkthroughs	
+DED-56.1	diagram-editor	Walkthroughs :: Step completes	
+DED-57	diagram-editor	Decisions sit between their neighbours	
+DED-57.1	diagram-editor	Decisions sit between their neighbours :: Review action	
+DED-58	diagram-editor	Layout direction	
+DED-58.1	diagram-editor	Layout direction :: Parts tree downward	
+DED-59	diagram-editor	Actor definition association	
+DED-59.1	diagram-editor	Actor definition association :: One operator	
+DED-60	diagram-editor	Requirement containment edges	
+DED-60.1	diagram-editor	Requirement containment edges :: Top requirement	
+DED-61	diagram-editor	Interface edges	
+DED-61.1	diagram-editor	Interface edges :: Two interfaces	
+DED-62	diagram-editor	Alternatives in the Sequence View	
+DED-62.1	diagram-editor	Alternatives in the Sequence View :: Ok or error	
+DED-62.2	diagram-editor	Alternatives in the Sequence View :: A request after a reply	
+DED-62.3	diagram-editor	Alternatives in the Sequence View :: Nested calls	
+DED-63	diagram-editor	Create relationship from a selection	
+DED-63.1	diagram-editor	Create relationship from a selection :: Two selected elements	
+DED-63.2	diagram-editor	Create relationship from a selection :: Invalid pair	
+DED-63.3	diagram-editor	Create relationship from a selection :: Undo	
+DED-64	diagram-editor	Properties panel for any element	
+DED-64.1	diagram-editor	Properties panel for any element :: Show an element	
+DED-64.2	diagram-editor	Properties panel for any element :: Edit a field	
+DED-64.3	diagram-editor	Properties panel for any element :: Inherited feature on a usage	
+DED-64.4	diagram-editor	Properties panel for any element :: Text changes	
+DED-65	diagram-editor	Canvas tools	
+DED-65.1	diagram-editor	Canvas tools :: Palette search	
+DED-65.2	diagram-editor	Canvas tools :: Drop feedback	
+DED-66	diagram-editor	Visibility controls	
+DED-66.1	diagram-editor	Visibility controls :: Pinned node and auto layout	
+DED-66.2	diagram-editor	Visibility controls :: Recursive expose	
+DED-66.3	diagram-editor	Visibility controls :: Agent view or layout change	
+DED-66.4	diagram-editor	Visibility controls :: Select same owner	
+DED-67	diagram-editor	Find in diagram	
+DED-67.1	diagram-editor	Find in diagram :: Find a node	
+DED-68	diagram-editor	Display paths and selection modes	
+DED-68.1	diagram-editor	Display paths and selection modes :: Show paths	
+DED-69	diagram-editor	Frame, banner and style	
+DED-69.1	diagram-editor	Frame, banner and style :: Style restored	
+DED-70	diagram-editor	Duplicate nodes	
+DED-70.1	diagram-editor	Duplicate nodes :: Duplicate with Ctrl+D	
+DED-71	diagram-editor	Action flow start and done nodes	
+DED-71.1	diagram-editor	Action flow start and done nodes :: Create done node	
+DED-72	diagram-editor	State authoring	
+DED-72.1	diagram-editor	State authoring :: Add entry action	
+DED-73	diagram-editor	Connector kinds	
+DED-73.1	diagram-editor	Connector kinds :: Binding connector	
+DED-74	diagram-editor	Timeslices and snapshots	
+DED-74.1	diagram-editor	Timeslices and snapshots :: Add snapshot	
+DED-75	diagram-editor	Use case palette items	
+DED-75.1	diagram-editor	Use case palette items :: Add actor	
+DED-76	diagram-editor	Lasso select	
+DED-76.1	diagram-editor	Lasso select :: Intersecting node	
+DED-76.2	diagram-editor	Lasso select :: Cancel	
+DED-77	diagram-editor	Real pointer gestures	
+DED-77.1	diagram-editor	Real pointer gestures :: Double-click renames	
+DED-77.2	diagram-editor	Real pointer gestures :: Selection re-render	
+DED-78	diagram-editor	Multi-select with modifiers	
+DED-78.1	diagram-editor	Multi-select with modifiers :: Ctrl+click on a fresh diagram	
+DED-78.2	diagram-editor	Multi-select with modifiers :: Shift+click on a transition	
+DED-79	diagram-editor	Quick-connect handles stay reachable	
+DED-79.1	diagram-editor	Quick-connect handles stay reachable :: Select, then drag	
+DED-79.2	diagram-editor	Quick-connect handles stay reachable :: Hover shows nothing	
+DED-80	diagram-editor	Outside click confirms a route	
+DED-80.1	diagram-editor	Outside click confirms a route :: Click outside the part def	
+DED-81	diagram-editor	Context menu stays visible	
+DED-81.1	diagram-editor	Context menu stays visible :: Near the bottom edge	
+DED-82	diagram-editor	Ctrl+drag pins a node	
+DED-82.1	diagram-editor	Ctrl+drag pins a node :: Pin by drag	
+DED-83	diagram-editor	Connection snap points	
+DED-83.1	diagram-editor	Connection snap points :: Line meets the outline	
+DED-84	diagram-editor	Snap point choice and dragging	
+DED-84.1	diagram-editor	Snap point choice and dragging :: Line end drag	
+DED-84.2	diagram-editor	Snap point choice and dragging :: Use case ellipses side by side	
+DED-84.3	diagram-editor	Snap point choice and dragging :: Decide node branches	
+DED-84.4	diagram-editor	Snap point choice and dragging :: Drag a decide node	
+DED-85	diagram-editor	Reset position of a transition	
+DED-85.1	diagram-editor	Reset position of a transition :: Reset	
+DED-86	diagram-editor	Line hops	
+DED-86.1	diagram-editor	Line hops :: Perpendicular crossing	
+DED-86.2	diagram-editor	Line hops :: Hops off	
+DED-87	diagram-editor	Layout orders targets by compartment rows	
+DED-87.1	diagram-editor	Layout orders targets by compartment rows :: Shuffled declaration order	
+DED-88	diagram-editor	Diagram open time	
+DED-88.1	diagram-editor	Diagram open time :: 20-node diagram with no stored positions	
+DED-88.2	diagram-editor	Diagram open time :: 100-node diagram	
+DED-88.3	diagram-editor	Diagram open time :: Debug log breakdown	
+DED-89	diagram-editor	Open Inside	
+DED-89.1	diagram-editor	Open Inside :: Own diagram	
+DED-89.2	diagram-editor	Open Inside :: Definition's diagram for a usage	
+DED-89.3	diagram-editor	Open Inside :: Own diagram before the definition's	
+DED-90	diagram-editor	Choose between several diagrams	
+DED-90.1	diagram-editor	Choose between several diagrams :: Choose one	
+DED-90.2	diagram-editor	Choose between several diagrams :: Cancel	
+DED-91	diagram-editor	New unsaved diagram when none exists	
+DED-91.1	diagram-editor	New unsaved diagram when none exists :: Part without a diagram	
+DED-91.2	diagram-editor	New unsaved diagram when none exists :: Action without a diagram	
+DED-91.3	diagram-editor	New unsaved diagram when none exists :: Opened again before saving	
+DED-92	diagram-editor	Root of a new diagram	
+DED-92.1	diagram-editor	Root of a new diagram :: Usage without a diagram	
+DED-92.2	diagram-editor	Root of a new diagram :: Saved diagram belongs to the usage	
+DED-93	diagram-editor	Inherited members in a new diagram	
+DED-93.1	diagram-editor	Inherited members in a new diagram :: Usage without members of its own	
+DED-93.2	diagram-editor	Inherited members in a new diagram :: Action usage	
+DED-93.3	diagram-editor	Inherited members in a new diagram :: Inherited member cannot be changed here	
+DED-93.4	diagram-editor	Inherited members in a new diagram :: New member goes to the usage	
+DED-94	diagram-editor	Unsaved notice	
+DED-94.1	diagram-editor	Unsaved notice :: Save from the notice	
+DED-95	diagram-editor	Looking inside never writes a file	
+DED-95.1	diagram-editor	Looking inside never writes a file :: Close without saving	
+DED-95.2	diagram-editor	Looking inside never writes a file :: Existing diagrams stay clean	
+DED-96	diagram-editor	Nothing inside	
+DED-96.1	diagram-editor	Nothing inside :: Empty part	
+DED-96.2	diagram-editor	Nothing inside :: Unresolved node	
+DED-96.3	diagram-editor	Nothing inside :: Parameter pin	
+DED-97	diagram-editor	Ways to open inside	
+DED-97.1	diagram-editor	Ways to open inside :: Same result	
+DED-97.2	diagram-editor	Ways to open inside :: Button without a node	
+DED-97.3	diagram-editor	Ways to open inside :: Double-click	
+DED-97.4	diagram-editor	Ways to open inside :: Nothing to open	
+DED-98	diagram-editor	Shown In from the diagram	
+DED-98.1	diagram-editor	Shown In from the diagram :: Shown In	
+DED-99	diagram-editor	Go Up	
+DED-99.1	diagram-editor	Go Up :: Enter then Shift+Enter	
+DED-99.2	diagram-editor	Go Up :: Two levels	
+DED-99.3	diagram-editor	Go Up :: Diagram opened from the file list	
+DED-99.4	diagram-editor	Go Up :: Element no longer shown	
+DED-100	diagram-editor	Ways to go up	
+DED-100.1	diagram-editor	Ways to go up :: Nothing selected	
+DED-100.2	diagram-editor	Ways to go up :: Top level	
+DED-101	diagram-editor	Focus after moving between levels	
+DED-101.1	diagram-editor	Focus after moving between levels :: Keys keep working	
+DED-102	diagram-editor	When Enter and Shift+Enter do not move between levels	
+DED-102.1	diagram-editor	When Enter and Shift+Enter do not move between levels :: Find box	
+DED-102.2	diagram-editor	When Enter and Shift+Enter do not move between levels :: Palette tool	
+DED-102.3	diagram-editor	When Enter and Shift+Enter do not move between levels :: Key held down	
+DED-103	diagram-editor	Diagram marker	
+DED-103.1	diagram-editor	Diagram marker :: Definition has a diagram	
+DED-103.2	diagram-editor	Diagram marker :: Marker follows files	
+DED-104	diagram-editor	Marker is recognisable without sight or colour	
+DED-104.1	diagram-editor	Marker is recognisable without sight or colour :: Names	
+DED-105	diagram-editor	Markers do not slow down opening	
+DED-105.1	diagram-editor	Markers do not slow down opening :: Many diagram files	
+DED-106	diagram-editor	Navigation aids are not part of the diagram	
+DED-106.1	diagram-editor	Navigation aids are not part of the diagram :: Export	
+DED-106.2	diagram-editor	Navigation aids are not part of the diagram :: Screenshot of the editor	
+DED-107	diagram-editor	Breadcrumb	
+DED-107.1	diagram-editor	Breadcrumb :: Path of a diagram opened directly	
+DED-107.2	diagram-editor	Breadcrumb :: Go up by the path	
+DED-107.3	diagram-editor	Breadcrumb :: Element with two diagrams	
+DED-107.4	diagram-editor	Breadcrumb :: Open Inside from one of two diagrams	
+DED-108	diagram-editor	The path shows where the user came from	
+DED-108.1	diagram-editor	The path shows where the user came from :: Usage remembered	
+DED-108.2	diagram-editor	The path shows where the user came from :: Forgotten after closing	
+DED-109	diagram-editor	Connected to and Flows in Properties	
+DED-109.1	diagram-editor	Connected to and Flows in Properties :: Outside end	
+DED-109.2	diagram-editor	Connected to and Flows in Properties :: Nothing drawn outside	
+DED-110	diagram-editor	Outside connections of the whole diagram	
+DED-110.1	diagram-editor	Outside connections of the whole diagram :: Usage context	
+DED-111	diagram-editor	Follow a connection	
+DED-111.1	diagram-editor	Follow a connection :: Other end on the parent diagram	
+DED-111.2	diagram-editor	Follow a connection :: Shown nowhere	
+DED-112	diagram-editor	What is inside, in Properties	
+DED-112.1	diagram-editor	What is inside, in Properties :: Definition's diagram	
+DED-113	diagram-editor	Drill-down for agents	
+DED-113.1	diagram-editor	Drill-down for agents :: Agent drill-down	
+DED-113.2	diagram-editor	Drill-down for agents :: Several diagrams	
+DED-114	diagram-editor	Drill-down state for agents	
+DED-114.1	diagram-editor	Drill-down state for agents :: State read	
+DED-115	diagram-editor	Drill-down in the Markdown preview	
+DED-115.1	diagram-editor	Drill-down in the Markdown preview :: Preview	
+DED-116	diagram-editor	Quick handle click and keyboard	
+DED-116.1	diagram-editor	Quick handle click and keyboard :: Keyboard chain	
+DED-117	diagram-editor	Sequence View quick handles	
+DED-117.1	diagram-editor	Sequence View quick handles :: Message to a new lifeline	
+DED-118	diagram-editor	Less detail when zoomed out	
+DED-118.1	diagram-editor	Less detail when zoomed out :: See the whole of a large diagram	
+DED-118.2	diagram-editor	Less detail when zoomed out :: Save while zoomed out	
+DED-119	diagram-editor	Focus on the selected element	
+DED-119.1	diagram-editor	Focus on the selected element :: Follow the lines of one part	
+DED-119.2	diagram-editor	Focus on the selected element :: Nothing selected	
+DED-120	diagram-editor	Steps performed by parts of the action	
+DED-120.1	diagram-editor	Steps performed by parts of the action :: Performers inside the action	
+DED-120.2	diagram-editor	Steps performed by parts of the action :: Part in a part	
+DED-120.3	diagram-editor	Steps performed by parts of the action :: Part beside the action	
+DED-121	diagram-editor	Flows between steps	
+DED-121.1	diagram-editor	Flows between steps :: Flow between performed steps	
+DED-121.2	diagram-editor	Flows between steps :: Succession and succession flow of one pair	
+DED-121.3	diagram-editor	Flows between steps :: Plain flows left out	
+DED-121.4	diagram-editor	Flows between steps :: Move the end of a succession flow	
+DED-122	diagram-editor	Labels of lines keep off boxes and their text	
+DED-122.1	diagram-editor	Labels of lines keep off boxes and their text :: A label between two lanes	
+DED-122.2	diagram-editor	Labels of lines keep off boxes and their text :: A succession flow	
+DED-123	diagram-editor	A parameter is drawn once	
+DED-123.1	diagram-editor	A parameter is drawn once :: Two inputs, two outputs and a description	
+DED-124	diagram-editor	A diagram shows the last name of a type	
+DED-124.1	diagram-editor	A diagram shows the last name of a type :: A qualified type	
+DED-125	diagram-editor	A description uses the width of its box	
+DED-125.1	diagram-editor	A description uses the width of its box :: A wide frame	
+DED-126	diagram-editor	A transition that is drawn is not listed	
+DED-126.1	diagram-editor	A transition that is drawn is not listed :: All transitions drawn	
+DED-126.2	diagram-editor	A transition that is drawn is not listed :: One transition not drawn	
+DED-127	diagram-editor	The outline of a group is seen inside a box	
+DED-127.1	diagram-editor	The outline of a group is seen inside a box :: Group inside a part definition	
+DED-128	diagram-editor	Lines of an automatic layout do not lie on one track	
+DED-128.1	diagram-editor	Lines of an automatic layout do not lie on one track :: Two lines share a height in the headers of their nodes	
+DED-128.2	diagram-editor	Lines of an automatic layout do not lie on one track :: An overlap that cannot be removed	
+DED-128.3	diagram-editor	Lines of an automatic layout do not lie on one track :: More lines than vertices	
+DED-128.4	diagram-editor	Lines of an automatic layout do not lie on one track :: Two lines that look like one	
+DED-129	diagram-editor	The frame border and the outline of a group take the pointer	
+DED-129.1	diagram-editor	The frame border and the outline of a group take the pointer :: Select the frame by its border	
+DED-129.2	diagram-editor	The frame border and the outline of a group take the pointer :: Select a group by its outline	
+DED-129.3	diagram-editor	The frame border and the outline of a group take the pointer :: Drag the outline	
+DED-129.4	diagram-editor	The frame border and the outline of a group take the pointer :: Nested outlines	
+DED-129.5	diagram-editor	The frame border and the outline of a group take the pointer :: A line wins	
+DED-130	diagram-editor	The frame text stands at the top of the frame	
+DED-130.1	diagram-editor	The frame text stands at the top of the frame :: Frame text above the drawing	
+DED-131	diagram-editor	Every compartment row and the description can be selected	
+DED-131.1	diagram-editor	Every compartment row and the description can be selected :: Attribute row	
+DED-131.2	diagram-editor	Every compartment row and the description can be selected :: Description	
+DED-131.3	diagram-editor	Every compartment row and the description can be selected :: Delete with a row selected	
+DFI-01	diagram-files	Separate diagram file	
+DFI-01.1	diagram-files	Separate diagram file :: Moving a node	
+DFI-01.2	diagram-files	Separate diagram file :: Deleting the diagram	
+DFI-02	diagram-files	Human-readable, diff-friendly format	
+DFI-02.1	diagram-files	Human-readable, diff-friendly format :: Save without changes	
+DFI-03	diagram-files	Linking to model elements	
+DFI-03.1	diagram-files	Linking to model elements :: Reference by qualified name	
+DFI-03.2	diagram-files	Linking to model elements :: Survives rename	
+DFI-03.3	diagram-files	Linking to model elements :: Unnamed connection	
+DFI-04	diagram-files	Format version	
+DFI-04.1	diagram-files	Format version :: Version 2 file	
+DFI-04.2	diagram-files	Format version :: Migration without the flag	
+DFI-05	diagram-files	Unresolved references	
+DFI-05.1	diagram-files	Unresolved references :: External deletion	
+DFI-05.2	diagram-files	Unresolved references :: Rename typed in the text editor	
+DFI-06	diagram-files	Agent-authorable diagram files	
+DFI-06.1	diagram-files	Agent-authorable diagram files :: Diagram without coordinates	
+DFI-07	diagram-files	Diagram creation	
+DFI-07.1	diagram-files	Diagram creation :: New diagram from tree	
+DFI-08	diagram-files	Reference maintenance on rename and move	
+DFI-08.1	diagram-files	Reference maintenance on rename and move :: Rename from tree	
+DFI-09	diagram-files	New diagram stays unsaved	
+DFI-09.1	diagram-files	New diagram stays unsaved :: Close without edits	
+DFI-09.2	diagram-files	New diagram stays unsaved :: Model edit in unsaved diagram	
+DFI-09.3	diagram-files	New diagram stays unsaved :: Edited then closed	
+DFI-09.4	diagram-files	New diagram stays unsaved :: Save	
+DFI-10	diagram-files	Agent diagrams are written at once	
+DFI-10.1	diagram-files	Agent diagrams are written at once :: Agent creates a diagram	
+DFI-11	diagram-files	Style data for legend, compartments and aspects	
+DFI-11.1	diagram-files	Style data for legend, compartments and aspects :: Round trip	
+DFI-11.2	diagram-files	Style data for legend, compartments and aspects :: Old file	
+DFI-12	diagram-files	Save and copy diagram as image	
+DFI-12.1	diagram-files	Save and copy diagram as image :: Save SVG	
+DFI-12.2	diagram-files	Save and copy diagram as image :: Copy	
+DFI-13	diagram-files	Stored view state	
+DFI-13.1	diagram-files	Stored view state :: Round trip	
+DFI-14	diagram-files	Stored line-end snap point	
+DFI-14.1	diagram-files	Stored line-end snap point :: Round trip	
+DFI-14.2	diagram-files	Stored line-end snap point :: Model edit does not save	
+DFI-15	diagram-files	Hops and view options are not stored	
+DFI-15.1	diagram-files	Hops and view options are not stored :: Save with hops	
+DLY-01	diagram-layout	Readability bar	
+DLY-01.1	diagram-layout	Readability bar :: Diagram that misses the bar	
+DLY-02	diagram-layout	Crossings are counted as drawn	
+DLY-02.1	diagram-layout	Crossings are counted as drawn :: Derived lines cross	
+DLY-02.2	diagram-layout	Crossings are counted as drawn :: Saved diagram	
+DLY-03	diagram-layout	Layout without options	
+DLY-03.1	diagram-layout	Layout without options :: Hub	
+DLY-03.2	diagram-layout	Layout without options :: Two-sided diagram	
+DLY-03.3	diagram-layout	Layout without options :: Model changes later	
+DLY-04	diagram-layout	A worse layout is not applied	
+DLY-04.1	diagram-layout	A worse layout is not applied :: Current layout is better	
+DLY-05	diagram-layout	Layout of a closed diagram	
+DLY-05.1	diagram-layout	Layout of a closed diagram :: Closed diagram	
+DLY-05.2	diagram-layout	Layout of a closed diagram :: No editor	
+DLY-06	diagram-layout	Layout of an open diagram stays unsaved	
+DLY-06.1	diagram-layout	Layout of an open diagram stays unsaved :: Open diagram	
+DLY-07	diagram-layout	Positions placed by hand are kept	
+DLY-07.1	diagram-layout	Positions placed by hand are kept :: Two nodes placed by hand	
+DLY-07.2	diagram-layout	Positions placed by hand are kept :: Caller asks to replace	
+DLY-08	diagram-layout	Layout answer	
+DLY-08.1	diagram-layout	Layout answer :: Diagram meets the bar	
+DLY-09	diagram-layout	Diagram list	
+DLY-09.1	diagram-layout	Diagram list :: Only some lines	
+DLY-09.2	diagram-layout	Diagram list :: Line that cannot be left out	
+DLY-09.3	diagram-layout	Diagram list :: Rename	
+DLY-09.4	diagram-layout	Diagram list :: Unknown name	
+DLY-10	diagram-layout	Build all listed diagrams	
+DLY-10.1	diagram-layout	Build all listed diagrams :: First build	
+DLY-10.2	diagram-layout	Build all listed diagrams :: Element pattern gains an element	
+DLY-10.3	diagram-layout	Build all listed diagrams :: Open diagram with unsaved changes	
+DLY-11	diagram-layout	Build changes only what must change	
+DLY-11.1	diagram-layout	Build changes only what must change :: Refresh after a model edit	
+DLY-12	diagram-layout	A build keeps what the user added	
+DLY-12.1	diagram-layout	A build keeps what the user added :: Node added by hand	
+DLY-12.2	diagram-layout	A build keeps what the user added :: Caller asks to remove	
+DLY-12.3	diagram-layout	A build keeps what the user added :: Element deleted from the model	
+DLY-12.4	diagram-layout	A build keeps what the user added :: Syntax error in the model	
+DLY-13	diagram-layout	Build without an editor	
+DLY-13.1	diagram-layout	Build without an editor :: No editor	
+DLY-14	diagram-layout	Check without an editor	
+DLY-14.1	diagram-layout	Check without an editor :: Diagram out of date	
+DLY-14.2	diagram-layout	Check without an editor :: Node that is not listed	
+DLY-15	diagram-layout	Layout groups	
+DLY-15.1	diagram-layout	Layout groups :: Two algorithms	
+DLY-15.2	diagram-layout	Layout groups :: Members in different containers	
+DLY-15.3	diagram-layout	Layout groups :: Overlapping groups	
+DLY-16	diagram-layout	Groups are view data	
+DLY-16.1	diagram-layout	Groups are view data :: Older editor	
+DLY-16.2	diagram-layout	Groups are view data :: Member renamed	
+DLY-16.3	diagram-layout	Groups are view data :: New node	
+DLY-17	diagram-layout	Choice of algorithm	
+DLY-17.1	diagram-layout	Choice of algorithm :: Lines in a circle	
+DLY-17.2	diagram-layout	Choice of algorithm :: Group the selection	
+DLY-18	diagram-layout	Size limit	
+DLY-18.1	diagram-layout	Size limit :: Over the limit	
+DLY-19	diagram-layout	Node size follows its lines	
+DLY-19.1	diagram-layout	Node size follows its lines :: Many lines	
+DLY-20	diagram-layout	Layout benchmark	
+DLY-20.1	diagram-layout	Layout benchmark :: Compare two versions	
+DSW-01	diagram-swimlanes	One lane per performer	
+DSW-01.1	diagram-swimlanes	One lane per performer :: Three performers	
+DSW-01.2	diagram-swimlanes	One lane per performer :: Performer inside a performer	
+DSW-01.3	diagram-swimlanes	One lane per performer :: Performers owned by the flow	
+DSW-02	diagram-swimlanes	Nodes without a performer	
+DSW-02.1	diagram-swimlanes	Nodes without a performer :: Action without a performer	
+DSW-02.2	diagram-swimlanes	Nodes without a performer :: No performer at all	
+DSW-03	diagram-swimlanes	Lanes come from the model	
+DSW-03.1	diagram-swimlanes	Lanes come from the model :: Performer renamed	
+DSW-03.2	diagram-swimlanes	Lanes come from the model :: Action moved to another performer	
+DSW-04	diagram-swimlanes	Flow order in lanes	
+DSW-04.1	diagram-swimlanes	Flow order in lanes :: Four actions, two performers	
+DSW-05	diagram-swimlanes	Dragging does not change the performer	
+DSW-05.1	diagram-swimlanes	Dragging does not change the performer :: Drop in another lane	
+DSW-06	diagram-swimlanes	Swimlane setting	
+DSW-06.1	diagram-swimlanes	Swimlane setting :: Agent turns lanes on	
+DSW-07	diagram-swimlanes	Default of the setting	
+DSW-07.1	diagram-swimlanes	Default of the setting :: New view	
+DSW-07.2	diagram-swimlanes	Default of the setting :: One performer	
+DSW-07.3	diagram-swimlanes	Default of the setting :: Existing diagram	
+DSW-08	diagram-swimlanes	Flows with many performers	
+DSW-08.1	diagram-swimlanes	Flows with many performers :: Nine performers	
+DSW-08.2	diagram-swimlanes	Flows with many performers :: Turned on anyway	
+DSW-09	diagram-swimlanes	Variants are tied to their variation	
+DSW-09.1	diagram-swimlanes	Variants are tied to their variation :: Variants as nodes	
+DSW-09.2	diagram-swimlanes	Variants are tied to their variation :: Variants not drawn	
+DSW-10	diagram-swimlanes	Time slices and snapshots are tied to their occurrence	
+DSW-10.1	diagram-swimlanes	Time slices and snapshots are tied to their occurrence :: Snapshot of a time slice	
+DSW-11	diagram-swimlanes	Derived lines are reported, not stored	
+DSW-11.1	diagram-swimlanes	Derived lines are reported, not stored :: Agent reads the diagram	
+DSW-12	diagram-swimlanes	A step that belongs to the root is added inside the root's frame	
+DSW-12.1	diagram-swimlanes	A step that belongs to the root is added inside the root's frame :: Step added later	
+DSW-12.2	diagram-swimlanes	A step that belongs to the root is added inside the root's frame :: Step of a part outside the root	
+DDC-01	dodaf-document	Generate a document	
+DDC-01.1	dodaf-document	Generate a document :: Full document	
+DDC-02	dodaf-document	Diagrams are created on demand	
+DDC-02.1	dodaf-document	Diagrams are created on demand :: Existing layout kept	
+DDC-03	dodaf-document	Refresh of existing diagrams	
+DDC-03.1	dodaf-document	Refresh of existing diagrams :: Model changed	
+DDC-04	dodaf-document	Never writes the model	
+DDC-04.1	dodaf-document	Never writes the model :: Empty view	
+DDC-05	dodaf-document	Agent skill	
+DDC-05.1	dodaf-document	Agent skill :: Skill installed	
+DLB-01	dodaf-library	Shipped metadata library	
+DLB-01.1	dodaf-library	Shipped metadata library :: Library parses	
+DLB-02	dodaf-library	Models are found by metadata, then by structure	
+DLB-02.1	dodaf-library	Models are found by metadata, then by structure :: Annotated performer	
+DLB-03	dodaf-library	Untagged elements in AV-2 and DIV-2	
+DLB-03.1	dodaf-library	Untagged elements in AV-2 and DIV-2 :: Untagged data item	
+DLB-04	dodaf-library	Mapping table	
+DLB-04.1	dodaf-library	Mapping table :: Plan lists every view	
+DTB-01	dodaf-tables	Table builders	
+DTB-01.1	dodaf-tables	Table builders :: Same input, same output	
+DTB-02	dodaf-tables	Dictionary and standards	
+DTB-02.1	dodaf-tables	Dictionary and standards :: Missing definition	
+DTB-03	dodaf-tables	Decomposition and allocation	
+DTB-03.1	dodaf-tables	Decomposition and allocation :: Allocation	
+FMT-01	formatter	Indentation and braces	
+FMT-01.1	formatter	Indentation and braces :: Brace and indent	
+FMT-01.2	formatter	Indentation and braces :: Comment before the brace	
+FMT-02	formatter	Spacing in declarations	
+FMT-02.1	formatter	Spacing in declarations :: Spacing	
+FMT-02.2	formatter	Spacing in declarations :: Connector end	
+FMT-03	formatter	Expressions kept	
+FMT-03.1	formatter	Expressions kept :: Operators and units	
+FMT-04	formatter	One member per line	
+FMT-04.1	formatter	One member per line :: Short body split	
+FMT-04.2	formatter	One member per line :: Short body kept	
+FMT-05	formatter	Blank lines and file end	
+FMT-05.1	formatter	Blank lines and file end :: Blank lines	
+FMT-05.2	formatter	Blank lines and file end :: No imposed blank lines	
+FMT-05.3	formatter	Blank lines and file end :: CRLF without final newline	
+FMT-06	formatter	Line breaks inside a declaration	
+FMT-06.1	formatter	Line breaks inside a declaration :: Value on the next line	
+FMT-07	formatter	Same layout as the edit planner	
+FMT-07.1	formatter	Same layout as the edit planner :: Planner output is stable	
+FMT-08	formatter	Comments and bodies preserved	
+FMT-08.1	formatter	Comments and bodies preserved :: Doc comment	
+FMT-08.2	formatter	Comments and bodies preserved :: Textual representation	
+FMT-08.3	formatter	Comments and bodies preserved :: Comment at the end of a body	
+FMT-08.4	formatter	Comments and bodies preserved :: Quoted name	
+FMT-09	formatter	Same model	
+FMT-09.1	formatter	Same model :: Fixtures	
+FMT-10	formatter	Same element IDs	
+FMT-10.1	formatter	Same element IDs :: Rename by hand, then format	
+FMT-11	formatter	Idempotent	
+FMT-11.1	formatter	Idempotent :: Second run	
+FMT-12	formatter	Files with syntax errors are not formatted	
+FMT-12.1	formatter	Files with syntax errors are not formatted :: Half-typed buffer	
+FMT-13	formatter	Format command	
+FMT-13.1	formatter	Format command :: Write	
+FMT-13.2	formatter	Format command :: Scope	
+FMT-14	formatter	Check mode	
+FMT-14.1	formatter	Check mode :: Check in CI	
+FMT-15	formatter	Standard input	
+FMT-15.1	formatter	Standard input :: Syntax error	
+FMT-16	formatter	Existing command name	
+FMT-16.1	formatter	Existing command name :: Old script	
+FMT-17	formatter	Editor formatting	
+FMT-17.1	formatter	Editor formatting :: Format on save	
+FMT-17.2	formatter	Editor formatting :: Selection	
+FMT-18	formatter	Format a whole project in the editor	
+FMT-18.1	formatter	Format a whole project in the editor :: Some files differ	
+FMT-19	formatter	List files to format in the editor	
+FMT-19.1	formatter	List files to format in the editor :: List	
+FMT-20	formatter	Indent unit	
+FMT-20.1	formatter	Indent unit :: Tab-indented file	
+FMT-20.2	formatter	Indent unit :: Project setting	
+FMT-21	formatter	Formatting drift report	
+FMT-21.1	formatter	Formatting drift report :: Default does not fail CI	
+FMT-22	formatter	Drift level	
+FMT-22.1	formatter	Drift level :: Opt in	
+LSP-01	language-server	Language server process	
+LSP-01.1	language-server	Language server process :: Start	
+LSP-01.2	language-server	Language server process :: Crash recovery	
+LSP-01.3	language-server	Language server process :: Repeated crash	
+LSP-02	language-server	Language features over LSP	
+LSP-02.1	language-server	Language features over LSP :: Unsaved text	
+LSP-02.2	language-server	Language features over LSP :: Go to definition	
+LSP-02.3	language-server	Language features over LSP :: Rename	
+LSP-03	language-server	Custom model requests	
+LSP-03.1	language-server	Custom model requests :: Tree	
+LSP-03.2	language-server	Custom model requests :: Change notification	
+LSP-04	language-server	Edit planner returns text edits	
+LSP-04.1	language-server	Edit planner returns text edits :: Valid intent	
+LSP-04.2	language-server	Edit planner returns text edits :: Stale document	
+LSP-04.3	language-server	Edit planner returns text edits :: Invalid result	
+LSP-05	language-server	Stable element IDs	
+LSP-05.1	language-server	Stable element IDs :: Rename keeps ID	
+LSP-05.2	language-server	Stable element IDs :: Outside edit	
+LSP-05.3	language-server	Stable element IDs :: Missing sidecar	
+LSP-06	language-server	Parser conformance	
+LSP-06.1	language-server	Parser conformance :: Gate	
+LSP-07	language-server	Performance budget	
+LSP-07.1	language-server	Performance budget :: Warm start	
+LSP-07.2	language-server	Performance budget :: Library snapshot	
+LSP-08	language-server	Distribution	
+LSP-08.1	language-server	Distribution :: WSL	
+LSP-08.2	language-server	Distribution :: Version mismatch	
+LSP-09	language-server	Discovery record	
+LSP-09.1	language-server	Discovery record :: Record fields	
+LSP-09.2	language-server	Discovery record :: Dead process	
+LSP-09.3	language-server	Discovery record :: Two servers	
+MDP-01	markdown-preview	Linked diagrams in the Markdown preview	
+MDP-01.1	markdown-preview	Linked diagrams in the Markdown preview :: Working link	
+MDP-01.2	markdown-preview	Linked diagrams in the Markdown preview :: Live update	
+MDP-02	markdown-preview	Preview errors are inline	
+MDP-02.1	markdown-preview	Preview errors are inline :: Missing file	
+MED-01	model-editing	Valid relationship kinds only	
+MED-01.1	model-editing	Valid relationship kinds only :: Two elements offer valid kinds	
+MED-01.2	model-editing	Valid relationship kinds only :: Invalid pair	
+MED-02	model-editing	Relationship is saved at once and undoable	
+MED-02.1	model-editing	Relationship is saved at once and undoable :: Create and undo	
+MED-03	model-editing	Redefine an inherited feature	
+MED-03.1	model-editing	Redefine an inherited feature :: Redefine mass	
+MED-03.2	model-editing	Redefine an inherited feature :: Definition	
+MED-03.3	model-editing	Redefine an inherited feature :: Feature that cannot be redefined	
+MED-04	model-editing	Find and replace with preview	
+MED-04.1	model-editing	Find and replace with preview :: Preview lists edits	
+MED-04.2	model-editing	Find and replace with preview :: Default scope is names	
+MED-04.3	model-editing	Find and replace with preview :: Documentation only	
+MED-04.4	model-editing	Find and replace with preview :: Undo as one step	
+MED-04.5	model-editing	Find and replace with preview :: Name clash	
+MED-05	model-editing	Duplicate an element	
+MED-05.1	model-editing	Duplicate an element :: Name clash	
+MED-05.2	model-editing	Duplicate an element :: References kept	
+MED-05.3	model-editing	Duplicate an element :: Forbidden owner	
+MED-06	model-editing	Label shorthand	
+MED-06.1	model-editing	Label shorthand :: Valid shorthand	
+MED-07	model-editing	Visibility and model browser	
+MED-07.1	model-editing	Visibility and model browser :: Set private	
+MED-08	model-editing	Nested redefinition	
+MED-08.1	model-editing	Nested redefinition :: Nested path	
+MED-09	model-editing	Edit expressions	
+MED-09.1	model-editing	Edit expressions :: Invalid expression	
+MED-10	model-editing	Export a package	
+MED-10.1	model-editing	Export a package :: Export	
+MED-11	model-editing	Variability and requirement parts	
+MED-11.1	model-editing	Variability and requirement parts :: Variant	
+MSY-01	model-synchronization	SysML text is the source of truth	
+MSY-01.1	model-synchronization	SysML text is the source of truth :: Reload consistency	
+MSY-02	model-synchronization	Full language coverage	
+MSY-02.1	model-synchronization	Full language coverage :: Official examples parse	
+MSY-02.2	model-synchronization	Full language coverage :: Constructs that are not displayed	
+MSY-03	model-synchronization	Standard library resolution	
+MSY-03.1	model-synchronization	Standard library resolution :: KerML-defined type	
+MSY-04	model-synchronization	Text edits propagate to views	
+MSY-04.1	model-synchronization	Text edits propagate to views :: Live property change	
+MSY-05	model-synchronization	Display with syntax errors	
+MSY-05.1	model-synchronization	Display with syntax errors :: Broken file	
+MSY-06	model-synchronization	GUI edits produce minimal text edits	
+MSY-06.1	model-synchronization	GUI edits produce minimal text edits :: Insert preserves formatting	
+MSY-06.2	model-synchronization	GUI edits produce minimal text edits :: Delete removes whole declaration	
+MSY-07	model-synchronization	Generated text is valid SysML v2	
+MSY-07.1	model-synchronization	Generated text is valid SysML v2 :: Round trip	
+MSY-08	model-synchronization	Undo and redo across views	
+MSY-08.1	model-synchronization	Undo and redo across views :: Undo add	
+MSY-09	model-synchronization	Edits blocked on syntax errors	
+MSY-09.1	model-synchronization	Edits blocked on syntax errors :: Edit blocked	
+MSY-09.2	model-synchronization	Edits blocked on syntax errors :: Valid file with undisplayed constructs	
+MSY-10	model-synchronization	Rename refactoring	
+MSY-10.1	model-synchronization	Rename refactoring :: Rename definition	
+MSY-11	model-synchronization	Editors and text stay in sync	
+MSY-11.1	model-synchronization	Editors and text stay in sync :: Diagram edit is on disk at once	
+MSY-11.2	model-synchronization	Editors and text stay in sync :: Pending layout is not saved by a model edit	
+MSY-11.3	model-synchronization	Editors and text stay in sync :: Undo in the text editor	
+MSY-11.4	model-synchronization	Editors and text stay in sync :: Closing without saving	
+MSY-12	model-synchronization	References in generated text	
+MSY-12.1	model-synchronization	References in generated text :: Already visible	
+MSY-12.2	model-synchronization	References in generated text :: Import added	
+MSY-12.3	model-synchronization	References in generated text :: Import would clash	
+MSY-13	model-synchronization	Names are quoted when needed	
+MSY-13.1	model-synchronization	Names are quoted when needed :: Name needs quoting	
+MSY-14	model-synchronization	Scale budgets	
+MSY-14.1	model-synchronization	Scale budgets :: Large model	
+MSY-14.2	model-synchronization	Scale budgets :: Many diagrams	
+MSY-15	model-synchronization	Edits flow through the server	
+MSY-15.1	model-synchronization	Edits flow through the server :: Diagram edit	
+MTV-01	model-tree-view	Native tree view of model hierarchy	
+MTV-01.1	model-tree-view	Native tree view of model hierarchy :: Workspace with SysML files in folders	
+MTV-01.2	model-tree-view	Native tree view of model hierarchy :: Diagrams view	
+MTV-01.3	model-tree-view	Native tree view of model hierarchy :: Workspace without diagrams	
+MTV-01.4	model-tree-view	Native tree view of model hierarchy :: All view	
+MTV-01.5	model-tree-view	Native tree view of model hierarchy :: Multi-root workspace	
+MTV-01.6	model-tree-view	Native tree view of model hierarchy :: Workspace without SysML files	
+MTV-01.7	model-tree-view	Native tree view of model hierarchy :: No workspace folder	
+MTV-02	model-tree-view	Folders without SysML files	
+MTV-02.1	model-tree-view	Folders without SysML files :: Folder with no SysML files	
+MTV-02.2	model-tree-view	Folders without SysML files :: Excluded folder	
+MTV-02.3	model-tree-view	Folders without SysML files :: Folder created or deleted	
+MTV-03	model-tree-view	Element presentation	
+MTV-03.1	model-tree-view	Element presentation :: Typed usage	
+MTV-04	model-tree-view	Navigation from tree	
+MTV-04.1	model-tree-view	Navigation from tree :: Reveal in source	
+MTV-05	model-tree-view	Tree reflects model changes	
+MTV-05.1	model-tree-view	Tree reflects model changes :: Text edit adds element	
+MTV-06	model-tree-view	Tree and text selection sync	
+MTV-06.1	model-tree-view	Tree and text selection sync :: Cursor on declaration	
+MTV-07	model-tree-view	Diagram list kept current without polling the workspace	
+MTV-07.1	model-tree-view	Diagram list kept current without polling the workspace :: Diagram deleted from a just-created folder	
+MTV-07.2	model-tree-view	Diagram list kept current without polling the workspace :: Idle workspace	
+MTV-08	model-tree-view	Search above the tree	
+MTV-08.1	model-tree-view	Search above the tree :: Search box is not part of the tree	
+MTV-08.2	model-tree-view	Search above the tree :: Search for an element	
+MTV-08.3	model-tree-view	Search above the tree :: Search in the Diagrams view	
+MTV-08.4	model-tree-view	Search above the tree :: No match	
+MTV-08.5	model-tree-view	Search above the tree :: Clear search	
+MTV-09	model-tree-view	Delete a SysML file from the tree	
+MTV-09.1	model-tree-view	Delete a SysML file from the tree :: Delete an unreferenced file	
+MTV-09.2	model-tree-view	Delete a SysML file from the tree :: Delete a referenced file	
+MTV-09.3	model-tree-view	Delete a SysML file from the tree :: Cancel	
+MTV-09.4	model-tree-view	Delete a SysML file from the tree :: Unsaved changes	
+MTV-10	model-tree-view	Diagram actions from tree	
+MTV-10.1	model-tree-view	Diagram actions from tree :: Show in diagrams	
+MTV-10.2	model-tree-view	Diagram actions from tree :: Add to active diagram	
+MTV-10.3	model-tree-view	Diagram actions from tree :: Diagram selection	
+MTV-11	model-tree-view	Tree actions edit the model	
+MTV-11.1	model-tree-view	Tree actions edit the model :: Delete from tree	
+MTV-12	model-tree-view	Tree drag is tested end to end	
+MTV-12.1	model-tree-view	Tree drag is tested end to end :: Drop position	
+MTV-13	model-tree-view	New Diagram on a file	
+MTV-13.1	model-tree-view	New Diagram on a file :: One package	
+MTV-13.2	model-tree-view	New Diagram on a file :: Several packages	
+MTV-13.3	model-tree-view	New Diagram on a file :: Empty file	
+MTV-14	model-tree-view	Title bar actions	
+MTV-14.1	model-tree-view	Title bar actions :: Collapse All	
+MTV-14.2	model-tree-view	Title bar actions :: Refresh	
+MTV-15	model-tree-view	New File and New Folder target	
+MTV-15.1	model-tree-view	New File and New Folder target :: Selected element	
+MTV-16	model-tree-view	Placeholder row with live name	
+MTV-16.1	model-tree-view	Placeholder row with live name :: Live label	
+MTV-16.2	model-tree-view	Placeholder row with live name :: Create	
+MTV-16.3	model-tree-view	Placeholder row with live name :: Cancel	
+MTV-17	model-tree-view	Name validation	
+MTV-17.1	model-tree-view	Name validation :: Duplicate	
+MTV-18	model-tree-view	Create Relationship in the tree	
+MTV-18.1	model-tree-view	Create Relationship in the tree :: From the tree	
+MTV-19	model-tree-view	Redefine action on inherited features	
+MTV-19.1	model-tree-view	Redefine action on inherited features :: Redefine from the tree	
+MTV-19.2	model-tree-view	Redefine action on inherited features :: Not redefinable	
+MTV-20	model-tree-view	Find and Replace in Model	
+MTV-20.1	model-tree-view	Find and Replace in Model :: Open from the tree	
+MTV-21	model-tree-view	Selection follows into open diagrams	
+MTV-21.1	model-tree-view	Selection follows into open diagrams :: Follow selection	
+MTV-22	model-tree-view	Tree filters and Libraries	
+MTV-22.1	model-tree-view	Tree filters and Libraries :: Edit in library refused	
+MTV-23	model-tree-view	Drag and drop move	
+MTV-23.1	model-tree-view	Drag and drop move :: Invalid target	
+MTV-24	model-tree-view	Inheritance and structure trees	
+MTV-24.1	model-tree-view	Inheritance and structure trees :: Specializations	
+MTV-25	model-tree-view	Tree options	
+MTV-25.1	model-tree-view	Tree options :: Qualified names	
+MTV-26	model-tree-view	Expressions in the tree	
+MTV-26.1	model-tree-view	Expressions in the tree :: Show value	
+MTV-27	model-tree-view	Scoped search and shown-in	
+MTV-27.1	model-tree-view	Scoped search and shown-in :: Delete a diagram	
+PHM-01	physical-model	Generated physical model	
+PHM-01.1	physical-model	Generated physical model :: Extract a module	
+PHM-01.2	physical-model	Generated physical model :: Regeneration is stable	
+PHM-02	physical-model	Stable IDs across moves and renames	
+PHM-02.1	physical-model	Stable IDs across moves and renames :: Renamed function	
+PHM-02.2	physical-model	Stable IDs across moves and renames :: Rename or move with a stale hash	
+PHM-03	physical-model	Structural drift check	
+PHM-03.1	physical-model	Structural drift check :: Body-only change	
+PHM-03.2	physical-model	Structural drift check :: Renamed function	
+PHM-04	physical-model	Allocation link	
+PHM-04.1	physical-model	Allocation link :: Allocation survives a move	
+PHM-05	physical-model	Drift checks	
+PHM-05.1	physical-model	Drift checks :: Unallocated function	
+PHM-05.2	physical-model	Drift checks :: Removed symbol	
+PHM-05.3	physical-model	Drift checks :: Infrastructure element	
+PHM-05.4	physical-model	Drift checks :: Hierarchical architecture check	
+PHM-06	physical-model	Rust implementation only	
+PHM-06.1	physical-model	Rust implementation only :: Agent tool	
+PMF-01	project-manifest	Project manifest and discovery	
+PMF-01.1	project-manifest	Project manifest and discovery :: Opened subfolder	
+PMF-01.2	project-manifest	Project manifest and discovery :: Nested project	
+PMF-01.3	project-manifest	Project manifest and discovery :: No manifest	
+PMF-02	project-manifest	Scope settings	
+PMF-02.1	project-manifest	Scope settings :: Union of excludes	
+PMF-03	project-manifest	Dependencies	
+PMF-03.1	project-manifest	Dependencies :: Bundled library	
+PMF-03.2	project-manifest	Dependencies :: Path dependency	
+PMF-04	project-manifest	Dependency diagnostics	
+PMF-04.1	project-manifest	Dependency diagnostics :: Unresolved	
+PMF-04.2	project-manifest	Dependency diagnostics :: Conflict	
+PMF-05	project-manifest	Project initialisation	
+PMF-05.1	project-manifest	Project initialisation :: New project	
+PMF-05.2	project-manifest	Project initialisation :: Existing manifest	
+PMF-05.3	project-manifest	Project initialisation :: From folder	
+PMF-06	project-manifest	Editing dependencies from the CLI	
+PMF-06.1	project-manifest	Editing dependencies from the CLI :: Add keeps comments	
+PMF-06.2	project-manifest	Editing dependencies from the CLI :: Remove	
+PMF-07	project-manifest	Lock file and sync	
+PMF-07.1	project-manifest	Lock file and sync :: Sync writes no cache	
+PMF-08	project-manifest	Locked and frozen runs	
+PMF-08.1	project-manifest	Locked and frozen runs :: Stale lock in CI	
+PMF-08.2	project-manifest	Locked and frozen runs :: Changed content	
+PMF-09	project-manifest	Dependency tree and project check	
+PMF-09.1	project-manifest	Dependency tree and project check :: Tree	
+PMF-10	project-manifest	Project selection in the CLI	
+PMF-10.1	project-manifest	Project selection in the CLI :: From a subfolder	
+PMF-10.2	project-manifest	Project selection in the CLI :: Override	
+PMF-11	project-manifest	Editor project support	
+PMF-11.1	project-manifest	Editor project support :: Scope reload	
+PMF-12	project-manifest	Stable ids and diagrams in a project	
+PMF-12.1	project-manifest	Stable ids and diagrams in a project :: Sidecar location	
+PMF-13	project-manifest	KerML project interchange export	
+PMF-13.1	project-manifest	KerML project interchange export :: Export	
+PMF-13.2	project-manifest	KerML project interchange export :: Diagrams opt in	
+PMF-14	project-manifest	KerML project interchange import	
+PMF-14.1	project-manifest	KerML project interchange import :: Import	
+PMF-14.2	project-manifest	KerML project interchange import :: Unsupported model format	
+PMF-15	project-manifest	Files named on the command line	
+PMF-15.1	project-manifest	Files named on the command line :: Project in a subfolder	
+PSV-01	project-servers	One model per project	
+PSV-01.1	project-servers	One model per project :: Same package name in two projects	
+PSV-02	project-servers	Folders without a manifest	
+PSV-02.1	project-servers	Folders without a manifest :: Two plain folders	
+PSV-02.2	project-servers	Folders without a manifest :: Repository with one project in a subfolder	
+PSV-03	project-servers	Project of a file	
+PSV-03.1	project-servers	Project of a file :: Nested project	
+PSV-04	project-servers	Documents outside every project	
+PSV-04.1	project-servers	Documents outside every project :: File from elsewhere	
+PSV-05	project-servers	Diagrams of a project	
+PSV-05.1	project-servers	Diagrams of a project :: Element of a sibling project	
+PSV-06	project-servers	Project of a call	
+PSV-06.1	project-servers	Project of a call :: File decides	
+PSV-06.2	project-servers	Project of a call :: Ambiguous element	
+PSV-06.3	project-servers	Project of a call :: Active editor	
+PSV-07	project-servers	Calls that list	
+PSV-07.1	project-servers	Calls that list :: List files	
+PSV-08	project-servers	Command line in an open workspace	
+PSV-08.1	project-servers	Command line in an open workspace :: Rename from a project folder	
+PSV-09	project-servers	ID file per project	
+PSV-09.1	project-servers	ID file per project :: Delete in one project	
+PSV-10	project-servers	Migration of a shared ID file	
+PSV-10.1	project-servers	Migration of a shared ID file :: Two roots	
+PSV-10.2	project-servers	Migration of a shared ID file :: Project has its own ID file	
+PSV-11	project-servers	Migration loses no entry	
+PSV-11.1	project-servers	Migration loses no entry :: Target cannot be written	
+PSV-11.2	project-servers	Migration loses no entry :: Folder not open	
+PSV-12	project-servers	Dependencies between open projects	
+PSV-12.1	project-servers	Dependencies between open projects :: Dependency change	
+PSV-13	project-servers	Editing an open dependency	
+PSV-13.1	project-servers	Editing an open dependency :: Edit from a diagram	
+PSV-14	project-servers	Rename across open projects	
+PSV-14.1	project-servers	Rename across open projects :: Rename in a dependency	
+PSV-14.2	project-servers	Rename across open projects :: Rename from a reference	
+PSV-14.3	project-servers	Rename across open projects :: Dependent cannot follow	
+PSV-15	project-servers	Delete across open projects	
+PSV-15.1	project-servers	Delete across open projects :: Element used in a dependent	
+PSV-16	project-servers	Dependents that are not open	
+PSV-16.1	project-servers	Dependents that are not open :: Project below another project	
+PSV-17	project-servers	Other edits stay in one project	
+PSV-17.1	project-servers	Other edits stay in one project :: Move between projects	
+PSV-17.2	project-servers	Other edits stay in one project :: Move that breaks a reference elsewhere	
+PSV-18	project-servers	Undo with several projects	
+PSV-18.1	project-servers	Undo with several projects :: Edits in two projects	
+PSV-19	project-servers	Adding and removing folders	
+PSV-19.1	project-servers	Adding and removing folders :: Remove a folder	
+PSV-20	project-servers	Manifests created and deleted	
+PSV-20.1	project-servers	Manifests created and deleted :: New manifest	
+PSV-21	project-servers	Model view with several projects	
+PSV-21.1	project-servers	Model view with several projects :: Two projects	
+PSV-22	project-servers	One project unchanged	
+PSV-22.1	project-servers	One project unchanged :: One project	
+PSV-23	project-servers	Project named with one model	
+PSV-23.1	project-servers	Project named with one model :: Setting off	
+PSV-24	project-servers	Find and Replace across open projects	
+PSV-24.1	project-servers	Find and Replace across open projects :: Several names in one reference	
+PSV-24.2	project-servers	Find and Replace across open projects :: Dependent with unsaved text	
+PSV-24.3	project-servers	Find and Replace across open projects :: Dependent that cannot follow	
+PSV-24.4	project-servers	Find and Replace across open projects :: Documentation only	
+PSV-25	project-servers	Equal names in a project and its dependency	
+PSV-25.1	project-servers	Equal names in a project and its dependency :: Rename in the dependency	
+PSV-25.2	project-servers	Equal names in a project and its dependency :: Add the dependency's element to a diagram	
+PSV-26	project-servers	Dependency files in a diagram	
+PSV-26.1	project-servers	Dependency files in a diagram :: Folder with another name	
+PSV-27	project-servers	From one project to several and back	
+PSV-27.1	project-servers	From one project to several and back :: Second manifest	
+PSV-27.2	project-servers	From one project to several and back :: Manifest deleted	
+RQE-01	requirements-editor	Requirements editor views	
+RQE-01.1	requirements-editor	Requirements editor views :: Open for a package	
+RQE-02	requirements-editor	Edit requirement properties	
+RQE-02.1	requirements-editor	Edit requirement properties :: Edit text	
+RQE-03	requirements-editor	Create and delete requirements	
+RQE-03.1	requirements-editor	Create and delete requirements :: Add requirement	
+RQE-04	requirements-editor	Satisfy relationships	
+RQE-04.1	requirements-editor	Satisfy relationships :: Add satisfy	
+RQE-05	requirements-editor	Verify relationships	
+RQE-05.1	requirements-editor	Verify relationships :: Add verify to an existing case	
+RQE-05.2	requirements-editor	Verify relationships :: No verification case exists	
+RQE-06	requirements-editor	Derivation relationships	
+RQE-06.1	requirements-editor	Derivation relationships :: Add derivation	
+RQE-07	requirements-editor	Navigation and consistency	
+RQE-07.1	requirements-editor	Navigation and consistency :: External edit	
+RQE-08	requirements-editor	Document view of requirements	
+RQE-08.1	requirements-editor	Document view of requirements :: Open document view	
+RQE-09	requirements-editor	Document sections are SysML packages	
+RQE-09.1	requirements-editor	Document sections are SysML packages :: Section content	
+RQE-10	requirements-editor	Document metadata annotations	
+RQE-10.1	requirements-editor	Document metadata annotations :: Annotated source renders as document	
+RQE-10.2	requirements-editor	Document metadata annotations :: Unannotated package	
+RQE-11	requirements-editor	Generated numbering and table of contents	
+RQE-11.1	requirements-editor	Generated numbering and table of contents :: Reorder renumbers	
+RQE-12	requirements-editor	Document edits produce valid SysML v2	
+RQE-12.1	requirements-editor	Document edits produce valid SysML v2 :: Add section	
+RQE-12.2	requirements-editor	Document edits produce valid SysML v2 :: Heading with spaces	
+RQE-12.3	requirements-editor	Document edits produce valid SysML v2 :: Add appendix	
+RQE-13	requirements-editor	Comment terminator in paragraphs	
+RQE-13.1	requirements-editor	Comment terminator in paragraphs :: Paragraph with comment terminator	
+RQE-14	requirements-editor	Section reorder and delete	
+RQE-14.1	requirements-editor	Section reorder and delete :: Move section	
+RQE-14.2	requirements-editor	Section reorder and delete :: Delete section	
+RQE-15	requirements-editor	Prose formatting	
+RQE-15.1	requirements-editor	Prose formatting :: List in paragraph	
+RQE-16	requirements-editor	Document layout default	
+RQE-16.1	requirements-editor	Document layout default :: Open a plain package	
+RQE-16.2	requirements-editor	Document layout default :: Edit in place	
+RQE-17	requirements-editor	Inline add	
+RQE-17.1	requirements-editor	Inline add :: Add at the end	
+RQE-18	requirements-editor	Requirement hierarchy	
+RQE-18.1	requirements-editor	Requirement hierarchy :: Nested numbering	
+RQE-19	requirements-editor	Right-click palette with ghost	
+RQE-19.1	requirements-editor	Right-click palette with ghost :: Package in a requirement	
+RQE-20	requirements-editor	Confirm a placed requirement	
+RQE-20.1	requirements-editor	Confirm a placed requirement :: Child requirement	
+RQE-20.2	requirements-editor	Confirm a placed requirement :: Escape	
+RQE-21	requirements-editor	Reorder and nest by dragging	
+RQE-21.1	requirements-editor	Reorder and nest by dragging :: Reorder	
+RQE-21.2	requirements-editor	Reorder and nest by dragging :: Refused move	
+RQE-22	requirements-editor	Verification matrix	
+RQE-22.1	requirements-editor	Verification matrix :: Rows	
+RQE-23	requirements-editor	Matrix cells	
+RQE-23.1	requirements-editor	Matrix cells :: Method from metadata	
+RQE-23.2	requirements-editor	Matrix cells :: Add satisfy from a row	
+RQE-24	requirements-editor	Matrix status and coverage	
+RQE-24.1	requirements-editor	Matrix status and coverage :: Inherited satisfy	
+RQE-24.2	requirements-editor	Matrix status and coverage :: Filter gaps	
+RQE-25	requirements-editor	Matrix export	
+RQE-25.1	requirements-editor	Matrix export :: Export CSV	
+RQE-26	requirements-editor	Trace line	
+RQE-26.1	requirements-editor	Trace line :: Read the trace line	
+RQE-27	requirements-editor	Requirement constraints, stakeholders and concerns	
+RQE-27.1	requirements-editor	Requirement constraints, stakeholders and concerns :: Add stakeholder	
+RQE-27.2	requirements-editor	Requirement constraints, stakeholders and concerns :: Invalid reference	
+RQE-28	requirements-editor	Matrix row actions	
+RQE-28.1	requirements-editor	Matrix row actions :: Remove from table	
+RQE-29	requirements-editor	Configurations table	
+RQE-29.1	requirements-editor	Configurations table :: Rows per path	
+RQE-30	requirements-editor	Requirement action palette	
+RQE-30.1	requirements-editor	Requirement action palette :: Add a child from the palette	
+RQE-30.2	requirements-editor	Requirement action palette :: Add an attribute	
+RQE-30.3	requirements-editor	Requirement action palette :: Keyboard	
+RQE-31	requirements-editor	Add and Trace menus of the palette	
+RQE-31.1	requirements-editor	Add and Trace menus of the palette :: Remove a derivation	
+RQE-32	requirements-editor	Hide and show children	
+RQE-32.1	requirements-editor	Hide and show children :: Hide children	
+RQE-33	requirements-editor	Tree lines and spacing	
+RQE-33.1	requirements-editor	Tree lines and spacing :: Nested requirements	
+RQE-34	requirements-editor	Status tint and legend	
+RQE-34.1	requirements-editor	Status tint and legend :: Not satisfied	
+RQE-34.2	requirements-editor	Status tint and legend :: Covered	
+TFA-01	text-first-authoring	Text first for new content	
+TFA-01.1	text-first-authoring	Text first for new content :: New package	
+TFA-02	text-first-authoring	Transactional apply	
+TFA-02.1	text-first-authoring	Transactional apply :: Failure rolls back	
+TFA-03	text-first-authoring	Rename in text	
+TFA-03.1	text-first-authoring	Rename in text :: Probable rename	
+TFA-04	text-first-authoring	Reload on disk change	
+TFA-04.1	text-first-authoring	Reload on disk change :: Agent writes a file	
+TFA-05	text-first-authoring	Disk change notices do not disturb	
+TFA-05.1	text-first-authoring	Disk change notices do not disturb :: Many files change at once	
+WVW-01	web-viewer	Read-only viewer	
+WVW-01.1	web-viewer	Read-only viewer :: Read only	
+WVW-02	web-viewer	Same drawing as the editor	
+WVW-02.1	web-viewer	Same drawing as the editor :: Same positions	
+WVW-03	web-viewer	Navigation in a diagram	
+WVW-03.1	web-viewer	Navigation in a diagram :: Keyboard	
+WVW-04	web-viewer	Selection and details	
+WVW-04.1	web-viewer	Selection and details :: Select a part	
+WVW-05	web-viewer	Find	
+WVW-05.1	web-viewer	Find :: Two matches	
+WVW-06	web-viewer	Data prepared in advance	
+WVW-06.1	web-viewer	Data prepared in advance :: Diagram that cannot be built	
+WVW-06.2	web-viewer	Data prepared in advance :: Allocation lines	
+WVW-07	web-viewer	Links	
+WVW-07.1	web-viewer	Links :: Shared link	
+WVW-08	web-viewer	Back and Forward	
+WVW-08.1	web-viewer	Back and Forward :: Back	
+WVW-09	web-viewer	Links that do not match	
+WVW-09.1	web-viewer	Links that do not match :: Unknown diagram	
+WVW-10	web-viewer	One level per view	
+WVW-10.1	web-viewer	One level per view :: Open and go up	
+WVW-11	web-viewer	Breadcrumb	
+WVW-11.1	web-viewer	Breadcrumb :: Usage shown through its definition	
+WVW-12	web-viewer	Several diagrams or none	
+WVW-12.1	web-viewer	Several diagrams or none :: Several	
+WVW-12.2	web-viewer	Several diagrams or none :: None	
+WVW-13	web-viewer	Outline as text version	
+WVW-13.1	web-viewer	Outline as text version :: Screen reader	
+WVW-14	web-viewer	Colours	
+WVW-14.1	web-viewer	Colours :: Forced colours	
+WVW-15	web-viewer	Touch targets	
+WVW-15.1	web-viewer	Touch targets :: Marker on a small screen	
+WVW-16	web-viewer	Blocked storage	
+WVW-16.1	web-viewer	Blocked storage :: Storage throws	
+WVW-17	web-viewer	Viewer kept with its release	
+WVW-17.1	web-viewer	Viewer kept with its release :: Later release	
+WVW-18	web-viewer	Galleries without viewer data	
+WVW-18.1	web-viewer	Galleries without viewer data :: v0.13.0	
+WVW-19	web-viewer	Size limit	
+WVW-19.1	web-viewer	Size limit :: Limit exceeded	
+WVW-20	web-viewer	No other sites	
+WVW-20.1	web-viewer	No other sites :: Request log	

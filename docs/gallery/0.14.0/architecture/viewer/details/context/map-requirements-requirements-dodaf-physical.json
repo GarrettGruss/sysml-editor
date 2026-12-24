@@ -1,0 +1,37 @@
+{
+ "n2": {
+  "documentation": "Generation of the DoDAF 2.02 architecture description document from the model.",
+  "kind": "requirement",
+  "name": "DodafDocumentCapability",
+  "owner": "ReqDodafDocument",
+  "qualifiedName": "ReqDodafDocument::DodafDocumentCapability"
+ },
+ "n3": {
+  "documentation": "The library of SysML v2 definitions used to tag model elements for DoDAF views.",
+  "kind": "requirement",
+  "name": "DodafLibraryCapability",
+  "owner": "ReqDodafLibrary",
+  "qualifiedName": "ReqDodafLibrary::DodafLibraryCapability"
+ },
+ "n4": {
+  "documentation": "The tabular DoDAF views derived from the tagged model.",
+  "kind": "requirement",
+  "name": "DodafTablesCapability",
+  "owner": "ReqDodafTables",
+  "qualifiedName": "ReqDodafTables::DodafTablesCapability"
+ },
+ "n5": {
+  "documentation": "The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model.",
+  "kind": "requirement",
+  "name": "PhysicalModelCapability",
+  "owner": "ReqPhysicalModel",
+  "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability"
+ },
+ "n6": {
+  "documentation": "The requirements document and verification matrix editor.",
+  "kind": "requirement",
+  "name": "RequirementsEditorCapability",
+  "owner": "ReqRequirementsEditor",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability"
+ }
+}

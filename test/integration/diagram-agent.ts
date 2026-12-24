@@ -5,6 +5,8 @@ import * as vscode from "vscode";
 import type { DiagramDoc, Metrics, PickItem, TestApi } from "./index.js";
 import type { Ctx } from "./diagram-interaction.js";
 import { elementRoots } from "./tree-util.js";
+import { layoutClosedTests } from "./layout-closed.js";
+import { buildDiagramsTests } from "./build-diagrams.js";
 
 type Test = [name: string, fn: () => Promise<void>];
 
@@ -258,12 +260,12 @@ export function agentTests(c: Ctx): Test[] {
       assert.strictEqual(added.applied, "file");
       assert.ok(added.added >= 1);
       assert.ok(onDisk(f).nodes.some((n) => n.ref === "Ports::Drivetrain::motor"), "the node is in the file");
-      const laid = JSON.parse((await viaMcp(api, "sysml_layout_diagram", { full: true, path: f })).text) as { applied: string; diagram: Described };
+      const laid = JSON.parse((await viaMcp(api, "sysml_layout_diagram", { full: true, path: f, force: true })).text) as { applied: string; diagram: Described };
       assert.strictEqual(laid.applied, "file");
-      assert.ok(onDisk(f).nodes.every((n) => n.x === undefined && n.y === undefined && n.w === undefined), "stored positions are cleared so the next render lays out");
-      assert.ok(laid.diagram.nodes.every((n) => n.x === undefined));
-      assert.deepStrictEqual(tabsNow(), tabsBefore, "no editor was opened");
-      // the cleared file opens and is laid out
+      assert.ok(onDisk(f).nodes.every((n) => [n.x, n.y, n.w, n.h].every(Number.isFinite)), "every position and size is in the file");
+      assert.deepStrictEqual(laid.diagram.nodes.map((n) => n.x), onDisk(f).nodes.map((n) => n.x));
+      await waitFor(() => JSON.stringify(tabsNow()) === JSON.stringify(tabsBefore), 5000, "no editor stays open");
+      // the saved file opens as it was laid out
       const uri = uriOf(f);
       await api.diagram.open(uri);
       await c.eventually(async () => {
@@ -397,6 +399,8 @@ export function agentTests(c: Ctx): Test[] {
         rm(file, "Wheel 2.sysmld");
       }
     }],
+    ...layoutClosedTests(c),
+    ...buildDiagramsTests(c),
   ];
 }
 

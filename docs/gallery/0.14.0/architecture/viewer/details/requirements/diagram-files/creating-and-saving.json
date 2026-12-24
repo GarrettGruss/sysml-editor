@@ -1,0 +1,423 @@
+{
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-07> DiagramCreation"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-07> DiagramCreation"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramSync"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-08> ReferenceMaintenanceOnRenameAndMove"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-08> ReferenceMaintenanceOnRenameAndMove"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-09> NewDiagramStaysUnsaved"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramFileIo"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-09> NewDiagramStaysUnsaved"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-10> AgentDiagramsAreWrittenAtOnce"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SharedFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-11> StyleDataForLegendCompartmentsAndAspects"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-11> StyleDataForLegendCompartmentsAndAspects"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-12> SaveAndCopyDiagramAsImage"
+   }
+  ]
+ },
+ "e21": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-12> SaveAndCopyDiagramAsImage"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "Writes diagram files so that a reader never sees an empty or partial file, creates new ones only when none exists, and reads a file again when it looks half written.",
+  "kind": "part def",
+  "name": "DiagramFileIo",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramFileIo",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-09> NewDiagramStaysUnsaved"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+  "kind": "part def",
+  "name": "DiagramState",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramState",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-07> DiagramCreation"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "The diagram file format in TypeScript: types, a validating parser, a canonical writer, layout groups, stable keys of element references, the shorthand label grammar and small helpers that the host and the pages share.",
+  "kind": "part def",
+  "name": "SharedFormat",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::SharedFormat",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-11> StyleDataForLegendCompartmentsAndAspects"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "Keeps diagram files and diagrams.toml in step with model edits such as renames, moves and deletes, and records the text each plan was made from.",
+  "kind": "part def",
+  "name": "DiagramSync",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::DiagramSync",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-08> ReferenceMaintenanceOnRenameAndMove"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+  "kind": "part def",
+  "name": "DiagramTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::DiagramTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-10> AgentDiagramsAreWrittenAtOnce"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+  "kind": "part def",
+  "name": "RenameMove",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RenameMove",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-08> ReferenceMaintenanceOnRenameAndMove"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "The .sysmld format in versions 1 and 2, layout groups, migration, recovery of stale references and the allocation record shape that diagrams draw.",
+  "kind": "part def",
+  "name": "DiagramFile",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::DiagramFile",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-11> StyleDataForLegendCompartmentsAndAspects"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The user SHALL be able to create a new diagram from a selected model element (via tree or command palette), choosing a diagram kind; the new diagram is pre-populated with the element and its direct owned members.",
+  "kind": "requirement",
+  "name": "DiagramCreation",
+  "owner": "ReqDiagramFiles::DiagramFilesCapability",
+  "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::DiagramCreation",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramState"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "When an element is renamed or moved through the extension (tree, diagram, or rename command), all diagram files referencing it SHALL be updated to the new qualified name.",
+  "kind": "requirement",
+  "name": "ReferenceMaintenanceOnRenameAndMove",
+  "owner": "ReqDiagramFiles::DiagramFilesCapability",
+  "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::ReferenceMaintenanceOnRenameAndMove",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramSync"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RenameMove"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "\"New Diagram…\" SHALL open the diagram unsaved, with the intended path shown in the tab, and SHALL NOT write the `.sysmld` file. With no edits beyond the generated layout, closing SHALL give no prompt and leave no file. Model edits from the diagram SHALL still be written to the `.sysml` text at once and mark the diagram dirty. Saving SHALL write the file at the intended path, or ask for a path if one exists there.",
+  "kind": "requirement",
+  "name": "NewDiagramStaysUnsaved",
+  "owner": "ReqDiagramFiles::DiagramFilesCapability",
+  "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::NewDiagramStaysUnsaved",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramFileIo"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The agent tool `sysml_create_diagram` SHALL write the `.sysmld` file at once.",
+  "kind": "requirement",
+  "name": "AgentDiagramsAreWrittenAtOnce",
+  "owner": "ReqDiagramFiles::DiagramFilesCapability",
+  "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::AgentDiagramsAreWrittenAtOnce",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramTools"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The diagram file SHALL store the legend toggle, per-node hidden compartments, and named aspects as optional style keys. Files without them SHALL load unchanged; unknown keys SHALL be kept on save. These keys change only on diagram save.",
+  "kind": "requirement",
+  "name": "StyleDataForLegendCompartmentsAndAspects",
+  "owner": "ReqDiagramFiles::DiagramFilesCapability",
+  "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::StyleDataForLegendCompartmentsAndAspects",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramFile"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SharedFormat"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Commands SHALL save the open diagram as PNG or SVG to a path the user picks, and copy it to the clipboard as PNG. The image shows the whole diagram in the chosen theme (light, or the editor theme), including the legend, and is independent of zoom. A write failure SHALL show an error.",
+  "kind": "requirement",
+  "name": "SaveAndCopyDiagramAsImage",
+  "owner": "ReqDiagramFiles::DiagramFilesCapability",
+  "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::SaveAndCopyDiagramAsImage",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+  "kind": "part def",
+  "name": "Renderer",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-12> SaveAndCopyDiagramAsImage"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+  "kind": "part def",
+  "name": "DiagramCommands",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-07> DiagramCreation"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-09> NewDiagramStaysUnsaved"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-12> SaveAndCopyDiagramAsImage"
+   }
+  ]
+ }
+}

@@ -88,7 +88,7 @@ export function useCaseTests(c: Ctx): Test[] {
           assert.deepStrictEqual(d.unresolved, []);
           return d.edges.map((e) => `${e.relationship} ${e.source} -> ${e.target}`).sort();
         };
-        const expected = ["association Drive -> Driver", "association Drive -> Passenger", "include Drive -> Park"];
+        const expected = ["association Drive -> Car", "association Drive -> Driver", "association Drive -> Passenger", "include Drive -> Park"];
         const check = (when: string) => c.eventually(async () => assert.deepStrictEqual(await read(), expected), `the actor and include lines are drawn ${when}`);
         await check("at first");
         // Text only, then an element above the targets (they move), then back.

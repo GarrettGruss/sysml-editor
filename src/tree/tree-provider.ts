@@ -8,13 +8,13 @@ import {
 import { logEvent, noopLogger, type Logger } from "../logger.js";
 import { uriKey } from "../uri-key.js";
 import type { Element } from "../shared/model/types.js";
-import type { ModelReader } from "../shared/model/reader.js";
+import { projectName, type ModelReader } from "../shared/model/reader.js";
 import { planTreeDrop } from "./drop.js";
-import { ELEMENT_MIME } from "../diagram/protocol.js";
+import { ELEMENT_MIME, draggedOf, type Dragged } from "../diagram/protocol.js";
 import { PLACEHOLDER_ID, effectiveName, placeholderNode, withPlaceholder, type NewEntryKind } from "./new-entry.js";
 import { RescanScheduler } from "./rescan-scheduler.js";
 import { HIDDEN_FOLDERS_GLOB, makeExcludeFilter, patternsFromObject } from "../util/exclude.js";
-import { folderNode, NO_MATCHES_NODE, allChildren, allFolderInfo, buildAllFilter, MAX_AUTO_EXPAND, messageText, tooManyMatchesNode, buildDiagramFilter, buildElementFilter, isMessageNode, keepElementNodes, keepFolderNodes, isExcludedPath, keepIdentity, revealTarget, affectedDiagramNodes, affectedFolderNodes, childNodes, diagramChildren, diagramFolderInfo, diagramKindLabel, elementNames, fileChildren, fileName, firstErrorPosition, firstErrorText, diagramRoots, folderChildren, folderInfo, folderParent, folderRoots, isDiagramNode, isErrorNode, isFileNode, isFolderNode, isGroupNode, isLinkNode, isRelationsNode, linkTarget, nodeAtOffset, nodeForElement, nodeInfo, resolveNode, elementContextValue, visibleDiagrams, workspaceUris, setMembershipsVisible, type DiagramFilter, type ElementFilter, type FolderEnv, type ModelNode } from "./tree-model.js";
+import { folderNode, NO_MATCHES_NODE, allChildren, allFolderInfo, buildAllFilter, MAX_AUTO_EXPAND, messageText, tooManyMatchesNode, buildDiagramFilter, buildElementFilter, isMessageNode, keepElementNodes, keepFolderNodes, isExcludedPath, keepIdentity, revealTarget, affectedDiagramNodes, affectedFolderNodes, childNodes, diagramChildren, diagramFolderInfo, diagramKindLabel, draggedElements, fileChildren, fileName, firstErrorPosition, firstErrorText, diagramRoots, folderChildren, folderInfo, folderParent, folderRoots, isDiagramNode, isErrorNode, isFileNode, isFolderNode, isGroupNode, isLinkNode, isRelationsNode, linkTarget, nodeAtOffset, nodeForElement, nodeInfo, resolveNode, elementContextValue, visibleDiagrams, workspaceUris, setMembershipsVisible, type DiagramFilter, type ElementFilter, type FolderEnv, type ModelNode } from "./tree-model.js";
 import { type FolderChange } from "../shared/folder-change.js";
 
 export type TreeFilter = "elements" | "diagrams" | "all";
@@ -22,12 +22,13 @@ const FILTER_KEY = "sysml.treeFilter";
 export const DIAGRAM_VIEW_TYPE_ID = "sysml.diagram";
 
 /** The directory listing and exclusion rules of the tree, backed by the workspace. */
-export function workspaceFolderEnv(): FolderEnv {
+export function workspaceFolderEnv(projectRoots?: (folders: { name: string; uri: string }[]) => { name: string; uri: string }[]): FolderEnv {
   let key = "";
   let filter: (rel: string) => boolean = () => false;
   return {
     get roots() {
-      return (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, uri: uriKey(f.uri) }));
+      const folders = (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, uri: uriKey(f.uri) }));
+      return projectRoots ? projectRoots(folders) : folders;
     },
     async list(folderUri) {
       const entries = await vscode.workspace.fs.readDirectory(vscode.Uri.parse(folderUri));
@@ -1006,15 +1007,22 @@ export class ModelTreeDragAndDrop implements vscode.TreeDragAndDropController<Mo
     refuse(reason: string): Promise<unknown>;
   };
 
+  /** The last drag that left the tree: the IDs of its rows and the elements they stand for. */
+  private last: { ids: string[]; names: Dragged[] } = { ids: [], names: [] };
+
   constructor(private readonly index: ModelReader) {}
+
+  /** The elements of the last drag, when the row handles VS Code gives a webview (`1/<row id>`) are its rows; else nothing. */
+  draggedRows(handles: readonly string[]): readonly Dragged[] {
+    return handles.length && handles.every((h) => this.last.ids.some((id) => h.endsWith(id))) ? this.last.names : [];
+  }
 
   async handleDrop(target: ModelNode | undefined, data: vscode.DataTransfer): Promise<void> {
     const item = data.get(ELEMENT_MIME);
     if (!item || !this.drop) return;
-    let names: string[] = [];
+    let names: Dragged[] = [];
     try {
-      const v: unknown = JSON.parse(String(await item.asString()));
-      if (Array.isArray(v)) names = v.filter((x): x is string => typeof x === "string");
+      names = draggedOf(JSON.parse(String(await item.asString())));
     } catch {
       return;
     }
@@ -1022,7 +1030,7 @@ export class ModelTreeDragAndDrop implements vscode.TreeDragAndDropController<Mo
   }
 
   /** The drop itself: plan every move first (any refusal refuses all), then move one element after another, each saved at once. */
-  async dropElements(target: ModelNode | undefined, names: readonly string[]): Promise<{ ok: boolean; reason?: string }> {
+  async dropElements(target: ModelNode | undefined, names: readonly Dragged[]): Promise<{ ok: boolean; reason?: string }> {
     const d = this.drop;
     if (!d) return { ok: false, reason: "Drop is not available." };
     const plan = planTreeDrop(this.index, names, target, d.libraryFolders());
@@ -1038,10 +1046,11 @@ export class ModelTreeDragAndDrop implements vscode.TreeDragAndDropController<Mo
   }
 
   handleDrag(source: readonly ModelNode[], data: vscode.DataTransfer): void {
-    const names = elementNames(this.index, source);
+    const names = draggedElements(this.index, source);
+    this.last = { ids: source.map((n) => n.id), names };
     if (!names.length) return;
     data.set(ELEMENT_MIME, new vscode.DataTransferItem(JSON.stringify(names)));
-    data.set("text/plain", new vscode.DataTransferItem(names.join("\n")));
+    data.set("text/plain", new vscode.DataTransferItem(names.map((n) => (typeof n === "string" ? n : n.name)).join("\n")));
   }
 }
 
@@ -1049,7 +1058,10 @@ export class ModelTreeDragAndDrop implements vscode.TreeDragAndDropController<Mo
 export function goToTarget(index: ModelReader, arg: unknown): ModelNode | undefined {
   if (arg === undefined || arg === null) return undefined;
   if (typeof arg === "string") {
-    const el = index.findByQualifiedName(arg)[0];
+    const found = index.findByQualifiedName(arg);
+    const projects = new Set(found.map((e) => projectName(index, e)));
+    if (projects.size > 1) throw new Error(`sysml.goToDefinition: "${arg}" exists in more than one project (${[...projects].join(", ")}). Give the tree node instead.`);
+    const el = found[0];
     const node = el ? nodeForElement(index, el) : undefined;
     if (!node) throw new Error(`sysml.goToDefinition: no element has the qualified name "${arg}".`);
     return node;

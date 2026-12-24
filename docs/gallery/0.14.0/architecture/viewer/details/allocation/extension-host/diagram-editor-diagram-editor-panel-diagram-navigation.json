@@ -1,0 +1,446 @@
+{
+ "d:allocation:n2:n10": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramEditorPanel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_intent_check"
+   }
+  ]
+ },
+ "d:allocation:n2:n11": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramEditorPanel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_naming"
+   }
+  ]
+ },
+ "d:allocation:n2:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramEditorPanel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_crossing_store"
+   }
+  ]
+ },
+ "d:allocation:n3:n13": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramFileIo"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_read_settled"
+   }
+  ]
+ },
+ "d:allocation:n3:n16": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramFileIo"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_write_file"
+   }
+  ]
+ },
+ "d:allocation:n3:n17": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramFileIo"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_write_uri"
+   }
+  ]
+ },
+ "d:allocation:n4:n15": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramLayoutCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_style_commands"
+   }
+  ]
+ },
+ "d:allocation:n4:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramLayoutCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_clipboard"
+   }
+  ]
+ },
+ "d:allocation:n4:n9": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramLayoutCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_group_commands"
+   }
+  ]
+ },
+ "d:allocation:n5:n12": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramNavigation"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_origins"
+   }
+  ]
+ },
+ "d:allocation:n5:n14": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramNavigation"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_selection_follow"
+   }
+  ]
+ },
+ "d:allocation:n5:n8": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramNavigation"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_diagram_index"
+   }
+  ]
+ },
+ "n10": {
+  "kind": "part",
+  "name": "src_diagram_intent_check",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_intent_check",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramEditorPanel"
+   }
+  ]
+ },
+ "n11": {
+  "kind": "part",
+  "name": "src_diagram_naming",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_naming",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramEditorPanel"
+   }
+  ]
+ },
+ "n12": {
+  "kind": "part",
+  "name": "src_diagram_origins",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_origins",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramNavigation"
+   }
+  ]
+ },
+ "n13": {
+  "kind": "part",
+  "name": "src_diagram_read_settled",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_read_settled",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramFileIo"
+   }
+  ]
+ },
+ "n14": {
+  "kind": "part",
+  "name": "src_diagram_selection_follow",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_selection_follow",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramNavigation"
+   }
+  ]
+ },
+ "n15": {
+  "kind": "part",
+  "name": "src_diagram_style_commands",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_style_commands",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramLayoutCommands"
+   }
+  ]
+ },
+ "n16": {
+  "kind": "part",
+  "name": "src_diagram_write_file",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_write_file",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramFileIo"
+   }
+  ]
+ },
+ "n17": {
+  "kind": "part",
+  "name": "src_diagram_write_uri",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_write_uri",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramFileIo"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, backup and revert, and sends the page its view model. Most of its code is one class in diagram-editor.ts that cannot be cut by file; the other leaves hold what has a file of its own.",
+  "kind": "part def",
+  "name": "DiagramEditorPanel",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditorPanel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_crossing_store"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_intent_check"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_naming"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Writes diagram files so that a reader never sees an empty or partial file, creates new ones only when none exists, and reads a file again when it looks half written.",
+  "kind": "part def",
+  "name": "DiagramFileIo",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramFileIo",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_read_settled"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_write_file"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_write_uri"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The planners of the diagram commands for style, visibility, layout groups and the clipboard; some ask the user to pick or name something (style, visibility), others ask nothing (Group for Layout, copy and paste). Each result is a layout edit that the editor applies.",
+  "kind": "part def",
+  "name": "DiagramLayoutCommands",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramLayoutCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_clipboard"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_group_commands"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_style_commands"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Where the user goes between diagrams: the back and forward history, the origin of each drill-down tab, the index of the diagram files of the workspace and the following of selections between the tree and the open diagrams.",
+  "kind": "part def",
+  "name": "DiagramNavigation",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramNavigation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_diagram_index"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_origins"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_selection_follow"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "src_diagram_clipboard",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_clipboard",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramLayoutCommands"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "src_diagram_crossing_store",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_crossing_store",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramEditorPanel"
+   }
+  ]
+ },
+ "n8": {
+  "kind": "part",
+  "name": "src_diagram_diagram_index",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_diagram_index",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramNavigation"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "part",
+  "name": "src_diagram_group_commands",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_group_commands",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramLayoutCommands"
+   }
+  ]
+ }
+}

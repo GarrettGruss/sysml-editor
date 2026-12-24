@@ -18,9 +18,10 @@ VS Code is open on that workspace.
 | `sysml_read_diagram` | One diagram as JSON (kind, root, nodes and edges with resolved names, kinds and types, containment, positions, unresolved references). `includeImage: true` adds a PNG. |
 | `sysml_create_diagram` | Create a diagram of a given kind for a root element (optionally only some members) and return its path and description. |
 | `sysml_dodaf_generate` | Generate a DoDAF 2.02 document (`root`, `folder` default `docs/dodaf`, `views`, `format` svg or png, `plan`): table views as Markdown, diagram views created beside the root (never overwriting a `.sysmld`) and exported as images; `plan: true` writes nothing. Reports gaps and missing annotations. Refused in untrusted workspaces. |
-| `sysml_add_to_diagram` | Add elements (qualified names) to a diagram. |
+| `sysml_add_to_diagram` | Add elements (qualified names) to a diagram, with the lines between each new node and the nodes shown, of the kinds the diagram shows or draws as its main lines; `lines` names more kinds. The answer lists the lines drawn and how many were left out. |
 | `sysml_remove_from_diagram` | Remove nodes or edges (ids from `sysml_read_diagram`) from a diagram. |
 | `sysml_layout_diagram` | Arrange a diagram again (automatic layout). |
+| `sysml_build_diagrams` | Build every diagram of the list `diagrams.toml` in one call: create or update the files, lay out those that need it, check and save them. Answers one line for each diagram that is not ok, or from which something was kept or removed, and one summary line; `all` gives a line for every diagram. `sysml diagrams init --from FILE` makes the list from a JSON list (format: `docs/diagram-list.md`) (`sysml diagrams build` is the same call from a shell with the editor open; a diagram open with unsaved changes is skipped and named). |
 | `sysml_diagram_view` | Hide, show, fade or pin nodes, turn node icons and inherited members on or off, set a diagram frame, a banner and node style (fill, line, font colour, bold), and expose a package (optionally recursive); stored in the diagram, never the model. |
 | `sysml_get_editor_context` | What the user is looking at: the active diagram (path, kind, root), the node or line under the pointer, the selected elements (each identified by qualified name or locator plus the diagram node or edge id) and the other open diagrams. It also reports `tree` (the elements selected in the Model tree), `requirements` (the requirement or section selected in the requirements editor), `text` (for a `.sysml` text editor, the element at the cursor and the elements of the selected text) and `lastSurface` (`diagram`, `tree`, `requirements` or `text`: where the user selected last, so "the selected X" means the one that surface names); the new fields are additive. A lasso selection in a diagram is reported in `selected` at once. Read-only; `activeDiagram` is null when no diagram editor is active. |
 | `sysml_create_element` | Create an element (part, port, definition, ...) in an owner's `.sysml` source; optionally also place it on a diagram. |
@@ -83,9 +84,10 @@ Each write tool call is one edit, applied without an approval prompt:
   The tab shows as modified, the editor updates at once, and the user can undo it (Ctrl+Z) or save it. `sysml_read_diagram` of an
   open diagram describes the in-memory content, including unsaved changes (`open` and `unsaved` in the result say so).
   `sysml_layout_diagram` runs the same code path as the Auto-layout command.
-- **The diagram is not open**: the change is written to the `.sysmld` file. `sysml_layout_diagram` cannot compute a layout
-  without the editor, so for a closed diagram it clears the stored positions and routes in the file; the layout is
-  computed the next time the diagram is opened or rendered. Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is
+- **The diagram is not open**: the change is written to the `.sysmld` file. `sysml_layout_diagram` lays the
+  diagram out in a temporary panel, by the same rules as an open one, and saves positions, sizes and routes. The better of the
+  saved and the new layout is kept (`force` takes the new one). The editor cannot undo that write; version control has the
+  earlier file. It is the only call that saves a layout: a model edit never does. Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is
   no layout engine, so `sysml_layout_diagram` refuses with a message saying so and changes nothing.
 - `sysml_create_diagram` always writes a new file. Without `path` it goes beside the root's source file under the root's name
   (a library element or a source outside the workspace uses the first workspace folder) and never overwrites: a taken name gets a number.
@@ -137,6 +139,8 @@ person making the same edit produce byte-identical text (a parity test runs each
   If the diagram is open, the model edit and the node are one undo step from that diagram.
 - **A save that fails after the edit was applied is not a failure.** The edit stays applied (as unsaved changes in VS Code), diagram updates and the undo step still happen, and the result lists `filesChanged`, `filesSaved` and `filesNotSaved` exactly; the user gets a warning with a "Save All" action. Do not repeat the edit. "No files were changed" only appears on refusals, where it is true.
 - **Diagram problems are reported**: `diagramFilesNotUpdated` lists diagram files that could not be updated (unreadable, with parse errors, or changed on disk meanwhile).
+- **`diagrams.toml` follows the model**: a rename, a move and a delete also change the names in the diagram list of each project in the workspace (`root`, `elements`, `exclude`), in the same undo step. Patterns are changed only in their
+  leading names without a wildcard. `diagramListNotes` says what could not be followed (a pattern that no longer matches an element, a deleted root) and what to change in the list.
 - **Results** are JSON with `filesChanged` (workspace-relative paths), the resulting `qualifiedName`, and for renames `referencesUpdated` and
   `couldNotJudge` (mentions of the old name the tool could not decide about, with a few locations). A delete reports `remainingReferences` (with locations) and, separately, `remainingMentionsNotChecked`.
 - The six tools are marked not read-only (`readOnlyHint: false` over MCP, the `edits-model` tag in the manifest).
@@ -176,8 +180,8 @@ off, every UI tool refuses and says which setting to change, and `sysml_ui_state
 | --- | --- |
 | `sysml_ui_command` | Run an allowlisted command: any `sysml.*` command, undo, redo, save, save all, back, forward. Returns when it finishes or opens a prompt. |
 | `sysml_ui_answer` | Answer an open prompt (pick, picks, text, confirm, save path, cancel). Unanswered prompts time out as cancelled. |
-| `sysml_ui_state` | Active editor and dirty flag, diagram selections, open menus, undo and redo labels, user messages (drained on read), open prompts, navigation history, clipboard kind. |
-| `sysml_ui_diagram` | Replay a gesture in a diagram (the node menu action `nodeStyle`, and the commands `sysml.diagram.setFrame`, `sysml.diagram.setBanner` and `sysml.diagram.styleNodes` run through `sysml_ui_command`; select, drag, keys, context menu and click by label, palette and palette search, legend, snap and helper-line toggles, drag with drop feedback, connect, inline edit, ...) and observe nodes, menu, legend, palette, drop feedback, clipboard. |
+| `sysml_ui_state` | Active editor and dirty flag, diagram selections, open menus, undo and redo labels, user messages (drained on read), open prompts, navigation history of the requirements editor, the path, Go Up and unsaved state of each open diagram, clipboard kind. |
+| `sysml_ui_diagram` | Replay a gesture in a diagram (`openInside`, `goUp`, `breadcrumb` and `marker` drill down and up: the result names the diagram that is open afterwards, its path, whether it is unsaved, the nodes with a marker and any open chooser; the node menu action `nodeStyle`, and the commands `sysml.diagram.setFrame`, `sysml.diagram.setBanner` and `sysml.diagram.styleNodes` run through `sysml_ui_command`; select, drag, keys, context menu and click by label, palette and palette search, legend, snap and helper-line toggles, drag with drop feedback, connect, inline edit, ...) and observe nodes, menu, legend, palette, drop feedback, clipboard. |
 | `sysml_ui_requirements` | Open a view (table, matrix, document), click, type, drag a section in the contents, export the matrix, observe. |
 | `sysml_ui_tree` | List, select one node, collapse all, and run the tree commands a node offers. Selecting several nodes is refused (the tree API cannot). |
 | `sysml_ui_screenshot` | A PNG of a diagram or requirements webview (only that webview, never the screen). |

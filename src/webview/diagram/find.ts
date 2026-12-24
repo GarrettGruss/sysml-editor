@@ -5,13 +5,23 @@ export interface FindNode {
   id: string;
   label: string;
   keyword?: string;
+  /** What the model writes: the label shows a type by its last name only. */
+  props?: { type?: string; qualifiedName?: string };
 }
 
-/** Ids of the nodes (callers pass only those drawn on the canvas, so hidden ones are not counted) whose label contains the query, ignoring case, in diagram order. Empty for a blank query. */
+/**
+ * Ids of the nodes (callers pass only those drawn on the canvas, so hidden ones are not counted) whose label contains the query, ignoring
+ * case, in diagram order. A query with `::` is a path: it is also looked for in the type as the model writes it and in the qualified name.
+ * Empty for a blank query.
+ */
 export function findMatches(nodes: readonly FindNode[], query: string): string[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
-  return nodes.filter((n) => n.label.toLowerCase().includes(q)).map((n) => n.id);
+  const has = (s: string | undefined): boolean => s !== undefined && s.toLowerCase().includes(q);
+  const path = q.includes("::");
+  // `saveDiagram : Fn::Editing::SaveDiagram`, as the title was written in full.
+  const written = (n: FindNode): boolean => n.props?.type !== undefined && has(`${/^[^:]*(?= : )/.exec(n.label)?.[0] ?? ""} : ${n.props.type}`);
+  return nodes.filter((n) => has(n.label) || (path && (written(n) || has(n.props?.qualifiedName)))).map((n) => n.id);
 }
 
 /** The match index after a step, wrapping around; -1 when there are no matches. `current` -1 means none shown yet. */
@@ -31,6 +41,11 @@ export function findKeyAction(e: { key: string; shiftKey?: boolean }): "next" | 
 /** The view that puts the centre of `box` at the centre of the canvas, keeping the zoom. */
 export function centreOn(box: Box, canvas: { w: number; h: number }, k: number): { x: number; y: number; k: number } {
   return { k, x: canvas.w / 2 - (box.x + box.w / 2) * k, y: canvas.h / 2 - (box.y + box.h / 2) * k };
+}
+
+/** How many nodes match, for a screen reader while the user types. */
+export function findCount(count: number, query: string): string {
+  return !query.trim() ? "" : count === 0 ? "No matches" : count === 1 ? "1 match" : `${count} matches`;
 }
 
 /** The "n of m" text beside the box. */

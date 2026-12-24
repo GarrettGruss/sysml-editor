@@ -1,5 +1,5 @@
 /** The model browser (design D109): a quick-pick tree over the model index. `vscode`-free; the quick pick itself is injected. */
-import type { ModelReader } from "../shared/model/reader.js";
+import { readerFor, type ModelReader } from "../shared/model/reader.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { type Element } from "../shared/model/types.js";
 
@@ -41,7 +41,8 @@ function rootsOf(index: ModelReader, library: boolean): Element[] {
 }
 
 /** Members shown under `parent` (those of every declaration of a package split over files). */
-function childrenOf(index: ModelReader, parent: Element): Element[] {
+function childrenOf(all: ModelReader, parent: Element): Element[] {
+  const index = readerFor(all, parent); // the declarations of the parent's project only (D249)
   const same = parent.qualifiedName !== undefined ? index.findByQualifiedName(parent.qualifiedName).filter((e) => e.kind === parent.kind) : [parent];
   const list = same.length ? same : [parent];
   return list.flatMap((p) => p.members).filter(named).sort((a, b) => a.name!.localeCompare(b.name!));

@@ -46,6 +46,13 @@ impl Ws {
     }
 }
 
+impl Ws {
+    /// A folder that another `Ws` deletes.
+    fn leak(self) -> std::mem::ManuallyDrop<Ws> {
+        std::mem::ManuallyDrop::new(self)
+    }
+}
+
 impl Drop for Ws {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.0);
@@ -104,6 +111,15 @@ struct Editor {
 
 impl Editor {
     fn start(ws: &Ws, reverse: bool, buffer: Option<&str>) -> Editor {
+        let opts = if reverse {
+            json!({ "reverseRequests": true, "trusted": true })
+        } else {
+            json!({})
+        };
+        Editor::start_with(ws, opts, buffer)
+    }
+
+    fn start_with(ws: &Ws, opts: Value, buffer: Option<&str>) -> Editor {
         let mut child = Command::new(env!("CARGO_BIN_EXE_sysml"))
             .args(["server", "--stdio"])
             .current_dir(&ws.0)
@@ -124,6 +140,12 @@ impl Editor {
             let seen = seen.clone();
             let path = ws.0.join("a.sysml");
             let uri = ws.uri();
+            let drop_manifests: Vec<PathBuf> = opts["testDropManifests"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|m| PathBuf::from(m.as_str().unwrap()))
+                .collect();
             std::thread::spawn(move || {
                 while let Some(m) = frame(&mut out) {
                     let (Some(method), Some(id)) = (m["method"].as_str(), m.get("id")) else {
@@ -134,6 +156,21 @@ impl Editor {
                     };
                     seen.lock().unwrap().push(m.clone());
                     let result = match method {
+                        // The manifests go away while the plan is with the editor, which refuses it.
+                        "sysml/applyPlan" if !drop_manifests.is_empty() => {
+                            let mut changes = Vec::new();
+                            for m in &drop_manifests {
+                                std::fs::remove_file(m).unwrap();
+                                changes.push(json!({ "uri": file_uri(m), "type": 3 }));
+                            }
+                            send(
+                                &mut *stdin.lock().unwrap(),
+                                &json!({ "jsonrpc": "2.0",
+                                    "method": "workspace/didChangeWatchedFiles",
+                                    "params": { "changes": changes } }),
+                            );
+                            json!({ "ok": false, "reason": "not now" })
+                        }
                         "sysml/applyPlan" => {
                             let edits = m["params"]["plan"]["edits"].as_array().unwrap().clone();
                             let mut b = buf.lock().unwrap();
@@ -148,6 +185,18 @@ impl Editor {
                             );
                             json!({ "ok": true })
                         }
+                        "sysml/uiTool" if m["params"]["name"] == "sysml_build_diagrams" => json!({
+                            "text": "built",
+                            "isError": false,
+                            "structured": {
+                                "ok": false,
+                                "summary": "2 diagrams: 1 ok (1 laid out), 1 FAIL",
+                                "lines": [
+                                    "FAIL d2.sysmld nodes=3 crossings=14 laid out - crossings: 14 line crossings",
+                                    "2 diagrams: 1 ok (1 laid out), 1 FAIL"
+                                ],
+                            },
+                        }),
                         "sysml/uiTool" => json!({
                             "text": format!("ui from editor: {}", m["params"]["name"].as_str().unwrap()),
                             "isError": false,
@@ -168,11 +217,6 @@ impl Editor {
             responses: rx,
             reverse_seen: seen,
             next: 0,
-        };
-        let opts = if reverse {
-            json!({ "reverseRequests": true, "trusted": true })
-        } else {
-            json!({})
         };
         e.request(
             "initialize",
@@ -411,6 +455,25 @@ fn no_editor_attached_refuses_ui_and_writes_to_disk() {
     let r = m.tool("sysml_get_element", json!({ "qualifiedName": "P::Wheel" }));
     assert_ne!(r["isError"], true, "{r}");
     assert!(ed.reverse_seen.lock().unwrap().is_empty());
+    // A file written from outside just before the call: the server's older text never replaces it.
+    let p = ws.0.join("a.sysml");
+    let outside = std::fs::read_to_string(&p)
+        .unwrap()
+        .replace("package P {", "package P {\n    part def Outside;");
+    std::fs::write(&p, &outside).unwrap();
+    let call = json!({ "owner": "P", "kind": "part def", "name": "Hub" });
+    let mut r = m.tool("sysml_create_element", call.clone());
+    if r["isError"] == true {
+        assert!(text(&r).contains("differs from the text"), "{r}");
+        assert_eq!(std::fs::read_to_string(&p).unwrap(), outside);
+        r = m.tool("sysml_create_element", call);
+    }
+    assert_ne!(r["isError"], true, "{r}");
+    let now = std::fs::read_to_string(&p).unwrap();
+    assert!(
+        now.contains("part def Outside;") && now.contains("part def Hub"),
+        "{now}"
+    );
     drop(m);
     ed.stop();
     let ids = std::fs::read_to_string(ws.0.join(".sysml/ids.json")).unwrap();
@@ -553,4 +616,353 @@ fn apply_with_two_servers_and_no_choice_exits_4() {
     assert_eq!(c, 4);
     a.stop();
     b.stop();
+}
+
+/// Two projects `a` and `b` with the same names below the workspace folder, and a server that
+/// keeps them apart.
+fn two_projects(tag: &str) -> (Ws, Editor, impl Fn(&str) -> String) {
+    let ws = Ws::new(tag);
+    std::fs::remove_file(ws.0.join("a.sysml")).unwrap();
+    for n in ["a", "b"] {
+        let d = ws.0.join(n);
+        std::fs::create_dir_all(&d).unwrap();
+        let toml = format!("[project]\nname = \"p{n}\"\nversion = \"0.1.0\"\n");
+        std::fs::write(d.join("sysml.toml"), toml).unwrap();
+        let text = format!("package Same {{ part def X; }}\npackage P{n} {{ part def Y; }}\n");
+        std::fs::write(d.join("m.sysml"), text).unwrap();
+    }
+    let (ed, model) = open_projects(&ws, json!({ "projects": true }));
+    (ws, ed, model)
+}
+
+fn open_projects(ws: &Ws, opts: Value) -> (Editor, impl Fn(&str) -> String) {
+    let ed = Editor::start_with(ws, opts, None);
+    wait_record(&ws.0, ed.pid());
+    let root = ws.0.clone();
+    let model = move |n: &str| std::fs::read_to_string(root.join(n).join("m.sysml")).unwrap();
+    (ed, model)
+}
+
+#[test]
+fn mcp_writes_land_in_the_project_the_agent_names() {
+    let (ws, ed, model) = two_projects("mcp-projects");
+    let in_a = Ws(ws.0.join("a"));
+    let mut m = Mcp::start(&in_a);
+    let new = |name: &str| json!({ "owner": "Same", "kind": "part def", "name": name });
+    // The agent's `project` wins over the folder `sysml mcp` was started in.
+    let mut args = new("ToB");
+    args["project"] = json!("pb");
+    let r = m.tool("sysml_create_element", args);
+    assert!(text(&r).contains("Project: pb"), "{r}");
+    assert!(model("b").contains("ToB") && !model("a").contains("ToB"));
+    let r = m.tool("sysml_create_element", new("ToA"));
+    assert_ne!(r["isError"], true, "{r}");
+    assert!(model("a").contains("ToA") && !model("b").contains("ToA"));
+    drop(m);
+    // Started in the parent folder nothing decides between equal names.
+    let (a, b) = (model("a"), model("b"));
+    let mut m = Mcp::start(&ws);
+    let r = m.tool("sysml_create_element", new("Lost"));
+    assert_eq!(r["isError"], true, "{r}");
+    assert!(text(&r).contains("project-ambiguous"), "{r}");
+    assert_eq!((a, b), (model("a"), model("b")));
+    drop(m);
+    ed.stop();
+    std::mem::forget(in_a);
+}
+
+#[test]
+fn apply_is_one_transaction_in_one_project() {
+    let (ws, ed, model) = two_projects("apply-projects");
+    let op = |owner: &str, project: Option<&str>| {
+        let mut args = json!({ "owner": owner, "kind": "part def", "name": "N" });
+        if let Some(p) = project {
+            args["project"] = json!(p);
+        }
+        json!({ "tool": "sysml_create_element", "args": args })
+    };
+    let before = (model("a"), model("b"));
+    for ops in [
+        json!([op("Pa", None), op("Pb", None)]),
+        json!([op("Same", Some("pa")), op("Same", Some("pb"))]),
+        json!([op("Same", None)]),
+    ] {
+        let (code, v) = cli_apply(&ws, &ops);
+        assert_ne!(code, 0, "{v}");
+        assert!(v.to_string().contains("project-ambiguous"), "{v}");
+        assert_eq!((model("a"), model("b")), before);
+    }
+    let (code, v) = cli_apply(&ws, &json!([op("Pb", None), op("Same", None)]));
+    assert_eq!(code, 0, "{v}");
+    assert_eq!(model("a"), before.0);
+    assert_eq!(model("b").matches("part def N").count(), 2);
+    // In the folder of a project, an operation that gives another project is not run here.
+    let in_a = Ws(ws.0.join("a"));
+    let ops = json!([op("Same", None), op("Same", Some("pb"))]);
+    let (code, v) = cli_apply(&in_a, &ops);
+    assert_ne!(code, 0, "{v}");
+    assert_eq!(model("a"), before.0);
+    ed.stop();
+    // Without a server only the project here can be used.
+    let (code, v) = cli_apply(&in_a, &json!([op("Same", Some("pb"))]));
+    assert_ne!(code, 0, "{v}");
+    assert!(v.to_string().contains("No SysML server"), "{v}");
+    assert_eq!(model("a"), before.0);
+    std::mem::forget(in_a);
+}
+
+#[test]
+fn projects_that_go_away_while_an_edit_is_with_the_editor_do_no_harm() {
+    let (ws, ed, _) = two_projects("inflight");
+    ed.stop();
+    let gone: Vec<PathBuf> = ["a", "b"].map(|n| ws.0.join(n).join("sysml.toml")).into();
+    let (mut ed, model) = open_projects(
+        &ws,
+        json!({ "projects": true, "reverseRequests": true, "trusted": true, "testDropManifests": gone }),
+    );
+    let before = (model("a"), model("b"));
+    let op = json!([{ "tool": "sysml_create_element",
+        "args": { "owner": "Pb", "kind": "part def", "name": "N", "project": "pb" } }]);
+    let (code, v) = cli_apply(&ws, &op);
+    assert_eq!(code, 1, "{v}");
+    assert!(v.to_string().contains("not now"), "{v}");
+    assert_eq!(before, (model("a"), model("b")));
+    // The server lives on with one model, which has the files of both.
+    let r = ed.request("model/tree", json!({}));
+    assert_eq!(r["result"]["nodes"].as_array().unwrap().len(), 4, "{r}");
+    ed.stop();
+}
+
+fn cli_build(ws: &Ws, extra: &[&str]) -> (i32, Value) {
+    let out = Command::new(env!("CARGO_BIN_EXE_sysml"))
+        .args(["diagrams", "build", "--format", "json"])
+        .args(extra)
+        .args(["--workspace", ws.path()])
+        .env_remove("SYSML_SERVER_PID")
+        .env_remove("SYSML_WORKSPACE_TRUSTED")
+        .output()
+        .unwrap();
+    (
+        out.status.code().unwrap(),
+        serde_json::from_slice(&out.stdout).unwrap_or(Value::Null),
+    )
+}
+
+const LIST: &str = "[[diagram]]\npath = \"d.sysmld\"\nkind = \"general\"\nroot = \"P\"\n";
+
+#[test]
+fn diagrams_build_goes_to_the_editor_that_is_open_on_the_project() {
+    let ws = Ws::new("build-attached");
+    std::fs::write(ws.0.join("diagrams.toml"), LIST).unwrap();
+    let ed = Editor::start(&ws, true, None);
+    wait_record(&ws.0, ed.pid());
+    let (c, v) = cli_build(&ws, &["--force", "d*", "--replace-placed"]);
+    // The editor's answer is printed as it is, and the exit code says the bar was missed.
+    assert_eq!(c, 1, "{v}");
+    assert_eq!(v["data"]["lines"].as_array().unwrap().len(), 2, "{v}");
+    let seen = ed.reverse_seen.lock().unwrap().clone();
+    let call = seen
+        .iter()
+        .find(|s| s["method"] == "sysml/uiTool")
+        .unwrap_or_else(|| panic!("{seen:?}"));
+    assert_eq!(call["params"]["name"], "sysml_build_diagrams");
+    assert_eq!(call["params"]["arguments"]["force"], true);
+    assert_eq!(call["params"]["arguments"]["replacePlaced"], true);
+    assert_eq!(call["params"]["arguments"]["paths"], json!(["d*"]));
+    // Nothing was written by the CLI itself: the editor owns the files.
+    assert!(!ws.0.join("d.sysmld").exists());
+    ed.stop();
+}
+
+/// What the editor runs for a socket call gets the project of the call, or the call is refused.
+#[test]
+fn a_tool_handed_to_the_editor_names_its_project() {
+    let (ws, ed, _) = two_projects("build-projects");
+    ed.stop();
+    let opts = json!({"projects": true, "reverseRequests": true, "trusted": true});
+    let (ed, _) = open_projects(&ws, opts);
+    let mut mcp = Mcp::start(&ws);
+    let r = mcp.tool("sysml_build_diagrams", json!({}));
+    assert!(text(&r).contains("project-ambiguous"), "{r}");
+    assert!(ed.reverse_seen.lock().unwrap().is_empty());
+    let r = mcp.tool("sysml_build_diagrams", json!({"project": "pb"}));
+    assert!(text(&r).contains("built"), "{r}");
+    let seen = ed.reverse_seen.lock().unwrap().clone();
+    let root = seen[0]["params"]["arguments"]["project"].as_str().unwrap();
+    assert!(
+        Path::new(root).is_absolute() && root.ends_with('b'),
+        "{root}"
+    );
+    drop(mcp);
+    ed.stop();
+}
+
+#[test]
+fn diagrams_build_through_a_server_without_an_editor_writes_the_files_and_exits_3() {
+    let ws = Ws::new("build-detached");
+    std::fs::write(ws.0.join("diagrams.toml"), LIST).unwrap();
+    let ed = Editor::start(&ws, false, None);
+    wait_record(&ws.0, ed.pid());
+    let (c, v) = cli_build(&ws, &[]);
+    assert_eq!(c, 3, "{v}");
+    assert_eq!(v["data"]["needsLayout"], json!(["d.sysmld"]), "{v}");
+    assert!(ws.0.join("d.sysmld").exists());
+    assert!(ed.reverse_seen.lock().unwrap().is_empty());
+    ed.stop();
+}
+
+fn cli_read(ws: &Ws, args: &[&str]) -> (i32, Value) {
+    let out = Command::new(env!("CARGO_BIN_EXE_sysml"))
+        .args(args)
+        .args(["--format", "json", "--workspace", ws.path()])
+        .env_remove("SYSML_SERVER_PID")
+        .output()
+        .unwrap();
+    (
+        out.status.code().unwrap(),
+        serde_json::from_slice(&out.stdout).unwrap_or(Value::Null),
+    )
+}
+
+#[test]
+fn query_and_validate_see_the_unsaved_buffer_of_a_real_server() {
+    let ws = Ws::new("readlive");
+    let unsaved = "package P {\n    part def A;\n    part def Unsaved;\n    part def B {\n}\n";
+    let ed = Editor::start(&ws, true, Some(unsaved));
+    wait_record(&ws.0, ed.pid());
+    let (c, v) = cli_read(&ws, &["query", "--name", "Unsaved"]);
+    assert_eq!(c, 0, "{v}");
+    assert_eq!(
+        v["data"]["matches"][0]["qualifiedName"], "P::Unsaved",
+        "{v}"
+    );
+    let (c, v) = cli_read(&ws, &["validate"]);
+    assert_eq!(c, 1, "{v}");
+    assert!(v["diagnostics"].to_string().contains("syntax-error"), "{v}");
+    assert_eq!(v["data"]["unsaved"], json!(["a.sysml"]), "{v}");
+    assert_eq!(std::fs::read_to_string(ws.0.join("a.sysml")).unwrap(), SRC);
+    let (c, v) = cli_read(&ws, &["query", "--name", "A", "--pid", "999999999"]);
+    assert_eq!(c, 4, "{v}");
+    drop(ed);
+}
+
+impl Editor {
+    fn open(&mut self, p: &Path, text: &str) {
+        self.notify(
+            "textDocument/didOpen",
+            json!({ "textDocument": { "uri": file_uri(p), "languageId": "sysml",
+                                      "version": 1, "text": text } }),
+        );
+        self.sync();
+    }
+    fn change(&mut self, p: &Path, text: &str) {
+        self.notify(
+            "textDocument/didChange",
+            json!({ "textDocument": { "uri": file_uri(p), "version": 2 },
+                    "contentChanges": [{ "text": text }] }),
+        );
+        self.sync();
+    }
+    /// The server has handled everything sent before.
+    fn sync(&mut self) {
+        self.request("sysml/projects", json!({}));
+    }
+}
+
+fn found(ws: &Ws, name: &str) -> Vec<(String, String)> {
+    let (c, v) = cli_read(ws, &["query", "--name", name]);
+    assert_eq!(c, 0, "{v}");
+    let s = |m: &Value, k: &str| m[k].as_str().unwrap().to_string();
+    v["data"]["matches"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|m| (s(m, "id"), s(m, "file")))
+        .collect()
+}
+
+#[test]
+fn reads_with_an_editor_take_only_its_unsaved_text() {
+    let ws = Ws::new("readmix");
+    std::fs::write(ws.0.join("z.sysml"), "package Z { part def Q; }\n").unwrap();
+    cli_read(&ws, &["query", "--name", "A"]); // writes the IDs
+    let all = [
+        vec!["query", "--name", "*"],
+        vec!["validate"],
+        vec!["validate", "z.sysml", "a.sysml"],
+    ];
+    let before: Vec<_> = all.iter().map(|a| cli_read(&ws, a)).collect();
+    let mut ed = Editor::start(&ws, true, Some(SRC));
+    wait_record(&ws.0, ed.pid());
+    ed.sync();
+    let with: Vec<_> = all.iter().map(|a| cli_read(&ws, a)).collect();
+    assert_eq!(before, with);
+
+    // Written on disk just now: the text on disk counts, for a closed file and for an open one
+    // the editor has not read again yet.
+    std::fs::write(ws.0.join("z.sysml"), "package Z { part def Fresh; }\n").unwrap();
+    std::fs::write(ws.0.join("a.sysml"), "package P { part def Fresh; }\n").unwrap();
+    assert_eq!(found(&ws, "Fresh").len(), 2);
+
+    // The editor reads it again (a change without a save), then it is written once more.
+    ed.change(&ws.0.join("a.sysml"), "package P { part def Fresh; }\n");
+    std::fs::write(ws.0.join("a.sysml"), "package P { part def Newer; }\n").unwrap();
+    assert_eq!(found(&ws, "Newer").len(), 1);
+
+    // A document that is only in the editor, in the place its file will have; its ID stays.
+    let new = ws.0.join("m.sysml");
+    let text = "package M { part def OnlyHere; }\n";
+    ed.open(&new, text);
+    let one = found(&ws, "OnlyHere");
+    assert_eq!(one[0].1, "m.sysml");
+    assert_eq!(found(&ws, "OnlyHere"), one);
+    let (c, v) = cli_read(&ws, &["validate", "m.sysml"]);
+    assert_eq!((c, &v["data"]["unsaved"]), (0, &json!(["m.sysml"])), "{v}");
+    std::fs::write(&new, text).unwrap();
+    ed.notify(
+        "textDocument/didSave",
+        json!({ "textDocument": { "uri": file_uri(&new) } }),
+    );
+    ed.sync();
+    assert_eq!(found(&ws, "OnlyHere"), one);
+
+    // Unsaved edits of a file that is deleted on disk are still the editor's.
+    ed.change(&new, "package M { part def Kept; }\n");
+    std::fs::remove_file(&new).unwrap();
+    assert_eq!(found(&ws, "Kept").len(), 1);
+    ed.stop();
+    assert_eq!(found(&ws, "Kept").len(), 0);
+}
+
+#[test]
+fn reads_in_a_window_with_several_projects() {
+    let (ws, mut ed, _) = two_projects("readprojects");
+    let b = ws.0.join("b/m.sysml");
+    let text = "package Same { part def X; }\npackage Pb { part def Unsaved; }\n";
+    ed.open(&b, &std::fs::read_to_string(&b).unwrap());
+    ed.change(&b, text);
+    // From the folder above both, which is no project, and from each project.
+    assert_eq!(found(&ws, "Unsaved")[0].1, "b/m.sysml");
+    for (dir, n) in [("a", 0), ("b", 1)] {
+        let (c, v) = cli_read(&Ws(ws.0.join(dir)).leak(), &["query", "--name", "Unsaved"]);
+        assert_eq!(c, 0, "{v}");
+        assert_eq!(v["data"]["matches"].as_array().unwrap().len(), n, "{v}");
+        assert_eq!(v["data"].get("unsaved").is_some(), n == 1, "{v}");
+    }
+    ed.stop();
+}
+
+#[test]
+fn a_folder_below_the_workspace_has_the_ids_of_the_workspace() {
+    let ws = Ws::new("readbelow");
+    let sub = ws.0.join("sub");
+    std::fs::create_dir_all(&sub).unwrap();
+    std::fs::write(sub.join("s.sysml"), "package S { part def Low; }\n").unwrap();
+    let ed = Editor::start(&ws, true, None);
+    wait_record(&ws.0, ed.pid());
+    let whole = found(&ws, "Low");
+    let part = found(&Ws(sub.clone()).leak(), "Low");
+    assert_eq!(whole[0].0, part[0].0);
+    assert!(!sub.join(".sysml").exists());
+    ed.stop();
 }

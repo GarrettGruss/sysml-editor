@@ -10,10 +10,10 @@ The tool layer SHALL build the rows of AV-1, AV-2, CV-1, OV-4, OV-5a, SV-5a, Std
 
 #### Scenario: Same input, same output
 - **WHEN** a builder runs twice on an unchanged model
-- **THEN** the output is byte-identical (rows sorted by qualified name unless the view defines an order)
+- **THEN** the output is byte-identical (each view has a fixed row order)
 
 ### Requirement: Dictionary and standards
-AV-2 SHALL list every DoDAF-annotated element (name, DoDAF kind, definition from documentation). StdV-1 SHALL list each `@Standard` element with its identifier, title and the elements that cite it.
+AV-2 SHALL list every DoDAF-annotated element, and the untagged elements named in the `dodaf-library` capability, sorted by the name shown (name, kind, definition from documentation, attributes of a data item). StdV-1 SHALL list each `@Standard` element with its identifier, title and the elements that cite it.
 
 #### Scenario: Missing definition
 - **WHEN** an annotated element has no documentation

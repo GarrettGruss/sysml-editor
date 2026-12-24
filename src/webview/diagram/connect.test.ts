@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { quickBarItems } from "../../diagram/palette.js";
 import type { ViewModel, VmNode } from "../../diagram/view-model.js";
-import { endProblem, freeRoute, facingSide, ghostRoute, handleBoxesOf, handleOwner, handleRelation, hasHandles, inHandleZone, sideAt, sidePoint } from "./connect.js";
+import { endProblem, freeRoute, facingSide, ghostRoute, handleBoxesOf, lifelineHandle, handleRelation, hasHandles, handleGap, lineRelation, sideAt, sidePoint } from "./connect.js";
+import { handleBoxes } from "./interaction.js";
 import { isOrthogonal } from "./routing.js";
 
 const node = (id: string, shape: VmNode["shape"], extra: Partial<VmNode> = {}): VmNode => ({ id, shape, label: id, resolved: true, ...extra });
@@ -32,6 +33,13 @@ describe("what may be connected", () => {
     const m = vm("actionFlow", [node("f", "fork"), node("p", "usage")]);
     expect(endProblem(m, "flow", "p", "f")).toMatch(/features, not control nodes/);
     expect(endProblem(m, "flow", "f", "p")).toBeUndefined();
+  });
+  test("the end of a succession flow moves by the rules of a flow (#1009)", () => {
+    const m = vm("actionFlow", [node("a", "action"), node("f", "fork"), node("s", "start")]);
+    expect(endProblem(m, lineRelation("succession-flow"), "a", "f")).toMatch(/features, not control nodes/);
+    expect(endProblem(m, lineRelation("succession-flow"), "a", "s")).toMatch(/features, not control nodes/);
+    expect(endProblem(m, lineRelation("succession-flow"), "f", "a")).toBeUndefined();
+    expect(lineRelation("succession")).toBe("succession");
   });
   test("successions accept control nodes and refuse start as a target and themselves", () => {
     const m = vm("actionFlow", [node("a", "action"), node("f", "fork"), node("s", "start")]);
@@ -85,33 +93,22 @@ describe("free ghost route", () => {
   });
 });
 
-describe("quick-connect hover zone (D141)", () => {
-  const box = { x: 100, y: 100, w: 80, h: 40 };
-  test("covers every point between the node and each handle square", () => {
-    const hb = handleBoxesOf(box, 10);
-    for (const side of ["R", "L", "U", "D"] as const) {
-      const b = hb[side];
-      // Walk from the node centre to the square: every step stays in the zone.
-      const from = { x: 140, y: 120 }, to = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
-      for (let i = 0; i <= 50; i++) expect(inHandleZone(box, { x: from.x + ((to.x - from.x) * i) / 50, y: from.y + ((to.y - from.y) * i) / 50 }, 10)).toBe(true);
+
+describe("quick handle and resize handle (#1036)", () => {
+  test("their hit areas stay apart at every zoom", () => {
+    const b = { x: 100, y: 100, w: 80, h: 40 };
+    for (const k of [0.1, 0.25, 0.5, 1, 2, 4]) {
+      const q = handleBoxesOf(b, 10 / k).R;
+      const resize = handleBoxes(b, 8 / k + 4).e;
+      expect(q.x).toBeGreaterThan(resize.x + resize.w);
+      expect(handleGap(10 / k)).toBeGreaterThan(0);
     }
   });
-  test("ends beyond the handle squares", () => {
-    expect(inHandleZone(box, { x: 100 + 80 + 21, y: 120 }, 10)).toBe(false);
-    expect(inHandleZone(box, { x: 140, y: 100 - 21 }, 10)).toBe(false);
-  });
-});
-
-describe("handle owner", () => {
-  const nested = vm("actionFlow", [node("outer", "action"), node("inner", "action", { parent: "outer" })]);
-  test("hover over a nested action gives it the handles, not its container", () => {
-    expect(handleOwner(nested, undefined, "inner", false)).toBe("inner");
-    expect(handleOwner(nested, "outer", "inner", true)).toBe("inner");
-  });
-  test("the container keeps them over itself, and the child keeps them over the container's handle zone", () => {
-    expect(handleOwner(nested, "outer", "outer", true)).toBe("outer");
-    expect(handleOwner(nested, "inner", "outer", true)).toBe("inner");
-    expect(handleOwner(nested, "inner", undefined, true)).toBe("inner");
-    expect(handleOwner(nested, "inner", "outer", false)).toBe("outer");
+  test("a lifeline's handle stays above the resize handle at the bottom", () => {
+    const b = { x: 100, y: 100, w: 20, h: 300 };
+    for (const k of [0.25, 1, 2]) {
+      const h = lifelineHandle(b, 40, 10_000, 10 / k)!, resize = handleBoxes(b, 8 / k + 4).s;
+      expect(h.y + h.h).toBeLessThan(resize.y);
+    }
   });
 });

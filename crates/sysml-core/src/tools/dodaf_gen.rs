@@ -669,7 +669,15 @@ fn make_diagram(d: &Dx, b: &Build, uri: &str, keep_frame: bool) -> Result<Value,
     let mut doc = create_diagram(ctx, uri, qn, &b.kind, b.only.as_deref())?;
     if !b.extra.is_empty() {
         let els: Vec<N> = b.extra.iter().map(|&e| N::El(e)).collect();
-        doc = add_elements(ctx, &d.r, uri, &doc, &els)?.doc;
+        doc = add_elements(
+            ctx,
+            &d.r,
+            uri,
+            &doc,
+            &els,
+            &super::diagram_model::Lines::All,
+        )?
+        .doc;
     }
     if b.deep.is_some() {
         set_edges(&mut doc, Vec::new());
@@ -773,6 +781,8 @@ fn make_diagram(d: &Dx, b: &Build, uri: &str, keep_frame: bool) -> Result<Value,
     if !keep_frame {
         doc = drop_package_frame(doc, d.kind(b.root), d.qn(b.root));
     }
+    // A new Action Flow view has lanes with 2 to 6 performers (add-action-swimlanes D226).
+    doc = super::diagram_model::with_default_lanes(ctx, uri, doc);
     doc["dodaf"] = json!(true);
     Ok(doc)
 }
@@ -913,7 +923,7 @@ fn add_nested(d: &Dx, mut doc: Value, b: &Build, uri: &str) -> Result<Value, Str
     }
     let resolution = resolve_doc(ctx, uri, &doc);
     for &owner in b.scan.iter().flatten() {
-        for (cand, _) in owned(ctx, owner) {
+        for &(cand, _) in owned(ctx, owner).iter() {
             if relation_of(ctx, cand).is_some() {
                 doc = add_element(ctx, &d.r, uri, &doc, cand, None, Some(&resolution))?.doc;
             }
@@ -1960,6 +1970,8 @@ enum Drawn {
         created: bool,
         flat: Option<String>,
         reader_flat: Option<String>,
+        /// An activity view with more performers than lanes are on for (add-action-swimlanes D226).
+        lanes: Option<String>,
         edges: Option<usize>,
         grouped: Option<bool>,
     },
@@ -2055,6 +2067,7 @@ impl Run<'_, '_> {
                 created: false,
                 flat: None,
                 reader_flat: None,
+                lanes: None,
                 edges: None,
                 grouped: None,
             };
@@ -2064,7 +2077,14 @@ impl Run<'_, '_> {
             // An intentionally empty view (#583): one node, the author's comment.
             let ctx = d.ctx;
             let base = json!({"version": 1, "kind": "general", "root": p.root, "sources": [source_file(ctx, N::El(c))], "nodes": [], "edges": []});
-            return match add_elements(ctx, &d.r, &uri, &base, &[N::El(c)]) {
+            return match add_elements(
+                ctx,
+                &d.r,
+                &uri,
+                &base,
+                &[N::El(c)],
+                &super::diagram_model::Lines::All,
+            ) {
                 Ok(a) if !items(&a.doc, "nodes").is_empty() => {
                     let mut doc = a.doc;
                     doc["dodaf"] = json!(true);
@@ -2076,6 +2096,7 @@ impl Run<'_, '_> {
                         created: !self.req.plan,
                         flat: None,
                         reader_flat: None,
+                        lanes: None,
                         edges: None,
                         grouped: None,
                     }
@@ -2225,11 +2246,15 @@ impl Run<'_, '_> {
                             && parent_of(n).is_some()
                     })
             });
+            let lanes = super::diagram_model::swimlanes_answer(self.d.ctx, &uri, &doc)
+                .filter(|l| l["on"] == false)
+                .and_then(|l| l["note"].as_str().map(str::to_string));
             return Drawn::Made {
                 path,
                 created: !self.req.plan,
                 flat,
                 reader_flat,
+                lanes,
                 edges: Some(es.len()),
                 grouped,
             };
@@ -2752,6 +2777,7 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                         created,
                         flat,
                         reader_flat,
+                        lanes,
                         edges,
                         grouped,
                     } => {
@@ -2781,6 +2807,9 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                             if let Some(n) = sv10c_note(d, root) {
                                 report.add_note(&n);
                             }
+                        }
+                        if let Some(n) = &lanes {
+                            report.add_note(n);
                         }
                         if let Some(f) = &flat {
                             report.add_note(f);

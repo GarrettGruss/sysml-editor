@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "BuildReleaseStructure::BuildRelease",
+  "sources": [
+    "logical/requirements/architecture-constraints.sysml",
+    "logical/requirements/language-server.sysml",
+    "logical/requirements/web-viewer.sysml",
+    "logical/structure/build-release.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "BuildReleaseStructure::BuildRelease",
+      "x": 20,
+      "y": 45,
+      "w": 249,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+      "x": 461,
+      "y": 160,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqLanguageServer::LanguageServerCapability",
+      "x": 461,
+      "y": 300,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqWebViewer::WebViewerCapability",
+      "x": 461,
+      "y": 20,
+      "w": 238,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability",
+          "BuildReleaseStructure::BuildRelease"
+        ]
+      },
+      "source": "n1",
+      "target": "n2",
+      "points": [
+        {
+          "x": 269,
+          "y": 95
+        },
+        {
+          "x": 295,
+          "y": 95
+        },
+        {
+          "x": 295,
+          "y": 210
+        },
+        {
+          "x": 461,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqLanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "LanguageServerCapability",
+          "BuildReleaseStructure::BuildRelease"
+        ]
+      },
+      "source": "n1",
+      "target": "n3",
+      "points": [
+        {
+          "x": 269,
+          "y": 120
+        },
+        {
+          "x": 285,
+          "y": 120
+        },
+        {
+          "x": 285,
+          "y": 350
+        },
+        {
+          "x": 461,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability",
+          "BuildReleaseStructure::BuildRelease"
+        ]
+      },
+      "source": "n1",
+      "target": "n4",
+      "points": [
+        {
+          "x": 269,
+          "y": 70
+        },
+        {
+          "x": 461,
+          "y": 70
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "Which capabilities does Build release serve?",
+    "title": "Build release: the capabilities it serves"
+  }
+}

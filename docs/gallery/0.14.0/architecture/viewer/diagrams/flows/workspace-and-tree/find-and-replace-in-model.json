@@ -1,0 +1,1098 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 246
+    },
+    {
+     "x": 169,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "editIntent : LspMessage",
+   "points": [
+    {
+     "x": 803,
+     "y": 622
+    },
+    {
+     "x": 990,
+     "y": 622
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "operation : CoreRequest",
+   "points": [
+    {
+     "x": 1199,
+     "y": 612
+    },
+    {
+     "x": 1348,
+     "y": 612
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e12",
+   "label": "plan : CoreResult",
+   "points": [
+    {
+     "x": 1348,
+     "y": 644
+    },
+    {
+     "x": 1244,
+     "y": 644
+    },
+    {
+     "x": 1244,
+     "y": 756
+    },
+    {
+     "x": 1226,
+     "y": 756
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession-flow",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e13",
+   "label": "planAnswer : LspReply",
+   "points": [
+    {
+     "x": 963,
+     "y": 810
+    },
+    {
+     "x": 789,
+     "y": 810
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e14",
+   "label": "replaced : ScreenUpdate",
+   "points": [
+    {
+     "x": 568,
+     "y": 810
+    },
+    {
+     "x": 408,
+     "y": 810
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e15",
+   "points": [
+    {
+     "x": 156,
+     "y": 780
+    },
+    {
+     "x": 53,
+     "y": 780
+    },
+    {
+     "x": 53,
+     "y": 635
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "findReplace : UserAction",
+   "points": [
+    {
+     "x": 394,
+     "y": 246
+    },
+    {
+     "x": 550,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "previewRequest : LspMessage",
+   "points": [
+    {
+     "x": 808,
+     "y": 236
+    },
+    {
+     "x": 972,
+     "y": 236
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e4",
+   "label": "matches : LspReply",
+   "points": [
+    {
+     "x": 972,
+     "y": 268
+    },
+    {
+     "x": 836,
+     "y": 268
+    },
+    {
+     "x": 836,
+     "y": 380
+    },
+    {
+     "x": 808,
+     "y": 380
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e5",
+   "label": "matchList : ScreenUpdate",
+   "points": [
+    {
+     "x": 550,
+     "y": 434
+    },
+    {
+     "x": 378,
+     "y": 434
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "points": [
+    {
+     "x": 281.5,
+     "y": 468
+    },
+    {
+     "x": 281.5,
+     "y": 602
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "label": "[replaceConfirmed]",
+   "points": [
+    {
+     "x": 302,
+     "y": 622
+    },
+    {
+     "x": 554,
+     "y": 622
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 262,
+     "y": 622
+    },
+    {
+     "x": 66,
+     "y": 622
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n15"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler replaces a name or a text of documentation in the whole model (SysML: Find and Replace in Model): every match is listed first, and nothing changes until the modeler agrees.  A rename is carried into the open projects that depend on this one.",
+  "title": "Flow: Find and replace in model"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension asks the server what would change, shows the list and asks; after the answer the server plans the change through the rename planner of the core, follows it into the dependent projects, and the extension saves all files at once; a name clash refuses the whole replace.",
+   "geometry": {
+    "h": 908,
+    "w": 1649,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "FindAndReplaceInModelFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension asks the server what would change, shows the list and asks; after the answer the server plans the change through the rename planner of the core, follows it into the dependent projects, and the extension saves all files at once; a name clash refuses the whole replace.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "FindAndReplaceInModelFlow",
+    "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server asks the core for the matches and, for a replace of names, says for each open dependent project how many references would follow or why it cannot; nothing is planned that the client applies.",
+   "geometry": {
+    "h": 148,
+    "w": 245,
+    "x": 952,
+    "y": 152
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "takePreview : PreviewEditIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server asks the core for the matches and, for a replace of names, says for each open dependent project how many references would follow or why it cannot; nothing is planned that the client applies.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takePreview",
+    "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::server::takePreview",
+    "type": "FnLanguageServer::Planning::PreviewEditIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server takes the edit intent.",
+   "geometry": {
+    "h": 116,
+    "w": 209,
+    "x": 970,
+    "y": 544
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "takePlan : PlanEditIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server takes the edit intent.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takePlan",
+    "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::server::takePlan",
+    "type": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server finds the open projects that depend on this one and has the replace planned in each, all its names in one step; a project it only finds on disk is named in the answer.",
+   "geometry": {
+    "h": 148,
+    "w": 263,
+    "x": 943,
+    "y": 716
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "followDependents : FollowIntoDependents",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server finds the open projects that depend on this one and has the replace planned in each, all its names in one step; a project it only finds on disk is named in the answer.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "followDependents",
+    "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::server::followDependents",
+    "type": "FnLanguageServer::Following::FollowIntoDependents"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core changes names through the rename planner and documentation as text, and refuses a name clash for the whole replace.",
+   "geometry": {
+    "h": 148,
+    "w": 252,
+    "x": 1328,
+    "y": 528
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "planReplace : PlanFindReplace",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core changes names through the rename planner and documentation as text, and refuses a name clash for the whole replace.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "planReplace",
+    "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::core::planReplace",
+    "type": "FnRustCoreEdit::Refactoring::PlanFindReplace"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 216
+   },
+   "id": "n14",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 589
+   },
+   "id": "n15",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 242,
+    "y": 582
+   },
+   "id": "n2",
+   "label": "confirmed",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "confirmed",
+    "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::confirmed"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler runs Find and Replace in Model and types the text to find, the replacement and the scope (names, documentation or both).",
+   "geometry": {
+    "h": 100,
+    "w": 225,
+    "x": 149,
+    "y": 176
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "typeFindReplace",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler runs Find and Replace in Model and types the text to find, the replacement and the scope (names, documentation or both).",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "typeFindReplace",
+    "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::modeler::typeFindReplace"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler agrees, or cancels.",
+   "geometry": {
+    "h": 68,
+    "w": 193,
+    "x": 165,
+    "y": 380
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "answerConfirm",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler agrees, or cancels.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "answerConfirm",
+    "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::modeler::answerConfirm"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the new text in the files, and the list of files and projects changed, or the reason why the whole replace was refused (the project that blocks it is named). One undo restores every project.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 136,
+    "y": 740
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "seeResult",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the new text in the files, and the list of files and projects changed, or the reason why the whole replace was refused (the project that blocks it is named). One undo restores every project.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeResult",
+    "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::modeler::seeResult"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension takes the two texts and asks the server for a preview of every match; the core lists the matches, and the modeler can untick single ones, which asks for the preview again before anything changes.",
+   "geometry": {
+    "h": 126,
+    "w": 258,
+    "x": 530,
+    "y": 163
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "askTexts : FindReplaceCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension takes the two texts and asks the server for a preview of every match; the core lists the matches, and the modeler can untick single ones, which asks for the preview again before anything changes.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askTexts",
+    "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host::askTexts",
+    "type": "FnExtensionHost::Applying::FindReplaceCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension shows what would change, with the references of the other projects, and asks the modeler to apply it.",
+   "geometry": {
+    "h": 148,
+    "w": 258,
+    "x": 530,
+    "y": 340
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "askConfirm : AskEditQuestion",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension shows what would change, with the references of the other projects, and asks the modeler to apply it.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askConfirm",
+    "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host::askConfirm",
+    "type": "FnExtensionHost::Applying::AskEditQuestion"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The model service asks the server for the plan of the replace.",
+   "geometry": {
+    "h": 132,
+    "w": 249,
+    "x": 534,
+    "y": 536
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "applyReplace : FindAndReplaceInModel",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The model service asks the server for the plan of the replace.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "applyReplace",
+    "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host::applyReplace",
+    "type": "FnExtensionHost::Editing::FindAndReplaceInModel"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension applies all edits as one workspace edit and saves the files.",
+   "geometry": {
+    "h": 132,
+    "w": 221,
+    "x": 548,
+    "y": 724
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "saveText : ApplyPlanToWorkspace",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension applies all edits as one workspace edit and saves the files.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "saveText",
+    "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host::saveText",
+    "type": "FnExtensionHost::Applying::ApplyPlanToWorkspace"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:serverPlanRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PreviewEditIntent"
+   },
+   "label": "serverPlanRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Planning::PreviewEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlanRequest",
+    "qualifiedName": "FnLanguageServer::Planning::PreviewEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverPlanRequest : ServerPlanRequest (inherited from PreviewEditIntent)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:serverPlan",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PreviewEditIntent"
+   },
+   "label": "serverPlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Planning::PreviewEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlan",
+    "qualifiedName": "FnLanguageServer::Planning::PreviewEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverPlan : ServerPlanAnswer (inherited from PreviewEditIntent)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:serverPlanRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlanRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlanRequest",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverPlanRequest : ServerPlanRequest (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:serverPlan",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlan",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverPlan : ServerPlanAnswer (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:serverFollowRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Following::FollowIntoDependents"
+   },
+   "label": "serverFollowRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Following::FollowIntoDependents::serverFollowRequest",
+    "type": "ServerFollowRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverFollowRequest",
+    "qualifiedName": "FnLanguageServer::Following::FollowIntoDependents::serverFollowRequest",
+    "type": "ServerFollowRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverFollowRequest : ServerFollowRequest (inherited from FollowIntoDependents)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:serverFollowPlan",
+   "inherited": {
+    "from": "FnLanguageServer::Following::FollowIntoDependents"
+   },
+   "label": "serverFollowPlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Following::FollowIntoDependents::serverFollowPlan",
+    "type": "ServerFollowPlan"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverFollowPlan",
+    "qualifiedName": "FnLanguageServer::Following::FollowIntoDependents::serverFollowPlan",
+    "type": "ServerFollowPlan"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverFollowPlan : ServerFollowPlan (inherited from FollowIntoDependents)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:operation",
+   "inherited": {
+    "from": "FnRustCoreEdit::Refactoring::PlanFindReplace"
+   },
+   "label": "operation",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::PlanFindReplace::operation",
+    "type": "EditOperation"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "operation",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::PlanFindReplace::operation",
+    "type": "EditOperation"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in operation : EditOperation (inherited from PlanFindReplace)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:plan",
+   "inherited": {
+    "from": "FnRustCoreEdit::Refactoring::PlanFindReplace"
+   },
+   "label": "plan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::PlanFindReplace::plan",
+    "type": "EditPlan"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "plan",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::PlanFindReplace::plan",
+    "type": "EditPlan"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out plan : EditPlan (inherited from PlanFindReplace)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:modelEditRequest",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::FindReplaceCommand"
+   },
+   "label": "modelEditRequest",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Applying::FindReplaceCommand::modelEditRequest",
+    "type": "ModelEditRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "modelEditRequest",
+    "qualifiedName": "FnExtensionHost::Applying::FindReplaceCommand::modelEditRequest",
+    "type": "ModelEditRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out modelEditRequest : ModelEditRequest (inherited from FindReplaceCommand)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:userQuestion",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::AskEditQuestion"
+   },
+   "label": "userQuestion",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Applying::AskEditQuestion::userQuestion",
+    "type": "UserQuestion"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "userQuestion",
+    "qualifiedName": "FnExtensionHost::Applying::AskEditQuestion::userQuestion",
+    "type": "UserQuestion"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out userQuestion : UserQuestion (inherited from AskEditQuestion)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:userAnswer",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::AskEditQuestion"
+   },
+   "label": "userAnswer",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Applying::AskEditQuestion::userAnswer",
+    "type": "UserAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "userAnswer",
+    "qualifiedName": "FnExtensionHost::Applying::AskEditQuestion::userAnswer",
+    "type": "UserAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in userAnswer : UserAnswer (inherited from AskEditQuestion)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:modelEditRequest",
+   "inherited": {
+    "from": "FnExtensionHost::Editing::FindAndReplaceInModel"
+   },
+   "label": "modelEditRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Editing::FindAndReplaceInModel::modelEditRequest",
+    "type": "ModelEditRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "modelEditRequest",
+    "qualifiedName": "FnExtensionHost::Editing::FindAndReplaceInModel::modelEditRequest",
+    "type": "ModelEditRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in modelEditRequest : ModelEditRequest (inherited from FindAndReplaceInModel)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:editOutcome",
+   "inherited": {
+    "from": "FnExtensionHost::Editing::FindAndReplaceInModel"
+   },
+   "label": "editOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Editing::FindAndReplaceInModel::editOutcome",
+    "type": "EditOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "editOutcome",
+    "qualifiedName": "FnExtensionHost::Editing::FindAndReplaceInModel::editOutcome",
+    "type": "EditOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out editOutcome : EditOutcome (inherited from FindAndReplaceInModel)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:planApplication",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::ApplyPlanToWorkspace"
+   },
+   "label": "planApplication",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planApplication",
+    "type": "PlanApplication"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planApplication",
+    "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planApplication",
+    "type": "PlanApplication"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in planApplication : PlanApplication (inherited from ApplyPlanToWorkspace)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:planOutcome",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::ApplyPlanToWorkspace"
+   },
+   "label": "planOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planOutcome",
+    "type": "PlanOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planOutcome",
+    "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planOutcome",
+    "type": "PlanOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out planOutcome : PlanOutcome (inherited from ApplyPlanToWorkspace)"
+  }
+ ],
+ "root": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow",
+ "swimlanes": true
+}

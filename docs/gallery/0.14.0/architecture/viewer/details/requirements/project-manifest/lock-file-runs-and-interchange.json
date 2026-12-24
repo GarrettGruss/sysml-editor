@@ -1,0 +1,606 @@
+{
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ManifestCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-08> LockedAndFrozenRuns"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Manifest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-08> LockedAndFrozenRuns"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ManifestCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-09> DependencyTreeAndProjectCheck"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-10> ProjectSelectionInTheCLI"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ManifestCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-10> ProjectSelectionInTheCLI"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-15> FilesNamedOnTheCommandLine"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "CheckAndFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-15> FilesNamedOnTheCommandLine"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ServerLink"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-11> EditorProjectSupport"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Activation"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-11> EditorProjectSupport"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ElementIds"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-12> StableIdsAndDiagramsInAProject"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-12> StableIdsAndDiagramsInAProject"
+   }
+  ]
+ },
+ "e21": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Kpar"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-13> KerMLProjectInterchangeExport"
+   }
+  ]
+ },
+ "e22": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ManifestCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-13> KerMLProjectInterchangeExport"
+   }
+  ]
+ },
+ "e23": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Kpar"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-14> KerMLProjectInterchangeImport"
+   }
+  ]
+ },
+ "e24": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ManifestCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-14> KerMLProjectInterchangeImport"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Manifest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-07> LockFileAndSync"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ManifestCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-07> LockFileAndSync"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "`sysml import FILE.kpar` SHALL create a folder with the archive's `.sysml` and `.kerml` files and a `sysml.toml` converted from `.project.json`, and SHALL report what could not be mapped. Only `.sysml` and `.kerml` model files SHALL be imported; `.json` and `.xmi` SHALL be reported unsupported.",
+  "kind": "requirement",
+  "name": "KerMLProjectInterchangeImport",
+  "owner": "ReqProjectManifest::ProjectManifestCapability",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::KerMLProjectInterchangeImport",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Kpar"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ManifestCommands"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "check, the problem list after writing text, and fmt, which formats the project's own files. Its error helpers are shared by the other command groups.",
+  "kind": "part def",
+  "name": "CheckAndFormat",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::CheckAndFormat",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-15> FilesNamedOnTheCommandLine"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+  "kind": "part def",
+  "name": "Dispatch",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::Dispatch",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-10> ProjectSelectionInTheCLI"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-15> FilesNamedOnTheCommandLine"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "init, add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project.",
+  "kind": "part def",
+  "name": "ManifestCommands",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::ManifestCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-07> LockFileAndSync"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-08> LockedAndFrozenRuns"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-09> DependencyTreeAndProjectCheck"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-10> ProjectSelectionInTheCLI"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-13> KerMLProjectInterchangeExport"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-14> KerMLProjectInterchangeImport"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+  "kind": "part def",
+  "name": "Activation",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::Activation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-11> EditorProjectSupport"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "Finds and starts the sysml server binary, runs the language client over it, supervises it with a restart policy, passes the project settings, answers the server's requests for the editor and decides which project a tool call acts on.",
+  "kind": "part def",
+  "name": "ServerLink",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ServerLink",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-11> EditorProjectSupport"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "The state of one project: its engine, element IDs and bookkeeping, and the mapping of files to projects when a workspace holds several. It also decides which project answers a request and runs listing tools across all projects.",
+  "kind": "part def",
+  "name": "ProjectState",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::ProjectState",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-12> StableIdsAndDiagramsInAProject"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "Gives every element an ID that survives renames and moves and keeps the IDs in the project's ids file.",
+  "kind": "part def",
+  "name": "ElementIds",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::ElementIds",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-12> StableIdsAndDiagramsInAProject"
+   }
+  ]
+ },
+ "n18": {
+  "documentation": "Writes a project as a .kpar archive (a ZIP with its model files, project record and checksums) and reads one back into project files with a report of what was kept.",
+  "kind": "part def",
+  "name": "Kpar",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Kpar",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-13> KerMLProjectInterchangeExport"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-14> KerMLProjectInterchangeImport"
+   }
+  ]
+ },
+ "n19": {
+  "documentation": "Parses and checks sysml.toml and reads and writes sysml.lock with content hashes.",
+  "kind": "part def",
+  "name": "Manifest",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Manifest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-07> LockFileAndSync"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-08> LockedAndFrozenRuns"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "`sysml lock` SHALL write `sysml.lock` with each resolved package's name, version and source, and its content hash, or for a bundled package the extension version. `sysml sync` SHALL resolve and verify the dependencies and write `sysml.lock`, and SHALL NOT fill a cache. The package hash SHALL be SHA-256, and the bundled standard library version SHALL be pinned in the lock.",
+  "kind": "requirement",
+  "name": "LockFileAndSync",
+  "owner": "ReqProjectManifest::ProjectManifestCapability",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::LockFileAndSync",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Manifest"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ManifestCommands"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "With `--locked`, `sysml lock` and `sysml sync` SHALL fail with `lock-stale` if the lock would change. With `--frozen`, they SHALL also refuse to resolve anything not in the lock.",
+  "kind": "requirement",
+  "name": "LockedAndFrozenRuns",
+  "owner": "ReqProjectManifest::ProjectManifestCapability",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::LockedAndFrozenRuns",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Manifest"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ManifestCommands"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "`sysml tree` SHALL print the resolved dependency tree, and `sysml project check` SHALL validate the manifest and resolution.",
+  "kind": "requirement",
+  "name": "DependencyTreeAndProjectCheck",
+  "owner": "ReqProjectManifest::ProjectManifestCapability",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::DependencyTreeAndProjectCheck",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ManifestCommands"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Commands SHALL find the nearest `sysml.toml` upward from the current directory. `--project DIR` SHALL start the search at DIR; `--workspace DIR` SHALL be kept as an alias of `--project`. `--no-project` SHALL ignore manifests.",
+  "kind": "requirement",
+  "name": "ProjectSelectionInTheCLI",
+  "owner": "ReqProjectManifest::ProjectManifestCapability",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::ProjectSelectionInTheCLI",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ManifestCommands"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "When no project applies to the current directory, a file named for `check`, `validate`, `fmt` or `diagram check` SHALL be handled in its own project, the one with the nearest `sysml.toml` above the file. Files of several projects SHALL be grouped, with one summary each. A file that cannot be handled SHALL be refused with a message that names its project and `--project`.",
+  "kind": "requirement",
+  "name": "FilesNamedOnTheCommandLine",
+  "owner": "ReqProjectManifest::ProjectManifestCapability",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::FilesNamedOnTheCommandLine",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "CheckAndFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Dispatch"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The editor SHALL offer \"SysML: Initialise Project…\", running the same logic as `sysml init`. Changes to `sysml.toml` or `sysml.lock` SHALL reload the language server's project scope without reloading the window.",
+  "kind": "requirement",
+  "name": "EditorProjectSupport",
+  "owner": "ReqProjectManifest::ProjectManifestCapability",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::EditorProjectSupport",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Activation"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ServerLink"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "`.sysml/ids.json` SHALL be at the project root, cover the project's own files, and use project-relative paths. Dependency elements SHALL NOT be stored in it.",
+  "kind": "requirement",
+  "name": "StableIdsAndDiagramsInAProject",
+  "owner": "ReqProjectManifest::ProjectManifestCapability",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::StableIdsAndDiagramsInAProject",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ElementIds"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ProjectState"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "`sysml export --kpar` SHALL write a ZIP archive with the project's `.sysml` and `.kerml` files, a `.project.json` mapped from `sysml.toml` (name, version, description, license, website, maintainer, topic, usage with resource and versionConstraint) and a `.meta.json` with `index`, `created` and SHA-256 `checksum` values. `.sysmld` diagrams and `.sysml/ids.json` SHALL be left out unless `--with-diagrams` is given.",
+  "kind": "requirement",
+  "name": "KerMLProjectInterchangeExport",
+  "owner": "ReqProjectManifest::ProjectManifestCapability",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::KerMLProjectInterchangeExport",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Kpar"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ManifestCommands"
+   }
+  ]
+ }
+}

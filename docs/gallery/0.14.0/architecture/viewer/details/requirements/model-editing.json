@@ -1,0 +1,606 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-01> ValidRelationshipKindsOnly"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-07> VisibilityAndModelBrowser"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PropertyEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-07> VisibilityAndModelBrowser"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-08> NestedRedefinition"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-08> NestedRedefinition"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-09> EditExpressions"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-10> ExportAPackage"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-11> VariabilityAndRequirementParts"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-11> VariabilityAndRequirementParts"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-02> RelationshipIsSavedAtOnceAndUndoable"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-02> RelationshipIsSavedAtOnceAndUndoable"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-03> RedefineAnInheritedFeature"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-04> FindAndReplaceWithPreview"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-04> FindAndReplaceWithPreview"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-05> DuplicateAnElement"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-05> DuplicateAnElement"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-06> LabelShorthand"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The editor SHALL create and edit expressions, apply them with Ctrl+Enter or Update, and refuse invalid text with a message.",
+  "kind": "requirement",
+  "name": "EditExpressions",
+  "owner": "ReqModelEditing::ModelEditingCapability",
+  "qualifiedName": "ReqModelEditing::ModelEditingCapability::EditExpressions",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RelationEdits"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "The editor SHALL move or copy a package to its own file with references valid, and create a file from a template.",
+  "kind": "requirement",
+  "name": "ExportAPackage",
+  "owner": "ReqModelEditing::ModelEditingCapability",
+  "qualifiedName": "ReqModelEditing::ModelEditingCapability::ExportAPackage",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RenameMove"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "The editor SHALL create `variation` and `variant` members, `require constraint` and `assume constraint`, `stakeholder` and `frame concern` members, each saved at once.",
+  "kind": "requirement",
+  "name": "VariabilityAndRequirementParts",
+  "owner": "ReqModelEditing::ModelEditingCapability",
+  "qualifiedName": "ReqModelEditing::ModelEditingCapability::VariabilityAndRequirementParts",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementEdits"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+  "kind": "part def",
+  "name": "ModelEditHost",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelEditHost",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-02> RelationshipIsSavedAtOnceAndUndoable"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-04> FindAndReplaceWithPreview"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+  "kind": "part def",
+  "name": "ModelService",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelService",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-05> DuplicateAnElement"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-07> VisibilityAndModelBrowser"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-08> NestedRedefinition"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "Plans and reading for behaviour: successions, transitions, state actions, messages, use cases and variability.",
+  "kind": "part def",
+  "name": "BehaviourEdits",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::BehaviourEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-11> VariabilityAndRequirementParts"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "Plans that change one property of one element: its short name, multiplicity, visibility, type or direction.",
+  "kind": "part def",
+  "name": "PropertyEdits",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::PropertyEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-07> VisibilityAndModelBrowser"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+  "kind": "part def",
+  "name": "RelationEdits",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RelationEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-01> ValidRelationshipKindsOnly"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-02> RelationshipIsSavedAtOnceAndUndoable"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-03> RedefineAnInheritedFeature"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-06> LabelShorthand"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-08> NestedRedefinition"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-09> EditExpressions"
+   }
+  ]
+ },
+ "n18": {
+  "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+  "kind": "part def",
+  "name": "RenameMove",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RenameMove",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-04> FindAndReplaceWithPreview"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-05> DuplicateAnElement"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-10> ExportAPackage"
+   }
+  ]
+ },
+ "n19": {
+  "documentation": "Plans for the requirements editor: verify and derivation links, sections and paragraphs of a requirements document, and the parts of a requirement.",
+  "kind": "part def",
+  "name": "RequirementEdits",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RequirementEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-11> VariabilityAndRequirementParts"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The edit layer SHALL return, for a source and target element, only the relationship kinds that are valid for the pair, and a reason for each refused kind. Invalid pairs SHALL be rejected with a message naming the kinds, the elements and the reason. The module SHALL NOT import `vscode`.",
+  "kind": "requirement",
+  "name": "ValidRelationshipKindsOnly",
+  "owner": "ReqModelEditing::ModelEditingCapability",
+  "qualifiedName": "ReqModelEditing::ModelEditingCapability::ValidRelationshipKindsOnly",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RelationEdits"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Creating a relationship SHALL write it to the SysML text, save the file at once, and be undone as one step that restores the text. Diagram layout SHALL stay in memory until the diagram is saved.",
+  "kind": "requirement",
+  "name": "RelationshipIsSavedAtOnceAndUndoable",
+  "owner": "ReqModelEditing::ModelEditingCapability",
+  "qualifiedName": "ReqModelEditing::ModelEditingCapability::RelationshipIsSavedAtOnceAndUndoable",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RelationEdits"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "For a usage and a feature it inherits, the planner SHALL insert a redefinition (`:>>`) into the usage's body and SHALL NOT modify the inherited feature or its file. The result SHALL parse and the redefinition SHALL resolve to the inherited feature. The edit is saved at once.",
+  "kind": "requirement",
+  "name": "RedefineAnInheritedFeature",
+  "owner": "ReqModelEditing::ModelEditingCapability",
+  "qualifiedName": "ReqModelEditing::ModelEditingCapability::RedefineAnInheritedFeature",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RelationEdits"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Find and replace over names and documentation SHALL first list every planned edit. Name replacement SHALL reuse the rename planner and update references. Documentation replacement SHALL edit only documentation text. All edits SHALL be applied as one edit, saved at once and undone in one step. A replace that would create a name clash SHALL be refused.",
+  "kind": "requirement",
+  "name": "FindAndReplaceWithPreview",
+  "owner": "ReqModelEditing::ModelEditingCapability",
+  "qualifiedName": "ReqModelEditing::ModelEditingCapability::FindAndReplaceWithPreview",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RenameMove"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The editor SHALL duplicate an element into a chosen owner with a unique name, copying owned members and keeping its own outgoing references (type, redefinitions, targets) but not connections to outside elements, and SHALL refuse a duplicate that breaks a rule. Duplicating SHALL NOT copy connections to elements outside the copy.",
+  "kind": "requirement",
+  "name": "DuplicateAnElement",
+  "owner": "ReqModelEditing::ModelEditingCapability",
+  "qualifiedName": "ReqModelEditing::ModelEditingCapability::DuplicateAnElement",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelService"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RenameMove"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "A label SHALL accept shorthand for name, short name, type, multiplicity, subsetting and redefinition, and report the invalid part without applying anything.",
+  "kind": "requirement",
+  "name": "LabelShorthand",
+  "owner": "ReqModelEditing::ModelEditingCapability",
+  "qualifiedName": "ReqModelEditing::ModelEditingCapability::LabelShorthand",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RelationEdits"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Properties SHALL edit visibility as public, private or protected, and a model browser SHALL pick referenced elements.",
+  "kind": "requirement",
+  "name": "VisibilityAndModelBrowser",
+  "owner": "ReqModelEditing::ModelEditingCapability",
+  "qualifiedName": "ReqModelEditing::ModelEditingCapability::VisibilityAndModelBrowser",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelService"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PropertyEdits"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Redefinition SHALL accept a nested path such as `engine.power` from a usage or diagram node, without changing the definition.",
+  "kind": "requirement",
+  "name": "NestedRedefinition",
+  "owner": "ReqModelEditing::ModelEditingCapability",
+  "qualifiedName": "ReqModelEditing::ModelEditingCapability::NestedRedefinition",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelService"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RelationEdits"
+   }
+  ]
+ }
+}

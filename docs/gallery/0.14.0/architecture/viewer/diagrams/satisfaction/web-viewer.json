@@ -1,0 +1,87 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 275,
+     "y": 70
+    },
+    {
+     "x": 467,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n2"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "Which capabilities does Web viewer serve?",
+  "title": "Web viewer: the capabilities it serves"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The published gallery of acceptance results, which holds the report, the generated document and the diagrams of each acceptance run by version: a read-only diagram viewer page that runs in a browser without VS Code, and the scripts that write its data and build the gallery pages.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "WebViewer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The published gallery of acceptance results, which holds the report, the generated document and the diagrams of each acceptance run by version: a read-only diagram viewer page that runs in a browser without VS Code, and the scripts that write its data and build the gallery pages.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "WebViewer",
+    "qualifiedName": "WebViewerStructure::WebViewer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A read-only web page in the gallery that draws a release's diagrams in a browser, without VS Code or a language server.",
+   "geometry": {
+    "h": 100,
+    "w": 238,
+    "x": 467,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<WVW> WebViewerCapability",
+   "props": {
+    "documentation": "A read-only web page in the gallery that draws a release's diagrams in a browser, without VS Code or a language server.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "WebViewerCapability",
+    "qualifiedName": "ReqWebViewer::WebViewerCapability",
+    "shortName": "WVW"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "WebViewerStructure::WebViewer"
+}

@@ -1,0 +1,587 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "typeExtract"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "provideLibrary : ProvidePhysicalLibrary"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "writeFiles : ExtractPhysicalModelToDisk"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "extractionReport : PhysicalReport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "writeFiles : ExtractPhysicalModelToDisk"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "printOutcome : WrapInEnvelope"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession flow",
+  "name": "printedOutcome : Envelope",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "printOutcome : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readOutcome"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readOutcome"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "typedExtract : CommandArguments",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "typeExtract"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "extractModel : ExtractPhysicalCommand"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "askExtraction : PhysicalRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "extractModel : ExtractPhysicalCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "runExtraction : ExtractPhysicalModelToDisk"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runExtraction : ExtractPhysicalModelToDisk"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readSettings : ReadPhysicalSettings"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readSettings : ReadPhysicalSettings"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readSourceCode : ExtractSourceFacts"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readSourceCode : ExtractSourceFacts"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "renderModelText : RenderPhysicalModel"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "renderModelText : RenderPhysicalModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "matchIds : MatchPhysicalIds"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession flow",
+  "name": "askIdMatch : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "matchIds : MatchPhysicalIds"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "reconcileIds : ReconcileElementIds"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "idsReconciled : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "reconcileIds : ReconcileElementIds"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "provideLibrary : ProvidePhysicalLibrary"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "sysml physical extract reads the code, writes the model text, then gives each element its ID by matching it with the old text, so that a symbol that only moved keeps its ID, and writes the generated model, the library and the ID file together.",
+  "kind": "action def",
+  "name": "UpdatePhysicalModelFlow",
+  "owner": "FlowCiAndPhysical",
+  "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow"
+ },
+ "n10": {
+  "documentation": "The tool matches each element of the new text with the old text, by code reference first and symbol hash second, and decides which IDs are reused.",
+  "kind": "perform",
+  "name": "matchIds",
+  "owner": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical",
+  "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical::matchIds",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "renderModelText : RenderPhysicalModel"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "reconcileIds : ReconcileElementIds"
+   }
+  ],
+  "type": "FnSysmlPhysical::Identity::MatchPhysicalIds"
+ },
+ "n11": {
+  "documentation": "The tool adds the library file that defines the code reference, so that the model can use it.",
+  "kind": "perform",
+  "name": "provideLibrary",
+  "owner": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical",
+  "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical::provideLibrary",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "writeFiles : ExtractPhysicalModelToDisk"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "reconcileIds : ReconcileElementIds"
+   }
+  ],
+  "type": "FnSysmlPhysical::Settings::ProvidePhysicalLibrary"
+ },
+ "n12": {
+  "documentation": "The tool writes the generated model, the library file and the ID file, and only those that changed.",
+  "kind": "perform",
+  "name": "writeFiles",
+  "owner": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical",
+  "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical::writeFiles",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "provideLibrary : ProvidePhysicalLibrary"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "printOutcome : WrapInEnvelope"
+   }
+  ],
+  "type": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk"
+ },
+ "n13": {
+  "documentation": "The core reconciles the IDs of the generated file with the ID file and mints IDs for new elements.",
+  "kind": "perform",
+  "name": "reconcileIds",
+  "owner": "FlowCiAndPhysical::UpdatePhysicalModelFlow::rustCore",
+  "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow::rustCore::reconcileIds",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "matchIds : MatchPhysicalIds"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "provideLibrary : ProvidePhysicalLibrary"
+   }
+  ],
+  "type": "FnRustCore::Identity::ReconcileElementIds"
+ },
+ "n14": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "typeExtract"
+   }
+  ]
+ },
+ "n15": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readOutcome"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The modeler (or an agent with a shell) types sysml physical extract.",
+  "kind": "perform",
+  "name": "typeExtract",
+  "owner": "FlowCiAndPhysical::UpdatePhysicalModelFlow::modeler",
+  "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow::modeler::typeExtract",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "extractModel : ExtractPhysicalCommand"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The reader sees which files were written and which IDs were reused, added and removed.",
+  "kind": "perform",
+  "name": "readOutcome",
+  "owner": "FlowCiAndPhysical::UpdatePhysicalModelFlow::modeler",
+  "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow::modeler::readOutcome",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "printOutcome : WrapInEnvelope"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The command starts the extraction for the project folder.",
+  "kind": "perform",
+  "name": "extractModel",
+  "owner": "FlowCiAndPhysical::UpdatePhysicalModelFlow::cli",
+  "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow::cli::extractModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "runExtraction : ExtractPhysicalModelToDisk"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "typeExtract"
+   }
+  ],
+  "type": "FnCli::Physical::ExtractPhysicalCommand"
+ },
+ "n5": {
+  "documentation": "The command prints which files were written and the IDs that were reused, added and removed.",
+  "kind": "perform",
+  "name": "printOutcome",
+  "owner": "FlowCiAndPhysical::UpdatePhysicalModelFlow::cli",
+  "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow::cli::printOutcome",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readOutcome"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "writeFiles : ExtractPhysicalModelToDisk"
+   }
+  ],
+  "type": "FnCli::Commands::WrapInEnvelope"
+ },
+ "n6": {
+  "documentation": "The physical tool starts the extraction for the project.",
+  "kind": "perform",
+  "name": "runExtraction",
+  "owner": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical",
+  "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical::runExtraction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "readSettings : ReadPhysicalSettings"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "extractModel : ExtractPhysicalCommand"
+   }
+  ],
+  "type": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk"
+ },
+ "n7": {
+  "documentation": "The tool reads the physical table of the manifest and stops with a message on a wrong value.",
+  "kind": "perform",
+  "name": "readSettings",
+  "owner": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical",
+  "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical::readSettings",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "readSourceCode : ExtractSourceFacts"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "runExtraction : ExtractPhysicalModelToDisk"
+   }
+  ],
+  "type": "FnSysmlPhysical::Settings::ReadPhysicalSettings"
+ },
+ "n8": {
+  "documentation": "The tool reads the modules, entry points and calls between modules of the source files.",
+  "kind": "perform",
+  "name": "readSourceCode",
+  "owner": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical",
+  "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical::readSourceCode",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readSettings : ReadPhysicalSettings"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "renderModelText : RenderPhysicalModel"
+   }
+  ],
+  "type": "FnSysmlPhysical::Extracting::ExtractSourceFacts"
+ },
+ "n9": {
+  "documentation": "The tool renders the model as SysML text in a stable order, with the code reference and symbol hash of each element.",
+  "kind": "perform",
+  "name": "renderModelText",
+  "owner": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical",
+  "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical::renderModelText",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "matchIds : MatchPhysicalIds"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readSourceCode : ExtractSourceFacts"
+   }
+  ],
+  "type": "FnSysmlPhysical::Extracting::RenderPhysicalModel"
+ },
+ "pin:n10:physicalElementList": {
+  "kind": "item",
+  "name": "physicalElementList",
+  "owner": "FnSysmlPhysical::Identity::MatchPhysicalIds",
+  "qualifiedName": "FnSysmlPhysical::Identity::MatchPhysicalIds::physicalElementList",
+  "type": "PhysicalElementList"
+ },
+ "pin:n11:physicalLibraryText": {
+  "kind": "item",
+  "name": "physicalLibraryText",
+  "owner": "FnSysmlPhysical::Settings::ProvidePhysicalLibrary",
+  "qualifiedName": "FnSysmlPhysical::Settings::ProvidePhysicalLibrary::physicalLibraryText",
+  "type": "PhysicalLibraryText"
+ },
+ "pin:n12:physicalExtractOptions": {
+  "kind": "item",
+  "name": "physicalExtractOptions",
+  "owner": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk",
+  "qualifiedName": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk::physicalExtractOptions",
+  "type": "PhysicalExtractOptions"
+ },
+ "pin:n12:physicalReport": {
+  "kind": "item",
+  "name": "physicalReport",
+  "owner": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk",
+  "qualifiedName": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk::physicalReport",
+  "type": "PhysicalReport"
+ },
+ "pin:n13:elementTree": {
+  "kind": "item",
+  "name": "elementTree",
+  "owner": "FnRustCore::Identity::ReconcileElementIds",
+  "qualifiedName": "FnRustCore::Identity::ReconcileElementIds::elementTree",
+  "type": "ElementTree"
+ },
+ "pin:n13:idAssignment": {
+  "kind": "item",
+  "name": "idAssignment",
+  "owner": "FnRustCore::Identity::ReconcileElementIds",
+  "qualifiedName": "FnRustCore::Identity::ReconcileElementIds::idAssignment",
+  "type": "IdAssignment"
+ },
+ "pin:n13:idFile": {
+  "kind": "item",
+  "name": "idFile",
+  "owner": "FnRustCore::Identity::ReconcileElementIds",
+  "qualifiedName": "FnRustCore::Identity::ReconcileElementIds::idFile",
+  "type": "IdFile"
+ },
+ "pin:n4:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Physical::ExtractPhysicalCommand",
+  "qualifiedName": "FnCli::Physical::ExtractPhysicalCommand::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n4:commandArguments": {
+  "kind": "item",
+  "name": "commandArguments",
+  "owner": "FnCli::Physical::ExtractPhysicalCommand",
+  "qualifiedName": "FnCli::Physical::ExtractPhysicalCommand::commandArguments",
+  "type": "CommandArguments"
+ },
+ "pin:n5:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n5:envelope": {
+  "kind": "item",
+  "name": "envelope",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+  "type": "Envelope"
+ },
+ "pin:n6:physicalExtractOptions": {
+  "kind": "item",
+  "name": "physicalExtractOptions",
+  "owner": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk",
+  "qualifiedName": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk::physicalExtractOptions",
+  "type": "PhysicalExtractOptions"
+ },
+ "pin:n6:physicalReport": {
+  "kind": "item",
+  "name": "physicalReport",
+  "owner": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk",
+  "qualifiedName": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk::physicalReport",
+  "type": "PhysicalReport"
+ },
+ "pin:n7:physicalSettings": {
+  "kind": "item",
+  "name": "physicalSettings",
+  "owner": "FnSysmlPhysical::Settings::ReadPhysicalSettings",
+  "qualifiedName": "FnSysmlPhysical::Settings::ReadPhysicalSettings::physicalSettings",
+  "type": "PhysicalSettings"
+ },
+ "pin:n8:physicalElementList": {
+  "kind": "item",
+  "name": "physicalElementList",
+  "owner": "FnSysmlPhysical::Extracting::ExtractSourceFacts",
+  "qualifiedName": "FnSysmlPhysical::Extracting::ExtractSourceFacts::physicalElementList",
+  "type": "PhysicalElementList"
+ },
+ "pin:n9:physicalElementList": {
+  "kind": "item",
+  "name": "physicalElementList",
+  "owner": "FnSysmlPhysical::Extracting::RenderPhysicalModel",
+  "qualifiedName": "FnSysmlPhysical::Extracting::RenderPhysicalModel::physicalElementList",
+  "type": "PhysicalElementList"
+ },
+ "pin:n9:physicalModelText": {
+  "kind": "item",
+  "name": "physicalModelText",
+  "owner": "FnSysmlPhysical::Extracting::RenderPhysicalModel",
+  "qualifiedName": "FnSysmlPhysical::Extracting::RenderPhysicalModel::physicalModelText",
+  "type": "PhysicalModelText"
+ }
+}

@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Context::EditorContext",
+  "sources": [
+    "logical/context.sysml",
+    "logical/requirements/accessibility.sysml",
+    "logical/requirements/diagram-editor.sysml",
+    "logical/requirements/diagram-files.sysml",
+    "logical/requirements/diagram-layout.sysml",
+    "logical/requirements/diagram-swimlanes.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqAccessibility::AccessibilityCapability",
+      "x": 20,
+      "y": 20,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability",
+      "x": 20,
+      "y": 160,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqDiagramFiles::DiagramFilesCapability",
+      "x": 315,
+      "y": 160,
+      "w": 254,
+      "h": 84
+    },
+    {
+      "id": "n5",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability",
+      "x": 20,
+      "y": 300,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqDiagramSwimlanes::DiagramSwimlanesCapability",
+      "x": 310,
+      "y": 300,
+      "w": 254,
+      "h": 100
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which capabilities does the editor need to have in the area diagram editor?\nOpen a capability to see its requirements and the parts that satisfy them.",
+    "title": "Map: what is required, diagram editor"
+  }
+}

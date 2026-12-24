@@ -7,7 +7,7 @@ import type { ModelReader } from "../shared/model/reader.js";
 import { addElements } from "./create.js";
 import type { DiagramDocument, DiagramNode } from "../shared/diagram-format.js";
 import { endElement, relationOf } from "./relations.js";
-import { ownedCandidates, resolveDiagram, resolveReference, type ResolveOptions } from "./resolve.js";
+import { ownedCandidates, ownedStatements, resolveDiagram, resolveReference, type ResolveOptions } from "./resolve.js";
 import { applyCompartments, exposedPackage, hidesInherited, isFlagged, showsIcons } from "./style.js";
 import type { ViewModel, VmNode } from "./view-model.js";
 
@@ -152,7 +152,7 @@ export function exposePackage(doc: DiagramDocument, index: ModelReader, qn: stri
   const pkg = resolveReference({ ref: qn }, doc, index, opts);
   if (!pkg || !isPackage(pkg)) return { doc, added: 0, problem: `No package named ${qn}.` };
   const members = exposedMembers(pkg, recursive, index);
-  const r = addElements(doc, index, members, opts);
+  const r = addElements(doc, index, members, { ...opts, nest: true, lines: "all" });
   const stamped = patchStyle(r.doc, { expose: pkg.qualifiedName ?? qn, recursive: recursive ? true : undefined });
   return { doc: stamped ?? r.doc, added: r.added.length };
 }
@@ -169,25 +169,13 @@ export function displayPaths(doc: DiagramDocument, index: ModelReader, ids: read
   const res = resolveDiagram(doc, index, opts);
   const els = ids.map((id) => res.get(id)).filter((e): e is Element => !!e);
   const owners = new Set<Element>();
-  for (const e of els) { owners.add(e); if (e.owner) owners.add(e.owner); }
+  for (const e of els) for (let o: Element | undefined = e; o; o = o.owner) owners.add(o);
   const cands: Element[] = [];
-  for (const o of owners) for (const c of ownedCandidates(o, index)) if (relationOf(c, index)) cands.push(c);
+  for (const o of owners) for (const c of ownedStatements(o, index)) if (relationOf(c, index)) cands.push(c);
   const mine = new Set(els);
   const r = addElements(doc, index, cands.filter((c) => {
     const rel = relationOf(c, index);
     return !!rel && endElement(index, rel.source, (x) => mine.has(x)) !== undefined && endElement(index, rel.target, (x) => mine.has(x)) !== undefined;
   }), opts);
   return { doc: r.doc, added: r.added.length };
-}
-
-/**
- * The diagram with its layout dropped so it is laid out again when it opens (the layout of a closed diagram): every node loses its
- * box and every line its route, except a pinned node, which keeps its place (D111). `base` carries the other changes (a direction).
- */
-export function withoutLayout(doc: DiagramDocument, base: DiagramDocument = doc): DiagramDocument {
-  return {
-    ...base,
-    nodes: doc.nodes.map((n) => (isFlagged(n, "pinned") ? n : (({ x: _x, y: _y, w: _w, h: _h, ...rest }) => rest)(n))),
-    edges: doc.edges.map(({ points: _p, ...e }) => e),
-  };
 }

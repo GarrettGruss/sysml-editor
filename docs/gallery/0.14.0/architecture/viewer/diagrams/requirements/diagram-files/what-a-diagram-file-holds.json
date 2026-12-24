@@ -1,0 +1,567 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 56,
+     "y": 278
+    },
+    {
+     "x": 56,
+     "y": 224
+    },
+    {
+     "x": 24,
+     "y": 224
+    },
+    {
+     "x": 24,
+     "y": 96
+    },
+    {
+     "x": 447,
+     "y": 96
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 272,
+     "y": 378
+    },
+    {
+     "x": 272,
+     "y": 424
+    },
+    {
+     "x": 432,
+     "y": 424
+    },
+    {
+     "x": 432,
+     "y": 504
+    },
+    {
+     "x": 464,
+     "y": 504
+    },
+    {
+     "x": 464,
+     "y": 524
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 520
+    },
+    {
+     "x": 432,
+     "y": 520
+    },
+    {
+     "x": 432,
+     "y": 544
+    },
+    {
+     "x": 448,
+     "y": 544
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 292,
+     "y": 136
+    },
+    {
+     "x": 424,
+     "y": 136
+    },
+    {
+     "x": 424,
+     "y": 84
+    },
+    {
+     "x": 447,
+     "y": 84
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 292,
+     "y": 296
+    },
+    {
+     "x": 416,
+     "y": 296
+    },
+    {
+     "x": 416,
+     "y": 280
+    },
+    {
+     "x": 438,
+     "y": 280
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 292,
+     "y": 192
+    },
+    {
+     "x": 416,
+     "y": 192
+    },
+    {
+     "x": 416,
+     "y": 216
+    },
+    {
+     "x": 438,
+     "y": 216
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 56,
+     "y": 378
+    },
+    {
+     "x": 56,
+     "y": 424
+    },
+    {
+     "x": 32,
+     "y": 424
+    },
+    {
+     "x": 32,
+     "y": 592
+    },
+    {
+     "x": 432,
+     "y": 592
+    },
+    {
+     "x": 432,
+     "y": 672
+    },
+    {
+     "x": 464,
+     "y": 672
+    },
+    {
+     "x": 464,
+     "y": 688
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 292,
+     "y": 688
+    },
+    {
+     "x": 432,
+     "y": 688
+    },
+    {
+     "x": 432,
+     "y": 704
+    },
+    {
+     "x": 448,
+     "y": 704
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 292,
+     "y": 360
+    },
+    {
+     "x": 424,
+     "y": 360
+    },
+    {
+     "x": 424,
+     "y": 376
+    },
+    {
+     "x": 447,
+     "y": 376
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 256,
+     "y": 214
+    },
+    {
+     "x": 256,
+     "y": 264
+    },
+    {
+     "x": 400,
+     "y": 264
+    },
+    {
+     "x": 400,
+     "y": 344
+    },
+    {
+     "x": 464,
+     "y": 344
+    },
+    {
+     "x": 464,
+     "y": 360
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about what a diagram file holds (diagram files), and which parts do it?\nDFI: The .sysmld diagram file format and how diagram files are stored, loaded, and saved.",
+  "title": "Diagram files: what a diagram file holds"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The .sysmld format in versions 1 and 2, layout groups, migration, recovery of stale references and the allocation record shape that diagrams draw.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 32,
+    "y": 114
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "DiagramFile",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The .sysmld format in versions 1 and 2, layout groups, migration, recovery of stale references and the allocation record shape that diagrams draw.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramFile",
+    "qualifiedName": "RustCoreStructure::DiagramFile"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Diagram state SHALL be stored in dedicated diagram files with the `.sysmld` extension, separate from `.sysml` files. A diagram file SHALL contain only presentation state: diagram kind, the set of shown elements and relationships, positions, sizes, edge routing, collapsed/expanded state, and style overrides. It SHALL NOT contain SysML semantic content (names, types, multiplicities, documentation, relationships) except as references.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 447,
+    "y": 32
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<DFI-01> SeparateDiagramFile",
+   "props": {
+    "documentation": "Diagram state SHALL be stored in dedicated diagram files with the `.sysmld` extension, separate from `.sysml` files. A diagram file SHALL contain only presentation state: diagram kind, the set of shown elements and relationships, positions, sizes, edge routing, collapsed/expanded state, and style overrides. It SHALL NOT contain SysML semantic content (names, types, multiplicities, documentation, relationships) except as references.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SeparateDiagramFile",
+    "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::SeparateDiagramFile",
+    "shortName": "DFI-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Diagram files SHALL be UTF-8 JSON with a declared format `version`, deterministic key ordering, and stable element ordering, so that unchanged diagrams produce no diff on save.",
+   "geometry": {
+    "h": 100,
+    "w": 276,
+    "x": 438,
+    "y": 196
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<DFI-02> HumanReadableDiffFriendlyFormat",
+   "props": {
+    "documentation": "Diagram files SHALL be UTF-8 JSON with a declared format `version`, deterministic key ordering, and stable element ordering, so that unchanged diagrams produce no diff on save.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "HumanReadableDiffFriendlyFormat",
+    "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::HumanReadableDiffFriendlyFormat",
+    "shortName": "DFI-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Each diagram file SHALL declare its linked context (`root` and `sources`), and each node and edge SHALL reference its SysML element by qualified name, or by a structural locator (owner, kind, ends and, among identical statements, a position) when the element has no name.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 448,
+    "y": 688
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<DFI-03> LinkingToModelElements",
+   "props": {
+    "documentation": "Each diagram file SHALL declare its linked context (`root` and `sources`), and each node and edge SHALL reference its SysML element by qualified name, or by a structural locator (owner, kind, ends and, among identical statements, a position) when the element has no name.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LinkingToModelElements",
+    "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::LinkingToModelElements",
+    "shortName": "DFI-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor, the Markdown preview and the web viewer SHALL read format version 1 only, and the editor SHALL write version 1. A version 2 file (stable IDs, written by `sysml diagram migrate --allow-version-2`) SHALL be refused with a message that names `sysml diagram migrate --to 1`.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 447,
+    "y": 360
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<DFI-04> FormatVersion",
+   "props": {
+    "documentation": "The editor, the Markdown preview and the web viewer SHALL read format version 1 only, and the editor SHALL write version 1. A version 2 file (stable IDs, written by `sysml diagram migrate --allow-version-2`) SHALL be refused with a message that names `sysml diagram migrate --to 1`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FormatVersion",
+    "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::FormatVersion",
+    "shortName": "DFI-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram file format SHALL be published as a JSON Schema. Node position and size fields SHALL be optional; when a diagram is opened or read and any node lacks a position, those nodes SHALL be placed by automatic layout without moving positioned nodes.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 448,
+    "y": 524
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<DFI-06> AgentAuthorableDiagramFiles",
+   "props": {
+    "documentation": "The diagram file format SHALL be published as a JSON Schema. Node position and size fields SHALL be optional; when a diagram is opened or read and any node lacks a position, those nodes SHALL be placed by automatic layout without moving positioned nodes.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AgentAuthorableDiagramFiles",
+    "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::AgentAuthorableDiagramFiles",
+    "shortName": "DFI-06"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+   "geometry": {
+    "h": 100,
+    "w": 229,
+    "x": 48,
+    "y": 442
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "AutoLayout",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AutoLayout",
+    "qualifiedName": "DiagramWebviewStructure::AutoLayout"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 32,
+    "y": 606
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "DiagramState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramState",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram file format in TypeScript: types, a validating parser, a canonical writer, layout groups, stable keys of element references, the shorthand label grammar and small helpers that the host and the pages share.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 33,
+    "y": 278
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "SharedFormat",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The diagram file format in TypeScript: types, a validating parser, a canonical writer, layout groups, stable keys of element references, the shorthand label grammar and small helpers that the host and the pages share.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SharedFormat",
+    "qualifiedName": "ExtensionHostStructure::SharedFormat"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqDiagramFiles::DiagramFilesCapability"
+}

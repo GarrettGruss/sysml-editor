@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { workspaceUris } from "../tree/tree-model.js";
 import { rootCandidates } from "../dodaf/command-flow.js";
 import { ServerIndex, type ServerDocumentDto } from "./server-index.js";
-import { isDependencyUri, affectsServerOptions, bundledLibraries, dependencyFolders, initArgs, initializationOptions, resolveLibraryPaths } from "./project-options.js";
+import { layoutNotice, namedProjects, isDependencyUri, affectsServerOptions, bundledLibraries, dependencyFolders, initArgs, initializationOptions, resolveLibraryPaths, severalProjects } from "./project-options.js";
 
 describe("project options", () => {
   it("passes exclude, library paths, bundled folders and noProject to the server", () => {
@@ -20,12 +20,34 @@ describe("project options", () => {
   });
   it("restarts only for the settings the server reads at initialization", () => {
     expect(affectsServerOptions((k) => k === "sysml.libraryPaths")).toBe(true);
-    expect(affectsServerOptions((k) => k === "sysml.core")).toBe(false);
+    expect(affectsServerOptions((k) => k === "sysml.trace.server")).toBe(false);
     expect(affectsServerOptions((k) => k === "sysml.inlayHints")).toBe(true);
   });
   it("lists dependency folders once", () => {
     expect(dependencyFolders({ projects: [{ root: "/a", dependencies: [{ name: "x", version: "1", source: "path", root: "/l" }, { name: "d", version: "2", source: "bundled", root: null }] }, { root: "/b", dependencies: [{ name: "x", version: "1", source: "path", root: "/l" }] }] })).toEqual(["/l"]);
     expect(dependencyFolders(undefined)).toEqual([]);
+  });
+  it("leaves the roots of open projects out of the read-only dependency folders", () => {
+    const reply = { projects: [{ root: "/w/app", dependencies: [{ name: "lib", version: "1", source: "path", root: "/w/lib" }, { name: "x", version: "1", source: "path", root: "/ext/x" }] }, { root: "/w/lib", dependencies: [] }] };
+    // Not divided: every path dependency is read-only, as before.
+    expect(dependencyFolders(reply)).toEqual(["/w/lib", "/ext/x"]);
+    expect(dependencyFolders({ ...reply, models: [{ name: "app", root: "/w/app" }, { name: "lib", root: "/w/lib" }] })).toEqual(["/ext/x"]);
+  });
+  it("asks for several projects only when told to, in one place", () => {
+    const has = (f: string) => f !== "/w/plain";
+    expect(severalProjects(true, ["/w/a", "/w/b"], has)).toBe(true);
+    expect(severalProjects(true, ["/w/a"], has)).toBe(false);
+    expect(severalProjects(true, ["/w/a", "/w/plain"], has)).toBe(false);
+    expect(severalProjects(true, [], has)).toBe(false);
+    expect(severalProjects(false, ["/w/a", "/w/b"], has)).toBe(false);
+    const dirs: Record<string, string[]> = { "/w": ["/w/app", "/w/lib", "/w/node_modules", "/w/plain"], "/w/plain": ["/w/plain/deep"] };
+    const nested = (f: string) => (dirs[f] ?? []).filter((d) => !d.endsWith("node_modules"));
+    expect(severalProjects(true, ["/w"], (f) => f === "/w/app" || f === "/w/lib", nested)).toBe(true);
+    expect(severalProjects(true, ["/w"], (f) => f === "/w/app", nested)).toBe(false);
+    expect(severalProjects(true, ["/w"], (f) => f === "/w/app" || f === "/w/plain/deep", nested)).toBe(true);
+    const base = { exclude: [], libraryPaths: [], ignoreManifest: false };
+    expect(initializationOptions(base, { reverseRequests: true, trusted: true }, "/e", undefined, () => false)).not.toHaveProperty("projects");
+    expect(initializationOptions({ ...base, projects: true }, { reverseRequests: true, trusted: true }, "/e", undefined, () => false)).toMatchObject({ projects: true });
   });
   it("builds the init arguments", () => {
     expect(initArgs("/p", "n", true)).toEqual(["init", "/p", "--name", "n", "--from-folder"]);
@@ -87,5 +109,45 @@ describe("inlay hint options", () => {
     const hints = { inheritedTypes: true, implicitSpecializations: false, defaultMultiplicities: true, resolvedReferences: true };
     const o = initializationOptions({ exclude: [], libraryPaths: [], ignoreManifest: false, inlayHints: hints }, { reverseRequests: true, trusted: true }, "/ext", undefined, () => false);
     expect(o.inlayHints).toEqual(hints);
+  });
+});
+
+describe("namedProjects", () => {
+  it("lists projects and dependencies by manifest name, a folder once, and a project without a name by its folder", () => {
+    const dep = (name: string, root: string | null) => ({ name, version: "0.1.0", source: "path", root });
+    expect(namedProjects({ projects: [
+      { root: "/w/app", name: "app", dependencies: [dep("lib", "/w/lib-checkout"), dep("dodaf", null), dep("far", "/x/far-1")] },
+      { root: "/w/lib-checkout", name: "lib", dependencies: [] },
+      { root: "/w/plain", name: null, dependencies: [] },
+    ] })).toEqual([{ root: "/w/app", name: "app" }, { root: "/w/lib-checkout", name: "lib" }, { root: "/w/plain", name: "plain" }, { root: "/x/far-1", name: "far" }]);
+    expect(namedProjects(undefined)).toEqual([]);
+  });
+});
+
+describe("layoutNotice", () => {
+  it("asks once when a manifest makes a second project, not at the start, not again, and not on the way back", () => {
+    const manifests = new Set(["/w/lib"]);
+    let asked = 0;
+    const now = () => severalProjects(true, ["/w/lib", "/w/app"], (f) => manifests.has(f));
+    const check = layoutNotice(now(), now, () => void asked++);
+    check();
+    expect(asked).toBe(0);
+    manifests.add("/w/app");
+    check();
+    check();
+    expect(asked).toBe(1);
+    manifests.delete("/w/app");
+    check();
+    expect(asked).toBe(1);
+    manifests.add("/w/app");
+    check();
+    expect(asked).toBe(2);
+  });
+  it("asks when a deleted manifest leaves one project", () => {
+    let several = true, asked = 0;
+    const check = layoutNotice(true, () => several, () => void asked++);
+    several = false;
+    check();
+    expect(asked).toBe(1);
   });
 });

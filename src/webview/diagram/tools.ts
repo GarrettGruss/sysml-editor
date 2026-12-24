@@ -2,9 +2,14 @@
  * The palette and the properties panel of the diagram editor (HTML next to the SVG drawing), and
  * what they report to the test API. The panels only collect user input; the host runs the model edit.
  */
+import { announcer } from "../shared/announce.js";
 import { CONNECT_TOOLS, paletteFor, type PaletteItem } from "../../diagram/palette.js";
-import type { ConnectRelation, ModelIntent, PropertyChanges } from "../../diagram/protocol.js";
+import type { ConnectRelation, ModelIntent, PropertyChanges, RelationRow, RelationsState } from "../../diagram/protocol.js";
+import { renderRelations } from "./relations.js";
 import type { ViewModel, VmEdge, VmNode } from "../../diagram/view-model.js";
+import type { GroupCommand } from "../../ui-gestures.js";
+import type { DiagramGroup } from "../../shared/diagram-groups.js";
+import { ARRANGEMENTS, chainOf, commonGroup, defaultOrder, groupName, nodesOf, noStrategyReason, STRATEGY_CHOICES, type GroupLayoutPatch } from "../../diagram/groups.js";
 
 type Relation = ConnectRelation;
 const isConnect = (kind: string): boolean => CONNECT_TOOLS.has(kind);
@@ -29,8 +34,15 @@ export interface ToolsHost {
   toggleQuickHandles(show: boolean): void;
   /** A Sequence View draws its owner as the context round the lifelines (issue 788). */
   toggleSequenceContext(show: boolean): void;
+  /** An Action Flow view draws one lane per performer (add-action-swimlanes D226). */
+  toggleSwimlanes(show: boolean): void;
   /** The frame title, kind or legend, or the banner, changed in Properties (empty text removes it). */
   onFrameText(part: "title" | "kind" | "legend" | "banner", text: string): void;
+  /** A row of Connected to or Flows was activated (D188). */
+  onRelation(row: RelationRow): void;
+  /** The title or arrangement of the group of the selected nodes changed in Properties; the group is laid out at once (add-layout-groups D217). */
+  onStrategy(strategy: string): void;
+  onGroup(command: GroupCommand, ids: readonly string[], arg: GroupLayoutPatch & { group: string; title?: string }): void;
 }
 
 export interface PropertiesState {
@@ -41,6 +53,8 @@ export interface PropertiesState {
   qualifiedName?: string;
   fields: Record<string, { value: string; disabled: boolean }>;
   note?: string;
+  /** Inside, Connected to and Flows as listed now. */
+  relations?: { title: string; rows: string[] }[];
 }
 
 const FIELDS: { field: Field; label: string; multiline?: boolean }[] = [
@@ -58,6 +72,16 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return e;
 }
 
+/** Why an element cannot be edited from this diagram. `definitionOf`: an inherited node, whose refusal offers "Go to Definition". */
+export function refusal(n: VmNode | undefined, what: string, none: string): { text: string; definitionOf?: string } {
+  if (!n?.resolved) return { text: `An unresolved item cannot be ${what}.` };
+  const l = n.props?.locked;
+  if (l === "inherited") return { text: `'${n.props?.name ?? n.label}' is inherited from ${n.inherited?.from ?? "its definition"} and cannot be ${what} here. Change it in the definition.`, definitionOf: n.id };
+  if (l === "library") return { text: "Standard library content is read-only." };
+  if (l === "readonly") return { text: n.props?.lockedReason ?? "This element's file cannot be edited." };
+  return { text: none };
+}
+
 export class Tools {
   readonly palette = el("div", "palette");
   readonly props = el("div", "props");
@@ -71,6 +95,10 @@ export class Tools {
   private readonly body = el("div", "props-body");
   private readonly noticeLine = el("div", "props-notice");
   private suggestSeq = 0;
+  /** What the host last said about the selection (D188); drawn only while it is about what the panel shows. */
+  private relations?: RelationsState;
+  /** The panel shows the diagram's own Properties (nothing selected). */
+  private diagramShown = false;
   private buttons: HTMLButtonElement[] = [];
   /** The palette search (D111): filters the tools by name as the user types. */
   private readonly searchInput = el("input", "palette-search");
@@ -129,6 +157,7 @@ export class Tools {
     this.searchClear.addEventListener("click", () => { this.search(""); this.searchInput.focus(); });
     this.searchRow.append(this.searchInput, this.searchClear);
     this.noMatch.hidden = true;
+    this.noticeLine.hidden = true; // Shown only while it has text (#1027).
     this.palette.setAttribute("role", "toolbar");
     this.palette.setAttribute("aria-label", "Palette");
     this.props.setAttribute("role", "region");
@@ -204,14 +233,45 @@ export class Tools {
   private showNothing(message: string): void {
     this.shown = undefined;
     this.shownEdge = undefined;
+    this.diagramShown = false;
     this.inputs.clear();
     this.body.replaceChildren(el("p", "props-hint", message));
   }
 
+  /** The host's answer for a selection: Inside, Connected to and Flows (D188). */
+  setRelations(state: RelationsState): void {
+    this.relations = state;
+    this.showRelations();
+  }
+
+  /** The row the keyboard focus is on: a new drawing or answer for the same selection (the model changed) keeps it there. */
+  private focusedRow(): string | undefined {
+    return this.body.querySelector(".props-relations :focus")?.textContent ?? undefined;
+  }
+
+  /** Draws the groups under the rows when they are about what the panel shows now; a stale answer is not drawn. */
+  private showRelations(focused = this.focusedRow()): void {
+    this.body.querySelectorAll(".props-relations").forEach((n) => n.remove());
+    const r = this.relations;
+    if (!r) return;
+    const current = this.shown ? this.shown.id : this.diagramShown && !this.shownEdge ? undefined : null;
+    if (current === null || r.node !== current) return;
+    const box = renderRelations(r, (row) => this.cb.onRelation(row));
+    if (!box) return;
+    this.body.append(box);
+    if (focused !== undefined) [...box.querySelectorAll("button")].find((b) => b.textContent === focused)?.focus({ preventScroll: true });
+  }
+
   /** Nothing selected: the diagram's own Properties, with its Editing section (issue 680 mockup). */
   showDiagram(vm: ViewModel): void {
+    const focused = this.focusedRow();
+    const setting = this.body.querySelector<HTMLElement>("[data-diagram-setting]:focus")?.dataset.diagramSetting;
     this.showNothing("Select one element to edit its properties.");
-    this.body.append(...this.editingSection(vm));
+    this.diagramShown = true;
+    this.body.append(...this.editingSection(vm), ...this.strategyRows(vm));
+    // The control that caused the redraw keeps the keyboard focus.
+    if (setting !== undefined) this.body.querySelector<HTMLElement>(`[data-diagram-setting="${setting}"]`)?.focus({ preventScroll: true });
+    this.showRelations(focused);
   }
 
   /** The Editing section of the diagram's Properties: "Show quick handles" (per diagram, default on; issue 680). */
@@ -226,12 +286,27 @@ export class Tools {
     row.htmlFor = box.id;
     row.title = this.quickHandlesRow.title;
     row.append(box, document.createTextNode(" Show quick handles"));
-    return [el("h3", "props-section", "Editing"), row];
+    const out = [el("h3", "props-section", "Editing"), row];
+    if (vm.kind === "actionFlow") {
+      const lanes = document.createElement("input");
+      lanes.type = "checkbox";
+      lanes.id = "prop-swimlanes";
+      lanes.dataset.diagramSetting = "swimlanes";
+      lanes.checked = vm.swimlanes === true;
+      lanes.addEventListener("change", () => this.cb.toggleSwimlanes(lanes.checked));
+      const laneRow = el("label", "props-row props-check");
+      laneRow.htmlFor = lanes.id;
+      laneRow.title = "Draw one lane for each part that performs an action. The performer comes from the model; dragging an action to another lane does not change it. Saved with the diagram layout; turning it on or off lays the diagram out.";
+      laneRow.append(lanes, document.createTextNode(" Show swimlanes"));
+      out.push(laneRow);
+    }
+    return out;
   }
 
   /** Show an edge: a transition's trigger, guard and effect are text fields; other edges show what they are. */
   setEdgeSelection(edge: VmEdge | undefined): void {
     this.shown = undefined;
+    this.diagramShown = false;
     this.inputs.clear();
     this.shownEdge = edge;
     if (!edge) return this.showNothing("Select one element to edit its properties.");
@@ -277,12 +352,26 @@ export class Tools {
     const node: VmNode = { id: `row:${nodeId}:${row.qualifiedName}`, shape: "usage", label: row.props.name ?? row.qualifiedName, resolved: true, props: row.props };
     this.shownEdge = undefined;
     this.shown = node;
+    this.groups = [];
     this.build(node);
   }
+
+  /** Put the focus on the name of the shown element, to rename it. False when Properties is hidden or the name cannot be edited. */
+  focusName(): boolean {
+    const i = this.inputs.get("name");
+    if (!i || i.disabled || this.props.hasAttribute("hidden")) return false;
+    i.focus();
+    i.select();
+    return true;
+  }
+
+  /** Bring a field of the shown element into view, without taking the focus (#1034). */
+  revealField(field: Field): void { this.inputs.get(field)?.scrollIntoView?.({ block: "nearest" }); }
 
   /** Show the fields of the selected frame, legend or banner. */
   setFrameSelection(vm: ViewModel, part: FramePart): void {
     this.shown = undefined;
+    this.diagramShown = false;
     this.shownEdge = undefined;
     this.inputs.clear();
     const rows: HTMLElement[] = [];
@@ -322,15 +411,125 @@ export class Tools {
     this.shownEdge = undefined;
     const keepFocus = this.props.contains(document.activeElement) && ids.length === 1 && this.shown?.id === ids[0];
     if (vm && ids.length === 0) return this.showDiagram(vm);
+    if (vm && ids.length > 1) return this.showSeveral(vm, ids);
     if (!vm || ids.length !== 1) return this.showNothing(ids.length > 1 ? "Select a single element to edit its properties." : "Select one element to edit its properties.");
-    const node = vm.nodes.find((n) => n.id === ids[0]);
+    // A Sequence View's context box is the root element, not a node (#833).
+    const ctx = vm.context?.id === ids[0] ? vm.context : undefined;
+    const node: VmNode | undefined = ctx ? { id: ctx.id, shape: "definition", label: ctx.label, resolved: true, ...(ctx.props ? { props: ctx.props } : {}) } : vm.nodes.find((n) => n.id === ids[0]);
     if (!node) return this.showNothing("Select one element to edit its properties.");
-    if (keepFocus && this.shown && JSON.stringify(this.shown.props) === JSON.stringify(node.props)) {
+    const groups = vm.kind === "sequence" || vm.swimlanes ? [] : vm.groups ?? [];
+    const sig = JSON.stringify(chainOf(groups, node.id));
+    if (keepFocus && this.shown && JSON.stringify(this.shown.props) === JSON.stringify(node.props) && sig === this.groupSig) {
       this.shown = node;
       return;
     }
     this.shown = node;
+    this.groups = groups;
+    this.groupSig = sig;
+    const focused = this.focusedGroupField();
     this.build(node);
+    this.focusGroupField(focused);
+  }
+
+  private groups: readonly DiagramGroup[] = [];
+  private groupSig = "";
+
+  /** The arrangement of the whole diagram (D216), with the reason when something else arranges it. */
+  private strategyRows(vm: ViewModel): HTMLElement[] {
+    if (vm.kind === "sequence") return [];
+    const s = el("select"), now = vm.layoutStrategy ?? "auto", row = el("div", "props-row"), l = el("label", undefined, "Layout strategy");
+    s.id = l.htmlFor = "prop-layout-strategy";
+    s.dataset.diagramSetting = "strategy";
+    for (const c of [...STRATEGY_CHOICES, ...(STRATEGY_CHOICES.some((x) => x.value === now) ? [] : [{ value: now, label: now }])]) { const o = el("option", undefined, c.label); o.value = c.value; s.append(o); }
+    s.value = now;
+    s.addEventListener("change", () => this.cb.onStrategy(s.value));
+    s.addEventListener("keydown", (e) => e.stopPropagation());
+    row.append(l, s);
+    const reason = noStrategyReason({ kind: vm.kind, groups: !!vm.groups?.length, swimlanes: vm.swimlanes === true, pinned: vm.nodes.some((n) => n.pinned) });
+    if (!reason) return [el("h3", "props-section", "Layout"), row];
+    s.disabled = true;
+    const note = el("p", "props-hint", reason);
+    note.id = "prop-layout-strategy-why";
+    s.setAttribute("aria-describedby", note.id);
+    return [el("h3", "props-section", "Layout"), row, note];
+  }
+
+  /** Several nodes selected: their layout group, when one holds them all (D217); right after Group for Layout this is where it is changed. */
+  private showSeveral(vm: ViewModel, ids: readonly string[]): void {
+    const focused = this.focusedGroupField();
+    this.showNothing("Select a single element to edit its properties.");
+    this.groups = vm.kind === "sequence" || vm.swimlanes ? [] : vm.groups ?? [];
+    const group = commonGroup(this.groups, ids);
+    if (!group) return;
+    this.body.append(...this.groupRows(group, ids));
+    this.focusGroupField(focused);
+  }
+
+  /** A layout group selected by its outline (#1029): its Layout group section, also for a group with one member and for a group in a group. */
+  setGroupSelection(vm: ViewModel, gid: string): void {
+    const focused = this.focusedGroupField();
+    this.showNothing("A layout group is selected.");
+    this.groups = vm.kind === "sequence" || vm.swimlanes ? [] : vm.groups ?? [];
+    const group = this.groups.find((g) => g.id === gid);
+    if (!group) return;
+    this.body.append(...this.groupRows(group, nodesOf(this.groups, gid)));
+    this.focusGroupField(focused);
+  }
+
+  /** The group field with the keyboard focus: a change draws the section again, and the focus stays on it. */
+  private focusedGroupField(): string | undefined { return (this.body.querySelector(":focus") as HTMLElement | null)?.dataset?.groupField; }
+  private focusGroupField(field: string | undefined): void { if (field !== undefined) this.body.querySelector<HTMLElement>(`[data-group-field="${field}"]`)?.focus({ preventScroll: true }); }
+
+  /** The Layout group section (D217): the title of the group, its arrangement, order, direction and outline. */
+  private groupRows(group: DiagramGroup | undefined, ids: readonly string[]): HTMLElement[] {
+    const row = (label: string, control: HTMLElement) => { const r = el("div", "props-row"), l = el("label", undefined, label); if (control.id) l.htmlFor = control.id; r.append(l, control); return r; };
+    const heading = el("h3", "props-section", "Layout group");
+    if (!group) return [heading, row("Group", el("div", "props-ro props-group", "None"))];
+    const leaf = nodesOf(this.groups, group.id)[0] ?? ids[0]!, whole = chainOf(this.groups, leaf);
+    const outer = whole.slice(whole.findIndex((g) => g.id === group.id) + 1).map(groupName).reverse();
+    const algorithm = group.layout?.algorithm, order = group.layout?.order ?? defaultOrder(algorithm);
+    const send = (command: GroupCommand, arg: GroupLayoutPatch & { title?: string }) => this.cb.onGroup(command, ids, { group: group.id, ...arg });
+    const title = el("input");
+    title.type = "text";
+    title.id = "prop-group-title";
+    title.dataset.groupField = "title";
+    title.value = group.title ?? "";
+    title.placeholder = groupName({ ...group, title: undefined } as unknown as DiagramGroup);
+    title.addEventListener("keydown", (e) => { if (e.key === "Escape") { title.value = group.title ?? ""; title.blur(); } else if (e.key === "Enter" && title.value !== (group.title ?? "")) title.dispatchEvent(new Event("change")); e.stopPropagation(); });
+    let sent = group.title ?? "";
+    title.addEventListener("change", () => { if (title.value !== sent) { sent = title.value; send("renameGroup", { title: title.value }); } });
+    const select = (field: string, label: string, options: readonly { value: string; label: string }[], value: string, onChange: (v: string) => void) => {
+      const s = el("select");
+      s.id = `prop-group-${field}`;
+      s.dataset.groupField = field;
+      for (const o of options) { const op = el("option", undefined, o.label); op.value = o.value; s.append(op); }
+      s.value = value;
+      s.addEventListener("change", () => onChange(s.value));
+      s.addEventListener("keydown", (e) => e.stopPropagation());
+      return row(label, s);
+    };
+    const outline = el("input");
+    outline.type = "checkbox";
+    outline.id = "prop-group-outline";
+    outline.dataset.groupField = "outline";
+    outline.checked = group.hull === "dashed";
+    outline.addEventListener("change", () => send("setGroupLayout", { hull: outline.checked ? "dashed" : "none" }));
+    const outlineRow = el("label", "props-row props-check");
+    outlineRow.htmlFor = outline.id;
+    outlineRow.title = "Draw the outline of the group always, also in exports; otherwise it is drawn only while a member is selected.";
+    outlineRow.append(outline, document.createTextNode(" Always draw the outline"));
+    // A row only runs right or left, a column down or up.
+    const ways = algorithm === "row" ? ["right", "left"] : algorithm === "column" ? ["down", "up"] : ["down", "right", "left", "up"];
+    if (group.layout?.direction && !ways.includes(group.layout.direction)) ways.push(group.layout.direction);
+    return [
+      heading,
+      row("Title", title),
+      ...(outer.length ? [row("Inside", el("div", "props-ro props-group", outer.join(" \u203a ")))] : []),
+      select("algorithm", "Arrangement", [...ARRANGEMENTS.map((a) => ({ value: a.algorithm as string, label: a.label })), ...(algorithm ? [] : [{ value: "", label: "Automatic" }])], algorithm ?? "", (v) => { if (v) send("setGroupLayout", { algorithm: v as NonNullable<GroupLayoutPatch["algorithm"]>, order: null }); }),
+      select("order", "Order", [{ value: "given", label: "As selected" }, { value: "auto", label: "Automatic (fewer crossings)" }], order, (v) => send("setGroupLayout", { order: v as "given" | "auto" })),
+      select("direction", "Direction", [{ value: "", label: algorithm === "row" || algorithm === "column" ? "Default" : "Same as the diagram" }, ...ways.map((x) => ({ value: x, label: x[0]!.toUpperCase() + x.slice(1) }))], group.layout?.direction ?? "", (v) => send("setGroupLayout", { direction: v === "" ? null : (v as "down") })),
+      outlineRow,
+    ];
   }
 
   private build(node: VmNode): void {
@@ -345,7 +544,7 @@ export class Tools {
     rows.push(ro("Kind", p?.kind ?? node.shape, "props-kind"));
     let reason: string | undefined;
     let goto = false;
-    if (!node.resolved || !p) reason = `This item is unresolved (${node.unresolvedRef ?? "unknown"}), so it has no properties to edit. Use Re-link… to point it at an element.`;
+    if (!node.resolved || !p) reason = node.unresolvedRef !== undefined && node.tooltip ? `This item is unresolved: ${node.tooltip} Or use Re-link… to point it at another element.` : `This item is unresolved (${node.unresolvedRef ?? "unknown"}), so it has no properties to edit. Use Re-link… to point it at an element.`;
     else if (p.locked === "library") reason = "This is standard library content and is read-only.";
     else if (p.locked === "readonly") reason = p.lockedReason ?? "This element's file cannot be edited.";
     else if (p.locked === "inherited") {
@@ -389,6 +588,7 @@ export class Tools {
       rows.push(row);
     }
     rows.push(ro("Qualified name", p?.qualifiedName ?? "", "props-qn"));
+    if (node.resolved && this.groups.length) rows.push(...this.groupRows(chainOf(this.groups, node.id)[0], [node.id]));
     if (reason) {
       const note = el("p", "props-reason", reason);
       note.setAttribute("role", "note");
@@ -401,6 +601,7 @@ export class Tools {
       }
     }
     this.body.replaceChildren(...rows);
+    this.showRelations();
   }
 
   private commit(node: VmNode, field: Field, value: string, original: string): void {
@@ -420,9 +621,33 @@ export class Tools {
     this.list.replaceChildren(...items.map((i) => { const o = el("option"); o.value = i.qualifiedName; o.label = i.name + (i.library ? " (library)" : ""); return o; }));
   }
 
-  notice(message: string): void {
+  notice(message: string, quiet = false): void {
     this.noticeLine.textContent = message;
     this.noticeLine.hidden = message === "";
+    // One path for the visible and the spoken notice (D195); quiet in a second view of the diagram, or it is heard twice.
+    if (message !== "" && !quiet) announcer().say(message);
+  }
+
+  /**
+   * With Properties hidden the notice is shown over the canvas instead (D199): the same element moves, so its button and its text stay one thing.
+   * It sits in the page, not in the hidden panel.
+   */
+  dockNotice(): void {
+    const over = this.props.hasAttribute("hidden");
+    this.noticeLine.classList.toggle("canvas-notice", over);
+    if (over) document.body.append(this.noticeLine);
+    else this.props.insertBefore(this.noticeLine, this.list);
+  }
+
+  /** A refused edit, with "Go to Definition" for an inherited element, as a refused delete offers it. */
+  refuse(r: { text: string; definitionOf?: string }): void {
+    this.notice(r.text);
+    const id = r.definitionOf;
+    if (id === undefined) return;
+    const b = el("button", "props-goto", "Go to Definition");
+    b.type = "button";
+    b.addEventListener("click", () => this.cb.onModel({ kind: "goToDefinition", id }));
+    this.noticeLine.append(" ", b);
   }
 
   // ---- test API ----------------------------------------------------------------------------
@@ -440,11 +665,15 @@ export class Tools {
     for (const [k, i] of this.inputs) fields[k] = { value: i.value, disabled: i.disabled };
     const note = this.body.querySelector(".props-reason")?.textContent ?? undefined;
     const p = this.shown?.props;
+    const relations = [...this.body.querySelectorAll(".props-relations h3")].map((h) => {
+      const next = h.nextElementSibling;
+      return { title: h.textContent ?? "", rows: next?.tagName === "UL" ? [...next.querySelectorAll("button")].map((b) => b.textContent ?? "") : [next?.textContent ?? ""] };
+    });
     return {
       palette: this.buttons.filter((b) => !b.hidden).map((b) => b.textContent ?? ""),
       paletteSearch: this.searchInput.value,
       tool: this.tool?.kind === "add" ? this.tool.item.kind : this.tool?.kind,
-      properties: { visible: !!this.shown || !!this.shownEdge, ...(this.shown ? { id: this.shown.id } : this.shownEdge ? { id: this.shownEdge.id, kind: this.shownEdge.elementKind ?? this.shownEdge.style } : {}), ...(p ? { kind: p.kind } : {}), ...(p?.qualifiedName !== undefined ? { qualifiedName: p.qualifiedName } : {}), fields, ...(note ? { note } : {}) },
+      properties: { visible: !!this.shown || !!this.shownEdge, ...(this.shown ? { id: this.shown.id } : this.shownEdge ? { id: this.shownEdge.id, kind: this.shownEdge.elementKind ?? this.shownEdge.style } : {}), ...(p ? { kind: p.kind } : {}), ...(p?.qualifiedName !== undefined ? { qualifiedName: p.qualifiedName } : {}), fields, ...(note ? { note } : {}), ...(relations.length ? { relations } : {}) },
     };
   }
 }

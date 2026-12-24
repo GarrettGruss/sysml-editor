@@ -1,0 +1,653 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 210
+    },
+    {
+     "x": 409,
+     "y": 210
+    },
+    {
+     "x": 409,
+     "y": 103
+    },
+    {
+     "x": 469,
+     "y": 103
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 530
+    },
+    {
+     "x": 293,
+     "y": 530
+    },
+    {
+     "x": 293,
+     "y": 873
+    },
+    {
+     "x": 469,
+     "y": 873
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 510
+    },
+    {
+     "x": 303,
+     "y": 510
+    },
+    {
+     "x": 303,
+     "y": 750
+    },
+    {
+     "x": 469,
+     "y": 750
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 490
+    },
+    {
+     "x": 313,
+     "y": 490
+    },
+    {
+     "x": 313,
+     "y": 610
+    },
+    {
+     "x": 469,
+     "y": 610
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 470
+    },
+    {
+     "x": 469,
+     "y": 470
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 70
+    },
+    {
+     "x": 469,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1009,
+     "y": 193
+    },
+    {
+     "x": 1141,
+     "y": 193
+    },
+    {
+     "x": 1141,
+     "y": 103
+    },
+    {
+     "x": 1201,
+     "y": 103
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1009,
+     "y": 70
+    },
+    {
+     "x": 1201,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1009,
+     "y": 227
+    },
+    {
+     "x": 1201,
+     "y": 227
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1009,
+     "y": 350
+    },
+    {
+     "x": 1141,
+     "y": 350
+    },
+    {
+     "x": 1141,
+     "y": 260
+    },
+    {
+     "x": 1201,
+     "y": 260
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 907
+    },
+    {
+     "x": 469,
+     "y": 907
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about actions on files and diagrams (model tree view), and which parts do it?\nMTV: The Model tree view of the workspace: browsing, selecting, and acting on elements and files.",
+  "title": "Model tree view: actions on files and diagrams"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, backup and revert, and sends the page its view model. Most of its code is one class in diagram-editor.ts that cannot be cut by file; the other leaves hold what has a file of its own.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 749,
+    "y": 20
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "DiagramEditorPanel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, backup and revert, and sends the page its view model. Most of its code is one class in diagram-editor.ts that cannot be cut by file; the other leaves hold what has a file of its own.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramEditorPanel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditorPanel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 749,
+    "y": 300
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "DiagramState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramState",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 23,
+    "y": 857
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "Activation",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Activation",
+    "qualifiedName": "ExtensionHostStructure::Activation"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "ModelEditHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelEditHost",
+    "qualifiedName": "ExtensionHostStructure::ModelEditHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 32,
+    "y": 160
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "ModelService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelService",
+    "qualifiedName": "ExtensionHostStructure::ModelService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "New file and folder typed in place in the tree, bundled file templates, create relationship from a tree item, add library folder and the helper of workspace symbol search.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 450
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "TreeActions",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "New file and folder typed in place in the tree, bundled file templates, create relationship from a tree item, add library folder and the helper of workspace symbol search.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "TreeActions",
+    "qualifiedName": "ExtensionHostStructure::TreeActions"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A `.sysml` file node in the Elements view SHALL offer \"Delete File\" in its context menu. The command SHALL ask for confirmation, naming the file and, when elements in other workspace files reference its elements, how many references in which files will no longer resolve. On confirmation the file SHALL be moved to the trash (or deleted when the trash is unavailable), its open text editors closed, and the tree and model updated.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 469,
+    "y": 37
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<MTV-09> DeleteASysMLFileFromTheTree",
+   "props": {
+    "documentation": "A `.sysml` file node in the Elements view SHALL offer \"Delete File\" in its context menu. The command SHALL ask for confirmation, naming the file and, when elements in other workspace files reference its elements, how many references in which files will no longer resolve. On confirmation the file SHALL be moved to the trash (or deleted when the trash is unavailable), its open text editors closed, and the tree and model updated.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DeleteASysMLFileFromTheTree",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::DeleteASysMLFileFromTheTree",
+    "shortName": "MTV-09"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tree SHALL offer, for an element, showing it in a diagram where it appears, adding it to the active diagram (\"Add to Diagram\", without changing the model), and creating a new diagram from it. While `sysml.tree.followCursor` is on and the tree is visible, selecting a node in a diagram SHALL reveal and select the corresponding tree item.",
+   "geometry": {
+    "h": 100,
+    "w": 239,
+    "x": 1201,
+    "y": 37
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<MTV-10> DiagramActionsFromTree",
+   "props": {
+    "documentation": "The tree SHALL offer, for an element, showing it in a diagram where it appears, adding it to the active diagram (\"Add to Diagram\", without changing the model), and creating a new diagram from it. While `sysml.tree.followCursor` is on and the tree is visible, selecting a node in a diagram SHALL reveal and select the corresponding tree item.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramActionsFromTree",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::DiagramActionsFromTree",
+    "shortName": "MTV-10"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "\"New Diagram…\" SHALL be offered on `.sysml` file nodes in the tree and on `.sysml` files in the Explorer context menu. With one top-level element it SHALL be the root; with several a quick pick SHALL ask which. Only kinds that fit the root SHALL be offered. A file with no top-level elements or with parse errors and no last good version SHALL give a message saying why. The new diagram SHALL be placed next to the file by default and stay unsaved until saved.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 1201,
+    "y": 193
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<MTV-13> NewDiagramOnAFile",
+   "props": {
+    "documentation": "\"New Diagram…\" SHALL be offered on `.sysml` file nodes in the tree and on `.sysml` files in the Explorer context menu. With one top-level element it SHALL be the root; with several a quick pick SHALL ask which. Only kinds that fit the root SHALL be offered. A file with no top-level elements or with parse errors and no last good version SHALL give a message saying why. The new diagram SHALL be placed next to the file by default and stay unsaved until saved.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "NewDiagramOnAFile",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::NewDiagramOnAFile",
+    "shortName": "MTV-13"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tree title bar SHALL show New File, New Folder, Refresh, and Collapse All in that order. Change View SHALL stay, and Clear Search SHALL show while a search is active. Collapse All SHALL use the built-in collapse. Refresh SHALL do a full rescan.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 469,
+    "y": 840
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<MTV-14> TitleBarActions",
+   "props": {
+    "documentation": "The tree title bar SHALL show New File, New Folder, Refresh, and Collapse All in that order. Change View SHALL stay, and Clear Search SHALL show while a search is active. Collapse All SHALL use the built-in collapse. Refresh SHALL do a full rescan.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TitleBarActions",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::TitleBarActions",
+    "shortName": "MTV-14"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "New File and New Folder SHALL create in the selected folder, the folder of the selected file or element, or else the workspace root.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 469,
+    "y": 700
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<MTV-15> NewFileAndNewFolderTarget",
+   "props": {
+    "documentation": "New File and New Folder SHALL create in the selected folder, the folder of the selected file or element, or else the workspace root.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "NewFileAndNewFolderTarget",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::NewFileAndNewFolderTarget",
+    "shortName": "MTV-15"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "New File and New Folder SHALL add a placeholder row in the target folder, revealed and selected, with the default name `untitled.sysml` or `New Folder` and a distinct icon, and open an input box at the top. The placeholder label SHALL follow the typed text. The row SHALL stay first among its kind while typing. Nothing SHALL be on disk until Enter.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 469,
+    "y": 560
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<MTV-16> PlaceholderRowWithLiveName",
+   "props": {
+    "documentation": "New File and New Folder SHALL add a placeholder row in the target folder, revealed and selected, with the default name `untitled.sysml` or `New Folder` and a distinct icon, and open an input box at the top. The placeholder label SHALL follow the typed text. The row SHALL stay first among its kind while typing. Nothing SHALL be on disk until Enter.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "PlaceholderRowWithLiveName",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::PlaceholderRowWithLiveName",
+    "shortName": "MTV-16"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The input box SHALL show an error for a duplicate name or invalid characters and SHALL append `.sysml` to a file name when missing.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 469,
+    "y": 420
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<MTV-17> NameValidation",
+   "props": {
+    "documentation": "The input box SHALL show an error for a duplicate name or invalid characters and SHALL append `.sysml` to a file name when missing.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "NameValidation",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::NameValidation",
+    "shortName": "MTV-17"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 752,
+    "y": 160
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "DiagramCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramCommands",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqModelTreeView::ModelTreeViewCapability"
+}

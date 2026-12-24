@@ -1,0 +1,792 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 1214
+    },
+    {
+     "x": 472,
+     "y": 1214
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 571
+    },
+    {
+     "x": 292,
+     "y": 571
+    },
+    {
+     "x": 292,
+     "y": 706
+    },
+    {
+     "x": 412,
+     "y": 706
+    },
+    {
+     "x": 412,
+     "y": 752
+    },
+    {
+     "x": 472,
+     "y": 752
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 367
+    },
+    {
+     "x": 300,
+     "y": 367
+    },
+    {
+     "x": 300,
+     "y": 675
+    },
+    {
+     "x": 422,
+     "y": 675
+    },
+    {
+     "x": 422,
+     "y": 736
+    },
+    {
+     "x": 472,
+     "y": 736
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 917
+    },
+    {
+     "x": 412,
+     "y": 917
+    },
+    {
+     "x": 412,
+     "y": 800
+    },
+    {
+     "x": 472,
+     "y": 800
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 333
+    },
+    {
+     "x": 320,
+     "y": 333
+    },
+    {
+     "x": 320,
+     "y": 95
+    },
+    {
+     "x": 472,
+     "y": 95
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 53
+    },
+    {
+     "x": 472,
+     "y": 53
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "satisfy",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 1337
+    },
+    {
+     "x": 412,
+     "y": 1337
+    },
+    {
+     "x": 412,
+     "y": 1247
+    },
+    {
+     "x": 472,
+     "y": 1247
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 87
+    },
+    {
+     "x": 412,
+     "y": 87
+    },
+    {
+     "x": 412,
+     "y": 364
+    },
+    {
+     "x": 472,
+     "y": 364
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "satisfy",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 521
+    },
+    {
+     "x": 472,
+     "y": 521
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 210
+    },
+    {
+     "x": 310,
+     "y": 210
+    },
+    {
+     "x": 310,
+     "y": 488
+    },
+    {
+     "x": 472,
+     "y": 488
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 546
+    },
+    {
+     "x": 332,
+     "y": 546
+    },
+    {
+     "x": 332,
+     "y": 644
+    },
+    {
+     "x": 472,
+     "y": 644
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 1181
+    },
+    {
+     "x": 432,
+     "y": 1181
+    },
+    {
+     "x": 432,
+     "y": 832
+    },
+    {
+     "x": 472,
+     "y": 832
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 777
+    },
+    {
+     "x": 472,
+     "y": 777
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 1057
+    },
+    {
+     "x": 422,
+     "y": 1057
+    },
+    {
+     "x": 422,
+     "y": 816
+    },
+    {
+     "x": 472,
+     "y": 816
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n14"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about action Flow views: steps, flows, labels and types (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+  "title": "Diagram editor: action Flow views: steps, flows, labels and types"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A new Action Flow View SHALL hold, besides the actions that its root owns, the actions that part usages owned by the root perform, at any depth of part usages, and SHALL place them in the frame of the root with its control nodes, start and done. The same SHALL hold for each action shown in the view that has steps of its own. The performers may be parts, items, actors or occurrences, also as references. Actions performed by a part that the root does not own, and actions that are declared in the definition of a part, SHALL NOT be added by default, and SHALL stand outside the frame of the root when they are listed. An Action Flow View that the editor makes with inherited members SHALL also hold the actions that inherited part usages perform. Diagrams that are stored SHALL NOT get these actions by themselves.",
+   "geometry": {
+    "h": 100,
+    "w": 297,
+    "x": 472,
+    "y": 1181
+   },
+   "id": "n1",
+   "keyword": "«requirement»",
+   "label": "<DED-120> StepsPerformedByPartsOfTheAction",
+   "props": {
+    "documentation": "A new Action Flow View SHALL hold, besides the actions that its root owns, the actions that part usages owned by the root perform, at any depth of part usages, and SHALL place them in the frame of the root with its control nodes, start and done. The same SHALL hold for each action shown in the view that has steps of its own. The performers may be parts, items, actors or occurrences, also as references. Actions performed by a part that the root does not own, and actions that are declared in the definition of a part, SHALL NOT be added by default, and SHALL stand outside the frame of the root when they are listed. An Action Flow View that the editor makes with inherited members SHALL also hold the actions that inherited part usages perform. Diagrams that are stored SHALL NOT get these actions by themselves.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "StepsPerformedByPartsOfTheAction",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::StepsPerformedByPartsOfTheAction",
+    "shortName": "DED-120"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 21,
+    "y": 1287
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "DiagramTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramTools",
+    "qualifiedName": "RustCoreEditStructure::DiagramTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The description in a frame or box SHALL use the width of the box, at most three lines, with an ellipsis only when more follows.",
+   "geometry": {
+    "h": 100,
+    "w": 295,
+    "x": 472,
+    "y": 314
+   },
+   "id": "n11",
+   "keyword": "«requirement»",
+   "label": "<DED-125> ADescriptionUsesTheWidthOfItsBox",
+   "props": {
+    "documentation": "The description in a frame or box SHALL use the width of the box, at most three lines, with an ellipsis only when more follows.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ADescriptionUsesTheWidthOfItsBox",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ADescriptionUsesTheWidthOfItsBox",
+    "shortName": "DED-125"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Titles, compartments, lane headers, pins and labels of lines SHALL show a type by its last name (`saveDiagram : SaveDiagram`). Where two different types in one diagram have the same last name, each SHALL be shown with the owner before it (`DiagramEditing::SaveDiagram`), but never with more than the model writes. Only types are shortened: names, guards and other expressions SHALL stay as written. The types written after a colon in the actions of a state (`do locate : Pkg::Locate`) and in the effect of a transition SHALL be shortened too; the tooltip keeps the path. Find in the diagram SHALL still find a node by the whole path of its type. A quoted name that contains `::` SHALL stay whole. The tooltip, Properties, the inline editor of the type and the model text SHALL keep what is written; the answers of agent tools keep qualified names.",
+   "geometry": {
+    "h": 100,
+    "w": 309,
+    "x": 472,
+    "y": 454
+   },
+   "id": "n12",
+   "keyword": "«requirement»",
+   "label": "<DED-124> ADiagramShowsTheLastNameOfAType",
+   "props": {
+    "documentation": "Titles, compartments, lane headers, pins and labels of lines SHALL show a type by its last name (`saveDiagram : SaveDiagram`). Where two different types in one diagram have the same last name, each SHALL be shown with the owner before it (`DiagramEditing::SaveDiagram`), but never with more than the model writes. Only types are shortened: names, guards and other expressions SHALL stay as written. The types written after a colon in the actions of a state (`do locate : Pkg::Locate`) and in the effect of a transition SHALL be shortened too; the tooltip keeps the path. Find in the diagram SHALL still find a node by the whole path of its type. A quoted name that contains `::` SHALL stay whole. The tooltip, Properties, the inline editor of the type and the model text SHALL keep what is written; the answers of agent tools keep qualified names.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ADiagramShowsTheLastNameOfAType",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ADiagramShowsTheLastNameOfAType",
+    "shortName": "DED-124"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "An Action Flow view SHALL draw each parameter of an action as a pin and SHALL NOT list it again in the `items` compartment; the list stays for parameters that have no pin. The label of a pin SHALL NOT lie on other text of the box.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 472,
+    "y": 594
+   },
+   "id": "n13",
+   "keyword": "«requirement»",
+   "label": "<DED-123> AParameterIsDrawnOnce",
+   "props": {
+    "documentation": "An Action Flow view SHALL draw each parameter of an action as a pin and SHALL NOT list it again in the `items` compartment; the list stays for parameters that have no pin. The label of a pin SHALL NOT lie on other text of the box.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AParameterIsDrawnOnce",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::AParameterIsDrawnOnce",
+    "shortName": "DED-123"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "An Action Flow View SHALL draw a `flow`, a `succession flow` and a `message` whose ends are steps of the action, or features of these steps, from step to step or from pin to pin, with the item as label. An end that goes through the part usages of the action to an action they own (`user.press`) SHALL be read as that step. A `succession flow` SHALL be a line kind of its own, `succession-flow`; how the two kinds look is said in \"Labels of lines keep off boxes and their text\". `lines` and `exclude-lines` of a diagram list SHALL treat `flow` and `succession-flow` as two kinds. A `flow` or a `succession flow` between the same two steps as a succession SHALL be drawn on the line of the succession, unless the user routed it. The ends of a `succession flow` SHALL be movable by the same rules as those of a flow.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 472,
+    "y": 734
+   },
+   "id": "n14",
+   "keyword": "«requirement»",
+   "label": "<DED-121> FlowsBetweenSteps",
+   "props": {
+    "documentation": "An Action Flow View SHALL draw a `flow`, a `succession flow` and a `message` whose ends are steps of the action, or features of these steps, from step to step or from pin to pin, with the item as label. An end that goes through the part usages of the action to an action they own (`user.press`) SHALL be read as that step. A `succession flow` SHALL be a line kind of its own, `succession-flow`; how the two kinds look is said in \"Labels of lines keep off boxes and their text\". `lines` and `exclude-lines` of a diagram list SHALL treat `flow` and `succession-flow` as two kinds. A `flow` or a `succession flow` between the same two steps as a succession SHALL be drawn on the line of the succession, unless the user routed it. The ends of a `succession flow` SHALL be movable by the same rules as those of a flow.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FlowsBetweenSteps",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::FlowsBetweenSteps",
+    "shortName": "DED-121"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "No label of a line SHALL lie on a node or its text, or on another label. The gap between two swimlanes SHALL be wide enough for the labels of the lines that stand in it (a long label breaks after the colon of `name : Type`); where it is not, the label SHALL go to a free piece of its line. The text of a label SHALL stand on a ground in the colour of what lies behind it, so that no line or border runs through its letters; the ground SHALL NOT cover a node or an arrow head and SHALL take no pointer events. As in the graphical notation (SysML 2.1 beta 2, page 222), a flow SHALL be a solid line and a succession flow a dashed line, both with a filled head; an item flow drawn on the line of a succession is drawn as a succession flow. A succession flow SHALL carry no keyword on its line: its style, its tooltip and the legend say what it is. Stored diagrams keep their nodes, places, routes and lines; only text and the widths that follow from it change, and a box whose width a user has set keeps it.",
+   "geometry": {
+    "h": 100,
+    "w": 329,
+    "x": 472,
+    "y": 20
+   },
+   "id": "n15",
+   "keyword": "«requirement»",
+   "label": "<DED-122> LabelsOfLinesKeepOffBoxesAndTheirText",
+   "props": {
+    "documentation": "No label of a line SHALL lie on a node or its text, or on another label. The gap between two swimlanes SHALL be wide enough for the labels of the lines that stand in it (a long label breaks after the colon of `name : Type`); where it is not, the label SHALL go to a free piece of its line. The text of a label SHALL stand on a ground in the colour of what lies behind it, so that no line or border runs through its letters; the ground SHALL NOT cover a node or an arrow head and SHALL take no pointer events. As in the graphical notation (SysML 2.1 beta 2, page 222), a flow SHALL be a solid line and a succession flow a dashed line, both with a filled head; an item flow drawn on the line of a succession is drawn as a succession flow. A succession flow SHALL carry no keyword on its line: its style, its tooltip and the legend say what it is. Stored diagrams keep their nodes, places, routes and lines; only text and the widths that follow from it change, and a box whose width a user has set keeps it.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LabelsOfLinesKeepOffBoxesAndTheirText",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::LabelsOfLinesKeepOffBoxesAndTheirText",
+    "shortName": "DED-122"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 24,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "EdgeRouting",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EdgeRouting",
+    "qualifiedName": "DiagramWebviewStructure::EdgeRouting"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 26,
+    "y": 867
+   },
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "Gestures",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Gestures",
+    "qualifiedName": "DiagramWebviewStructure::Gestures"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 21,
+    "y": 160
+   },
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "Keyboard",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Keyboard",
+    "qualifiedName": "DiagramWebviewStructure::Keyboard"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 30,
+    "y": 300
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "Renderer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Renderer",
+    "qualifiedName": "DiagramWebviewStructure::Renderer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 1147
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "DiagramState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramState",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 24,
+    "y": 496
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "DiagramViewModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramViewModel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The read side of the element model in TypeScript: the element types, the reader that the client's copy of the model implements, and facts derived from it: inherited features, behaviour (successions, transitions, messages), variability, names and tokens.",
+   "geometry": {
+    "h": 100,
+    "w": 240,
+    "x": 40,
+    "y": 727
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "ModelReader",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The read side of the element model in TypeScript: the element types, the reader that the client's copy of the model implements, and facts derived from it: inherited features, behaviour (successions, transitions, messages), variability, names and tokens.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelReader",
+    "qualifiedName": "ExtensionHostStructure::ModelReader"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans and reading for behaviour: successions, transitions, state actions, messages, use cases and variability.",
+   "geometry": {
+    "h": 100,
+    "w": 225,
+    "x": 55,
+    "y": 1007
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "BehaviourEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans and reading for behaviour: successions, transitions, state actions, messages, use cases and variability.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "BehaviourEdits",
+    "qualifiedName": "RustCoreEditStructure::BehaviourEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqDiagramEditor::DiagramEditorCapability::StepsPerformedByPartsOfTheAction"
+}

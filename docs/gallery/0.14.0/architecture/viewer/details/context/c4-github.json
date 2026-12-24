@@ -1,0 +1,140 @@
+{
+ "e2": {
+  "kind": "interface",
+  "name": "releaseTrigger",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "maintainer : Maintainer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "gitHub : GitHub"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "workflowHosting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "gitHub : GitHub"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editor : SysMLEditor"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "interface",
+  "name": "releaseDownload",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "gitHub : GitHub"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "interface",
+  "name": "pagesHosting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "gitHub : GitHub"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The context of the SysML Editor: the system of interest, its actors, the external systems and the interfaces between them.",
+  "kind": "part def",
+  "name": "EditorContext",
+  "owner": "Context",
+  "qualifiedName": "Context::EditorContext"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "editor",
+  "owner": "Context::EditorContext",
+  "qualifiedName": "Context::EditorContext::editor",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "gitHub : GitHub"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "gitHub : GitHub"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "gitHub : GitHub"
+   }
+  ],
+  "type": "SysMLEditor"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "maintainer",
+  "owner": "Context::EditorContext",
+  "qualifiedName": "Context::EditorContext::maintainer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "gitHub : GitHub"
+   }
+  ],
+  "type": "Maintainer"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "gitHub",
+  "owner": "Context::EditorContext",
+  "qualifiedName": "Context::EditorContext::gitHub",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "maintainer : Maintainer"
+   }
+  ],
+  "type": "GitHub"
+ }
+}

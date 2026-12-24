@@ -32,6 +32,8 @@ pub struct LoadedDiagram {
 pub(super) enum Parsed {
     V1(Value),
     V2(Box<Diagram>),
+    /// `diagrams.toml`: a project's list of diagrams (names in it follow renames and deletes).
+    List,
     /// Not valid; reported as skipped.
     Unreadable,
 }
@@ -39,12 +41,9 @@ pub(super) enum Parsed {
 impl LoadedDiagram {
     pub fn new(uri: impl Into<String>, text: impl Into<String>) -> LoadedDiagram {
         let text = text.into();
-        let parsed = parse(&text);
-        LoadedDiagram {
-            uri: uri.into(),
-            text,
-            parsed,
-        }
+        let uri = uri.into();
+        let parsed = parse(&uri, &text);
+        LoadedDiagram { uri, text, parsed }
     }
 
     /// The parsed document of a readable version 1 file.
@@ -108,8 +107,15 @@ const KINDS: [&str; 6] = [
     "sequence",
 ];
 
-fn parse(text: &str) -> Parsed {
+fn parse(uri: &str, text: &str) -> Parsed {
     let t = text.strip_prefix('\u{feff}').unwrap_or(text);
+    if crate::diagram_list::is_list(uri) {
+        return if toml_edit::ImDocument::parse(t).is_ok() {
+            Parsed::List
+        } else {
+            Parsed::Unreadable
+        };
+    }
     let Ok(v) = serde_json::from_str::<Value>(t) else {
         return Parsed::Unreadable;
     };
@@ -275,6 +281,27 @@ pub(super) fn map_prefix(old: &[String], next: &[String], s: &str) -> Option<Str
     let mut all: Vec<String> = next.to_vec();
     all.extend(segs[old.len()..].iter().cloned());
     Some(join_qn(&all))
+}
+
+/// `s` with every segment renamed whose qualified name (`seg_key`) is in `rename`.
+pub(super) fn map_names(
+    rename: &std::collections::HashMap<String, String>,
+    s: &str,
+) -> Option<String> {
+    let segs = split_qualified(s);
+    let mut changed = false;
+    let out: Vec<String> = segs
+        .iter()
+        .enumerate()
+        .map(|(i, seg)| match rename.get(&segs[..=i].join("\0")) {
+            Some(n) => {
+                changed = true;
+                n.clone()
+            }
+            None => seg.clone(),
+        })
+        .collect();
+    changed.then(|| join_qn(&out))
 }
 
 /// The nearest named owner's qualified name.
@@ -446,6 +473,76 @@ pub(super) fn update_diagrams(
     (updates, sources)
 }
 
+/// The `diagrams.toml` files after a rename or move.
+pub(super) fn attach_list(plan: &mut Plan, p: &Project, map: &dyn Fn(&str) -> Option<String>) {
+    attach_lists(plan, p, || {
+        let moved: Vec<_> = named(p)
+            .filter_map(|(_, q)| Some((split_qualified(q), split_qualified(&map(q)?))))
+            .collect();
+        move |text: &str, notes: &mut Vec<String>| {
+            super::list_names::after_map(text, map, &moved, notes)
+        }
+    });
+}
+
+/// The `diagrams.toml` files after the delete of `qn`, whose elements are `ids`.
+pub(super) fn attach_list_delete(
+    plan: &mut Plan,
+    p: &Project,
+    is_gone: &dyn Fn(crate::workspace::Eid) -> bool,
+    qn: &str,
+) {
+    attach_lists(plan, p, || {
+        let (mut gone, mut left) = (HashSet::new(), HashSet::new());
+        for (e, q) in named(p) {
+            let of = if is_gone(e) { &mut gone } else { &mut left };
+            of.insert(split_qualified(q));
+        }
+        move |text: &str, notes: &mut Vec<String>| {
+            super::list_names::after_delete(text, qn, &gone, &left, notes)
+        }
+    });
+}
+
+/// The named elements of the workspace's files that a list can name.
+fn named(p: &Project) -> impl Iterator<Item = (crate::workspace::Eid, &str)> {
+    p.ws.workspace_docs().flat_map(move |(slot, _)| {
+        p.ws.tree(slot)
+            .elements
+            .iter()
+            .enumerate()
+            .filter(|(_, e)| crate::model_api::visible(e))
+            .filter_map(move |(i, e)| Some((p.ws.eid(slot, i as _), e.qualified_name.as_deref()?)))
+    })
+}
+
+/// Put the new text of each list and what it could not follow into the plan; `rewriter` (which
+/// looks at the whole model) is only asked for when there is a list.
+fn attach_lists<F: Fn(&str, &mut Vec<String>) -> Option<String>>(
+    plan: &mut Plan,
+    p: &Project,
+    rewriter: impl FnOnce() -> F,
+) {
+    let mut lists = p
+        .diagrams
+        .iter()
+        .filter(|d| d.parsed == Parsed::List)
+        .peekable();
+    if lists.peek().is_none() {
+        return;
+    }
+    let rewrite = rewriter();
+    for d in lists {
+        if let Some(text) = rewrite(&d.text, &mut plan.diagram_list_notes) {
+            plan.diagram_updates.push(DiagramUpdate {
+                uri: d.uri.clone(),
+                text,
+            });
+            plan.sources.push(source_of(&d.uri, &d.text));
+        }
+    }
+}
+
 /// URIs of the diagrams that could not be read.
 pub(super) fn skipped(diagrams: &[LoadedDiagram]) -> Vec<String> {
     diagrams
@@ -468,6 +565,48 @@ pub(super) fn attach(plan: &mut Plan, p: &Project, map: Option<Mapping>) {
         let (updates, sources) = update_diagrams(&p.diagrams, map, ends);
         plan.diagram_updates = updates;
         plan.sources = sources;
+    }
+}
+
+/// The qualified names a version 2 diagram keeps for elements without an ID (those of a dependency,
+/// D165): `hint` of the root, nodes and edges, and `sources`. A rename of the element rewrites them.
+/// `renames` holds the old and new name (as segments) of each.
+pub(super) fn attach_v2_hints(plan: &mut Plan, p: &Project, map: &dyn Fn(&str) -> Option<String>) {
+    let fix = |r: &mut diagram::ElementRef| -> bool {
+        if r.id.is_some() {
+            return false;
+        }
+        match r.hint.as_deref().and_then(map) {
+            Some(n) => {
+                r.hint = Some(n);
+                true
+            }
+            None => false,
+        }
+    };
+    for d in &p.diagrams {
+        let Parsed::V2(g) = &d.parsed else { continue };
+        let mut g2 = (**g).clone();
+        let mut changed = fix(&mut g2.root);
+        for n in &mut g2.nodes {
+            changed |= fix(&mut n.element);
+        }
+        for e in &mut g2.edges {
+            changed |= fix(&mut e.element);
+        }
+        for s in &mut g2.sources {
+            if let Some(n) = map(s) {
+                *s = n;
+                changed = true;
+            }
+        }
+        if changed {
+            plan.diagram_updates.push(DiagramUpdate {
+                uri: d.uri.clone(),
+                text: diagram::write(&g2),
+            });
+            plan.sources.push(source_of(&d.uri, &d.text));
+        }
     }
 }
 
@@ -613,6 +752,32 @@ fn pretty(o: &Out, depth: usize, s: &mut String) {
     }
 }
 
+/// Groups keep their order; each has fixed key order (as `canonicalGroups` in format.ts).
+fn canonical_groups(v: &Value) -> Out {
+    match v {
+        Value::Array(a) => Out::Arr(
+            a.iter()
+                .map(|g| match g {
+                    Value::Object(o) => ordered(
+                        o,
+                        &["id", "title", "members", "layout", "hull"],
+                        &|k, x| match (k, x) {
+                            ("layout", Value::Object(l)) => {
+                                ordered(l, &["algorithm", "direction", "order"], &|_, y| {
+                                    canonical_value(y)
+                                })
+                            }
+                            _ => canonical_value(x),
+                        },
+                    ),
+                    other => canonical_value(other),
+                })
+                .collect(),
+        ),
+        other => canonical_value(other),
+    }
+}
+
 /// Canonical text of a version 1 diagram: 2-space indent, fixed key order, items sorted by id,
 /// trailing newline (as `serializeDiagram`).
 pub fn serialize_v1(doc: &Value) -> String {
@@ -647,6 +812,7 @@ pub fn serialize_v1(doc: &Value) -> String {
             "nodes",
             "edges",
             "derivedEdges",
+            "groups",
             "frame",
             "banner",
             "style",
@@ -671,6 +837,7 @@ pub fn serialize_v1(doc: &Value) -> String {
             }
             "nodes" => items(v, &["id", "ref", "locator", "x", "y", "w", "h"]),
             "edges" => items(v, &["id", "ref", "locator", "source", "target", "points"]),
+            "groups" => canonical_groups(v),
             _ => canonical_value(v),
         },
     );
@@ -748,7 +915,7 @@ fn removal(
                 }
             }
         }
-        Parsed::Unreadable => return (Vec::new(), Vec::new()),
+        Parsed::Unreadable | Parsed::List => return (Vec::new(), Vec::new()),
     }
     let mut gone: HashSet<String> = nodes.iter().filter(|n| n.2).map(|n| n.0.clone()).collect();
     loop {
@@ -797,6 +964,29 @@ pub(super) fn items_for(
     out
 }
 
+/// The diagrams that show the element `qn` or something below it by name: a version 1 reference, or
+/// in a version 2 file the hint of an element without an ID (one of a dependency, D165).
+pub(super) fn showing(p: &Project, qn: &str) -> Vec<String> {
+    let base = seg_key(qn);
+    let under = |r: Option<&str>| r.is_some_and(|r| under_name(Some(&base), r));
+    let by_hint = |e: &diagram::ElementRef| e.id.is_none() && under(e.hint.as_deref());
+    let shows = |d: &&LoadedDiagram| match &d.parsed {
+        Parsed::V2(g) => {
+            by_hint(&g.root)
+                || g.nodes.iter().any(|n| by_hint(&n.element))
+                || g.edges.iter().any(|e| by_hint(&e.element))
+        }
+        Parsed::V1(v) => ["nodes", "edges"]
+            .iter()
+            .filter_map(|k| v.get(k)?.as_array())
+            .flatten()
+            .any(|x| under(x.get("ref").and_then(Value::as_str))),
+        _ => false,
+    };
+    let shown = p.diagrams.iter().filter(shows);
+    shown.map(|d| d.uri.clone()).collect()
+}
+
 /// The new text of every loaded diagram without the listed nodes and edges, with the old texts as sources.
 pub(super) fn without_items(
     p: &Project,
@@ -813,6 +1003,8 @@ pub(super) fn without_items(
                 let mut g = (**g).clone();
                 g.nodes.retain(|n| !it.nodes.contains(&n.key));
                 g.edges.retain(|e| !it.edges.contains(&e.key));
+                let gone: HashSet<String> = it.nodes.iter().cloned().collect();
+                diagram::groups::without_nodes_in(&mut g.extra, &gone);
                 diagram::write(&g)
             }
             Parsed::V1(v) => {
@@ -826,9 +1018,11 @@ pub(super) fn without_items(
                         });
                     }
                 }
+                let gone: HashSet<String> = it.nodes.iter().cloned().collect();
+                diagram::groups::without_nodes(&mut v, &gone);
                 serialize_v1(&v)
             }
-            Parsed::Unreadable => continue,
+            Parsed::Unreadable | Parsed::List => continue,
         };
         updates.push(DiagramUpdate {
             uri: d.uri.clone(),

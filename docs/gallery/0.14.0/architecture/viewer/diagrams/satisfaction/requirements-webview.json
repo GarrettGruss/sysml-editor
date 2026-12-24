@@ -1,0 +1,160 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 70
+    },
+    {
+     "x": 469,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 95
+    },
+    {
+     "x": 469,
+     "y": 95
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 121
+    },
+    {
+     "x": 293,
+     "y": 121
+    },
+    {
+     "x": 293,
+     "y": 181
+    },
+    {
+     "x": 469,
+     "y": 181
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "Which capabilities does Requirements webview serve?\nRequirements webview also helps to satisfy Architecture constraints, Diagram editor through its leaves (see their requirement views).",
+  "title": "Requirements webview: the capabilities it serves"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The browser page of the requirements editor: a Document view of a package, the verification matrix, the configurations table of a usage and an older table. It posts intents to the extension host and draws what the host sends.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 37
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "RequirementsWebview",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The browser page of the requirements editor: a Document view of a package, the verification matrix, the configurations table of a usage and an older table. It posts intents to the extension host and draws what the host sends.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsWebview",
+    "qualifiedName": "RequirementsWebviewStructure::RequirementsWebview"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 469,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<ACC> AccessibilityCapability",
+   "props": {
+    "documentation": "The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AccessibilityCapability",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability",
+    "shortName": "ACC"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The requirements document and verification matrix editor.",
+   "geometry": {
+    "h": 84,
+    "w": 255,
+    "x": 469,
+    "y": 160
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<RQE> RequirementsEditorCapability",
+   "props": {
+    "documentation": "The requirements document and verification matrix editor.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RequirementsEditorCapability",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability",
+    "shortName": "RQE"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "RequirementsWebviewStructure::RequirementsWebview"
+}

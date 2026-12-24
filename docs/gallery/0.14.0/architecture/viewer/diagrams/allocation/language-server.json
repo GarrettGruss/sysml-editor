@@ -1,0 +1,644 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n6:n15",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 274,
+     "y": 638
+    },
+    {
+     "x": 472,
+     "y": 638
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "allocation",
+   "target": "n15"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n14",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 279,
+     "y": 398
+    },
+    {
+     "x": 477,
+     "y": 398
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n14"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n8:n13",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 271,
+     "y": 842
+    },
+    {
+     "x": 287,
+     "y": 842
+    },
+    {
+     "x": 287,
+     "y": 903
+    },
+    {
+     "x": 469,
+     "y": 903
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "allocation",
+   "target": "n13"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n8:n16",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 271,
+     "y": 792
+    },
+    {
+     "x": 287,
+     "y": 792
+    },
+    {
+     "x": 287,
+     "y": 731
+    },
+    {
+     "x": 469,
+     "y": 731
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "allocation",
+   "target": "n16"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n8:n17",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 271,
+     "y": 817
+    },
+    {
+     "x": 469,
+     "y": 817
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "allocation",
+   "target": "n17"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n7:n9",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 278,
+     "y": 278
+    },
+    {
+     "x": 476,
+     "y": 278
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "allocation",
+   "target": "n9"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n11",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 279,
+     "y": 518
+    },
+    {
+     "x": 477,
+     "y": 518
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n11"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n12",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 273,
+     "y": 41
+    },
+    {
+     "x": 471,
+     "y": 41
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n12"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n10",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 279,
+     "y": 145
+    },
+    {
+     "x": 477,
+     "y": 145
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n10"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Language server own?",
+  "title": "Code ownership: Language server"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 197,
+    "x": 477,
+    "y": 143
+   },
+   "id": "n10",
+   "keyword": "«part»",
+   "label": "crates__sysml_ls__documents",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_ls__documents",
+    "qualifiedName": "PhysicalModel::crates__sysml_ls__documents"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 168,
+    "x": 477,
+    "y": 495
+   },
+   "id": "n11",
+   "keyword": "«part»",
+   "label": "crates__sysml_ls__follow",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_ls__follow",
+    "qualifiedName": "PhysicalModel::crates__sysml_ls__follow"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 171,
+    "x": 471,
+    "y": 39
+   },
+   "id": "n12",
+   "keyword": "«part»",
+   "label": "crates__sysml_ls__format",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_ls__format",
+    "qualifiedName": "PhysicalModel::crates__sysml_ls__format"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 155,
+    "x": 469,
+    "y": 880
+   },
+   "id": "n13",
+   "keyword": "«part»",
+   "label": "crates__sysml_ls__hub",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_ls__hub",
+    "qualifiedName": "PhysicalModel::crates__sysml_ls__hub"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 158,
+    "x": 477,
+    "y": 375
+   },
+   "id": "n14",
+   "keyword": "«part»",
+   "label": "crates__sysml_ls__plan",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_ls__plan",
+    "qualifiedName": "PhysicalModel::crates__sysml_ls__plan"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 180,
+    "x": 472,
+    "y": 615
+   },
+   "id": "n15",
+   "keyword": "«part»",
+   "label": "crates__sysml_ls__projects",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_ls__projects",
+    "qualifiedName": "PhysicalModel::crates__sysml_ls__projects"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 171,
+    "x": 469,
+    "y": 708
+   },
+   "id": "n16",
+   "keyword": "«part»",
+   "label": "crates__sysml_ls__socket",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_ls__socket",
+    "qualifiedName": "PhysicalModel::crates__sysml_ls__socket"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 178,
+    "x": 469,
+    "y": 794
+   },
+   "id": "n17",
+   "keyword": "«part»",
+   "label": "crates__sysml_ls__winpipe",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_ls__winpipe",
+    "qualifiedName": "PhysicalModel::crates__sysml_ls__winpipe"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "performs"
+   ],
+   "doc": "Produces the model/documents answer for a folder without a running server.",
+   "geometry": {
+    "h": 84,
+    "w": 259,
+    "x": 20,
+    "y": 124
+   },
+   "hiddenCompartments": [
+    "performs"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "DocumentsSnapshot",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Produces the model/documents answer for a folder without a running server.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DocumentsSnapshot",
+    "qualifiedName": "LanguageServerStructure::DocumentsSnapshot"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Carries a rename, a Find and Replace of names or a delete into the open projects that depend on the edited one, and keeps a write that names a project to that project.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 468
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "FollowService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Carries a rename, a Find and Replace of names or a delete into the open projects that depend on the edited one, and keeps a write that names a project to that project.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "FollowService",
+    "qualifiedName": "LanguageServerStructure::FollowService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Answers the formatting requests: whole file, range and project.",
+   "geometry": {
+    "h": 84,
+    "w": 253,
+    "x": 20,
+    "y": 20
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "FormatService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Answers the formatting requests: whole file, range and project.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "FormatService",
+    "qualifiedName": "LanguageServerStructure::FormatService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Answers model/plan, model/preview and model/diagram: edit intents become plans that the client applies, and diagram requests are answered from the model.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 348
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "PlanService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Answers model/plan, model/preview and model/diagram: edit intents become plans that the client applies, and diagram requests are answered from the model.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PlanService",
+    "qualifiedName": "LanguageServerStructure::PlanService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The state of one project: its engine, element IDs and bookkeeping, and the mapping of files to projects when a workspace holds several. It also decides which project answers a request and runs listing tools across all projects.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 20,
+    "y": 588
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "ProjectState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state of one project: its engine, element IDs and bookkeeping, and the mapping of files to projects when a workspace holds several. It also decides which project answers a request and runs listing tools across all projects.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ProjectState",
+    "qualifiedName": "LanguageServerStructure::ProjectState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The single-threaded protocol loop: start-up, indexing of the workspace folders, document sync, file watching, diagnostics, hover, completion, definition, references, rename, symbols, inlay hints, semantic tokens, and the custom sysml/* and model/* requests.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 20,
+    "y": 228
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "ServerLoop",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The single-threaded protocol loop: start-up, indexing of the workspace folders, document sync, file watching, diagnostics, hover, completion, definition, references, rename, symbols, inlay hints, semantic tokens, and the custom sysml/* and model/* requests.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ServerLoop",
+    "qualifiedName": "LanguageServerStructure::ServerLoop"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The local socket (Unix socket or Windows named pipe) on which the MCP bridge and other local tools work on the same model as the editor, unsaved text included.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 20,
+    "y": 767
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "SocketHub",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The local socket (Unix socket or Windows named pipe) on which the MCP bridge and other local tools work on the same model as the editor, unsaved text included.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SocketHub",
+    "qualifiedName": "LanguageServerStructure::SocketHub"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 120,
+    "x": 476,
+    "y": 255
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "crates__sysml_ls",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_ls",
+    "qualifiedName": "PhysicalModel::crates__sysml_ls"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "LanguageServerStructure::LanguageServer"
+}

@@ -1,0 +1,599 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 414
+    },
+    {
+     "x": 294,
+     "y": 414
+    },
+    {
+     "x": 294,
+     "y": 891
+    },
+    {
+     "x": 470,
+     "y": 891
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 347
+    },
+    {
+     "x": 470,
+     "y": 347
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e17",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 364
+    },
+    {
+     "x": 324,
+     "y": 364
+    },
+    {
+     "x": 324,
+     "y": 487
+    },
+    {
+     "x": 470,
+     "y": 487
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e18",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 380.67
+    },
+    {
+     "x": 314,
+     "y": 380.67
+    },
+    {
+     "x": 314,
+     "y": 598
+    },
+    {
+     "x": 470,
+     "y": 598
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e19",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 988,
+     "y": 193
+    },
+    {
+     "x": 1004,
+     "y": 193
+    },
+    {
+     "x": 1004,
+     "y": 103
+    },
+    {
+     "x": 1180,
+     "y": 103
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e20",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 988,
+     "y": 70
+    },
+    {
+     "x": 1180,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e21",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 266,
+     "y": 70
+    },
+    {
+     "x": 458,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e22",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 988,
+     "y": 227
+    },
+    {
+     "x": 1180,
+     "y": 227
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e23",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 397.33
+    },
+    {
+     "x": 304,
+     "y": 397.33
+    },
+    {
+     "x": 304,
+     "y": 751
+    },
+    {
+     "x": 470,
+     "y": 751
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 266,
+     "y": 103
+    },
+    {
+     "x": 282,
+     "y": 103
+    },
+    {
+     "x": 282,
+     "y": 210
+    },
+    {
+     "x": 458,
+     "y": 210
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n2"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about page quality and release (web viewer), and which parts do it?\nWVW: A read-only web page in the gallery that draws a release's diagrams in a browser, without VS Code or a language server.",
+  "title": "Web viewer: page quality and release"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The viewer SHALL request files only from the site it was loaded from, and SHALL run under a content security policy that forbids `eval` and other origins.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 470,
+    "y": 701
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<WVW-20> NoOtherSites",
+   "props": {
+    "documentation": "The viewer SHALL request files only from the site it was loaded from, and SHALL run under a content security policy that forbids `eval` and other origins.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "NoOtherSites",
+    "qualifiedName": "ReqWebViewer::WebViewerCapability::NoOtherSites",
+    "shortName": "WVW-20"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The bundler for the extension host, the bridge script and the web pages, the generated skill and manifest files, the viewer page bundler of the gallery, the platform package script and the package check, the development launcher and the workspace-wide build settings.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 731,
+    "y": 160
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "Bundling",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The bundler for the extension host, the bridge script and the web pages, the generated skill and manifest files, the viewer page bundler of the gallery, the platform package script and the package check, the development launcher and the workspace-wide build settings.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Bundling",
+    "qualifiedName": "BuildReleaseStructure::Bundling"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The GitHub workflows: continuous integration on every pull request and push, the release that builds binaries, packages and publishes assets and the gallery, and the rule that only deploy branches go to main.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 735,
+    "y": 20
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "Workflows",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The GitHub workflows: continuous integration on every pull request and push, the release that builds binaries, packages and publishes assets and the gallery, and the rule that only deploy branches go to main.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Workflows",
+    "qualifiedName": "BuildReleaseStructure::Workflows"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The scripts that export a model's diagrams and details as viewer data and build and extend the gallery.",
+   "geometry": {
+    "h": 100,
+    "w": 246,
+    "x": 20,
+    "y": 37
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "GalleryBuild",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The scripts that export a model's diagrams and details as viewer data and build and extend the gallery.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "GalleryBuild",
+    "qualifiedName": "WebViewerStructure::GalleryBuild"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page: the drawing with pan and zoom, the details panel, the outline beside the drawing, the list of diagrams, search, and the choice of a level to open.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 20,
+    "y": 330
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "ViewerPage",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page: the drawing with pan and zoom, the details panel, the outline beside the drawing, the list of diagrams, search, and the choice of a level to open.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ViewerPage",
+    "qualifiedName": "WebViewerStructure::ViewerPage"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The data of the viewer SHALL be computed when a case is added to the gallery and published as static files. Preparing the same case twice SHALL give the same files.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 458,
+    "y": 160
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<WVW-06> DataPreparedInAdvance",
+   "props": {
+    "documentation": "The data of the viewer SHALL be computed when a case is added to the gallery and published as static files. Preparing the same case twice SHALL give the same files.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DataPreparedInAdvance",
+    "qualifiedName": "ReqWebViewer::WebViewerCapability::DataPreparedInAdvance",
+    "shortName": "WVW-06"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The viewer SHALL show every node and line of the open diagram as a nested text list, unresolved ones marked as unresolved. Selecting a row SHALL select the item in the drawing and bring it into view, and selecting in the drawing SHALL mark the row.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 470,
+    "y": 841
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<WVW-13> OutlineAsTextVersion",
+   "props": {
+    "documentation": "The viewer SHALL show every node and line of the open diagram as a nested text list, unresolved ones marked as unresolved. Selecting a row SHALL select the item in the drawing and bring it into view, and selecting in the drawing SHALL mark the row.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "OutlineAsTextVersion",
+    "qualifiedName": "ReqWebViewer::WebViewerCapability::OutlineAsTextVersion",
+    "shortName": "WVW-13"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The viewer SHALL be readable in light, dark and forced colours. Selection and focus SHALL not depend on colour alone.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 470,
+    "y": 297
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<WVW-14> Colours",
+   "props": {
+    "documentation": "The viewer SHALL be readable in light, dark and forced colours. Selection and focus SHALL not depend on colour alone.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "Colours",
+    "qualifiedName": "ReqWebViewer::WebViewerCapability::Colours",
+    "shortName": "WVW-14"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Each control outside the drawing SHALL be at least 44 by 44 CSS pixels, and every action offered on an item in the drawing SHALL also be offered by such a control.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 470,
+    "y": 437
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<WVW-15> TouchTargets",
+   "props": {
+    "documentation": "Each control outside the drawing SHALL be at least 44 by 44 CSS pixels, and every action offered on an item in the drawing SHALL also be offered by such a control.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TouchTargets",
+    "qualifiedName": "ReqWebViewer::WebViewerCapability::TouchTargets",
+    "shortName": "WVW-15"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The viewer SHALL work when every access to browser storage fails.",
+   "geometry": {
+    "h": 84,
+    "w": 255,
+    "x": 470,
+    "y": 577
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<WVW-16> BlockedStorage",
+   "props": {
+    "documentation": "The viewer SHALL work when every access to browser storage fails.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "BlockedStorage",
+    "qualifiedName": "ReqWebViewer::WebViewerCapability::BlockedStorage",
+    "shortName": "WVW-16"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Each release's gallery SHALL be published with the viewer it was made with, and publishing a later release SHALL not change it.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 1180,
+    "y": 37
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<WVW-17> ViewerKeptWithItsRelease",
+   "props": {
+    "documentation": "Each release's gallery SHALL be published with the viewer it was made with, and publishing a later release SHALL not change it.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ViewerKeptWithItsRelease",
+    "qualifiedName": "ReqWebViewer::WebViewerCapability::ViewerKeptWithItsRelease",
+    "shortName": "WVW-17"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The pages of a release that has no viewer data SHALL be the same as before this change.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 458,
+    "y": 20
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<WVW-18> GalleriesWithoutViewerData",
+   "props": {
+    "documentation": "The pages of a release that has no viewer data SHALL be the same as before this change.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "GalleriesWithoutViewerData",
+    "qualifiedName": "ReqWebViewer::WebViewerCapability::GalleriesWithoutViewerData",
+    "shortName": "WVW-18"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The viewer's script SHALL be at most 2 MB, and at most 600 KB when compressed with gzip.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 1180,
+    "y": 177
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<WVW-19> SizeLimit",
+   "props": {
+    "documentation": "The viewer's script SHALL be at most 2 MB, and at most 600 KB when compressed with gzip.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SizeLimit",
+    "qualifiedName": "ReqWebViewer::WebViewerCapability::SizeLimit",
+    "shortName": "WVW-19"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqWebViewer::WebViewerCapability"
+}

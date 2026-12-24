@@ -246,11 +246,20 @@ pub(super) fn plan_set_expression(p: &Project, element: Eid, new_text: &str) -> 
         } else {
             format!(" {t} ")
         };
+        let old = &text[span.start..close];
+        // A `}` on its own line stays there.
+        let keep_line = span.exists && !multi && old[old.trim_end().len()..].contains('\n');
         TextEdit {
             uri: doc.uri.clone(),
             start: span.start,
-            end: close,
-            new_text: if span.exists && !multi {
+            end: if keep_line {
+                span.start + old.trim_end().len()
+            } else {
+                close
+            },
+            new_text: if keep_line {
+                t.to_string()
+            } else if span.exists && !multi {
                 format!("{t} ")
             } else {
                 body
@@ -344,6 +353,7 @@ fn resolve_check(
                     &scratch.ws,
                     &r,
                     &sdoc.text,
+                    from,
                     head,
                     x.span.end,
                 ) {

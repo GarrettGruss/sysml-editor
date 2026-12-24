@@ -1,0 +1,686 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "pressSave"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "newFile : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "saveNew : SaveNewDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "conflictQuestion : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askConflict : ChooseOnSaveConflict"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "chooseOption"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "chooseOption"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "conflictAnswer"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession",
+  "name": "[overwriteChosen]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "conflictAnswer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "serialise : SerialiseDiagramDocument"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession",
+  "name": "[revertChosen]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "conflictAnswer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "revertToDisk : RevertDiagram"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "conflictAnswer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "serialise : SerialiseDiagramDocument"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "writeFile : WriteDiagramFile"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "succession flow",
+  "name": "saved : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "writeFile : WriteDiagramFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "saveCommand : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "pressSave"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "saveDiagram : SaveDiagram"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "succession flow",
+  "name": "reloaded : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "revertToDisk : RevertDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "e21": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeResult"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "saveDiagram : SaveDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "decideSave : TrackDiagramDirtyState"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "decideSave : TrackDiagramDirtyState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "whatToSave"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "name": "[documentDoesNotParse]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "whatToSave"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "refuseSave : SaveDiagram"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "name": "[diagramIsNew]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "whatToSave"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "saveNew : SaveNewDiagram"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[fileChangedOnDisk]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "whatToSave"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askConflict : ChooseOnSaveConflict"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "whatToSave"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "serialise : SerialiseDiagramDocument"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "notSaved : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "refuseSave : SaveDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The extension reads the file on disk and decides: a file that does not parse is refused, a new diagram is written under a free name, a file that changed on disk is a question for the user, and anything else is written in one piece.",
+  "kind": "action def",
+  "name": "SaveDiagramFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow"
+ },
+ "n10": {
+  "documentation": "A diagram from New Diagram gets its file; when a file of that name exists the user is asked for another name.",
+  "kind": "perform",
+  "name": "saveNew",
+  "owner": "FlowDiagramAuthoring::SaveDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::host::saveNew",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "whatToSave"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeResult"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::SaveNewDiagram"
+ },
+ "n11": {
+  "documentation": "The extension says the file changed on disk and offers Overwrite, Revert to file on disk, or dismissing.",
+  "kind": "perform",
+  "name": "askConflict",
+  "owner": "FlowDiagramAuthoring::SaveDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::host::askConflict",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "whatToSave"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "chooseOption"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::ChooseOnSaveConflict"
+ },
+ "n12": {
+  "documentation": "The extension writes the document in the canonical layout, so that equal diagrams give equal text.",
+  "kind": "perform",
+  "name": "serialise",
+  "owner": "FlowDiagramAuthoring::SaveDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::host::serialise",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "conflictAnswer"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "whatToSave"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "writeFile : WriteDiagramFile"
+   }
+  ],
+  "type": "FnExtensionHost::Format::SerialiseDiagramDocument"
+ },
+ "n13": {
+  "documentation": "The extension writes the file so that a reader never sees an empty or partial file, and marks the diagram saved.",
+  "kind": "perform",
+  "name": "writeFile",
+  "owner": "FlowDiagramAuthoring::SaveDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::host::writeFile",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "serialise : SerialiseDiagramDocument"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeResult"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile"
+ },
+ "n14": {
+  "documentation": "The extension reloads the file on disk and drops the unsaved changes.",
+  "kind": "perform",
+  "name": "revertToDisk",
+  "owner": "FlowDiagramAuthoring::SaveDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::host::revertToDisk",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "conflictAnswer"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeResult"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::RevertDiagram"
+ },
+ "n15": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "pressSave"
+   }
+  ]
+ },
+ "n16": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "whatToSave",
+  "owner": "FlowDiagramAuthoring::SaveDiagramFlow",
+  "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::whatToSave",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "askConflict : ChooseOnSaveConflict"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "decideSave : TrackDiagramDirtyState"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "refuseSave : SaveDiagram"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "saveNew : SaveNewDiagram"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "serialise : SerialiseDiagramDocument"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "decide",
+  "name": "conflictAnswer",
+  "owner": "FlowDiagramAuthoring::SaveDiagramFlow",
+  "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::conflictAnswer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "chooseOption"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "revertToDisk : RevertDiagram"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "seeResult"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "serialise : SerialiseDiagramDocument"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler saves with the save key, the Save command or the toolbar button of the page.",
+  "kind": "perform",
+  "name": "pressSave",
+  "owner": "FlowDiagramAuthoring::SaveDiagramFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::modeler::pressSave",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "saveDiagram : SaveDiagram"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The modeler chooses Overwrite, Revert to file on disk, or dismisses the question.",
+  "kind": "perform",
+  "name": "chooseOption",
+  "owner": "FlowDiagramAuthoring::SaveDiagramFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::modeler::chooseOption",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "conflictAnswer"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askConflict : ChooseOnSaveConflict"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The modeler sees the tab without the unsaved mark, or the diagram as the file has it, or a message that says why nothing was saved.",
+  "kind": "perform",
+  "name": "seeResult",
+  "owner": "FlowDiagramAuthoring::SaveDiagramFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::modeler::seeResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "conflictAnswer"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "refuseSave : SaveDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "revertToDisk : RevertDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "saveNew : SaveNewDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "writeFile : WriteDiagramFile"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The extension reads the file on disk and starts the save.",
+  "kind": "perform",
+  "name": "saveDiagram",
+  "owner": "FlowDiagramAuthoring::SaveDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::host::saveDiagram",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "decideSave : TrackDiagramDirtyState"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "pressSave"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::SaveDiagram"
+ },
+ "n8": {
+  "documentation": "The extension decides from the edit count, the text it last saw on disk and the text on disk: write, conflict, or a document that does not parse.",
+  "kind": "perform",
+  "name": "decideSave",
+  "owner": "FlowDiagramAuthoring::SaveDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::host::decideSave",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "saveDiagram : SaveDiagram"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "whatToSave"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::State::TrackDiagramDirtyState"
+ },
+ "n9": {
+  "documentation": "The extension refuses to save a document that does not parse, changes nothing and says to open it as text.",
+  "kind": "perform",
+  "name": "refuseSave",
+  "owner": "FlowDiagramAuthoring::SaveDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::host::refuseSave",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "whatToSave"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeResult"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::SaveDiagram"
+ },
+ "pin:n10:diagramSnapshot": {
+  "kind": "item",
+  "name": "diagramSnapshot",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::SaveNewDiagram",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::SaveNewDiagram::diagramSnapshot",
+  "type": "DiagramSnapshot"
+ },
+ "pin:n11:diagramSnapshot": {
+  "kind": "item",
+  "name": "diagramSnapshot",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::ChooseOnSaveConflict",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::ChooseOnSaveConflict::diagramSnapshot",
+  "type": "DiagramSnapshot"
+ },
+ "pin:n12:diagramFileData": {
+  "kind": "item",
+  "name": "diagramFileData",
+  "owner": "FnExtensionHost::Format::SerialiseDiagramDocument",
+  "qualifiedName": "FnExtensionHost::Format::SerialiseDiagramDocument::diagramFileData",
+  "type": "DiagramFileData"
+ },
+ "pin:n13:diagramDocumentContent": {
+  "kind": "item",
+  "name": "diagramDocumentContent",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile::diagramDocumentContent",
+  "type": "DiagramDocumentContent"
+ },
+ "pin:n14:diagramSnapshot": {
+  "kind": "item",
+  "name": "diagramSnapshot",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::RevertDiagram",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::RevertDiagram::diagramSnapshot",
+  "type": "DiagramSnapshot"
+ },
+ "pin:n7:diagramSnapshot": {
+  "kind": "item",
+  "name": "diagramSnapshot",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::SaveDiagram",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::SaveDiagram::diagramSnapshot",
+  "type": "DiagramSnapshot"
+ },
+ "pin:n8:diagramSnapshot": {
+  "kind": "item",
+  "name": "diagramSnapshot",
+  "owner": "FnExtensionHostDiagram::State::TrackDiagramDirtyState",
+  "qualifiedName": "FnExtensionHostDiagram::State::TrackDiagramDirtyState::diagramSnapshot",
+  "type": "DiagramSnapshot"
+ },
+ "pin:n9:diagramSnapshot": {
+  "kind": "item",
+  "name": "diagramSnapshot",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::SaveDiagram",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::SaveDiagram::diagramSnapshot",
+  "type": "DiagramSnapshot"
+ }
+}

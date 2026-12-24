@@ -281,3 +281,158 @@ fn write_tool_plans_against_the_open_diagram_content() {
     assert_eq!(std::fs::read_to_string(&d).unwrap(), on_disk);
     c.stop();
 }
+
+#[test]
+fn closed_file_edited_on_disk_is_seen_by_the_next_tool_call() {
+    // #895: no watcher event is sent; the server compares the disk before it answers.
+    let dir = tmp("tdisk");
+    std::fs::write(dir.join("a.sysml"), "package P { part def Car; }").unwrap();
+    let mut c = Client::start(&dir);
+    let get = |c: &mut Client, q: &str| {
+        c.request(
+            "sysml/tool",
+            json!({"name": "sysml_get_element", "arguments": {"qualifiedName": q}}),
+        )
+    };
+    assert_eq!(get(&mut c, "P::Car")["isError"], false);
+    assert_eq!(get(&mut c, "P::Bike")["isError"], true);
+    std::fs::write(
+        dir.join("a.sysml"),
+        "package P { part def Car; part def Bike; }",
+    )
+    .unwrap();
+    assert_eq!(get(&mut c, "P::Bike")["isError"], false);
+    // An added file is found, a deleted one is dropped.
+    std::fs::write(dir.join("b.sysml"), "package Q { part def Van; }").unwrap();
+    assert_eq!(get(&mut c, "Q::Van")["isError"], false);
+    std::fs::remove_file(dir.join("b.sysml")).unwrap();
+    assert_eq!(get(&mut c, "Q::Van")["isError"], true);
+    c.stop();
+}
+
+fn found(c: &mut Client, q: &str) -> bool {
+    c.request(
+        "sysml/tool",
+        json!({"name": "sysml_get_element", "arguments": {"qualifiedName": q}}),
+    )["isError"]
+        == false
+}
+
+/// The stable ID of `P::name`, after a tool call that compares the disk.
+fn id_of(c: &mut Client, name: &str) -> String {
+    assert!(found(c, &format!("P::{name}")), "{name}");
+    let root = c.request("model/tree", json!({}))["nodes"][0]["id"].clone();
+    let kids = c.request("model/tree", json!({"parent": root}));
+    let kid = kids["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|n| n.to_string().contains(&format!("\"{name}\"")));
+    kid.unwrap_or_else(|| panic!("no {name} in {kids}"))["id"]
+        .as_str()
+        .unwrap()
+        .to_string()
+}
+
+#[test]
+fn a_rewrite_with_the_same_size_and_time_is_seen() {
+    let dir = tmp("tsame");
+    let f = dir.join("a.sysml");
+    std::fs::write(&f, "package P { part def Aaa; }").unwrap();
+    let mut c = Client::start(&dir);
+    let time = std::fs::metadata(&f).unwrap().modified().unwrap();
+    for name in ["Bbb", "Ccc", "Ddd"] {
+        std::fs::write(&f, format!("package P {{ part def {name}; }}")).unwrap();
+        std::fs::File::options()
+            .write(true)
+            .open(&f)
+            .unwrap()
+            .set_modified(time)
+            .unwrap();
+        assert!(found(&mut c, &format!("P::{name}")), "{name}");
+    }
+    c.stop();
+}
+
+#[test]
+fn a_half_written_file_keeps_the_ids() {
+    let dir = tmp("thalf");
+    let f = dir.join("a.sysml");
+    let full = "package P { part def Car; part def Bike; doc /* \u{e9} */ }";
+    std::fs::write(&f, full).unwrap();
+    let mut c = Client::start(&dir);
+    let (car, bike) = (id_of(&mut c, "Car"), id_of(&mut c, "Bike"));
+    // Cut in the middle of a character: not text yet, the model held stays.
+    let cut = full.find('\u{e9}').unwrap() + 1;
+    std::fs::write(&f, &full.as_bytes()[..cut]).unwrap();
+    assert_eq!(id_of(&mut c, "Bike"), bike);
+    // Truncated, then gone, then complete again.
+    std::fs::write(&f, "package P { part def Car;").unwrap();
+    assert!(!found(&mut c, "P::Bike"));
+    std::fs::remove_file(&f).unwrap();
+    assert!(!found(&mut c, "P::Car"));
+    std::fs::write(&f, full).unwrap();
+    assert_eq!(id_of(&mut c, "Car"), car);
+    assert_eq!(id_of(&mut c, "Bike"), bike);
+    c.stop();
+}
+
+#[test]
+fn an_open_document_wins_over_the_disk() {
+    let dir = tmp("topen");
+    let f = dir.join("a.sysml");
+    std::fs::write(&f, "package P { part def Disk; }").unwrap();
+    let mut c = Client::start(&dir);
+    let uri = format!("file://{}", f.display());
+    c.notify(
+        "textDocument/didOpen",
+        json!({"textDocument": {"uri": uri, "languageId": "sysml", "version": 1, "text": "package P { part def Buffer; }"}}),
+    );
+    std::fs::write(&f, "package P { part def Disk2; }").unwrap();
+    assert!(found(&mut c, "P::Buffer") && !found(&mut c, "P::Disk2"));
+    c.notify(
+        "textDocument/didClose",
+        json!({"textDocument": {"uri": uri}}),
+    );
+    assert!(found(&mut c, "P::Disk2"));
+    std::fs::write(&f, "package P { part def Disk3; }").unwrap();
+    assert!(found(&mut c, "P::Disk3"));
+    c.stop();
+}
+
+#[cfg(unix)]
+#[test]
+fn a_change_behind_a_symbolic_link_is_seen() {
+    let (dir, out) = (tmp("tlink"), tmp("tlink-out"));
+    std::fs::write(out.join("t.sysml"), "package P { part def One; }").unwrap();
+    std::os::unix::fs::symlink(out.join("t.sysml"), dir.join("a.sysml")).unwrap();
+    let mut c = Client::start(&dir);
+    assert!(found(&mut c, "P::One"));
+    std::fs::write(out.join("t.sysml"), "package P { part def Two; }").unwrap();
+    assert!(found(&mut c, "P::Two"));
+    // The link's target goes away.
+    std::fs::remove_file(out.join("t.sysml")).unwrap();
+    assert!(!found(&mut c, "P::Two"));
+    c.stop();
+}
+
+#[test]
+fn a_changed_manifest_is_seen_by_the_next_tool_call() {
+    let dir = tmp("tmanifest");
+    let toml = "[project]\nname = \"p\"\nversion = \"0.1.0\"\n";
+    std::fs::write(dir.join("sysml.toml"), toml).unwrap();
+    std::fs::create_dir_all(dir.join("old")).unwrap();
+    std::fs::write(dir.join("a.sysml"), "package P;").unwrap();
+    std::fs::write(dir.join("old/b.sysml"), "package Q;").unwrap();
+    let mut c = Client::start(&dir);
+    assert!(found(&mut c, "Q"));
+    std::fs::write(
+        dir.join("sysml.toml"),
+        format!("{toml}[scope]\nexclude = [\"old/**\"]\n"),
+    )
+    .unwrap();
+    assert!(!found(&mut c, "Q") && found(&mut c, "P"));
+    std::fs::write(dir.join("sysml.toml"), toml).unwrap();
+    assert!(found(&mut c, "Q"));
+    c.stop();
+}

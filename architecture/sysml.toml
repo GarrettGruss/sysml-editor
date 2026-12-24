@@ -14,7 +14,7 @@ languages = ["rust", "typescript"]
 roots = ["tools", "crates", "src", "scripts"]
 include = ["tools/parser-reference/*.ts", "crates/*/src/**", "src/**", "scripts/**"]
 # Gitignored files (the generated ANTLR parser) are skipped automatically (`gitignore = true`).
-files = ["tools/parser-reference/gate.ts", "tools/parser-reference/reference.ts", "esbuild.mjs", "scripts/install.sh", ".github/workflows/deploy-branch-only.yml"]
+files = ["tools/parser-reference/gate.ts", "tools/parser-reference/reference.ts", "esbuild.mjs", "scripts/install.sh", "scripts/dev.sh", "scripts/test-install.sh", ".github/workflows/ci.yml", ".github/workflows/release.yml", ".github/workflows/deploy-branch-only.yml"]
 # Build and release files outside the three code languages become file-level parts (#729).
 depth = "public"
 # Test files are excluded by the default `exclude` (tests.rs, tests_*.rs, tests/, *.test.ts, test/).
@@ -27,7 +27,6 @@ infrastructure = [
   "src/logger.ts", "src/util.ts", "src/ui-messages.ts",
   "src/util/exclude.ts", "src/uri-key.ts",
   "src/diagram/file-gone.ts",
-  "src/skills/**",
   "scripts/scrape-cameo-docs.mjs",
   "tools/parser-reference/{builder,mutants,parse,reference}.ts",
 ]

@@ -1,0 +1,299 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDodafLibrary::DodafLibraryCapability",
+  "sources": [
+    "logical/requirements/dodaf-library.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqDodafLibrary::DodafLibraryCapability::ShippedMetadataLibrary",
+      "x": 471,
+      "y": 300,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqDodafLibrary::DodafLibraryCapability::ModelsAreFoundByMetadataThenByStructure",
+      "x": 471,
+      "y": 20,
+      "w": 343,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqDodafLibrary::DodafLibraryCapability::UntaggedElementsInAV2AndDIV2",
+      "x": 471,
+      "y": 440,
+      "w": 272,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqDodafLibrary::DodafLibraryCapability::MappingTable",
+      "x": 471,
+      "y": 160,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ExtensionHostStructure::DodafGenerate",
+      "x": 20,
+      "y": 471,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ExtensionHostStructure::DodafPlan",
+      "x": 23,
+      "y": 20,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "RustCoreEditStructure::DodafTools",
+      "x": 28,
+      "y": 204,
+      "w": 251,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqDodafLibrary",
+        "kind": "satisfy",
+        "ends": [
+          "DodafLibraryCapability::ShippedMetadataLibrary",
+          "ExtensionHostStructure::DodafGenerate"
+        ]
+      },
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 487
+        },
+        {
+          "x": 295,
+          "y": 487
+        },
+        {
+          "x": 295,
+          "y": 367
+        },
+        {
+          "x": 471,
+          "y": 367
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqDodafLibrary",
+        "kind": "satisfy",
+        "ends": [
+          "DodafLibraryCapability::ShippedMetadataLibrary",
+          "RustCoreEditStructure::DodafTools"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 272
+        },
+        {
+          "x": 315,
+          "y": 272
+        },
+        {
+          "x": 315,
+          "y": 333
+        },
+        {
+          "x": 471,
+          "y": 333
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqDodafLibrary",
+        "kind": "satisfy",
+        "ends": [
+          "DodafLibraryCapability::ModelsAreFoundByMetadataThenByStructure",
+          "ExtensionHostStructure::DodafPlan"
+        ]
+      },
+      "source": "n7",
+      "target": "n3",
+      "points": [
+        {
+          "x": 279,
+          "y": 53
+        },
+        {
+          "x": 471,
+          "y": 53
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqDodafLibrary",
+        "kind": "satisfy",
+        "ends": [
+          "DodafLibraryCapability::ModelsAreFoundByMetadataThenByStructure",
+          "RustCoreEditStructure::DodafTools"
+        ]
+      },
+      "source": "n8",
+      "target": "n3",
+      "points": [
+        {
+          "x": 279,
+          "y": 220
+        },
+        {
+          "x": 295,
+          "y": 220
+        },
+        {
+          "x": 295,
+          "y": 95
+        },
+        {
+          "x": 471,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqDodafLibrary",
+        "kind": "satisfy",
+        "ends": [
+          "DodafLibraryCapability::UntaggedElementsInAV2AndDIV2",
+          "ExtensionHostStructure::DodafGenerate"
+        ]
+      },
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 279,
+          "y": 507
+        },
+        {
+          "x": 471,
+          "y": 507
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqDodafLibrary",
+        "kind": "satisfy",
+        "ends": [
+          "DodafLibraryCapability::UntaggedElementsInAV2AndDIV2",
+          "RustCoreEditStructure::DodafTools"
+        ]
+      },
+      "source": "n8",
+      "target": "n4",
+      "points": [
+        {
+          "x": 279,
+          "y": 288
+        },
+        {
+          "x": 307,
+          "y": 288
+        },
+        {
+          "x": 307,
+          "y": 473
+        },
+        {
+          "x": 471,
+          "y": 473
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqDodafLibrary",
+        "kind": "satisfy",
+        "ends": [
+          "DodafLibraryCapability::MappingTable",
+          "ExtensionHostStructure::DodafPlan"
+        ]
+      },
+      "source": "n7",
+      "target": "n5",
+      "points": [
+        {
+          "x": 279,
+          "y": 104
+        },
+        {
+          "x": 309,
+          "y": 104
+        },
+        {
+          "x": 309,
+          "y": 193
+        },
+        {
+          "x": 471,
+          "y": 193
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqDodafLibrary",
+        "kind": "satisfy",
+        "ends": [
+          "DodafLibraryCapability::MappingTable",
+          "RustCoreEditStructure::DodafTools"
+        ]
+      },
+      "source": "n8",
+      "target": "n5",
+      "points": [
+        {
+          "x": 279,
+          "y": 240
+        },
+        {
+          "x": 471,
+          "y": 240
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about dodaf library, and which parts do it?\nDLB: The library of SysML v2 definitions used to tag model elements for DoDAF views.",
+    "title": "DoDAF library"
+  }
+}

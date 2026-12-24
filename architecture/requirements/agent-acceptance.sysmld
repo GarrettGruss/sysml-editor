@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqAgentAcceptance::AgentAcceptanceCapability",
+  "sources": [
+    "logical/requirements/agent-acceptance.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqAgentAcceptance::AgentAcceptanceCapability::AcceptanceCaseIssue",
+      "x": 20,
+      "y": 20,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqAgentAcceptance::AgentAcceptanceCapability::IsolatedSerialisedRuns",
+      "x": 20,
+      "y": 160,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqAgentAcceptance::AgentAcceptanceCapability::ThreeLayerScoring",
+      "x": 319,
+      "y": 160,
+      "w": 241,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqAgentAcceptance::AgentAcceptanceCapability::SummaryStatistics",
+      "x": 20,
+      "y": 300,
+      "w": 244,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqAgentAcceptance::AgentAcceptanceCapability::PublicationAndHumanReview",
+      "x": 304,
+      "y": 300,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqAgentAcceptance::AgentAcceptanceCapability::RunsRequireVSCode",
+      "x": 20,
+      "y": 440,
+      "w": 243,
+      "h": 100
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about agent acceptance, and which parts do it?\nAAC: How agent acceptance cases are defined, run by builder subagents and graded, so that agent behaviour on a whole task can be measured and compared.\nAAC-01 Acceptance case issue: not satisfied by a part (out of scope: Acceptance tooling: an issue template of the repository, not shipped code.).\nAAC-02 Isolated serialised runs: not satisfied by a part (out of scope: Acceptance tooling: the sysml-acceptance skill runs the cases; it is a process outside the shipped product.).\nAAC-03 Three layer scoring: not satisfied by a part (out of scope: Acceptance tooling: the grader agent and its scoring; process outside the shipped product.).\nAAC-04 Summary statistics: not satisfied by a part (out of scope: Acceptance tooling: summary statistics live in test/acceptance, which is test code.).\nAAC-05 Publication and human review: not satisfied by a part (out of scope: Process requirement: publication and human review of an acceptance run.).\nAAC-06 Runs require VS code: not satisfied by a part (out of scope: Process requirement: acceptance runs need VS Code; no code implements this.).",
+    "title": "Agent acceptance"
+  }
+}

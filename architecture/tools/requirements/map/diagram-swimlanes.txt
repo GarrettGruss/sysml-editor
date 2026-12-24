@@ -1,0 +1,22 @@
+L DSW-01 | Renderer | src/webview/diagram/swimlanes.ts | LaneFrame | planLanes and laneFrames draw one lane per performer with a header @@ One lane per performer
+L DSW-01 | DiagramViewModel | src/diagram/lane-plan.ts | Lane | which lane each node is in @@ One lane per performer
+L DSW-02 | DiagramViewModel | src/diagram/lane-plan.ts | ROOT_LANE | actions without a performer in the root's lane; start and done outside @@ Nodes without a performer
+L DSW-03 | DiagramViewModel | src/diagram/lane-plan.ts | Lane | lanes follow the model at each drawing @@ Lanes come from the model
+L DSW-03 | DiagramState | src/diagram/style.ts | showsSwimlanes | the file holds only whether swimlanes are on @@ Lanes come from the model
+L DSW-04 | AutoLayout | src/webview/diagram/layout.ts | layoutLanes | layout calls layoutLanes @@ Flow order in lanes
+L DSW-04 | EdgeRouting | src/webview/diagram/channel-router.ts | CROSS | lane borders count as crossings @@ Flow order in lanes
+L DSW-05 | Gestures | src/webview/diagram/interaction.ts | DropTarget | a node dropped in another lane goes back @@ Dragging does not change the performer
+L DSW-06 | DiagramState | src/diagram/edits.ts | applyDiagramStyle | applyDiagramStyle swimlanes, one undoable edit @@ Swimlane setting
+L DSW-06 | DiagramEditorPanel | src/diagram/commands.ts | toggleSwimlanes | sysml.diagram.toggleSwimlanes @@ Swimlane setting
+L DSW-07 | DiagramState | src/diagram/create.ts | performsActions | lanes on for 2 to 6 performers, off otherwise @@ Default of the setting
+L DSW-09 | DiagramViewModel | src/diagram/view-model.ts | variant | variants compartment and variant membership line @@ Variants are tied to their variation
+L DSW-10 | DiagramViewModel | src/diagram/view-model.ts | Compartment | timeslices and snapshots compartments and portion line @@ Time slices and snapshots are tied to their occurrence
+L DSW-11 | DiagramTools | crates/sysml-core/src/tools/diagram_model.rs | derivation | derived variant and portion lines listed by kind, not stored @@ Derived lines are reported, not stored
+L DSW-07 | DiagramTools | crates/sysml-core/src/tools/diagram_model.rs | with_default_lanes | lanes on by default for diagrams made by a tool @@ Default of the setting
+L DSW-08 | DiagramTools | crates/sysml-core/src/tools/diagram_model.rs | many_performers_note | the answer says why lanes are off and suggests splitting @@ Flows with many performers
+L DSW-02 | Renderer | src/webview/diagram/swimlanes.ts | planLanes | the lane of the root's name, nodes outside the lanes @@ Nodes without a performer
+L DSW-09 | Renderer | src/webview/diagram/svg.ts | ownerSymbol | variant membership line @@ Variants are tied to their variation
+L DSW-10 | Renderer | src/webview/diagram/svg.ts | ownerSymbol | portion line @@ Time slices and snapshots are tied to their occurrence
+L DSW-12 | DiagramState | src/diagram/create.ts | stepParent | a step added later goes into its nearest shown owning action or the frame @@ A step that belongs to the root is added inside the root's frame
+L DSW-12 | DiagramTools | crates/sysml-core/src/tools/diagram_model.rs | step_parent | the same in the Rust diagram model @@ A step that belongs to the root is added inside the root's frame
+S DSW-12 | implemented @@ A step that belongs to the root is added inside the root's frame

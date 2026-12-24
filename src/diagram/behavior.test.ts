@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import ELK from "elkjs/lib/elk.bundled.js";
+import { labelsNearerToOtherLine } from "../../test/support/label-near.js";
 import { describe, expect, it } from "vitest";
 import { modelOf } from "../../test/support/model.js";
 import type { ServerIndex } from "../client/server-index.js";
@@ -71,7 +72,8 @@ describe("diagrams of real release fixtures and the workspace fixtures", () => {
       expect(r.edges.diagonalSegments).toBe(0);
       expect(r.edges.edgesThroughEndNodes).toBe(0);
       expect(r.edges.labelsOverEndNodes).toBe(0);
-      expect(r.edges.labelsOnOwnEdge).toBe(0);
+      // Beside its own line or on it (#1014), never nearer to another.
+      expect(labelsNearerToOtherLine(r.svg.labels, r.svg.routes)).toEqual([]);
       expect(r.edges.labelsOverLabels).toBe(0);
       for (const e of r.vm.edges) if (!e.derived) expect(r.svg.routes.get(e.id), e.id).toBeDefined();
       if (c.name.startsWith("many self-transitions")) {
@@ -257,10 +259,10 @@ describe("items compartment of an action", () => {
     const res = resolveDiagram(doc, index);
     const vm = buildViewModel(doc, res, index);
     const root = vm.nodes.find((n) => n.label === "A")!;
-    expect(root.compartmentTitles).toContain("items");
-    expect(root.compartments?.find((c) => c.title === "items")?.lines).toEqual(["in item parcel : Parcel", "out item box"]);
-    const hidden = buildViewModel({ ...doc, nodes: doc.nodes.map((n) => (n.id === root.id ? { ...n, style: { hiddenCompartments: ["items"] } } : n)) } as DiagramDocument, res, index);
-    expect(hidden.nodes.find((n) => n.id === root.id)?.compartments?.some((c) => c.title === "items") ?? false).toBe(false);
+    // The parameters are drawn as pins of an Action Flow view, so the list does not repeat them (#1011).
+    expect(vm.nodes.filter((n) => n.pin && n.attachedTo === root.id).map((n) => n.label).sort()).toEqual(["box", "parcel"]);
+    expect(root.compartmentTitles ?? []).not.toContain("items");
+    expect(root.compartments?.some((c) => c.title === "items") ?? false).toBe(false);
   });
 });
 
@@ -271,8 +273,10 @@ describe("transitions compartment and state actions of a state node", async () =
   it("lists the transitions of the state with their trigger and guard, and records which actions it has", () => {
     const vm = buildViewModel(doc, res, index);
     const s = vm.nodes.find((n) => n.label === "S")!;
-    expect(s.compartments?.find((c) => c.title === "transitions")?.lines).toEqual(["a → b: Go [ok]"]);
-    expect(s.compartmentTitles).toContain("transitions");
+    // The transition is drawn as a line, so the list does not repeat it; one without a line stays in it.
+    expect(s.compartments?.some((c) => c.title === "transitions") ?? false).toBe(false);
+    const undrawn = buildViewModel({ ...doc, edges: [] }, resolveDiagram({ ...doc, edges: [] }, index), index);
+    expect(undrawn.nodes.find((n) => n.label === "S")!.compartments?.find((c) => c.title === "transitions")?.lines).toEqual(["a → b: Go [ok]"]);
     expect(s.stateActions).toEqual(["entry"]);
     expect(vm.nodes.find((n) => n.label === "a")?.compartments?.some((c) => c.title === "transitions") ?? false).toBe(false);
   });

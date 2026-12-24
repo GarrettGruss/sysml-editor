@@ -3,7 +3,8 @@ import type { ModelReader } from "../shared/model/reader.js";
 import type { CrossingMeasure } from "./crossing-store.js";
 import type { IntentFailureReport } from "./protocol.js";
 import type { DiagramDocument } from "../shared/diagram-format.js";
-import { resolveDiagram, type SourceMapper } from "./resolve.js";
+import { resolveGroups, type GroupProblemCode } from "../shared/diagram-groups.js";
+import { resolveDiagram, shadowedNames, type SourceMapper } from "./resolve.js";
 
 /** Default of the `sysml.diagram.maxElements` setting: more elements than this make a diagram hard to read. */
 export const DEFAULT_MAX_ELEMENTS = 20;
@@ -12,7 +13,7 @@ export const MAX_DIAGRAM_EXTENT = 2400;
 /** At most this many routing-intent warnings are listed for one diagram; the rest are summed in one more. */
 export const MAX_INTENT_WARNINGS = 10;
 
-export type DiagramWarningCode = "too-many-elements" | "too-large" | "lifeline-without-messages" | "edge-crossings" | "routing-intent";
+export type DiagramWarningCode = "too-many-elements" | "too-large" | "lifeline-without-messages" | "edge-crossings" | "routing-intent" | "other-project" | "shadowed-element" | GroupProblemCode;
 
 export interface DiagramWarning {
   code: DiagramWarningCode;
@@ -64,6 +65,10 @@ export function lintDiagram(doc: DiagramDocument, index: ModelReader, sourceOf: 
   const out: DiagramWarning[] = [];
   const max = options.maxElements ?? DEFAULT_MAX_ELEMENTS;
   const resolution = resolveDiagram(doc, index, { sourceOf });
+  // An element of a project that is no dependency (D243): said once for each, with what to do about it.
+  const other = new Set([...doc.nodes, ...doc.edges].flatMap((i) => (i.ref !== undefined && !resolution.get(i.id) ? (index.explainMissing?.(i.ref) ?? []) : [])));
+  for (const message of other) out.push({ code: "other-project", message });
+  for (const s of shadowedNames(doc, index, sourceOf)) out.push({ code: "shadowed-element", message: `${s.name} is declared in ${s.shown} and in ${s.other}; this diagram shows the one of ${s.shown}. If you meant the other one, rename one of the two.` });
   // The root of a sequence diagram is a hidden frame, not a lifeline or a shown element.
   const shown = doc.nodes.filter((n) => !(doc.kind === "sequence" && n.ref === doc.root));
   if (shown.length > max) out.push({ code: "too-many-elements", message: `Diagram shows ${shown.length} elements; more than ${max} is hard to read. Split it into several diagrams or hide some elements.` });
@@ -93,6 +98,8 @@ export function lintDiagram(doc: DiagramDocument, index: ModelReader, sourceOf: 
     if (listed++ >= MAX_INTENT_WARNINGS) { out.push({ code: "routing-intent", message: `${intentMsgs.size - MAX_INTENT_WARNINGS} more lines miss routing intents; run auto layout.`, severity: "info" }); break; }
     out.push({ code: "routing-intent", message: n > 1 ? m.replace(/^Line /, `${n} lines `).replace(" misses ", " miss ") : m, severity: "info" });
   }
+  // Groups the layout cannot use (D212).
+  for (const p of resolveGroups(doc.groups, doc.nodes, doc.style).problems) out.push({ code: p.code, message: p.message });
   const sev = options.crossingsSeverity ?? "warning";
   if (sev !== "off" && options.crossings && options.crossings.count >= Math.max(1, options.crossingsMin ?? 1))
     out.push({ code: "edge-crossings", message: crossingsMessage(options.crossings), severity: sev });

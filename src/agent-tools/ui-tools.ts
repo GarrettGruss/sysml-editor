@@ -40,7 +40,7 @@ const sysmlUiCommand: ToolDefinition = {
   inputSchema: {
     type: "object",
     properties: {
-      command: { type: "string", minLength: 1, maxLength: 200, description: "The command id, e.g. sysml.createDiagram or undo." },
+      command: { type: "string", minLength: 1, maxLength: 200, description: "The command id, e.g. sysml.newDiagram or undo." },
       args: { type: "array", items: {}, description: "Arguments passed to the command, at most 8." },
     },
     required: ["command"],
@@ -64,7 +64,7 @@ const ANSWER_FIELDS = ["pick", "picks", "text", "confirm", "path", "cancel"] as 
 const sysmlUiAnswer: ToolDefinition = {
   name: "sysml_ui_answer",
   description:
-    "Answer an open prompt (a quick pick, multi-pick, input box, confirmation, choice dialog or save dialog), as listed by sysml_ui_command or sysml_ui_state. Give exactly one of: `pick` (an item label), `picks` (item labels, for a multi-pick), `text` (for an input box; a validation message comes back and the box stays open), `confirm: true`, `path` (for a save dialog; must be inside the workspace), or `cancel: true`. " +
+    "Answer an open prompt of the editor (VS Code's own modal dialogs, such as \"Save changes?\", cannot be reached by any extension: the user answers those; sysml_ui_command refuses the commands that would raise one) (a quick pick, multi-pick, input box, confirmation, choice dialog or save dialog), as listed by sysml_ui_command or sysml_ui_state. Give exactly one of: `pick` (an item label), `picks` (item labels, for a multi-pick), `text` (for an input box; a validation message comes back and the box stays open), `confirm: true`, `path` (for a save dialog; must be inside the workspace), or `cancel: true`. " +
     "`prompt` is the prompt id; omitted it is the oldest open prompt. A prompt left open times out as cancelled. Needs sysml.agent.uiControl on, in a trusted workspace; every call is logged.",
   inputSchema: {
     type: "object",
@@ -114,7 +114,7 @@ const sysmlUiAnswer: ToolDefinition = {
 const sysmlUiState: ToolDefinition = {
   name: "sysml_ui_state",
   description:
-    "Observe the editor window: whether UI control is enabled, the active editor and its dirty flag, the selection in open diagrams, open context menus and their items, the undo and redo labels of each diagram, the messages shown to the user (information, warning, error) since the last read (each is reported once), open prompts, navigation history, and what the clipboard holds (none, text, image or elements; never its content). " +
+    "Observe the editor window: whether UI control is enabled, the active editor and its dirty flag, the selection in open diagrams, open context menus and their items, the undo and redo labels of each diagram, the messages shown to the user (information, warning, error) since the last read (each is reported once), open prompts, navigation history of the requirements editor, `diagrams` (for each open diagram its path, `breadcrumb`, `canGoUp` and `unsaved`), and what the clipboard holds (none, text, image or elements; never its content), and `announcements` (the last text the live region of each open diagram and requirements editor said, which is what a screen reader user last heard). " +
     "When UI control is off or the workspace is untrusted it answers `enabled: false` with the reason instead of failing. Read-only; every call is logged.",
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   readOnly: true,
@@ -189,6 +189,10 @@ const DIAGRAM_GESTURES: Record<string, Record<string, Field>> = {
   wheel: { deltaY: req("n"), ctrl: opt("b") },
   focusCanvas: { mouse: req("b") },
   find: { query: req("s"), presses: opt("n") },
+  openInside: { id: req("s") },
+  goUp: {},
+  breadcrumb: { label: req("s") },
+  marker: { id: req("s") },
   flush: {},
 };
 
@@ -244,9 +248,14 @@ export function parseDiagramGesture(raw: unknown): DiagramGesture {
 /** A diagram path: workspace-relative or absolute, inside the workspace, a `.sysmld` file. */
 function diagramPath(raw: unknown, d: UiDriver): string {
   const p = text(raw, "path", 4096);
-  const abs = resolveInWorkspace(p, d.workspaceRoots());
+  const roots = d.workspaceRoots();
+  let abs = resolveInWorkspace(p, roots);
   if (abs === undefined) throw new ToolError("Refused: the path is outside the workspace.");
+  // A diagram that is open and not saved yet is in no folder on disk: each folder is asked for it.
+  if (d.fileExists && !d.fileExists(abs)) for (const r of roots) { const c = resolveInWorkspace(p, [r]); if (c !== undefined && d.fileExists(c)) { abs = c; break; } }
   if (!/\.sysmld$/i.test(abs)) throw new ToolError("path must be a .sysmld diagram file.");
+  // A file that is not there is refused at once; the editor would wait for it until the call times out.
+  if (d.fileExists && !d.fileExists(abs)) throw new ToolError(`No diagram file at ${p}${d.workspaceRoots().length > 1 ? ` in any of the ${d.workspaceRoots().length} workspace folders` : ""}.`);
   return abs;
 }
 
@@ -254,8 +263,8 @@ const sysmlUiDiagram: ToolDefinition = {
   name: "sysml_ui_diagram",
   description:
     "Act in an open diagram as a user does, and observe what it shows once the gesture has settled (the diagram is opened when it is not open). `path` is the .sysmld file. `gesture` has a `kind` and its fields: select {id, shift?}, drag {id, dx, dy, steps?, hold?}, resize {id, handle, dx, dy}, key {key, shift?, ctrl?, meta?, alt?} (Ctrl+C and Ctrl+V copy and paste elements, Delete removes, Alt+Delete shows the deletion impact first), rubber {x0, y0, x1, y1}, lasso {points (flat x, y pairs), alt?, shift?, hold?} (a freehand loop that selects what it touches), lassoMode {on}, " +
-    "contextmenu {id} (opens the context menu; the result's `menu` lists its item labels), menuItem {label} (clicks an item of the open menu by label, e.g. \"Align Left\"), toolbar {label} (clicks a toolbar button, e.g. \"View\", which opens a menu), menu {id, action}, drop {names, x?, y?}, palette {item, id?, x?, y?, name?, hold?}, inline {text?, end?}, dblclick {id, area?}, descriptions {show}, legend {show} (toggles), paletteSearch {text} (filters the palette tools by name; empty clears), snap {on} and helperLines {on} (the toolbar toggles; the result's state is in sysml_ui_state metrics), dragHold {id, dx, dy} then dragEnd {release?} (drag with the button down so the drop feedback of valid and invalid containers can be observed), connect {source, target, relation?}, connectDrag, handleClick {source, side} (clicks a quick-connect handle), reconnectDrag, selectEdge {id}, dragSegment, dragBend, dblclickEdge, labelDrag, labelResize, labelMenu, edgeMenu {id, label} (right-clicks a line and picks a menu item such as \"Reset Position\"), inlineRename {id, text, commit}, hover {id?}, hoverNode {id}, wheel {deltaY, ctrl?}, quickBar {item?}, and flush (no change, only observe). " +
-    "The result: the selected ids, for a drag `drag` ({requested {dx, dy}, applied {dx, dy}, snapped (rounded to the 8 px grid), clamped (held inside the parent); a drag under 3 px moves nothing; a port may flip to the other side; releasing a node over another container nests it, which re-parents it), the open menu's labels, node boxes (id, x, y, w, h), legend labels, the inline editor, and what the clipboard holds. Questions the gesture opens (a picker, a name box) are listed by sysml_ui_state and answered with sysml_ui_answer. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
+    "contextmenu {id} (opens the context menu; the result's `menu` lists its item labels), menuItem {label} (clicks an item of the open menu by label, e.g. \"Align Left\"), toolbar {label} (clicks a toolbar button, e.g. \"View\", which opens a menu), menu {id, action}, drop {names, x?, y?}, palette {item, id?, x?, y?, name?, hold?}, inline {text?, end?}, dblclick {id, area?}, descriptions {show}, legend {show} (toggles), paletteSearch {text} (filters the palette tools by name; empty clears), snap {on} and helperLines {on} (the toolbar toggles; the result's state is in sysml_ui_state metrics), dragHold {id, dx, dy} then dragEnd {release?} (drag with the button down so the drop feedback of valid and invalid containers can be observed), connect {source, target, relation?}, connectDrag, handleClick {source, side} (selects the node, then clicks its quick-connect handle), reconnectDrag, selectEdge {id}, dragSegment, dragBend, dblclickEdge, labelDrag, labelResize, labelMenu, edgeMenu {id, label} (right-clicks a line and picks a menu item such as \"Reset Position\"), inlineRename {id, text, commit}, hover {id?}, hoverNode {id} (moves the pointer over a node: quick handles show only on a selected node), wheel {deltaY, ctrl?}, quickBar {item?}, openInside {id}, goUp, breadcrumb {label} (a button level of the path above the canvas) and marker {id} (drill down and up; Enter and Shift+Enter work with `key`), and flush (no change, only observe). " +
+    "The result: the selected ids, for a drag `drag` ({requested {dx, dy}, applied {dx, dy}, snapped (rounded to the 8 px grid), clamped (held inside the parent); a drag under 3 px moves nothing; a port may flip to the other side; releasing a node over another container nests it, which re-parents it), the open menu's labels, node boxes (id, x, y, w, h), legend labels, the inline editor, and what the clipboard holds. After a drill-down step the result is that of the diagram open afterwards: `opened` (path), `unsaved`, `breadcrumb` (label, button, current), `markers` (nodes with a diagram inside) and `prompts` (a chooser to answer). Questions the gesture opens (a picker, a name box) are listed by sysml_ui_state and answered with sysml_ui_answer. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
   inputSchema: {
     type: "object",
     properties: {
@@ -306,6 +315,7 @@ const sysmlUiRequirements: ToolDefinition = {
     type: "object",
     properties: {
       package: { type: "string", minLength: 1, maxLength: 500, description: "Qualified name of the package scope." },
+      project: { type: "string", minLength: 1, maxLength: 4096, description: "With several projects open: the root folder, or the name when only one has it, of the project that holds the package. Needed when more than one declares it (project-ambiguous)." },
       file: { type: "string", minLength: 1, maxLength: 4096, description: "Path of a .sysml file scope, inside the workspace." },
       action: { type: "string", enum: [...REQ_ACTIONS] },
       view: { type: "string", enum: [...REQ_VIEWS] },
@@ -332,8 +342,15 @@ const sysmlUiRequirements: ToolDefinition = {
     if (!isDriver(d)) return d;
     if ((input.package === undefined) === (input.file === undefined)) throw new ToolError("Give exactly one of `package` and `file`.");
     let scope: RequirementsScopeArg;
-    if (input.package !== undefined) scope = { kind: "package", qualifiedName: text(input.package, "package", 500) };
-    else {
+    if (input.package !== undefined) {
+      const qn = text(input.package, "package", 500);
+      const project = input.project === undefined ? undefined : text(input.project, "project", 4096);
+      const owners = project === undefined ? (d.packageProjects?.(qn) ?? []) : [];
+      if (owners.length > 1) {
+        return { isError: true, text: `project-ambiguous: ${qn} is declared in ${owners.length} projects. Pass \`project\`: the root, or the name when only one has it. Open: ${owners.map((o) => `${o.name ?? "?"} (${o.root})`).join(", ")}.` };
+      }
+      scope = { kind: "package", qualifiedName: qn, ...(project !== undefined ? { project } : {}) };
+    } else {
       const abs = resolveInWorkspace(text(input.file, "file", 4096), d.workspaceRoots());
       if (abs === undefined) return refused("Refused: the file is outside the workspace.");
       scope = { kind: "file", path: abs };

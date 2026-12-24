@@ -1,0 +1,451 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 252
+    },
+    {
+     "x": 303,
+     "y": 252
+    },
+    {
+     "x": 303,
+     "y": 350
+    },
+    {
+     "x": 469,
+     "y": 350
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 507
+    },
+    {
+     "x": 469,
+     "y": 507
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 277
+    },
+    {
+     "x": 293,
+     "y": 277
+    },
+    {
+     "x": 293,
+     "y": 473
+    },
+    {
+     "x": 469,
+     "y": 473
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 103
+    },
+    {
+     "x": 293,
+     "y": 103
+    },
+    {
+     "x": 293,
+     "y": 193
+    },
+    {
+     "x": 469,
+     "y": 193
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 227
+    },
+    {
+     "x": 469,
+     "y": 227
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 70
+    },
+    {
+     "x": 469,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 540
+    },
+    {
+     "x": 293,
+     "y": 540
+    },
+    {
+     "x": 293,
+     "y": 613
+    },
+    {
+     "x": 469,
+     "y": 613
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 663
+    },
+    {
+     "x": 409,
+     "y": 663
+    },
+    {
+     "x": 409,
+     "y": 647
+    },
+    {
+     "x": 469,
+     "y": 647
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n9"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about labels and line highlight (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+  "title": "Diagram editor: labels and line highlight"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Labels drawn on lines (names, guards, triggers, effects, keywords such as `«include»`) SHALL be movable and resizable by dragging a handle, and SHALL wrap their text within their width by default. Right-clicking a label handle SHALL offer \"Reset Position and Size\" and a \"Wrap Text\" check toggle.",
+   "geometry": {
+    "h": 100,
+    "w": 227,
+    "x": 469,
+    "y": 300
+   },
+   "id": "n1",
+   "keyword": "«requirement»",
+   "label": "<DED-09> AdjustableLabels",
+   "props": {
+    "documentation": "Labels drawn on lines (names, guards, triggers, effects, keywords such as `«include»`) SHALL be movable and resizable by dragging a handle, and SHALL wrap their text within their width by default. Right-clicking a label handle SHALL offer \"Reset Position and Size\" and a \"Wrap Text\" check toggle.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AdjustableLabels",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::AdjustableLabels",
+    "shortName": "DED-09"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+   "geometry": {
+    "h": 100,
+    "w": 229,
+    "x": 48,
+    "y": 37
+   },
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "AutoLayout",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AutoLayout",
+    "qualifiedName": "DiagramWebviewStructure::AutoLayout"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 21,
+    "y": 202
+   },
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "EdgeRouting",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EdgeRouting",
+    "qualifiedName": "DiagramWebviewStructure::EdgeRouting"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The entry point of the diagram bundle: receives messages from the host, owns the page state, lays out on request, shows the toolbar and posts intents back.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 613
+   },
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "PageEntry",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The entry point of the diagram bundle: receives messages from the host, owns the page state, lays out on request, shows the toolbar and posts intents back.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PageEntry",
+    "qualifiedName": "DiagramWebviewStructure::PageEntry"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 27,
+    "y": 473
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "Renderer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Renderer",
+    "qualifiedName": "DiagramWebviewStructure::Renderer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A click on a label's drawn text box SHALL select the label's line and show the label handles at once. Only the enlarged handle area SHALL need the line to be selected. Labels SHALL be drawn above nodes.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 469,
+    "y": 440
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<DED-26> ClickALabelSelectsItsLine",
+   "props": {
+    "documentation": "A click on a label's drawn text box SHALL select the label's line and show the label handles at once. Only the enlarged handle area SHALL need the line to be selected. Labels SHALL be drawn above nodes.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ClickALabelSelectsItsLine",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ClickALabelSelectsItsLine",
+    "shortName": "DED-26"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Auto-layout SHALL wrap each label to a default width, reserve space for it, give each self-transition its own loop, and place each label beside its own loop or segment. The number of labels overlapping other labels SHALL be 0.",
+   "geometry": {
+    "h": 100,
+    "w": 294,
+    "x": 469,
+    "y": 160
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<DED-28> LabelsDoNotOverlapAfterAutoLayout",
+   "props": {
+    "documentation": "Auto-layout SHALL wrap each label to a default width, reserve space for it, give each self-transition its own loop, and place each label beside its own loop or segment. The number of labels overlapping other labels SHALL be 0.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LabelsDoNotOverlapAfterAutoLayout",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::LabelsDoNotOverlapAfterAutoLayout",
+    "shortName": "DED-28"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Auto layout of a definition tree SHALL start each composition line at its compartment row and order target blocks by the first row that points to each, leaving the compartment and the `.sysml` text unchanged.",
+   "geometry": {
+    "h": 100,
+    "w": 327,
+    "x": 469,
+    "y": 20
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<DED-87> LayoutOrdersTargetsByCompartmentRows",
+   "props": {
+    "documentation": "Auto layout of a definition tree SHALL start each composition line at its compartment row and order target blocks by the first row that points to each, leaving the compartment and the `.sysml` text unchanged.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LayoutOrdersTargetsByCompartmentRows",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::LayoutOrdersTargetsByCompartmentRows",
+    "shortName": "DED-87"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A selected line SHALL be drawn with a wide translucent stroke in the selection colour behind it, in light, dark, and high-contrast themes. Handles SHALL stay above the highlight.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 469,
+    "y": 580
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<DED-27> SelectedLineHighlight",
+   "props": {
+    "documentation": "A selected line SHALL be drawn with a wide translucent stroke in the selection colour behind it, in light, dark, and high-contrast themes. Handles SHALL stay above the highlight.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SelectedLineHighlight",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::SelectedLineHighlight",
+    "shortName": "DED-27"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqDiagramEditor::DiagramEditorCapability::AdjustableLabels"
+}

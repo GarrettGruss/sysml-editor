@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowProjectManifest::RenameAcrossProjectsSequence",
+  "sources": [
+    "logical/flows/project-manifest.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsSequence"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsSequence::extensionHost"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsSequence::languageServer"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsSequence::rustCore"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsSequence::askRename",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsSequence::askPlan",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsSequence::askFollow",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsSequence::plannedEverywhere",
+      "source": "n4",
+      "target": "n3"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsSequence::workspaceEdit",
+      "source": "n3",
+      "target": "n2"
+    }
+  ],
+  "frame": {
+    "kind": "sd",
+    "legend": "The modeler renames an element in a project that other open projects depend on, and the references in the dependent projects change with it, saved at once.",
+    "title": "Sequence: Rename across projects"
+  }
+}

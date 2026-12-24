@@ -1,0 +1,731 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 249,
+     "y": 70
+    },
+    {
+     "x": 441,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 772
+    },
+    {
+     "x": 306,
+     "y": 772
+    },
+    {
+     "x": 306,
+     "y": 841
+    },
+    {
+     "x": 422,
+     "y": 841
+    },
+    {
+     "x": 422,
+     "y": 870
+    },
+    {
+     "x": 472,
+     "y": 870
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 903
+    },
+    {
+     "x": 472,
+     "y": 903
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 968,
+     "y": 70
+    },
+    {
+     "x": 1160,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 747
+    },
+    {
+     "x": 472,
+     "y": 747
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 310
+    },
+    {
+     "x": 472,
+     "y": 310
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 692
+    },
+    {
+     "x": 296,
+     "y": 692
+    },
+    {
+     "x": 296,
+     "y": 343
+    },
+    {
+     "x": 472,
+     "y": 343
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 190
+    },
+    {
+     "x": 471,
+     "y": 190
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 788
+    },
+    {
+     "x": 296,
+     "y": 788
+    },
+    {
+     "x": 296,
+     "y": 872
+    },
+    {
+     "x": 412,
+     "y": 872
+    },
+    {
+     "x": 412,
+     "y": 1010
+    },
+    {
+     "x": 472,
+     "y": 1010
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 1043
+    },
+    {
+     "x": 472,
+     "y": 1043
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 724
+    },
+    {
+     "x": 316,
+     "y": 724
+    },
+    {
+     "x": 316,
+     "y": 607
+    },
+    {
+     "x": 472,
+     "y": 607
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 708
+    },
+    {
+     "x": 306,
+     "y": 708
+    },
+    {
+     "x": 306,
+     "y": 467
+    },
+    {
+     "x": 472,
+     "y": 467
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n14"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about nesting, aligning and selecting (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+  "title": "Diagram editor: nesting, aligning and selecting"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "When nodes are selected, Auto-layout SHALL arrange only the selected nodes and the lines between them; unselected nodes SHALL keep their positions, and lines joining a selected and an unselected node SHALL be re-routed. With nothing selected, Auto-layout SHALL arrange the whole diagram.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 441,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«requirement»",
+   "label": "<DED-07> AutoLayoutOfTheSelection",
+   "props": {
+    "documentation": "When nodes are selected, Auto-layout SHALL arrange only the selected nodes and the lines between them; unselected nodes SHALL keep their positions, and lines joining a selected and an unselected node SHALL be re-routed. With nothing selected, Auto-layout SHALL arrange the whole diagram.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AutoLayoutOfTheSelection",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::AutoLayoutOfTheSelection",
+    "shortName": "DED-07"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram editor SHALL offer palette search, a snap-to-grid toggle, helper lines, drop-target feedback, row, column and grid arrange, and same-size resize. These SHALL change layout in memory only and SHALL NOT edit the model or save the diagram.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 472,
+    "y": 277
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<DED-65> CanvasTools",
+   "props": {
+    "documentation": "The diagram editor SHALL offer palette search, a snap-to-grid toggle, helper lines, drop-target feedback, row, column and grid arrange, and same-size resize. These SHALL change layout in memory only and SHALL NOT edit the model or save the diagram.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CanvasTools",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::CanvasTools",
+    "shortName": "DED-65"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A context menu SHALL be fully visible: it opens upward or shifts at the lower and right edges of the view, and scrolls if taller than the view.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 471,
+    "y": 140
+   },
+   "id": "n11",
+   "keyword": "«requirement»",
+   "label": "<DED-81> ContextMenuStaysVisible",
+   "props": {
+    "documentation": "A context menu SHALL be fully visible: it opens upward or shifts at the lower and right edges of the view, and scrolls if taller than the view.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ContextMenuStaysVisible",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ContextMenuStaysVisible",
+    "shortName": "DED-81"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Dragging a node with Ctrl or Cmd held SHALL place it and set `style.pinned`, shown on the node, and Unpin SHALL restore normal layout. A plain drag SHALL NOT pin.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 472,
+    "y": 977
+   },
+   "id": "n12",
+   "keyword": "«requirement»",
+   "label": "<DED-82> CtrlDragPinsANode",
+   "props": {
+    "documentation": "Dragging a node with Ctrl or Cmd held SHALL place it and set `style.pinned`, shown on the node, and Unpin SHALL restore normal layout. A plain drag SHALL NOT pin.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CtrlDragPinsANode",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::CtrlDragPinsANode",
+    "shortName": "DED-82"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram editor SHALL select every node and line intersecting a freehand loop drawn with the Lasso toggle or Alt-drag on empty canvas, add to the selection with Shift, cancel with Esc, and change neither model nor layout.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 472,
+    "y": 557
+   },
+   "id": "n13",
+   "keyword": "«requirement»",
+   "label": "<DED-76> LassoSelect",
+   "props": {
+    "documentation": "The diagram editor SHALL select every node and line intersecting a freehand loop drawn with the Lasso toggle or Alt-drag on empty canvas, add to the selection with Shift, cancel with Esc, and change neither model nor layout.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LassoSelect",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::LassoSelect",
+    "shortName": "DED-76"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Ctrl, Cmd or Shift click SHALL add an unselected node or line to the selection and remove a selected one, on a freshly opened diagram and with or without the lasso used.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 472,
+    "y": 417
+   },
+   "id": "n14",
+   "keyword": "«requirement»",
+   "label": "<DED-78> MultiSelectWithModifiers",
+   "props": {
+    "documentation": "Ctrl, Cmd or Shift click SHALL add an unselected node or line to the selection and remove a selected one, on a freshly opened diagram and with or without the lasso used.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "MultiSelectWithModifiers",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::MultiSelectWithModifiers",
+    "shortName": "DED-78"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Dropping a state, action, or part onto a node of a kind that can own it SHALL move its declaration into that node (model edit, saved at once, undoable), only after a deliberate drop. Moving a node out SHALL move it one level up, to its parent's owner. References SHALL be rewritten to still resolve or the move SHALL be refused with a reason. Inherited elements SHALL NOT be movable from a usage.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 472,
+    "y": 837
+   },
+   "id": "n15",
+   "keyword": "«requirement»",
+   "label": "<DED-44> NestByDropping",
+   "props": {
+    "documentation": "Dropping a state, action, or part onto a node of a kind that can own it SHALL move its declaration into that node (model edit, saved at once, undoable), only after a deliberate drop. Moving a node out SHALL move it one level up, to its parent's owner. References SHALL be rewritten to still resolve or the move SHALL be refused with a reason. Inherited elements SHALL NOT be movable from a usage.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "NestByDropping",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::NestByDropping",
+    "shortName": "DED-44"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram editor SHALL respond to real mouse input: double-click on a node, Ctrl, Cmd or Shift click, hover then move to a quick-connect handle, and drag. A double-click SHALL be two pointer-downs on the same node within 500 ms and 4 px, and SHALL NOT depend on the DOM `dblclick` event. Automated UI tests SHALL send real input events for these gestures.",
+   "geometry": {
+    "h": 100,
+    "w": 246,
+    "x": 1160,
+    "y": 20
+   },
+   "id": "n16",
+   "keyword": "«requirement»",
+   "label": "<DED-77> RealPointerGestures",
+   "props": {
+    "documentation": "The diagram editor SHALL respond to real mouse input: double-click on a node, Ctrl, Cmd or Shift click, hover then move to a quick-connect handle, and drag. A double-click SHALL be two pointer-downs on the same node within 500 ms and 4 px, and SHALL NOT depend on the DOM `dblclick` event. Automated UI tests SHALL send real input events for these gestures.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RealPointerGestures",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::RealPointerGestures",
+    "shortName": "DED-77"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+   "geometry": {
+    "h": 100,
+    "w": 229,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "AutoLayout",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AutoLayout",
+    "qualifiedName": "DiagramWebviewStructure::AutoLayout"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 26,
+    "y": 690
+   },
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "Gestures",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Gestures",
+    "qualifiedName": "DiagramWebviewStructure::Gestures"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 140
+   },
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "Keyboard",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Keyboard",
+    "qualifiedName": "DiagramWebviewStructure::Keyboard"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The palette of element kinds, the Properties panel with the rows of what is inside, connected and shown elsewhere, the strip with the path, Go Up and Open Inside, and the sizes and hiding of the panels.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 23,
+    "y": 260
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "PaletteAndProperties",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The palette of element kinds, the Properties panel with the rows of what is inside, connected and shown elsewhere, the strip with the path, Go Up and Open Inside, and the sizes and hiding of the panels.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PaletteAndProperties",
+    "qualifiedName": "DiagramWebviewStructure::PaletteAndProperties"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 718,
+    "y": 20
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "Renderer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Renderer",
+    "qualifiedName": "DiagramWebviewStructure::Renderer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 993
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "DiagramState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramState",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 853
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "RenameMove",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RenameMove",
+    "qualifiedName": "RustCoreEditStructure::RenameMove"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "With two or more nodes selected, commands SHALL align left, right, top, bottom, centre and middle, and distribute horizontally and vertically (three or more). Nodes inside a selected parent SHALL move with it. This is a layout edit and one undo step.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 472,
+    "y": 697
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<DED-49> AlignAndDistribute",
+   "props": {
+    "documentation": "With two or more nodes selected, commands SHALL align left, right, top, bottom, centre and middle, and distribute horizontally and vertically (three or more). Nodes inside a selected parent SHALL move with it. This is a layout edit and one undo step.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AlignAndDistribute",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::AlignAndDistribute",
+    "shortName": "DED-49"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqDiagramEditor::DiagramEditorCapability::AutoLayoutOfTheSelection"
+}

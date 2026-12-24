@@ -31,10 +31,13 @@ export class Session {
   /** Called for each notification of the server, in order with its answers. */
   onNotification: ((method: string, params: unknown) => void) | undefined;
 
-  constructor(root = "file:///w") {
-    this.proc = spawn(binary, ["server", "--stdio", "--no-project"], { stdio: ["pipe", "pipe", "pipe"], cwd: mkdtempSync(path.join(tmpdir(), "sysml-plan-")) });
+  /** `projects`: read the manifests of these workspace folders and divide the workspace into projects (D250). */
+  constructor(root = "file:///w", projects?: readonly string[]) {
+    this.proc = spawn(binary, ["server", "--stdio", ...(projects ? [] : ["--no-project"])], { stdio: ["pipe", "pipe", "pipe"], cwd: mkdtempSync(path.join(tmpdir(), "sysml-plan-")) });
     this.proc.stdout.on("data", (c: Buffer) => this.onData(c));
     this.proc.stderr.on("data", () => {});
+    // A write after `dispose` ends in the exit handler below.
+    this.proc.stdin.on("error", () => {});
     this.proc.on("exit", () => {
       for (const p of this.pending.values()) p.reject(new Error("sysml server exited"));
       this.pending.clear();
@@ -47,21 +50,30 @@ export class Session {
     this.proc.unref();
     for (const s of [this.proc.stdout, this.proc.stderr, this.proc.stdin] as unknown as { unref?(): void }[]) s.unref?.();
     process.once("exit", () => this.proc.kill());
-    this.ready = this.request("initialize", { processId: null, rootUri: root, capabilities: {}, workspaceFolders: [{ uri: root, name: "w" }] }).then(() => this.notify("initialized", {}));
+    this.ready = this.request("initialize", { processId: null, rootUri: root, capabilities: {}, workspaceFolders: (projects ?? [root]).map((uri) => ({ uri, name: uri.split("/").pop() || "w" })), ...(projects ? { initializationOptions: { projects: true } } : {}) }).then(() => this.notify("initialized", {}));
   }
 
   dispose(): void {
     this.proc.kill();
   }
 
+  private readonly chunks: Buffer[] = [];
+  private waiting = 0;
+  /** Bytes the message being received needs in all: a large one is put together once, not at every chunk. */
+  private need = 0;
+
   private onData(chunk: Buffer): void {
-    this.buffer = Buffer.concat([this.buffer, chunk]);
+    this.chunks.push(chunk);
+    this.waiting += chunk.length;
+    if (this.buffer.length + this.waiting < this.need) return;
+    this.buffer = Buffer.concat([this.buffer, ...this.chunks.splice(0)]);
+    this.waiting = this.need = 0;
     for (;;) {
       const end = this.buffer.indexOf("\r\n\r\n");
       if (end < 0) return;
       const m = /Content-Length: (\d+)/i.exec(this.buffer.subarray(0, end).toString("ascii"));
       const len = Number(m?.[1] ?? 0);
-      if (this.buffer.length < end + 4 + len) return;
+      if (this.buffer.length < end + 4 + len) return void (this.need = end + 4 + len);
       const body = this.buffer.subarray(end + 4, end + 4 + len).toString("utf8");
       this.buffer = this.buffer.subarray(end + 4 + len);
       const msg = JSON.parse(body) as { id?: number | string; method?: string; params?: unknown; result?: unknown; error?: { message: string } };

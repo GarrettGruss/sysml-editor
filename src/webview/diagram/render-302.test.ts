@@ -73,7 +73,7 @@ describe("edge labels belong to their own line (#302)", () => {
         if (!b) continue;
         // A container of either end: the label may lie wholly inside it, off its header.
         const around = (as.has(n.id) || at.has(n.id)) && inside(l, b);
-        const box = around ? { ...b, h: Math.min(b.h, describeBox(n, measure).bodyTop) } : b;
+        const box = around ? { ...b, h: Math.min(b.h, describeBox(n, measure, b.w).bodyTop) } : b;
         expect(overlaps(l, box), `${id} label ${JSON.stringify(l)} overlaps ${n.id} ${JSON.stringify(box)}`).toBe(false);
       }
     }

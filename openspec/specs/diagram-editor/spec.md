@@ -45,7 +45,7 @@ The user SHALL be able to remove an element from a diagram without changing the 
 - **THEN** the node is removed from the diagram and the `.sysml` file is unchanged
 
 ### Requirement: Theme and accessibility
-The editor SHALL use VS Code theme colors, support light, dark, and high-contrast themes, and support keyboard operation for selection and removal.
+The editor SHALL use VS Code theme colors, support light, dark, and high-contrast themes, and support keyboard operation for selection and removal. Accessibility requirements beyond these, including the WCAG 2.2 AA target, are in the `accessibility` capability.
 
 #### Scenario: Keyboard delete
 - **WHEN** a node is selected and the user presses Delete
@@ -95,6 +95,20 @@ Labels drawn on lines (names, guards, triggers, effects, keywords such as `«inc
 #### Scenario: Reset a label
 - **WHEN** the user right-clicks the label's handle and chooses "Reset Position and Size"
 - **THEN** the label returns to its computed place and size
+
+#### Scenario: A label is read as the name of its own line only (#1014)
+- **WHEN** a diagram has parallel lines whose labels cannot stand beside their lines clearly nearer to them than to any other line
+- **THEN** each label stands, in this order, beside its own line and clearly nearer to it than to any other; else on its own line, which the label's background interrupts, where it covers no other line, label or line end, moved sideways on an upright stretch where that keeps it off the lines beside it; else there wrapped after the colon; else on its own line where it covers the least
+- **AND** no label stands on a node or nearer to another line than to its own, and a place the user gave a label stays
+
+#### Scenario: Room for the labels of parallel lines (#1014)
+- **WHEN** a layout places two nodes that face each other with two or more labelled lines between them
+- **THEN** the gap between the nodes is long enough for the labels one above the other, or for the widest label where the lines run sideways
+- **AND** two loops on one side of a node stand one above the other, each with its label, where the node is tall enough
+
+#### Scenario: Nothing outside the frame (#1014)
+- **WHEN** a line or label of the diagram lies outside the boxes of the nodes
+- **THEN** the frame and the picture export contain it
 
 #### Scenario: Turn wrapping off
 - **WHEN** the user right-clicks the label's handle and unchecks "Wrap Text"
@@ -165,6 +179,40 @@ The editor SHALL support an Action Flow View that shows the actions nested in an
 #### Scenario: Decision
 - **WHEN** the action contains a `decide` node with guarded successions
 - **THEN** the decision node is shown with one outgoing edge per branch, labeled with its guard
+
+### Requirement: Steps performed by parts of the action
+A new Action Flow View SHALL hold, besides the actions that its root owns, the actions that part usages owned by the root perform, at any depth of part usages, and SHALL place them in the frame of the root with its control nodes, start and done. The same SHALL hold for each action shown in the view that has steps of its own. The performers may be parts, items, actors or occurrences, also as references. Actions performed by a part that the root does not own, and actions that are declared in the definition of a part, SHALL NOT be added by default, and SHALL stand outside the frame of the root when they are listed. An Action Flow View that the editor makes with inherited members SHALL also hold the actions that inherited part usages perform. Diagrams that are stored SHALL NOT get these actions by themselves.
+
+#### Scenario: Performers inside the action
+- **WHEN** an Action Flow View is created for an action that owns `part user { perform action press; }` and `part host { perform action save; }`
+- **THEN** `press` and `save` stand in the frame of the action, and each is in the lane of its part
+
+#### Scenario: Part in a part
+- **WHEN** a part usage inside a part usage of the action performs `scan`
+- **THEN** `scan` stands in the frame of the action
+
+#### Scenario: Part beside the action
+- **WHEN** a step `open` of a part that the owner of the action holds is listed for the view
+- **THEN** `open` stands outside the frame of the action
+
+### Requirement: Flows between steps
+An Action Flow View SHALL draw a `flow`, a `succession flow` and a `message` whose ends are steps of the action, or features of these steps, from step to step or from pin to pin, with the item as label. An end that goes through the part usages of the action to an action they own (`user.press`) SHALL be read as that step. A `succession flow` SHALL be a line kind of its own, `succession-flow`; how the two kinds look is said in "Labels of lines keep off boxes and their text". `lines` and `exclude-lines` of a diagram list SHALL treat `flow` and `succession-flow` as two kinds. A `flow` or a `succession flow` between the same two steps as a succession SHALL be drawn on the line of the succession, unless the user routed it. The ends of a `succession flow` SHALL be movable by the same rules as those of a flow.
+
+#### Scenario: Flow between performed steps
+- **WHEN** the action holds `flow click of Click from user.press to host.save;`
+- **THEN** a solid line labelled `click : Click` runs from `press` to `save`
+
+#### Scenario: Succession and succession flow of one pair
+- **WHEN** the action holds `first a then b;` and `succession flow of Item from a to b;`
+- **THEN** one dashed line with the label `Item` is drawn from `a` to `b`
+
+#### Scenario: Plain flows left out
+- **WHEN** a diagram list has `exclude-lines = ["flow"]` for the view
+- **THEN** its flows are left out and its succession flows are drawn
+
+#### Scenario: Move the end of a succession flow
+- **WHEN** the user drags the end of a succession flow onto a fork
+- **THEN** the move is refused, because flows connect features and not control nodes
 
 ### Requirement: State Transition View
 The editor SHALL support a State Transition View that shows the states nested in a state, their entry, do, and exit actions, and the transitions between them labeled with trigger, guard, and effect.
@@ -324,6 +372,28 @@ The canvas SHALL NOT show a focus border on mouse focus. Keyboard focus SHALL sh
 - **WHEN** the user clicks the canvas
 - **THEN** no blue border is drawn
 
+### Requirement: Less detail when zoomed out
+Below the zoom at which names would be smaller than about 7 px on screen (TBR), a diagram SHALL hide compartments, documentation and line and pin labels, and SHALL draw the names larger inside the same boxes. This SHALL change neither the file, nor the layout, nor exported images. The View menu and the setting `sysml.diagram.zoomDetail` SHALL switch it off.
+
+#### Scenario: See the whole of a large diagram
+- **WHEN** the user fits a diagram of 30 parts into the window and the names would be smaller than 7 px
+- **THEN** the boxes show enlarged names without compartments, and a name that is cut shows in full in its tooltip
+
+#### Scenario: Save while zoomed out
+- **WHEN** the user saves the diagram in that state
+- **THEN** the file is the same as when saved at full zoom
+
+### Requirement: Focus on the selected element
+With "Focus on Selected Element" switched on in the View menu, the selected elements, their lines and the elements at the other ends SHALL stay as drawn, with their owners up to the frame, and all others SHALL be dimmed. In the high contrast themes nothing SHALL be dimmed and what stays SHALL get a thicker outline. This SHALL be view state that is not saved in the file.
+
+#### Scenario: Follow the lines of one part
+- **WHEN** focus is on and the user selects a part with two connections
+- **THEN** the part, both lines and both connected parts stay as drawn and the rest is dimmed
+
+#### Scenario: Nothing selected
+- **WHEN** focus is on and nothing is selected
+- **THEN** nothing is dimmed
+
 ### Requirement: Wheel zoom speed
 The wheel zoom per step SHALL be 1.5 times the earlier exponent, symmetric for zoom in and out. Toolbar zoom steps and panning speed SHALL not change.
 
@@ -354,14 +424,18 @@ Every connection tool SHALL show a dashed orthogonal preview with an arrowhead f
 - **THEN** the preview is removed and nothing is written
 
 ### Requirement: Quick-connect handles
-Hovering a state or an Action Flow node SHALL show a small box at the middle of each side. Dragging from one SHALL start a connection leaving from that side with the ghost line. Dropping on a node SHALL write the transition or succession like the palette tool. This is a model edit, saved at once.
+A state or an Action Flow node SHALL show a small box at the middle of each side while it is the one selected node, by mouse or keyboard, wherever the pointer is; the pointer over another node SHALL show nothing, and a press on a node that is not selected SHALL select it and never start a line. No handles SHALL show with several nodes, a line, a compartment row, the frame or a group selected, while a palette tool is active, or when quick handles are off. A handle and a resize handle of the same node SHALL stay apart, and a press SHALL reach the one it is on, also when zoomed out. On a selected lifeline the handle SHALL follow the pointer's height while the pointer is over the lifeline. Dragging from one SHALL start a connection leaving from that side with the ghost line. Dropping on a node SHALL write the transition or succession like the palette tool. This is a model edit, saved at once.
 
 #### Scenario: Handle to another state
 - **WHEN** the user drags from the right handle of `idle` onto `running`
 - **THEN** `transition first idle then running;` is written and the route leaves from the right side
 
 ### Requirement: Lines to empty space
-Releasing a connection over empty canvas SHALL keep the ghost line and show a quick bar at its end with the node kinds valid for the diagram and line. Choosing one SHALL create the node and the line as one model edit and one undo step. Escape or a click elsewhere SHALL cancel. A line without a target SHALL never be written.
+Releasing a connection over empty canvas SHALL cancel it, except that a succession and a transition SHALL keep the ghost line and show a quick bar at its end with the node kinds valid for the diagram and line. Choosing one SHALL create the node and the line as one model edit and one undo step. Escape or a click elsewhere SHALL cancel. A line without a target SHALL never be written.
+
+#### Scenario: Message to empty space
+- **WHEN** the user releases a message drawn from a lifeline's handle over empty canvas
+- **THEN** a list asks which part to add as a lifeline, and the message to it is written
 
 #### Scenario: Action Flow succession
 - **WHEN** the user releases a succession over empty canvas and chooses Fork
@@ -502,7 +576,7 @@ With two or more nodes selected, commands SHALL align left, right, top, bottom, 
 
 #### Scenario: Distribute needs three
 - **WHEN** two nodes are selected
-- **THEN** the distribute commands are disabled
+- **THEN** the node menu does not offer the distribute commands
 
 ### Requirement: Compartment visibility
 A node with attribute, port, part, or doc compartments SHALL offer a menu to show or hide each compartment. The choice is diagram style, held in memory until the diagram is saved; hidden compartments SHALL shrink the node. Inherited features follow the same rule.
@@ -541,10 +615,10 @@ The general diagram SHALL offer relationship tools for specialization and depend
 - **THEN** nothing is written and a reason is shown
 
 ### Requirement: Diagram navigation history
-Each diagram tab SHALL keep a back and forward history of the diagrams opened in it, with commands and title buttons. Back reopens the previous diagram in the same tab; opening a new diagram clears forward entries. A diagram whose file is gone SHALL be skipped.
+Each editor group SHALL keep a back and forward history of the diagrams opened in it, with commands and title buttons. Back reopens the previous diagram in the same group; opening a new diagram clears forward entries. A diagram whose file is gone SHALL be skipped.
 
 #### Scenario: Back and forward
-- **WHEN** the user opens diagram A, then B in the same tab, then runs Back
+- **WHEN** the user opens diagram A, then B in the same editor group, then runs Back
 - **THEN** A is shown, and Forward shows B
 
 ### Requirement: Highlight overlay and dismissal
@@ -563,7 +637,7 @@ The diagram and requirements webviews SHALL draw highlights only on request from
 - **THEN** the highlight is cleared
 
 ### Requirement: Walkthroughs
-The extension SHALL contribute two walkthroughs: "First steps" (create a file, create a diagram, add a requirement) and "Diagram basics". Each step SHALL complete when its command runs.
+The extension SHALL contribute two walkthroughs: "First Steps" (browse the model tree, create a file, open the requirements editor) and "Diagram Basics" (create a diagram, place an element, connect elements, save). A step that names a command SHALL complete when that command runs.
 
 #### Scenario: Step completes
 - **WHEN** the user runs the command a step names
@@ -577,7 +651,7 @@ In an Action Flow View, Auto-layout SHALL place each `decide` node in a layer af
 - **THEN** the decision is below `inspect` and above `approve` and `deny`
 
 ### Requirement: Layout direction
-A diagram SHALL accept `"style": { "layoutDirection": "down" | "right" }`. Auto-layout SHALL use it for every diagram kind; when absent it SHALL keep today's default (down for action flow and state transition, right otherwise). The toolbar SHALL offer a toggle that sets the style in memory; it is saved with the diagram like other layout style.
+A diagram SHALL accept `"style": { "layoutDirection": "down" | "right" | "up" | "left" }`. Auto-layout SHALL use it for every diagram kind that has a direction; when absent it SHALL use the default (down for action flow and state transition, right otherwise). The toolbar SHALL offer a Direction button that steps through the four directions in memory; it is saved with the diagram like other layout style.
 
 #### Scenario: Parts tree downward
 - **WHEN** a General View has `layoutDirection` `down` and the user runs Auto-layout on `Vehicle`, `engine`, `wheels`
@@ -605,11 +679,19 @@ An interface usage SHALL be drawn with the `connection` edge style and its name 
 - **THEN** two connection edges have different routes and their labels do not overlap
 
 ### Requirement: Alternatives in the Sequence View
-The Sequence View SHALL draw alternative messages as a frame labelled `alt` with a guard for each branch, separated by dashed `else` lines. Branches come from a `decide` / `if` in the occurrence or from a nested occurrence per alternative. Reply messages (from the callee back to the caller) SHALL be drawn with a dashed line.
+The Sequence View SHALL draw alternative messages as a frame labelled `alt` with a guard for each branch, separated by dashed lines. Two or more messages that each follow the same message by a succession, and that the model leaves unordered against each other, SHALL be the branches: the guard of the first is its name, that of the others `else`. Reply messages SHALL be drawn with a dashed line: a message is a reply when a request the other way is still open, and it closes the newest such request; any other message is a request and stays open until answered, and a reply opens nothing. A message to oneself SHALL NOT be a reply. An alternative to a reply answers the same request and closes no other. The drawing, the outline and the spoken text SHALL use this one rule.
 
 #### Scenario: Ok or error
-- **WHEN** the view of `RequestSequence` has `ok` and `error` as two alternatives
+- **WHEN** the view of `RequestSequence` has `first request then ok;` and `first request then error;` and no order between `ok` and `error`
 - **THEN** one `alt` frame holds `ok` under its guard and `error` under an `else` guard, and both are dashed
+
+#### Scenario: A request after a reply
+- **WHEN** a sequence has `a` to `b`, then `b` to `a`, then `a` to `b`
+- **THEN** only the second message is dashed
+
+#### Scenario: Nested calls
+- **WHEN** `a` calls `b`, `b` calls `a`, and the calls are answered in the reverse order
+- **THEN** each answer is dashed and closes the newest open call it answers
 
 ### Requirement: Create relationship from a selection
 Selecting two diagram elements SHALL offer "Create Relationship..." listing only the valid kinds. The webview SHALL send the request to the host by message. The relationship SHALL be written to the text and saved at once; diagram layout SHALL stay in memory until the diagram is saved. Undo SHALL restore the text.
@@ -685,7 +767,7 @@ The diagram editor SHALL provide a find box that matches node labels, highlights
 - **THEN** the second matching node is highlighted and centred
 
 ### Requirement: Display paths and selection modes
-The diagram editor SHALL display the relationship paths between selected nodes on demand and select nodes by kind or by owner, with display state in memory only.
+The diagram editor SHALL display the relationship paths between selected nodes on demand, by adding the relationship lines not yet drawn as one undoable edit of the diagram that is saved when the user saves it, and select nodes by kind or by owner.
 
 #### Scenario: Show paths
 - **WHEN** two nodes are selected and the user runs Display Paths
@@ -699,7 +781,7 @@ A diagram SHALL support a frame, a banner and node style properties (fill, line,
 - **THEN** the node shows that fill
 
 ### Requirement: Duplicate nodes
-The diagram editor SHALL duplicate selected nodes and their elements from the palette and with Ctrl+D as one saved model edit and one undo step.
+The diagram editor SHALL duplicate selected nodes and their elements from the node menu, the Duplicate command and with Ctrl+D as one saved model edit and one undo step.
 
 #### Scenario: Duplicate with Ctrl+D
 - **WHEN** two nodes are selected and the user presses Ctrl+D
@@ -727,10 +809,10 @@ The diagram editor SHALL create `in`, `out` or `inout` ports, interface usages a
 - **THEN** a binding connector is written to the text and drawn
 
 ### Requirement: Timeslices and snapshots
-Occurrence, item and part nodes SHALL offer Add timeslice and Add snapshot, written as `timeslice` and `snapshot` members and drawn distinctly.
+The General View palette SHALL offer Timeslice and Snapshot for occurrence, item and part nodes, written as `timeslice` and `snapshot` members and drawn distinctly.
 
 #### Scenario: Add snapshot
-- **WHEN** the user chooses Add snapshot on a part node
+- **WHEN** the user picks Snapshot in the palette and places it in a part node
 - **THEN** a `snapshot` member is saved and a snapshot node is drawn
 
 ### Requirement: Use case palette items
@@ -774,11 +856,15 @@ Ctrl, Cmd or Shift click SHALL add an unselected node or line to the selection a
 - **THEN** the transition is added to the selection, and a second Shift+click removes it
 
 ### Requirement: Quick-connect handles stay reachable
-The quick-connect squares SHALL stay visible while the pointer moves from the node to a square, and dragging one SHALL start a transition or succession.
+The quick-connect squares of the selected node SHALL stay visible while the pointer moves from the node to a square or anywhere else, and dragging one SHALL start a transition or succession.
 
-#### Scenario: Hover then drag
-- **WHEN** the pointer moves from a state's centre to a square in small steps and drags
+#### Scenario: Select, then drag
+- **WHEN** a state is selected, the pointer moves from its centre to a square in small steps and drags
 - **THEN** the squares stay visible during the move and a transition is started
+
+#### Scenario: Hover shows nothing
+- **WHEN** the pointer rests over a state that is not selected
+- **THEN** no square is shown, and a press there selects the state and starts no line
 
 ### Requirement: Outside click confirms a route
 After a route or handle drag on a transition, a click on empty canvas, inside or outside the enclosing frame, SHALL confirm the new route.
@@ -851,3 +937,446 @@ Auto layout of a definition tree SHALL start each composition line at its compar
 #### Scenario: Shuffled declaration order
 - **WHEN** a part def has five rows to distinct types declared in another order
 - **THEN** auto layout draws the lines with no crossings
+
+### Requirement: Diagram open time
+A diagram of up to 100 nodes whose model is already parsed SHALL open, from the open request to the webview reporting ready, within 500 ms. The debug log SHALL report the time of each phase of the open, and the time the server took for the diagram as `server_ms`, which SHALL be under 80 ms for 100 nodes.
+
+#### Scenario: 20-node diagram with no stored positions
+- **WHEN** a diagram of 20 nodes with no stored positions is opened and its model is already parsed
+- **THEN** it is laid out and the webview reports ready within 500 ms of the open request
+
+#### Scenario: 100-node diagram
+- **WHEN** a diagram of 100 nodes is opened and its model is already parsed
+- **THEN** the webview reports ready within 500 ms of the open request
+
+#### Scenario: Debug log breakdown
+- **WHEN** a diagram is opened with debug logging on
+- **THEN** the log shows the time of each phase (`model_ms`, `resolve_ms`, `post_ms`, `webview_ms`), `server_ms` and `total_ms`, and the four phases sum to `total_ms`
+
+### Requirement: Open Inside
+Open Inside SHALL open the diagram whose root is the selected element. When the element is a usage and no diagram has it as root, Open Inside SHALL open the diagram whose root is its definition.
+
+#### Scenario: Own diagram
+- **WHEN** the selected part has one diagram whose root is that part and the user runs Open Inside
+- **THEN** that diagram opens
+
+#### Scenario: Definition's diagram for a usage
+- **WHEN** the selected usage is the root of no diagram and its definition is the root of one
+- **THEN** the definition's diagram opens without a question
+
+#### Scenario: Own diagram before the definition's
+- **WHEN** the selected usage and its definition are each the root of one diagram
+- **THEN** the usage's diagram opens
+
+### Requirement: Choose between several diagrams
+When Open Inside finds more than one diagram, it SHALL offer a list of them that shows the kind of each and ends with a "New diagram…" entry.
+
+#### Scenario: Choose one
+- **WHEN** the element is the root of an Interconnection View and a State Transition View and the user runs Open Inside
+- **THEN** the list shows both files with their kinds and then "New diagram…", and choosing a file opens it
+
+#### Scenario: Cancel
+- **WHEN** the user closes the list without choosing
+- **THEN** the diagram stays as it was with the element selected
+
+### Requirement: New unsaved diagram when none exists
+When Open Inside finds no diagram and the element has something inside, it SHALL open a new unsaved diagram. The kind SHALL be Interconnection View for a part, item, interface or connection, Action Flow View for an action, State Transition View for a state, and General View for any other element.
+
+#### Scenario: Part without a diagram
+- **WHEN** neither the selected part nor its definition is the root of a diagram and the user runs Open Inside
+- **THEN** a new Interconnection View opens and its tab is marked unsaved
+
+#### Scenario: Action without a diagram
+- **WHEN** the selected action has steps and no diagram and the user runs Open Inside
+- **THEN** a new Action Flow View opens
+
+#### Scenario: Opened again before saving
+- **WHEN** the unsaved diagram is still open and the user runs Open Inside on the same element again
+- **THEN** that unsaved diagram is shown and no second one is made
+
+### Requirement: Root of a new diagram
+The root of a new diagram made by Open Inside SHALL be the element that was opened, also when it is a usage.
+
+#### Scenario: Usage without a diagram
+- **WHEN** `calls : CallHandlingSystem` and its definition have no diagram and the user runs Open Inside on `calls`
+- **THEN** the new diagram has `calls` as its root and shows it as `«part» calls : CallHandlingSystem`
+
+#### Scenario: Saved diagram belongs to the usage
+- **WHEN** the user saves that diagram and runs Open Inside on another usage of `CallHandlingSystem`
+- **THEN** the diagram of `calls` does not open, and a new unsaved diagram of the other usage does
+
+### Requirement: Inherited members in a new diagram
+A new diagram made by Open Inside for a usage SHALL show the members that the usage inherits from its user-defined definition, drawn as inherited, together with the usage's own members and the lines between the members shown.
+
+#### Scenario: Usage without members of its own
+- **WHEN** `calls` declares nothing, `CallHandlingSystem` owns `queue` and `recorder` connected by `audio`, and the user runs Open Inside on `calls`
+- **THEN** the new diagram shows `queue` and `recorder` as inherited, and the line `audio`
+
+#### Scenario: Action usage
+- **WHEN** an action usage declares no steps, its definition owns two steps in succession, and neither has a diagram
+- **THEN** the new Action Flow View shows both steps as inherited, and the succession
+
+#### Scenario: Inherited member cannot be changed here
+- **WHEN** the user renames the inherited `queue` in the diagram of `calls`
+- **THEN** the rename is refused and the refusal offers "Go to Definition"
+
+#### Scenario: New member goes to the usage
+- **WHEN** the user places a part `logger` on the empty canvas of the diagram of `calls`
+- **THEN** `part logger;` is written in the body of `calls` and `CallHandlingSystem` is unchanged
+
+### Requirement: Unsaved notice
+A diagram that has never been saved SHALL show a notice above the drawing that says it is not saved and offers Save.
+
+#### Scenario: Save from the notice
+- **WHEN** the user presses Save in the notice
+- **THEN** the file is written and the notice disappears
+
+### Requirement: Looking inside never writes a file
+Open Inside and Go Up SHALL NOT write any file.
+
+#### Scenario: Close without saving
+- **WHEN** Open Inside opens a new diagram and the user closes it and declines to save
+- **THEN** no file was created
+
+#### Scenario: Existing diagrams stay clean
+- **WHEN** the user goes inside and back up between two saved diagrams
+- **THEN** neither diagram is marked changed
+
+### Requirement: Nothing inside
+When the element has no diagram and nothing a diagram could show inside it, Open Inside SHALL leave the diagram open with the element selected and say that nothing is inside.
+
+#### Scenario: Empty part
+- **WHEN** the selected part has no diagram and neither it nor its definition has members, own or inherited
+- **THEN** it stays selected and the message "Nothing is inside map" is shown
+
+#### Scenario: Unresolved node
+- **WHEN** the selected node is unresolved and the user runs Open Inside
+- **THEN** it stays selected and the message says it cannot be resolved
+
+#### Scenario: Parameter pin
+- **WHEN** a parameter pin drawn from the model is selected and the user runs Open Inside
+- **THEN** it is handled as the usage it stands for, and the message about a line is said only for a line
+
+### Requirement: Ways to open inside
+Open Inside SHALL run from Enter on one selected node, the first item of the node menu, a button above the canvas, the node's marker and the model tree's element menu. The button and the menu item SHALL be disabled when Open Inside has nothing to open for the selected node, as the host answers, and the tooltip of the button SHALL say why. Enter SHALL keep its message.
+
+#### Scenario: Same result
+- **WHEN** the user selects a part and uses each of Enter, the menu item, the button and the marker in turn
+- **THEN** each opens the same diagram
+
+#### Scenario: Button without a node
+- **WHEN** no node or more than one node is selected, or a line
+- **THEN** the Open Inside button is disabled
+
+#### Scenario: Nothing to open
+- **WHEN** the selected action has nothing inside
+- **THEN** the button and the menu item are disabled and the tooltip says "Nothing is inside" and its name
+
+#### Scenario: Double-click
+- **WHEN** the user double-clicks the name of a node that has a marker
+- **THEN** the inline rename opens and no diagram opens
+
+### Requirement: Shown In from the diagram
+The node menu SHALL offer "Shown In…", with the same result as in the model tree.
+
+#### Scenario: Shown In
+- **WHEN** the user chooses "Shown In…" on a node whose element is on another diagram
+- **THEN** the list names that diagram
+
+### Requirement: Go Up
+Go Up SHALL open the parent diagram with the element the user came from selected and in view. The parent SHALL be the diagram from which Open Inside opened this one, and otherwise the diagram of the nearest owner of the root that has one.
+
+#### Scenario: Enter then Shift+Enter
+- **WHEN** the user selects a part, presses Enter, then Shift+Enter
+- **THEN** the first diagram is shown with that part selected and inside the visible area
+
+#### Scenario: Two levels
+- **WHEN** the user opens the inside of `centre`, then of `console`, and goes up twice
+- **THEN** the first diagram is shown with `centre` selected
+
+#### Scenario: Diagram opened from the file list
+- **WHEN** the diagram of `Vehicle::engine` was opened from the Explorer and `Vehicle` has a diagram that shows `engine`
+- **THEN** Go Up opens the diagram of `Vehicle` with `engine` selected
+
+#### Scenario: Element no longer shown
+- **WHEN** the parent diagram no longer shows the element
+- **THEN** the parent opens with nothing selected and the whole drawing in view
+
+### Requirement: Ways to go up
+Go Up SHALL run from Shift+Enter, an item in the node menu and a button above the canvas. With no parent diagram the item and the button SHALL be disabled and Shift+Enter SHALL do nothing.
+
+#### Scenario: Nothing selected
+- **WHEN** the canvas has focus, nothing is selected and the user presses Shift+Enter
+- **THEN** the parent diagram opens
+
+#### Scenario: Top level
+- **WHEN** the diagram was not opened by Open Inside and no owner of its root has a diagram
+- **THEN** the Go Up button is disabled
+
+### Requirement: Focus after moving between levels
+After Open Inside or Go Up, the canvas of the diagram that opened SHALL have keyboard focus.
+
+#### Scenario: Keys keep working
+- **WHEN** the user presses Enter on a part and, once the diagram has opened, Shift+Enter
+- **THEN** the first diagram is shown again without a click
+
+### Requirement: When Enter and Shift+Enter do not move between levels
+Enter SHALL NOT open the inside, and Shift+Enter SHALL NOT go up, while an inline editor, the find box, the palette search, a menu or a quick bar has focus, or while a palette or connection tool is active. Enter SHALL NOT open the inside while a line, a frame part, a compartment row or several nodes are selected. Holding either key SHALL move one level only.
+
+#### Scenario: Find box
+- **WHEN** the find box has focus and the user presses Enter
+- **THEN** the next match is selected and no diagram opens
+
+#### Scenario: Palette tool
+- **WHEN** a palette tool is active, a node is selected and the user presses Enter
+- **THEN** no diagram opens
+
+#### Scenario: Key held down
+- **WHEN** the user holds Enter on a part whose inside has further levels
+- **THEN** only one diagram opens
+
+### Requirement: Diagram marker
+A node SHALL show a marker when its element, or the definition of its usage, is the root of a diagram.
+
+#### Scenario: Definition has a diagram
+- **WHEN** `units : ResponderUnit` is drawn and only `ResponderUnit` is the root of a diagram
+- **THEN** the node `units` shows the marker
+
+#### Scenario: Marker follows files
+- **WHEN** a diagram of an element is created or deleted while another diagram that shows the element is open
+- **THEN** the marker appears or disappears within 2 s (TBR) without reopening the diagram
+
+### Requirement: Marker is recognisable without sight or colour
+The marker SHALL be a shape, not a colour difference. The marker SHALL have the tooltip "Open Inside" and the accessible name "Open Inside <name>". The accessible name of a node with a marker SHALL say that it has a diagram.
+
+#### Scenario: Names
+- **WHEN** the node `part centre : DispatchCentre` has a marker
+- **THEN** its accessible name ends with "has a diagram" and the marker has the tooltip "Open Inside" and is named "Open Inside centre"
+
+### Requirement: Markers do not slow down opening
+Markers and the path SHALL NOT delay the first drawing of a diagram.
+
+#### Scenario: Many diagram files
+- **WHEN** a diagram is opened in a workspace with 1,000 diagram files that have not been read yet
+- **THEN** the diagram is drawn before the markers are known
+
+### Requirement: Navigation aids are not part of the diagram
+The marker, the path, the buttons above the canvas and the unsaved notice SHALL be absent from the diagram file, from saved and copied images and from the images agents read from a diagram.
+
+#### Scenario: Export
+- **WHEN** the user saves or copies an image of a diagram whose nodes have markers
+- **THEN** the image contains no marker, path, button or notice
+
+#### Scenario: Screenshot of the editor
+- **WHEN** an agent takes a screenshot of the diagram editor with `sysml_ui_screenshot`
+- **THEN** the screenshot shows the markers and the path, because it shows what the user sees
+
+### Requirement: Breadcrumb
+The diagram editor SHALL show the path to the open diagram in a navigation landmark above the canvas. A level that has a diagram SHALL be a button that opens it, every other level SHALL be text, and the last level SHALL be marked as the current page. When the element of the open diagram is the root of more than one diagram, the path SHALL end with a level that holds the title of the open diagram (the title of its frame, else its file name without `.sysmld`; the file name when another of those diagrams has the same title), the level of the element SHALL list those diagrams, the open one included, and this SHALL stay so when Open Inside is used from that diagram. An element with one diagram SHALL keep its path. The web viewer SHALL show the same path. When there is not enough room, the title SHALL be shortened before the element in front of it disappears, and the full path is the tooltip.
+
+#### Scenario: Path of a diagram opened directly
+- **WHEN** the diagram of `Fleet::Vehicle::engine` is opened from the Explorer and only `Vehicle` has a diagram
+- **THEN** the path shows `Fleet` as text, `Vehicle` as a button and `engine` as the current page
+
+#### Scenario: Element with two diagrams
+- **WHEN** `Modeler` is the root of the diagrams `Map: the interfaces` and `Map: the behaviour` and the first is open
+- **THEN** the path ends with `Context / Modeler / Map: the interfaces`, the title is the current page, and activating `Modeler` lists both diagrams
+
+#### Scenario: Open Inside from one of two diagrams
+- **WHEN** the user opens the inside of `SurfaceCli` from `Map: the interfaces`
+- **THEN** the path is `Context / Modeler / Map: the interfaces / SurfaceCli`, and activating the title opens exactly that diagram
+
+#### Scenario: Go up by the path
+- **WHEN** the user opened the inside of `centre` from the diagram of `dispatchSystem` and activates `dispatchSystem` in the path
+- **THEN** that diagram opens with `centre` selected and in view
+
+### Requirement: The path shows where the user came from
+When a diagram was opened by Open Inside, its path SHALL be the path of the diagram the user came from followed by the element that was opened. This SHALL be remembered in memory only, until the tab is closed.
+
+#### Scenario: Usage remembered
+- **WHEN** the diagram of `ResponderUnit` opens for the usage `units` in the diagram of `dispatchSystem`
+- **THEN** the path ends with `dispatchSystem / units : ResponderUnit`
+
+#### Scenario: Forgotten after closing
+- **WHEN** the user closes that tab and opens the same file from the Explorer
+- **THEN** the path ends with `ResponderUnit` under its owners
+
+### Requirement: Connected to and Flows in Properties
+The diagram editor's Properties panel SHALL list the connections of the selected element under "Connected to" and its flows under "Flows". Each row SHALL name the other end and the connector or flow, and SHALL say "outside this diagram" when the other end is not on the diagram.
+
+#### Scenario: Outside end
+- **WHEN** the selected part is connected by `radioLink` to `units`, which is not on the diagram
+- **THEN** a row under "Connected to" shows `units`, `radioLink` and "outside this diagram"
+
+#### Scenario: Nothing drawn outside
+- **WHEN** an element inside the frame connects to something outside it
+- **THEN** the port stays on the frame and no extra symbol is drawn
+
+### Requirement: Outside connections of the whole diagram
+With nothing selected, the Properties panel SHALL list what the diagram's element connects to outside the diagram. When the diagram was opened for a usage, the list SHALL be that of the usage.
+
+#### Scenario: Usage context
+- **WHEN** the diagram of `DispatchCentre` was opened for `centre`, which `reportLink` connects to `calls`
+- **THEN** with nothing selected Properties lists `calls` via `reportLink` under "Connected to, outside this diagram"
+
+### Requirement: Follow a connection
+Activating a connection or flow row SHALL select the other end when it is on the diagram. When it is not, activating the row SHALL open a diagram that shows the other end, with it selected and in view.
+
+#### Scenario: Other end on the parent diagram
+- **WHEN** the other end is on the diagram the user came from and the user activates the row
+- **THEN** that diagram opens with the other end selected
+
+#### Scenario: Shown nowhere
+- **WHEN** no diagram shows the other end
+- **THEN** a message says so and nothing opens
+
+### Requirement: What is inside, in Properties
+The Properties panel SHALL say, for the selected node, which diagram Open Inside would open, that a new unsaved diagram would open, or that nothing is inside.
+
+#### Scenario: Definition's diagram
+- **WHEN** `units` is selected and only its definition has a diagram
+- **THEN** Properties names that file and says it is the diagram of its definition
+
+### Requirement: Drill-down for agents
+`sysml_ui_diagram` SHALL be able to open the inside of a node, go up, activate a level of the path, and activate a marker. Its result SHALL name the diagram that is open afterwards, whether it is unsaved, its path, the nodes with a marker and any open prompt.
+
+#### Scenario: Agent drill-down
+- **WHEN** an agent opens the inside of a node and then goes up
+- **THEN** each result names the diagram that opened, and the last one lists the node it came from as selected
+
+#### Scenario: Several diagrams
+- **WHEN** an agent opens the inside of an element with two diagrams
+- **THEN** the result lists the open prompt with both, and `sysml_ui_answer` chooses one
+
+### Requirement: Drill-down state for agents
+`sysml_ui_state` SHALL report, for each open diagram, its path, whether it can go up and whether it is unsaved.
+
+#### Scenario: State read
+- **WHEN** an agent reads `sysml_ui_state` after opening an inside
+- **THEN** the path of that diagram names each level and says which levels are buttons and which is current
+
+### Requirement: Drill-down in the Markdown preview
+The Markdown preview SHALL show no marker and no path, and SHALL NOT act on Enter or Shift+Enter in a drawn diagram.
+
+#### Scenario: Preview
+- **WHEN** a Markdown preview draws a diagram whose nodes have diagrams
+- **THEN** no marker is drawn, and the link still opens the diagram editor
+
+### Requirement: Labels of lines keep off boxes and their text
+
+No label of a line SHALL lie on a node or its text, or on another label. The gap between two swimlanes SHALL be wide enough for the labels of the lines that stand in it (a long label breaks after the colon of `name : Type`); where it is not, the label SHALL go to a free piece of its line. The text of a label SHALL stand on a ground in the colour of what lies behind it, so that no line or border runs through its letters; the ground SHALL NOT cover a node or an arrow head and SHALL take no pointer events. As in the graphical notation (SysML 2.1 beta 2, page 222), a flow SHALL be a solid line and a succession flow a dashed line, both with a filled head; an item flow drawn on the line of a succession is drawn as a succession flow. A succession flow SHALL carry no keyword on its line: its style, its tooltip and the legend say what it is. Stored diagrams keep their nodes, places, routes and lines; only text and the widths that follow from it change, and a box whose width a user has set keeps it.
+
+#### Scenario: A label between two lanes
+- **WHEN** a line with the label `saveCommand : UserAction` joins an action of one lane to an action of the next
+- **THEN** the label stands in the gap between the two boxes, or wrapped after the colon, and touches neither box
+
+#### Scenario: A succession flow
+- **WHEN** an item flows on a succession
+- **THEN** the label is the item (`name : Type`) without `«succession flow»`, the tooltip of the line says succession flow and the legend lists Succession flow
+
+### Requirement: A parameter is drawn once
+
+An Action Flow view SHALL draw each parameter of an action as a pin and SHALL NOT list it again in the `items` compartment; the list stays for parameters that have no pin. The label of a pin SHALL NOT lie on other text of the box.
+
+#### Scenario: Two inputs, two outputs and a description
+- **WHEN** an action with two `in` and two `out` items and a description is drawn
+- **THEN** four pins are drawn, no `items` compartment lists them, and no pin label lies on another text
+
+### Requirement: A diagram shows the last name of a type
+
+Titles, compartments, lane headers, pins and labels of lines SHALL show a type by its last name (`saveDiagram : SaveDiagram`). Where two different types in one diagram have the same last name, each SHALL be shown with the owner before it (`DiagramEditing::SaveDiagram`), but never with more than the model writes. Only types are shortened: names, guards and other expressions SHALL stay as written. The types written after a colon in the actions of a state (`do locate : Pkg::Locate`) and in the effect of a transition SHALL be shortened too; the tooltip keeps the path. Find in the diagram SHALL still find a node by the whole path of its type. A quoted name that contains `::` SHALL stay whole. The tooltip, Properties, the inline editor of the type and the model text SHALL keep what is written; the answers of agent tools keep qualified names.
+
+#### Scenario: A qualified type
+- **WHEN** an action is typed by `FnExtensionHostDiagram::DiagramEditing::SaveDiagram`
+- **THEN** its title is `saveDiagram : SaveDiagram` and its Properties show the whole name
+
+### Requirement: A description uses the width of its box
+
+The description in a frame or box SHALL use the width of the box, at most three lines, with an ellipsis only when more follows.
+
+#### Scenario: A wide frame
+- **WHEN** a frame is much wider than 250 px and holds a description that fits in two lines of that width
+- **THEN** the description is two lines, without an ellipsis
+
+### Requirement: A transition that is drawn is not listed
+A state machine SHALL NOT list in the `transitions` compartment of a state the transitions that the diagram draws as lines. A transition without a line in the diagram, also because its states are hidden, SHALL stay in the list.
+
+#### Scenario: All transitions drawn
+- **WHEN** every transition of a state machine is drawn as a line
+- **THEN** its frame has no `transitions` compartment
+
+#### Scenario: One transition not drawn
+- **WHEN** the line of one transition is not in the diagram
+- **THEN** the compartment lists that transition alone
+
+### Requirement: The outline of a group is seen inside a box
+The outline of a layout group that lies inside a box SHALL be drawn above the fill of the boxes its members lie in and below the members of the group and the lines, in the editor, in exports, in the Markdown preview and in the web viewer, in every theme.
+
+#### Scenario: Group inside a part definition
+- **WHEN** an Interconnection view shows a part definition as a frame with two groups of parts inside it
+- **THEN** the dashed outline of each group is visible on the fill of the frame, and the parts stand above it
+
+### Requirement: The frame border and the outline of a group take the pointer
+In the editor, a press within the reach of a line (5 px on screen at any zoom) of the border of the diagram frame SHALL select the frame as a press on its title tab does: it is highlighted, Properties shows it, double-click edits its title and right-click offers Edit Frame and Remove Frame. A press within the same reach of a drawn outline of a layout group, or on its title, SHALL select the group: the outline is highlighted, the members are selected so that a drag of the outline or the title moves the whole group, and Properties shows the Layout group section of that group, also for a group with one member and for a group in a group. Double-click on the title SHALL edit it in place (Enter saves, Escape cancels), and right-click SHALL offer Rename Group and Ungroup. While a group is selected, F2 SHALL edit its title, Ctrl+Shift+G (Cmd+Shift+G) SHALL dissolve that group and no group in it, and a click on one of its members SHALL select only that member. A node, port, line or label under the pointer SHALL win over an outline, an outline SHALL win over the frame border, and of nested outlines the nearest SHALL win. A click on the empty area inside a frame or a group SHALL clear the selection and a drag there SHALL pan or draw the lasso, as before. Exports SHALL NOT change.
+
+#### Scenario: Select the frame by its border
+- **WHEN** the user clicks 3 px from the border of the frame
+- **THEN** the frame is selected and Properties shows its title
+
+#### Scenario: Select a group by its outline
+- **WHEN** the user clicks on the dashed outline of a group with one member
+- **THEN** the group is highlighted, its member is selected and Properties shows the Layout group section
+
+#### Scenario: Drag the outline
+- **WHEN** the user drags the outline of a group
+- **THEN** every member of the group moves
+
+#### Scenario: Nested outlines
+- **WHEN** the user clicks on the outline of a group that lies inside another group
+- **THEN** the inner group is selected
+
+#### Scenario: A line wins
+- **WHEN** a line crosses an outline and the user clicks on the line at that place
+- **THEN** the line is selected
+
+### Requirement: Lines of an automatic layout do not lie on one track
+
+In an automatic layout no stretch of one line SHALL lie on the same track (the same x or y, within 1 px) as a stretch of another line over more than 2 px, whatever router, strategy, layout group, swimlane or state diagram produced the route, and also when one line is routed again after a node was moved by hand. Stretches of different lines that run side by side over more than 12 px SHALL keep at least 8 px from each other where there is room for it without a new crossing, without running along another node's border and without two ends on one point. A stretch on another line's track moves to the nearest free track, at least 8 px away where there is room; when it must cross the other line for that, it crosses it. An automatic layout of the whole diagram SHALL store the routes that are drawn the same when the file is opened again. A stored route that fits its ends SHALL NOT be moved for this rule, because the file does not say which routes the user drew; a pass of the drawing that would put it on another line SHALL leave it off that line. Two lines that start or end at one point (a vertex of a decision, a port) may share the first 24 px from it. A route the user is dragging, specialisation branches of one tree and lines drawn as one bundle (`mergeCandidates`) are left as they are. The readability bar SHALL name an overlap that is still left, or two lines less than 4 px apart over more than 24 px, as the problem `line-overlap` with the names of both lines, so that `No further check is needed.` is not printed for a diagram that has one; when choosing between layouts an overlap counts worse than a crossing. `sysml diagrams check` applies the same rule to the stored routes.
+
+#### Scenario: Two lines share a height in the headers of their nodes
+- **WHEN** one line ends at the height at which another line starts, over 100 px, in the layout of a requirements diagram
+- **THEN** one of them runs at another height, no stretches of two lines overlap by more than 2 px, and the diagram is ok
+
+#### Scenario: An overlap that cannot be removed
+- **WHEN** two stored routes run on one track over 40 px
+- **THEN** both are drawn as stored, and the bar and `sysml diagrams check` report `line-overlap` with the names of the two lines
+
+#### Scenario: Two lines that look like one
+- **WHEN** two lines run 2 px apart over 80 px in an automatic layout
+- **THEN** one of them moves so that they are 8 px apart; when both are stored routes they stay and the bar and `sysml diagrams check` report `line-overlap`; at 4 px or more nothing is reported
+
+#### Scenario: More lines than vertices
+- **WHEN** two lines leave the same vertex of a decision diamond that has more lines than vertices and part within 24 px
+- **THEN** no `line-overlap` is reported; when they would run together farther, one turns off or steps aside there
+
+### Requirement: The frame text stands at the top of the frame
+The text of a diagram frame (`frame.legend`) SHALL be drawn below the title tab with room between them, left aligned and before the elements, above every element, line, lane and group outline. The frame SHALL grow upwards for it: no element moves, and a diagram without frame text SHALL be drawn as before. Click, double-click, right-click and Properties on the text SHALL work as before, also with several lines. The banner SHALL stay outside the frame. The editor, exports, the Markdown preview and the web viewer SHALL show it in the same place, and fit SHALL show the whole frame.
+
+#### Scenario: Frame text above the drawing
+- **WHEN** a diagram has frame text
+- **THEN** the text stands between the title tab and the first element, the frame's lower edge and every element are where they are without the text, and the frame's upper edge is higher by the height of the text
+
+### Requirement: Every compartment row and the description can be selected
+A click on a row of any compartment that stands for a named element (parts, attributes, items, ports, actions, states, parameters, decides and the like) SHALL select that element as a click on a part row does: a dashed outline, and Properties shows that element with the same locks (inherited, library, read-only). Edits in Properties and Go to Definition SHALL reach that element. A click on the description SHALL outline the description, and Properties SHALL bring the Documentation field of the node into view without taking the focus. A row with no element of its own, or whose name leads to another element (two features with one name), SHALL select the node. While a row is selected, Delete, Alt+Delete, copy, duplicate and Enter SHALL change nothing and say that the row and not the box is selected, and F2 SHALL go to its name in Properties; while the description is selected, Delete and Alt+Delete SHALL do the same and F2 SHALL edit the description. A right-click SHALL select the node, which its menu acts on. A row whose element is renamed SHALL stay selected. Dragging from a row SHALL still move the node. A selected row SHALL be said to a screen reader by kind and name, and `sysml_get_editor_context` SHALL report its element (`selectedPart`). Composition lines SHALL still start only at part rows, and the layout, exports, the Markdown preview and the web viewer SHALL NOT change.
+
+#### Scenario: Attribute row
+- **WHEN** the user clicks the row `speed : Real` of the attributes compartment
+- **THEN** the row has a dashed outline and Properties shows the attribute `speed`
+
+#### Scenario: Description
+- **WHEN** the user clicks the description of a node
+- **THEN** the description is outlined, Properties shows the node and its Documentation field is in view, and the focus stays on the canvas
+
+#### Scenario: Delete with a row selected
+- **WHEN** the row `speed : Real` is selected and the user presses Delete
+- **THEN** the node stays on the diagram and a notice says that a row is selected, not the box

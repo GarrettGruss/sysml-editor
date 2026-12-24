@@ -145,6 +145,84 @@ export function interactionTests(c: Ctx): Test[] {
       assert.notStrictEqual(JSON.stringify(doc(f)), before);
     })],
 
+    ["a layout group: Ctrl+G asks nothing and leaves the rest where it is; undo, redo, save and reopen keep it (#775)", withCopy("ports-general.sysmld", "tmp-group.sysmld", async () => {
+      const f = "tmp-group.sysmld";
+      type Grouped = DiagramDoc & { groups?: { id: string; members: string[]; layout?: { algorithm?: string } }[] };
+      const groups = () => (doc(f) as Grouped).groups;
+      const asked: string[] = [];
+      api.diagram.setUi({ pick: async () => { asked.push("pick"); return undefined; }, input: async () => { asked.push("input"); return undefined; } });
+      try {
+        // Two free nodes, and one placed by hand far from them.
+        const a = "n1", b = "n2", far = "n4";
+        await gesture(f, { kind: "drag", id: far, dx: 800, dy: 640 });
+        await waitFor(() => dirty(f), 5000, "the move by hand");
+        await api.diagram.save(uriOf(f));
+        await waitFor(() => !dirty(f), 5000, "saved");
+        await settled(f);
+        const before = JSON.stringify(doc(f)), place = node(f, far), overlapsBefore = (await metrics(f)).overlaps;
+        await gesture(f, { kind: "select", id: b });
+        await gesture(f, { kind: "select", id: a, shift: true });
+        await gesture(f, { kind: "key", key: "g", ctrl: true });
+        await waitFor(() => groups() !== undefined, 10000, "the group is stored");
+        assert.deepStrictEqual(asked, [], "no question");
+        assert.deepStrictEqual(groups(), [{ id: "g1", members: [b, a], layout: { algorithm: "row" } }]);
+        assert.deepStrictEqual([node(f, far).x, node(f, far).y], [place.x, place.y], "a node placed by hand stays");
+        await settled(f);
+        const drawn = await metrics(f), first = nodeOf(drawn, b), second = nodeOf(drawn, a);
+        assert.ok(second.x >= first.x + first.w && Math.abs(second.y + second.h / 2 - first.y - first.h / 2) <= 1, `a row in the order selected, centred: ${JSON.stringify([first, second])}`);
+        assert.ok(drawn.overlaps <= overlapsBefore, "no node covers another");
+        const grouped = JSON.stringify(doc(f));
+        await isUndone(f, before);
+        await vscode.commands.executeCommand("redo");
+        await waitFor(() => JSON.stringify(doc(f)) === grouped && dirty(f), 5000, "redo brings the group and its layout back");
+        await api.diagram.save(uriOf(f));
+        await close();
+        await api.diagram.open(uriOf(f));
+        await c.eventually(async () => assert.strictEqual(nodeOf(await metrics(f), a).x, node(f, a).x), "the row after reopening");
+        assert.deepStrictEqual((JSON.parse(readFileSync(uriOf(f).fsPath, "utf8")) as Grouped).groups, groups());
+        await gesture(f, { kind: "select", id: a });
+        await vscode.commands.executeCommand("sysml.diagram.ungroup");
+        await waitFor(() => groups() === undefined, 10000, "Ungroup removes it");
+        const was = (JSON.parse(grouped) as DiagramDoc).nodes.find((n) => n.id === a)!;
+        assert.deepStrictEqual([node(f, a).x, node(f, a).y], [was.x, was.y], "and moves nothing");
+      } finally {
+        api.diagram.setUi(undefined);
+      }
+    })],
+
+    ["Set Layout Strategy stores the choice and lays the diagram out as one edit; a group clears it (#775)", withCopy("ports-general.sysmld", "tmp-strategy.sysmld", async () => {
+      const f = "tmp-strategy.sysmld";
+      const before = JSON.stringify(doc(f));
+      let choose = "";
+      api.diagram.setUi({ pick: async (items: PickItem[]) => items.find((i) => i.label.startsWith(choose)) });
+      try {
+        choose = "Two facing";
+        await vscode.commands.executeCommand("sysml.diagram.setLayoutStrategy");
+        await waitFor(() => doc(f).style?.layoutStrategy === "two-sided", 15000, "the strategy is stored");
+        assert.notStrictEqual(JSON.stringify(doc(f).nodes), JSON.stringify((JSON.parse(before) as DiagramDoc).nodes), "the nodes are laid out in the same edit");
+        await settled(f);
+        assert.strictEqual((await metrics(f)).overlaps, 0);
+        await isUndone(f, before);
+        await vscode.commands.executeCommand("redo");
+        await waitFor(() => doc(f).style?.layoutStrategy === "two-sided", 5000, "redo");
+        choose = "Automatic";
+        await vscode.commands.executeCommand("sysml.diagram.setLayoutStrategy");
+        await waitFor(() => doc(f).style?.layoutStrategy === undefined, 15000, "Automatic clears it");
+        choose = "Tree";
+        await settled(f);
+        await vscode.commands.executeCommand("sysml.diagram.setLayoutStrategy");
+        await waitFor(() => doc(f).style?.layoutStrategy === "tree", 15000, "tree");
+        await settled(f);
+        await gesture(f, { kind: "select", id: "n1" });
+        await gesture(f, { kind: "select", id: "n2", shift: true });
+        await gesture(f, { kind: "key", key: "g", ctrl: true });
+        await waitFor(() => (doc(f) as { groups?: unknown[] }).groups?.length === 1, 10000, "the group is stored");
+        assert.strictEqual(doc(f).style?.layoutStrategy, undefined, "groups win, so the strategy goes");
+      } finally {
+        api.diagram.setUi(undefined);
+      }
+    })],
+
     ["resizing a node persists its size after save and reopen and changes no .sysml file", withCopy("ports-general.sysmld", "tmp-resize.sysmld", async () => {
       const f = "tmp-resize.sysmld";
       const m0 = await metrics(f);
@@ -431,7 +509,7 @@ export function interactionTests(c: Ctx): Test[] {
       await c.eventually(async () => assert.strictEqual((await metrics(f)).nodes.length, 6), "undo brings the nodes back");
       // the context menu performs the same action
       await gesture(f, { kind: "contextmenu", id: "n2" });
-      await c.eventually(async () => assert.deepStrictEqual((await metrics(f)).menu, ["Rename", "Add Description", "Go to Definition", "Show/Hide Parts and Ports…", "Display Related Elements…", "Copy", "Duplicate", "Redefine Inherited Feature…", "Style…", "Fade", "Hide", "Pin", "Select Same Kind", "Select Same Owner", "Remove from Diagram", "Delete from Model…"]), "the menu of a resolved node offers rename, go to definition, remove from diagram and delete from model");
+      await c.eventually(async () => assert.deepStrictEqual((await metrics(f)).menu, ["Open Inside", "Go Up", "Shown In…", "Rename", "Add Description", "Go to Definition", "Resize", "Nest Into…", "Show/Hide Parts and Ports…", "Display Related Elements…", "Copy", "Duplicate", "Redefine Inherited Feature…", "Style…", "Fade", "Hide", "Pin", "Select Same Kind", "Select Same Owner", "Remove from Diagram", "Delete from Model…"]), "the menu of a resolved node offers rename, go to definition, remove from diagram and delete from model");
       await gesture(f, { kind: "select", id: "n0" }); // a click elsewhere closes the menu
       assert.deepStrictEqual((await metrics(f)).menu, []);
       await gesture(f, { kind: "menu", id: "n2", action: "remove" });
@@ -453,7 +531,7 @@ export function interactionTests(c: Ctx): Test[] {
         assert.strictEqual(nodeOf(await metrics(f), "n1").x, 40, "with its position");
         assert.match(nodeOf(await metrics(f), "n1").text ?? "", /unresolved/);
         await gesture(f, { kind: "contextmenu", id: "n1" });
-        await c.eventually(async () => assert.deepStrictEqual((await metrics(f)).menu, ["Remove from Diagram", "Re-link…"]), "the unresolved node's menu");
+        await c.eventually(async () => assert.deepStrictEqual((await metrics(f)).menu, ["Open Inside", "Go Up", "Remove from Diagram", "Re-link…"]), "the unresolved node's menu");
         await gesture(f, { kind: "select", id: "n2" });
         // Re-link…: candidates are elements of the same kind that are not shown yet
         let offered: string[] = [];
@@ -536,6 +614,40 @@ export function interactionTests(c: Ctx): Test[] {
       api.diagram.setUi(undefined);
     })],
 
+    ["a step added by the agent tool or a drop draws the successions its activity owns, in a closed and an open diagram, and one undo removes both (#918)", async () => {
+      const model = "tmp-steps.sysml", f = "tmp-steps.sysmld", step = "TmpS::Manage::manifest::verifyLock";
+      await writeModel(model, "package TmpS {\n  part def Manage {\n    part host { perform action begin; }\n    part manifest { perform action sync; perform action verifyLock; }\n    part project { perform action publish; }\n    first host.begin then manifest.sync;\n    first manifest.sync then manifest.verifyLock;\n    first manifest.verifyLock then project.publish;\n  }\n}\n");
+      const edge = (id: string, ends: string[], source: string, target: string) => ({ id, locator: { owner: "TmpS::Manage", kind: "succession", ends }, source, target });
+      // As the benchmark's diagram: rooted at the first step, with a line whose statement is gone.
+      const text = diagramText({
+        version: 1, kind: "actionFlow", root: "TmpS::Manage::host::begin", sources: [model],
+        nodes: [{ id: "n1", ref: "TmpS::Manage::host::begin", x: 40, y: 40, w: 160, h: 60 }, { id: "n2", ref: "TmpS::Manage::manifest::sync", x: 40, y: 180, w: 160, h: 60 }, { id: "n3", ref: "TmpS::Manage::project::publish", x: 40, y: 320, w: 160, h: 60 }],
+        edges: [edge("e1", ["host.begin", "manifest.sync"], "n1", "n2"), edge("e2", ["manifest.sync", "project.publish"], "n2", "n3")],
+      } as never);
+      const through = (d: DiagramDoc) => {
+        const id = d.nodes.find((n) => n.ref === step)?.id;
+        return id === undefined ? -1 : d.edges.filter((e) => e.source === id || e.target === id).length;
+      };
+      try {
+        await modelHas(step);
+        writeFileSync(uriOf(f).fsPath, text);
+        const r = JSON.parse((await viaMcp(api, "sysml_add_to_diagram", { path: f, elements: [step] })).text) as { applied: string; linesDrawn?: string[] };
+        assert.strictEqual(r.applied, "file");
+        assert.deepStrictEqual([...(r.linesDrawn ?? [])].sort(), [`succession TmpS::Manage::manifest::sync -> ${step}`, `succession ${step} -> TmpS::Manage::project::publish`]);
+        assert.strictEqual(through(JSON.parse(readFileSync(uriOf(f).fsPath, "utf8")) as DiagramDoc), 2, "both lines are in the file");
+        writeFileSync(uriOf(f).fsPath, text);
+        await api.diagram.open(uriOf(f));
+        await waitFor(() => doc(f)?.nodes.length === 3, 10000, "the diagram is open without the step");
+        const before = JSON.stringify(doc(f));
+        await gesture(f, { kind: "drop", names: [step] });
+        await waitFor(() => through(doc(f)) === 2, 10000, "the drop draws both successions");
+        await isUndone(f, before);
+      } finally {
+        await close();
+        rm(f, model);
+      }
+    }],
+
     // ---- tree drag to every diagram kind, at the pointer ---------------------------------
     ...(["ports-general", "drivetrain-interconnection", "lamp-state-transition", "delivery-action-flow", "ordering-sequence", "mobility-use-case", "requirements"] as const).map((base) => [
       `a tree drag onto ${base} adds the node at the drop point`,
@@ -558,6 +670,9 @@ export function interactionTests(c: Ctx): Test[] {
       const car = childOf(await rootOf("Vehicle"), "Car");
       const dt = new vscode.DataTransfer();
       api.dnd.handleDrag([wheel, car], dt);
+      // A webview gets only the handles of the dragged rows from VS Code: they stand for the same elements.
+      assert.strictEqual(api.dnd.draggedRows([`1/${wheel.id}`, `1/${car.id}`]).length, 2, "the rows of the drag");
+      assert.strictEqual(api.dnd.draggedRows(["1/other"]).length, 0, "rows of another drag");
       assert.deepStrictEqual(JSON.parse(String(await dt.get(ELEMENT_MIME)!.asString())), ["Vehicle::Wheel", "Vehicle::Car"]);
       assert.strictEqual(await dt.get("text/plain")!.asString(), "Vehicle::Wheel\nVehicle::Car");
     }],
@@ -701,8 +816,8 @@ export function interactionTests(c: Ctx): Test[] {
           assert.ok(n.x * k + x >= -1 && n.y * k + y >= -1 && (n.x + n.w) * k + x <= m.canvas.w + 1 && (n.y + n.h) * k + y <= m.canvas.h + 1, `${n.id} is inside the window`);
         }
         const xs = m.nodes.filter((b) => b.parent === undefined);
-        const left = Math.min(...xs.map((b) => b.x * k + x)), right = m.canvas.w - Math.max(...xs.map((b) => (b.x + b.w) * k + x));
-        assert.ok(Math.abs(left - right) < 2, `centered horizontally (${left} / ${right})`);
+        const left = Math.min(...xs.map((b) => b.x * k + x)) - m.freeCanvas.left, right = m.freeCanvas.right - Math.max(...xs.map((b) => (b.x + b.w) * k + x));
+        assert.ok(Math.abs(left - right) < 2, `centered horizontally between the panels (${left} / ${right})`);
       }, "the content is fitted and centered");
     })],
 
@@ -1143,30 +1258,34 @@ export function interactionTests(c: Ctx): Test[] {
       const wantNodes = nodeIdsIn(first.rect);
       assert.ok(wantNodes.length >= 1 && wantNodes.length < m0.nodes.length, "the loop touches some nodes, not all");
       const ctxSelected = async () => (JSON.parse((await viaMcp(api, "sysml_get_editor_context", {})).text) as { selected: { id: string }[] }).selected.map((s) => s.id).sort();
+      // `selected` lists the lines the loop touches as well.
+      const nodesOf = async (g: string) => { const m = await metrics(g); return m.selected.filter((id) => m.nodes.some((n) => n.id === id)).sort(); };
       // Alt-drag
       await gesture(f, { kind: "lasso", points: first.points, alt: true });
-      await c.eventually(async () => assert.deepStrictEqual([...(await metrics(f)).selected].sort(), [...wantNodes].sort()), "the loop selects every node it touches (not only those inside)");
+      await c.eventually(async () => assert.deepStrictEqual(await nodesOf(f), [...wantNodes].sort()), "the loop selects every node it touches (not only those inside)");
       await c.eventually(async () => {
         const got = await ctxSelected();
         for (const id of [...wantNodes, ...edgeIdsIn(first.rect)]) assert.ok(got.includes(id), `the editor context reports ${id}`);
       }, "the context reports the lasso selection at once");
+      const lit = (await metrics(f)).selected;
+      for (const id of edgeIdsIn(first.rect)) assert.ok(lit.includes(id), `the line ${id} is in \`selected\` too`);
       assert.strictEqual(dirty(f), false, "selecting does not change the diagram");
       // Esc cancels a loop in progress
-      const before = [...(await metrics(f)).selected].sort();
+      const before = await nodesOf(f);
       const all = loopTo(sorted[sorted.length - 1]!);
       await gesture(f, { kind: "lasso", points: all.points, alt: true, hold: true });
       await gesture(f, { kind: "key", key: "Escape" });
       await sleep(150);
-      assert.deepStrictEqual([...(await metrics(f)).selected].sort(), before, "Escape cancelled the loop: the selection is unchanged");
+      assert.deepStrictEqual(await nodesOf(f), before, "Escape cancelled the loop: the selection is unchanged");
       // Shift adds
       await gesture(f, { kind: "lasso", points: all.points, alt: true, shift: true });
       const union = [...new Set([...wantNodes, ...nodeIdsIn(all.rect)])].sort();
-      await c.eventually(async () => assert.deepStrictEqual([...(await metrics(f)).selected].sort(), union), "Shift adds the second loop to the selection");
+      await c.eventually(async () => assert.deepStrictEqual(await nodesOf(f), union), "Shift adds the second loop to the selection");
       // The toggle: a plain drag draws the loop
       await gesture(f, { kind: "select", id: sorted[0]!.id });
       await gesture(f, { kind: "lassoMode", on: true });
       await gesture(f, { kind: "lasso", points: first.points });
-      await c.eventually(async () => assert.deepStrictEqual([...(await metrics(f)).selected].sort(), [...wantNodes].sort()), "with the Lasso toggle on, a plain drag selects what it touches");
+      await c.eventually(async () => assert.deepStrictEqual(await nodesOf(f), [...wantNodes].sort()), "with the Lasso toggle on, a plain drag selects what it touches");
       await gesture(f, { kind: "lassoMode", on: false });
       assert.strictEqual(dirty(f), false, "no layout change, nothing to save");
     })],

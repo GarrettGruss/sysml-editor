@@ -1,9 +1,10 @@
 /** The questions and messages around model edits, shared by the tree commands and the diagram editor. */
 import * as vscode from "vscode";
 import type { Element } from "../shared/model/types.js";
-import type { ModelReader } from "../shared/model/reader.js";
+import { projectNames } from "../tree/project-roots.js";
+import { projectOf, readerFor, type ModelReader } from "../shared/model/reader.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
-import { ADD_KINDS, confirmationText, definitionKindFor, impactFromReport, kindLabel, nameProblem, needsConfirmation, spot } from "./support.js";
+import { ADD_KINDS, confirmationText, definitionKindFor, dependentsMessage, impactFromReport, kindLabel, nameProblem, needsConfirmation, spot } from "./support.js";
 import { allowedChildKinds, kindProblem } from "./kinds.js";
 import { convertTargets } from "../shared/edit/repair.js";
 import { duplicateOwnerProblem } from "../shared/edit/duplicate.js";
@@ -32,13 +33,18 @@ export class ModelActions {
   /** Show a refusal (with its actions) or the warnings of a success. Returns the result. */
   async report(r: OpResult, what: string): Promise<OpResult> {
     if (!r.ok) {
-      await this.ui().fail(r);
+      // Not waited for: a message with buttons stays open until the user closes it, and the view that asked must show and say the reason now.
+      void Promise.resolve(this.ui().fail(r)).catch((e) => void showWarning(e instanceof Error ? e.message : String(e)));
       return r;
     }
+    // What the edit did in other projects (D247). Only something left to look at is a warning.
+    const others = dependentsMessage(r.followed ?? [], r.notUpdated ?? []);
+    if (others) void (others.warn ? showWarning : showInfo)(`${what}. ${others.text}`);
     if (r.skippedDiagrams?.length) {
       const n = r.skippedDiagrams.length;
       void showWarning(`${what}. ${n} diagram file${n === 1 ? "" : "s"} could not be read and ${n === 1 ? "was" : "were"} not updated; ${n === 1 ? "it" : "they"} may refer to the old name.`);
     }
+    if (r.diagramListNotes?.length) void showWarning(`${what}. ${r.diagramListNotes.join(" ")}`);
     if (r.remainingReferences && (r.remainingReferences.count > 0 || (r.remainingReferences.unjudged ?? 0) > 0)) {
       const n = r.remainingReferences.count;
       const u = r.remainingReferences.unjudged ?? 0;
@@ -165,7 +171,8 @@ export class ModelActions {
         if (e.qualifiedName !== undefined && e !== same && elements.every((x) => duplicateOwnerProblem(x, e) === undefined)) candidates.push(e);
         for (const m of e.members) walk(m);
       };
-      for (const uri of this.index.uris()) if (!this.index.isReadOnly(uri)) for (const r of this.index.getDocument(uri)?.model.roots ?? []) walk(r);
+      const home = projectOf(this.index, elements[0]!);
+      for (const uri of this.index.uris()) if (!this.index.isReadOnly(uri) && projectOf(this.index, uri) === home) for (const r of this.index.getDocument(uri)?.model.roots ?? []) walk(r);
       const items = [
         ...(same ? [{ label: `Same owner (${same.qualifiedName ?? same.name ?? same.kind})`, description: "default", target: same as Element | undefined }] : []),
         ...candidates.map((c) => ({ label: c.qualifiedName!, description: c.kind, target: c as Element | undefined })),
@@ -218,9 +225,11 @@ export class ModelActions {
   /** Import Package…: choose a package from another file; `private import <it>::*;` is added to `owner`. */
   async importPackage(owner: Element): Promise<OpResult | undefined> {
     const items: { label: string; description: string; target: Element }[] = [];
-    for (const uri of this.index.uris()) {
-      if (uri === owner.uri || this.index.isReadOnly(uri)) continue;
-      for (const r of this.index.getDocument(uri)?.model.roots ?? []) {
+    // What the owner's project can refer to: its own packages and those of its dependencies.
+    const ix = readerFor(this.index, owner);
+    for (const uri of ix.uris()) {
+      if (uri === owner.uri || ix.isReadOnly(uri)) continue;
+      for (const r of ix.getDocument(uri)?.model.roots ?? []) {
         if (r.kind === "package" && r.qualifiedName !== undefined) items.push({ label: r.qualifiedName, description: decodeURIComponent(uri.split("/").pop() ?? ""), target: r });
       }
     }
@@ -233,13 +242,14 @@ export class ModelActions {
     return this.report(await this.service.importPackage(owner, pick.target), `Imported ${pick.label} into ${owner.name ?? owner.kind}`);
   }
 
-  /** New from Template…: choose a template and a file name; the caller writes the file. */
-  async chooseTemplate(): Promise<{ name: string; text: string } | undefined> {
+  /** New from Template…: choose a template and a file name; the caller writes the file. `at`: a file in its folder, which tells its project. */
+  async chooseTemplate(at?: string): Promise<{ name: string; text: string } | undefined> {
     const t = await this.ui().pick(FILE_TEMPLATES.map((x) => ({ label: x.label, description: x.description, template: x })), { title: "New file from template", placeHolder: "Choose a template" });
     if (!t) return undefined;
     const name = await this.ui().input({ title: `New ${t.label} file`, prompt: "File name", value: "model.sysml", valueSelection: [0, 5], validateInput: (v) => (/^[^/\\:*?"<>|]+\.sysml$/i.test(v.trim()) ? undefined : "Give a file name ending in .sysml.") });
     if (!name) return undefined;
-    const taken = (n: string) => this.index.findByQualifiedName(n).length > 0;
+    const index = at === undefined ? this.index : readerFor(this.index, at);
+    const taken = (n: string) => index.findByQualifiedName(n).length > 0;
     const pkg = await this.ui().input({ title: `Package name of ${name.trim()}`, prompt: "Name of the package in the new file", value: freePackageName(packageNameFor(name.trim()), taken), validateInput: (v) => (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(v.trim()) ? "Use letters, digits and underscores, not starting with a digit." : taken(v.trim()) ? "A package with this name already exists." : undefined) });
     if (!pkg) return undefined;
     return { name: name.trim(), text: templateText(t.template, pkg.trim()) };
@@ -374,9 +384,18 @@ export class ModelActions {
     if (!picked) return undefined;
     const has = (k: string) => picked.some((p) => p.key === k);
     const o: FindReplaceOptions = { find, replace, scope: has("documentation") ? "both" : "names", matchCase: has("matchCase"), wholeWord: has("wholeWord") };
+    // With several projects the replacement runs in one of them: the one named here (D244).
+    let project: string | undefined;
+    const list = (this.index as { projects?(): { name: string | null; root: string | null }[] }).projects?.() ?? [];
+    if (list.length > 1) {
+      const names = projectNames(list);
+      const pick = await this.ui().pick(list.map((p, i) => ({ label: names[i]!, description: p.root ?? "", root: p.root ?? undefined })), { title: "Find and Replace: project", placeHolder: "Choose the project to change" });
+      if (!pick) return undefined;
+      project = pick.root;
+    }
     let shown: FindReplaceItem[] | undefined;
     for (;;) {
-      const pre = await this.service.previewFindReplace(o);
+      const pre = await this.service.previewFindReplace(o, project);
       if (!pre.ok) return this.report({ ok: false, reason: pre.clashes?.length ? `${pre.reason} ${pre.clashes.slice(0, 5).join(" ")}` : pre.reason }, "");
       if (pre.items.length === 0) {
         void showInfo(`Nothing to replace: '${find}' was not found${pre.skippedReadOnly ? ` outside library files (${pre.skippedReadOnly} match${pre.skippedReadOnly === 1 ? "" : "es"} in read-only library files are never changed)` : ""}.`);
@@ -393,14 +412,25 @@ export class ModelActions {
         item: i,
       }));
       const skipped = pre.skippedReadOnly ? `; ${pre.skippedReadOnly} in read-only files skipped` : "";
-      const chosen = await this.ui().pickMany(rows, { title: `Find and Replace: ${rows.length} change${rows.length === 1 ? "" : "s"}${skipped}`, placeHolder: "Untick what to keep, Enter to apply the rest", matchOnDescription: true, matchOnDetail: true });
+      const others = findReplaceOthers(pre);
+      const chosen = await this.ui().pickMany(rows, { title: `Find and Replace: ${rows.length} change${rows.length === 1 ? "" : "s"}${skipped}${others}`, placeHolder: "Untick what to keep, Enter to apply the rest", matchOnDescription: true, matchOnDetail: true });
       if (!chosen || chosen.length === 0) return undefined;
-      const now = await this.service.previewFindReplace(o);
+      const now = await this.service.previewFindReplace(o, project);
       if (!now.ok || key(now.items) !== key(shown)) continue;
-      const r = await this.service.findReplace(o, new Set(chosen.map((c) => c.item.id)));
+      const r = await this.service.findReplace(o, new Set(chosen.map((c) => c.item.id)), undefined, project);
       const out = await this.report(r, r.ok ? r.description : "");
-      if (out.ok) void showInfo(`${out.description}. Undo with Ctrl+Z.`);
+      // With changes in other projects `report` has said it all, and that one undo restores everything.
+      if (out.ok && !dependentsMessage(out.followed ?? [], out.notUpdated ?? [])) void showInfo(`${out.description}. Undo with Ctrl+Z.`);
       return out;
     }
   }
+}
+
+/** What the preview says about the projects that depend on the changed one: references that follow, per project. */
+function findReplaceOthers(pre: { dependents?: readonly { name: string; references: number }[]; dependentsRefused?: string; notUpdated?: readonly string[] }): string {
+  const bits = (pre.dependents ?? []).filter((d) => d.references > 0).map((d) => `${d.references} reference${d.references === 1 ? "" : "s"} in ${d.name}`);
+  const out = bits.length ? `; also ${bits.join(", ")}` : "";
+  const refused = pre.dependentsRefused ? `; blocked: ${pre.dependentsRefused}` : "";
+  const unopen = pre.notUpdated?.length ? `; not updated (not open): ${pre.notUpdated.join(", ")}` : "";
+  return out + refused + unopen;
 }

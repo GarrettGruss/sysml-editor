@@ -1,0 +1,396 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow",
+  "sources": [
+    "logical/flows/diagram-authoring.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1245,
+      "h": 1214
+    },
+    {
+      "id": "n10",
+      "ref": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page::arrangeGroup",
+      "x": 920,
+      "y": 866,
+      "w": 241,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page::sendLayout",
+      "x": 919,
+      "y": 1049,
+      "w": 242,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 205,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 1091,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::modeler::chooseGroup",
+      "x": 129,
+      "y": 165,
+      "w": 256,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::modeler::seeGroup",
+      "x": 138,
+      "y": 890,
+      "w": 239,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host::manageGroups",
+      "x": 524,
+      "y": 152,
+      "w": 246,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host::editGroups",
+      "x": 518,
+      "y": 318,
+      "w": 258,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host::buildView",
+      "x": 517,
+      "y": 506,
+      "w": 259,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host::keepLayout",
+      "x": 524,
+      "y": 1038,
+      "w": 246,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page::redraw",
+      "x": 923,
+      "y": 517,
+      "w": 235,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page::replaceGroups",
+      "x": 911,
+      "y": 678,
+      "w": 258,
+      "h": 148,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.chooseGroup"
+        ]
+      },
+      "source": "n12",
+      "target": "n2",
+      "points": [
+        {
+          "x": 63,
+          "y": 235
+        },
+        {
+          "x": 149,
+          "y": 235
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::groupedNodes",
+      "source": "n10",
+      "target": "n3",
+      "points": [
+        {
+          "x": 940,
+          "y": 952
+        },
+        {
+          "x": 397,
+          "y": 952
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeGroup",
+          "done"
+        ]
+      },
+      "source": "n3",
+      "target": "n13",
+      "points": [
+        {
+          "x": 158,
+          "y": 972
+        },
+        {
+          "x": 53,
+          "y": 972
+        },
+        {
+          "x": 53,
+          "y": 1111
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow",
+        "kind": "succession",
+        "ends": [
+          "host.keepLayout",
+          "done"
+        ]
+      },
+      "source": "n7",
+      "target": "n13",
+      "points": [
+        {
+          "x": 544,
+          "y": 1124
+        },
+        {
+          "x": 66,
+          "y": 1124
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::groupCommand",
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 405,
+          "y": 235
+        },
+        {
+          "x": 544,
+          "y": 235
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow",
+        "kind": "succession",
+        "ends": [
+          "host.manageGroups",
+          "host.editGroups"
+        ]
+      },
+      "source": "n4",
+      "target": "n5",
+      "points": [
+        {
+          "x": 666.5,
+          "y": 298
+        },
+        {
+          "x": 666.5,
+          "y": 338
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow",
+        "kind": "succession",
+        "ends": [
+          "host.editGroups",
+          "host.buildView"
+        ]
+      },
+      "source": "n5",
+      "target": "n6",
+      "points": [
+        {
+          "x": 666.5,
+          "y": 486
+        },
+        {
+          "x": 666.5,
+          "y": 526
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::viewModel",
+      "source": "n6",
+      "target": "n8",
+      "points": [
+        {
+          "x": 796,
+          "y": 592
+        },
+        {
+          "x": 943,
+          "y": 592
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow",
+        "kind": "succession",
+        "ends": [
+          "page.redraw",
+          "page.replaceGroups"
+        ]
+      },
+      "source": "n8",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1060,
+          "y": 647
+        },
+        {
+          "x": 1060,
+          "y": 698
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow",
+        "kind": "succession",
+        "ends": [
+          "page.replaceGroups",
+          "page.arrangeGroup"
+        ]
+      },
+      "source": "n9",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1060,
+          "y": 846
+        },
+        {
+          "x": 1060,
+          "y": 886
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow",
+        "kind": "succession",
+        "ends": [
+          "page.arrangeGroup",
+          "page.sendLayout"
+        ]
+      },
+      "source": "n10",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1060,
+          "y": 1018
+        },
+        {
+          "x": 1060,
+          "y": 1069
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::layoutResult",
+      "source": "n11",
+      "target": "n7",
+      "points": [
+        {
+          "x": 939,
+          "y": 1124
+        },
+        {
+          "x": 790,
+          "y": 1124
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler selects nodes and chooses Group for Layout or Set Layout Strategy, and only those groups are arranged again; the rest of the diagram stays where it is.",
+    "title": "Flow: Arrange layout groups"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

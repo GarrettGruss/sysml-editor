@@ -77,5 +77,8 @@ export async function resolveToolPath(
   throw new ToolError(`"${toolPath}" resolves outside the workspace through a symbolic link.`);
 }
 
+/** Whether nothing is at the path. A path that cannot be looked at (no permission, a drive that does not answer) is not taken for gone. */
+export const entryGone = (fsPath: string): Promise<boolean> => fs.lstat(fsPath).then(() => false, (e: NodeJS.ErrnoException) => e.code === "ENOENT" || e.code === "ENOTDIR");
+
 /** Whether anything exists at the path, not following symlinks (a dangling symlink counts). */
 export const entryExists = (fsPath: string): Promise<boolean> => fs.lstat(fsPath).then(() => true, () => false);

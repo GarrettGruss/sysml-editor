@@ -24,10 +24,12 @@ mod expression;
 pub(crate) use comment::unescape_terminator;
 pub(crate) use expression::expression_text;
 pub(crate) use requirement_parts::requirement_part_kind;
-pub(crate) use variability::{variant_name, variants_of};
+pub(crate) use variability::{is_portion, is_variant, is_variation, variant_name, variants_of};
 mod find_replace;
+mod follow;
 mod insert;
 mod kinds;
+mod list_names;
 mod move_member;
 mod nest;
 mod props;
@@ -49,16 +51,20 @@ mod tests_behavior;
 #[cfg(test)]
 mod tests_diagrams;
 #[cfg(test)]
+mod tests_follow;
+#[cfg(test)]
+mod tests_format;
+#[cfg(test)]
 mod tests_packages;
 #[cfg(test)]
 mod tests_requirements;
 #[cfg(test)]
 mod tests_structural;
-mod text;
+pub(crate) mod text;
 mod use_case;
 mod variability;
 
-use crate::ids::{reconcile, FileInput, Sidecar};
+use crate::ids::{reconcile_broken, FileInput, Sidecar};
 use crate::lexer::{lex, Token};
 use crate::model::{Element, ElementId, ElementTree};
 use crate::parser::{parse_with, Dialect};
@@ -72,6 +78,7 @@ pub use diagrams::{
     LoadedDiagram, PlanSource,
 };
 pub use find_replace::{FindReplaceItem, FindReplaceOptions, FindReplacePreview, Scope};
+pub use follow::{DependentInput, Dependents, FollowReport, Followed};
 pub use kinds::{relationship_kinds, KindEntry};
 pub use shorthand::{looks_like_shorthand, parse_shorthand, Shorthand, ShorthandError};
 pub use tagging::{MetadataSpec, MetadataValue};
@@ -115,6 +122,41 @@ pub struct Remaining {
     /// Where the first 50 remaining references are (0-based line, UTF-16 column), for the warning after a delete.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub locations: Vec<delete_impact::Location>,
+}
+
+/// One declared name that a plan changes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RenamedName {
+    pub uri: String,
+    /// Where the name starts in the file before the plan.
+    pub start: usize,
+    pub new_name: String,
+}
+
+/// What an open dependent project must follow when a plan is applied to the project it depends on
+/// (design D247). Offsets are byte offsets in the text of `uri` before the plan.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Followable {
+    /// Elements whose declared names start at the given places get new names, all in one step (a
+    /// rename has one, Find and Replace any number).
+    Rename {
+        names: Vec<RenamedName>,
+        /// The edits of the rename alone (a plan of several steps holds more).
+        edits: Vec<TextEdit>,
+    },
+    /// The element that spans `start..end` is moved to another owner: a dependent changes nothing,
+    /// its references that no longer resolve are reported.
+    Move {
+        uri: String,
+        start: usize,
+        end: usize,
+    },
+    /// The element that spans `start..end` is deleted.
+    Delete {
+        uri: String,
+        start: usize,
+        end: usize,
+    },
 }
 
 /// A successful plan. Never applied by the core.
@@ -162,6 +204,9 @@ pub struct Plan {
     /// Diagram files that could not be read and were therefore not updated.
     #[serde(rename = "skippedDiagrams", skip_serializing_if = "Vec::is_empty")]
     pub skipped_diagrams: Vec<String>,
+    /// `diagrams.toml`: what the plan could not follow (a pattern that stops matching, a deleted root) and what to do.
+    #[serde(rename = "diagramListNotes", skip_serializing_if = "Vec::is_empty")]
+    pub diagram_list_notes: Vec<String>,
     /// Nodes and edges of the loaded diagrams that show an element the plan removes (a delete), or
     /// that follow an element it changes (version 2 diagrams: no text changes, they reference by ID).
     #[serde(rename = "diagramItems", skip_serializing_if = "Vec::is_empty")]
@@ -173,6 +218,9 @@ pub struct Plan {
     /// Documents the plan read without editing them (they become sources).
     #[serde(skip)]
     pub reads: Vec<String>,
+    /// What the projects that depend on this one follow (rename, delete).
+    #[serde(skip)]
+    pub follows: Vec<Followable>,
 }
 
 /// A file a plan creates.
@@ -756,7 +804,8 @@ impl Project {
                 source: &d.text,
             })
             .collect();
-        let (ids, sidecar) = reconcile(prev, &inputs, 0)
+        let broken: Vec<bool> = docs.iter().map(|d| d.errors > 0).collect();
+        let (ids, sidecar) = reconcile_broken(prev, &inputs, &broken, 0)
             .map(|r| (r.ids, r.sidecar))
             .unwrap_or_default();
         drop(inputs);
@@ -821,10 +870,19 @@ impl Project {
                     .unwrap_or_else(|| d.text.clone()),
             })
             .collect();
-        // Texts for URIs the project does not hold yet are new files.
+        // Texts for URIs of a dependency replace its text; other URIs the project does not hold are new files.
+        let mut deps = self.dependencies.clone();
+        for f in &mut deps {
+            if let Some(t) = changes.get(&f.uri) {
+                f.text = t.clone();
+            }
+        }
         let mut added: Vec<(&String, &String)> = changes
             .iter()
-            .filter(|(u, _)| !self.docs.iter().any(|d| &d.uri == *u))
+            .filter(|(u, _)| {
+                !self.docs.iter().any(|d| &d.uri == *u)
+                    && !self.dependencies.iter().any(|d| &d.uri == *u)
+            })
             .collect();
         added.sort();
         for (uri, text) in added {
@@ -834,11 +892,24 @@ impl Project {
                 text: text.clone(),
             });
         }
-        Project::new(&files, &self.sidecar).with_dependencies(self.dependencies.clone())
+        Project::new(&files, &self.sidecar).with_dependencies(deps)
     }
 
     pub fn doc_by_uri(&self, uri: &str) -> Option<&Doc> {
         self.docs.iter().find(|d| d.uri == uri)
+    }
+
+    /// The element with qualified name `qn`; of equal names in this project and in a dependency
+    /// (or another project), this project's own one. The standard library's comes before both.
+    pub fn own_first(&self, qn: &str) -> Option<Eid> {
+        let all = self.ws.with_qualified_name(qn);
+        if let Some(&e) = all.first().filter(|e| self.ws.is_library(**e)) {
+            return Some(e);
+        }
+        all.iter()
+            .copied()
+            .find(|e| self.doc_of(*e).is_some())
+            .or_else(|| all.first().copied())
     }
 
     pub fn doc_of(&self, id: Eid) -> Option<&Doc> {
@@ -849,7 +920,8 @@ impl Project {
     /// elements (they have no planner ID; they can only be referred to, never edited).
     pub fn eid_of_id(&self, id: &str) -> Option<Eid> {
         if let Some(qn) = id.strip_prefix("qn:") {
-            return self.ws.with_qualified_name(qn).first().copied();
+            // Of equal names in this project and a dependency, the project's own one.
+            return self.own_first(qn);
         }
         let &(d, el) = self.by_id.get(id)?;
         Some(Eid {
@@ -910,6 +982,11 @@ impl Project {
                 plan.diagram_updates = updates;
                 plan.sources.extend(srcs);
                 plan.skipped_diagrams = diagrams::skipped(&self.diagrams);
+                if let Some(qn) = qn.as_deref() {
+                    let gone =
+                        |e: crate::workspace::Eid| self.id_of(e).is_some_and(|i| ids.contains(i));
+                    diagrams::attach_list_delete(plan, self, &gone, qn);
+                }
             }
         }
     }

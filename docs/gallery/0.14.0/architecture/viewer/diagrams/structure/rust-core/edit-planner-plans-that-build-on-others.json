@@ -1,0 +1,343 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "behaviourEditsPlanningToolkit",
+   "points": [
+    {
+     "x": 283,
+     "y": 328
+    },
+    {
+     "x": 317,
+     "y": 328
+    },
+    {
+     "x": 317,
+     "y": 240
+    },
+    {
+     "x": 508,
+     "y": 240
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e4",
+   "label": "requirementEditsPlanningToolkit",
+   "points": [
+    {
+     "x": 283,
+     "y": 242
+    },
+    {
+     "x": 313,
+     "y": 242
+    },
+    {
+     "x": 313,
+     "y": 196
+    },
+    {
+     "x": 492,
+     "y": 196
+    },
+    {
+     "x": 492,
+     "y": 224
+    },
+    {
+     "x": 508,
+     "y": 224
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e5",
+   "label": "behaviourStatementWriting",
+   "points": [
+    {
+     "x": 283,
+     "y": 344
+    },
+    {
+     "x": 508,
+     "y": 344
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e6",
+   "label": "requirementStatementWriting",
+   "points": [
+    {
+     "x": 283,
+     "y": 268
+    },
+    {
+     "x": 492,
+     "y": 268
+    },
+    {
+     "x": 492,
+     "y": 315
+    },
+    {
+     "x": 508,
+     "y": 315
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e7",
+   "label": "behaviourRefactoringCalls",
+   "points": [
+    {
+     "x": 283,
+     "y": 312
+    },
+    {
+     "x": 303,
+     "y": 312
+    },
+    {
+     "x": 303,
+     "y": 154
+    },
+    {
+     "x": 508,
+     "y": 154
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e9",
+   "label": "requirementRefactoringCalls",
+   "points": [
+    {
+     "x": 283,
+     "y": 226
+    },
+    {
+     "x": 293,
+     "y": 226
+    },
+    {
+     "x": 293,
+     "y": 110
+    },
+    {
+     "x": 498,
+     "y": 110
+    },
+    {
+     "x": 498,
+     "y": 138
+    },
+    {
+     "x": 508,
+     "y": 138
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "interface",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "Which plans are built from the relation and refactoring plans?\n3 more interfaces between these parts are drawn in: Edit planner: The base and the simple plans.\nThe code of the leaves is in: Code ownership: Edit planner: Plan core, Property edits, Rename move and Relation edits; Code ownership: Edit planner: Behaviour edits, Requirement edits and Diagram sync.",
+  "title": "Edit planner: Plans that build on other plans"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Turns an operation on elements into a plan of text edits per file, without touching any file.",
+   "geometry": {
+    "h": 349,
+    "w": 700,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "EditPlanner",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Turns an operation on elements into a plan of text edits per file, without touching any file.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EditPlanner",
+    "qualifiedName": "RustCoreEditStructure::EditPlanner"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 136,
+    "x": 488,
+    "y": 176
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "planCore : PlanCore",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "planCore",
+    "qualifiedName": "RustCoreEditStructure::EditPlanner::planCore",
+    "type": "PlanCore"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 182,
+    "x": 488,
+    "y": 90
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "renameMove : RenameMove",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "renameMove",
+    "qualifiedName": "RustCoreEditStructure::EditPlanner::renameMove",
+    "type": "RenameMove"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 181,
+    "x": 488,
+    "y": 293
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "relationEdits : RelationEdits",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "relationEdits",
+    "qualifiedName": "RustCoreEditStructure::EditPlanner::relationEdits",
+    "type": "RelationEdits"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 206,
+    "x": 57,
+    "y": 290
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "behaviourEdits : BehaviourEdits",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "behaviourEdits",
+    "qualifiedName": "RustCoreEditStructure::EditPlanner::behaviourEdits",
+    "type": "BehaviourEdits"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 233,
+    "x": 30,
+    "y": 204
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "requirementEdits : RequirementEdits",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "requirementEdits",
+    "qualifiedName": "RustCoreEditStructure::EditPlanner::requirementEdits",
+    "type": "RequirementEdits"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "RustCoreEditStructure::EditPlanner"
+}

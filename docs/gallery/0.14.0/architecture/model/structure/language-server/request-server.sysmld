@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "LanguageServerStructure::RequestServer",
+  "sources": [
+    "logical/structure/language-server.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "LanguageServerStructure::RequestServer",
+      "x": 20,
+      "y": 20,
+      "w": 584,
+      "h": 388
+    },
+    {
+      "id": "n2",
+      "ref": "LanguageServerStructure::RequestServer::serverLoop",
+      "x": 30,
+      "y": 88,
+      "w": 163,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "LanguageServerStructure::RequestServer::projectState",
+      "x": 359,
+      "y": 246,
+      "w": 171,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "LanguageServerStructure::RequestServer::planService",
+      "x": 359,
+      "y": 332,
+      "w": 167,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "LanguageServerStructure::RequestServer::formatService",
+      "x": 359,
+      "y": 74,
+      "w": 195,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "LanguageServerStructure::RequestServer::followService",
+      "x": 359,
+      "y": 160,
+      "w": 189,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "LanguageServerStructure::RequestServer::serverProjectLookup",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 213,
+          "y": 138
+        },
+        {
+          "x": 239,
+          "y": 138
+        },
+        {
+          "x": 239,
+          "y": 289
+        },
+        {
+          "x": 379,
+          "y": 289
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "LanguageServerStructure::RequestServer::serverPlanRouting",
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 213,
+          "y": 152
+        },
+        {
+          "x": 229,
+          "y": 152
+        },
+        {
+          "x": 229,
+          "y": 375
+        },
+        {
+          "x": 379,
+          "y": 375
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "LanguageServerStructure::RequestServer::serverFormatRouting",
+      "source": "n2",
+      "target": "n5",
+      "points": [
+        {
+          "x": 213,
+          "y": 110
+        },
+        {
+          "x": 379,
+          "y": 110
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "LanguageServerStructure::RequestServer::serverFollowRouting",
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 213,
+          "y": 124
+        },
+        {
+          "x": 249,
+          "y": 124
+        },
+        {
+          "x": 249,
+          "y": 203
+        },
+        {
+          "x": 379,
+          "y": 203
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do the parts of Request server work together?\nThe code of the leaves is in: Code ownership: Language server.",
+    "title": "Request server: structure"
+  }
+}

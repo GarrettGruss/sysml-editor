@@ -1,0 +1,525 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqModelTreeView::ModelTreeViewCapability",
+  "sources": [
+    "logical/requirements/model-tree-view.sysml",
+    "logical/structure/extension-host.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::TreeFiltersAndLibraries",
+      "x": 1260,
+      "y": 844,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::InheritanceAndStructureTrees",
+      "x": 1260,
+      "y": 564,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::TreeOptions",
+      "x": 1260,
+      "y": 424,
+      "w": 247,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::ExpressionsInTheTree",
+      "x": 1260,
+      "y": 1124,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "ExtensionHostStructure::Activation",
+      "x": 20,
+      "y": 20,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "ExtensionHostStructure::ModelMirror",
+      "x": 771,
+      "y": 1281,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "ExtensionHostStructure::ModelTreeView",
+      "x": 773,
+      "y": 62,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::NativeTreeViewOfModelHierarchy",
+      "x": 1260,
+      "y": 1404,
+      "w": 271,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::FoldersWithoutSysMLFiles",
+      "x": 1260,
+      "y": 704,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::ElementPresentation",
+      "x": 1260,
+      "y": 284,
+      "w": 245,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::NavigationFromTree",
+      "x": 1260,
+      "y": 160,
+      "w": 258,
+      "h": 84
+    },
+    {
+      "id": "n6",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::TreeReflectsModelChanges",
+      "x": 1260,
+      "y": 1264,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::TreeAndTextSelectionSync",
+      "x": 1260,
+      "y": 984,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::DiagramListKeptCurrentWithoutPollingTheWorkspace",
+      "x": 1260,
+      "y": 20,
+      "w": 389,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::SelectionFollowsIntoOpenDiagrams",
+      "x": 466,
+      "y": 20,
+      "w": 285,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::NativeTreeViewOfModelHierarchy",
+          "ExtensionHostStructure::ModelTreeView"
+        ]
+      },
+      "source": "n16",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1028,
+          "y": 160
+        },
+        {
+          "x": 1044,
+          "y": 160
+        },
+        {
+          "x": 1044,
+          "y": 1454
+        },
+        {
+          "x": 1260,
+          "y": 1454
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::SelectionFollowsIntoOpenDiagrams",
+          "ExtensionHostStructure::Activation"
+        ]
+      },
+      "source": "n14",
+      "target": "n9",
+      "points": [
+        {
+          "x": 274,
+          "y": 70
+        },
+        {
+          "x": 466,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::TreeFiltersAndLibraries",
+          "ExtensionHostStructure::ModelTreeView"
+        ]
+      },
+      "source": "n16",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1028,
+          "y": 121.6
+        },
+        {
+          "x": 1084,
+          "y": 121.6
+        },
+        {
+          "x": 1084,
+          "y": 894
+        },
+        {
+          "x": 1260,
+          "y": 894
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::InheritanceAndStructureTrees",
+          "ExtensionHostStructure::ModelTreeView"
+        ]
+      },
+      "source": "n16",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1028,
+          "y": 102.4
+        },
+        {
+          "x": 1104,
+          "y": 102.4
+        },
+        {
+          "x": 1104,
+          "y": 614
+        },
+        {
+          "x": 1260,
+          "y": 614
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::TreeOptions",
+          "ExtensionHostStructure::ModelTreeView"
+        ]
+      },
+      "source": "n16",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1028,
+          "y": 92.8
+        },
+        {
+          "x": 1114,
+          "y": 92.8
+        },
+        {
+          "x": 1114,
+          "y": 474
+        },
+        {
+          "x": 1260,
+          "y": 474
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::ExpressionsInTheTree",
+          "ExtensionHostStructure::ModelTreeView"
+        ]
+      },
+      "source": "n16",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1028,
+          "y": 140.8
+        },
+        {
+          "x": 1064,
+          "y": 140.8
+        },
+        {
+          "x": 1064,
+          "y": 1174
+        },
+        {
+          "x": 1260,
+          "y": 1174
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::FoldersWithoutSysMLFiles",
+          "ExtensionHostStructure::ModelTreeView"
+        ]
+      },
+      "source": "n16",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1028,
+          "y": 112
+        },
+        {
+          "x": 1094,
+          "y": 112
+        },
+        {
+          "x": 1094,
+          "y": 754
+        },
+        {
+          "x": 1260,
+          "y": 754
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::ElementPresentation",
+          "ExtensionHostStructure::ModelTreeView"
+        ]
+      },
+      "source": "n16",
+      "target": "n4",
+      "points": [
+        {
+          "x": 1028,
+          "y": 83.2
+        },
+        {
+          "x": 1124,
+          "y": 83.2
+        },
+        {
+          "x": 1124,
+          "y": 334
+        },
+        {
+          "x": 1260,
+          "y": 334
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::NavigationFromTree",
+          "ExtensionHostStructure::ModelTreeView"
+        ]
+      },
+      "source": "n16",
+      "target": "n5",
+      "points": [
+        {
+          "x": 1028,
+          "y": 73.6
+        },
+        {
+          "x": 1134,
+          "y": 73.6
+        },
+        {
+          "x": 1134,
+          "y": 181
+        },
+        {
+          "x": 1260,
+          "y": 181
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::TreeReflectsModelChanges",
+          "ExtensionHostStructure::ModelTreeView"
+        ]
+      },
+      "source": "n16",
+      "target": "n6",
+      "points": [
+        {
+          "x": 1028,
+          "y": 150.4
+        },
+        {
+          "x": 1054,
+          "y": 150.4
+        },
+        {
+          "x": 1054,
+          "y": 1297
+        },
+        {
+          "x": 1260,
+          "y": 1297
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::TreeReflectsModelChanges",
+          "ExtensionHostStructure::ModelMirror"
+        ]
+      },
+      "source": "n15",
+      "target": "n6",
+      "points": [
+        {
+          "x": 1028,
+          "y": 1331
+        },
+        {
+          "x": 1260,
+          "y": 1331
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::TreeAndTextSelectionSync",
+          "ExtensionHostStructure::ModelTreeView"
+        ]
+      },
+      "source": "n16",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1028,
+          "y": 131.2
+        },
+        {
+          "x": 1074,
+          "y": 131.2
+        },
+        {
+          "x": 1074,
+          "y": 1034
+        },
+        {
+          "x": 1260,
+          "y": 1034
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::DiagramListKeptCurrentWithoutPollingTheWorkspace",
+          "ExtensionHostStructure::ModelTreeView"
+        ]
+      },
+      "source": "n16",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1028,
+          "y": 64
+        },
+        {
+          "x": 1144,
+          "y": 64
+        },
+        {
+          "x": 1144,
+          "y": 41
+        },
+        {
+          "x": 1260,
+          "y": 41
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about the tree and what it shows (model tree view), and which parts do it?\nMTV: The Model tree view of the workspace: browsing, selecting, and acting on elements and files.",
+    "title": "Model tree view: the tree and what it shows"
+  }
+}

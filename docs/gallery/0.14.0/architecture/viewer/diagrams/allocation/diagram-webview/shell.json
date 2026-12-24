@@ -1,0 +1,266 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 272,
+     "y": 224
+    },
+    {
+     "x": 288,
+     "y": 224
+    },
+    {
+     "x": 288,
+     "y": 163
+    },
+    {
+     "x": 470,
+     "y": 163
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 272,
+     "y": 274
+    },
+    {
+     "x": 288,
+     "y": 274
+    },
+    {
+     "x": 288,
+     "y": 335
+    },
+    {
+     "x": 470,
+     "y": 335
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n4",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 272,
+     "y": 249
+    },
+    {
+     "x": 470,
+     "y": 249
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n4"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 70
+    },
+    {
+     "x": 475,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Shell own?",
+  "title": "Code ownership: Shell"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The entry point of the diagram bundle: receives messages from the host, owns the page state, lays out on request, shows the toolbar and posts intents back.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 20
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "PageEntry",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The entry point of the diagram bundle: receives messages from the host, owns the page state, lays out on request, shows the toolbar and posts intents back.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PageEntry",
+    "qualifiedName": "DiagramWebviewStructure::PageEntry"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Helpers shared by the web pages: the screen-reader live region, the tutor highlight overlay and the test gesture types.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 20,
+    "y": 199
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "WebviewSupport",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Helpers shared by the web pages: the screen-reader live region, the tutor highlight overlay and the test gesture types.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "WebviewSupport",
+    "qualifiedName": "DiagramWebviewStructure::WebviewSupport"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 113,
+    "x": 470,
+    "y": 226
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "src_ui_gestures",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_ui_gestures",
+    "qualifiedName": "PhysicalModel::src_ui_gestures"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 183,
+    "x": 475,
+    "y": 47
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "src_webview_diagram_main",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_diagram_main",
+    "qualifiedName": "PhysicalModel::src_webview_diagram_main"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 204,
+    "x": 470,
+    "y": 140
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "src_webview_shared_announce",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_shared_announce",
+    "qualifiedName": "PhysicalModel::src_webview_shared_announce"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 198,
+    "x": 470,
+    "y": 312
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "src_webview_shared_highlight",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_shared_highlight",
+    "qualifiedName": "PhysicalModel::src_webview_shared_highlight"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "DiagramWebviewStructure::Shell"
+}

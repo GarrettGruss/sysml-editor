@@ -125,7 +125,7 @@ describe("resolveServer", () => {
   it("prefers the acceptance target when several servers are live and no --workspace is given", () => {
     const h = mkdtempSync(path.join(tmpdir(), "disc-"));
     writeDiscoveryFile({ port: 1, token: "review", pid: process.pid, workspace: "/w/review" }, h);
-    writeDiscoveryFile({ port: 1, token: "host", pid: process.pid, workspace: "/tmp/run1" }, h);
+    writeDiscoveryFile({ port: 1, token: "host", pid: process.ppid, workspace: "/tmp/run1" }, h);
     expect("error" in resolveServer({ cwd: "/nowhere/else", home: h })).toBe(true); // ambiguous without a target
     writeAcceptanceTarget("/tmp/run1", h);
     const r = resolveServer({ cwd: "/nowhere/else", home: h });
@@ -138,7 +138,7 @@ describe("resolveServer", () => {
   it("ignores an acceptance target whose server is gone", () => {
     const h = mkdtempSync(path.join(tmpdir(), "disc-"));
     writeDiscoveryFile({ port: 1, token: "a", pid: process.pid, workspace: "/w/a" }, h);
-    writeDiscoveryFile({ port: 1, token: "b", pid: process.pid, workspace: "/w/b" }, h);
+    writeDiscoveryFile({ port: 1, token: "b", pid: process.ppid, workspace: "/w/b" }, h);
     writeAcceptanceTarget("/tmp/gone", h);
     expect("error" in resolveServer({ cwd: "/nowhere/else", home: h })).toBe(true);
   });
@@ -180,7 +180,7 @@ describe("resolveServer", () => {
   it("respects separators: /a/b does not contain /a/bc", () => {
     const h = home();
     add(h, "/a/b", "ab");
-    add(h, "/q", "q");
+    add(h, "/q", "q", process.ppid);
     expect(resolveServer({ cwd: "/a/bc", home: h })).toMatchObject({ error: "ambiguous" });
   });
   it("falls back to the only live server", () => {
@@ -191,7 +191,7 @@ describe("resolveServer", () => {
   it("lists workspaces when several are live and none match", () => {
     const h = home();
     add(h, "/x", "x");
-    add(h, "/y", "y");
+    add(h, "/y", "y", process.ppid);
     const r = resolveServer({ cwd: "/unrelated", home: h });
     expect(r).toMatchObject({ error: "ambiguous" });
     expect("workspaces" in r && r.workspaces.sort()).toEqual(["/x", "/y"]);
@@ -216,5 +216,15 @@ describe("listLiveServers cleanup", () => {
     expect(existsSync(d)).toBe(false);
     expect(existsSync(bad)).toBe(false);
     expect(existsSync(live)).toBe(true);
+  });
+});
+
+describe("one window with two folders (#996)", () => {
+  it("is one editor: a bridge for an unrelated folder reaches it, not 'several editors'", () => {
+    const h = home();
+    const a = path.join(h, "lib"), b = path.join(h, "app");
+    for (const w of [a, b]) writeDiscoveryFile({ port: 7, token: "t", pid: process.pid, workspace: w }, h);
+    const r = resolveServer({ cwd: path.join(h, "elsewhere"), home: h });
+    expect("server" in r && r.server.port).toBe(7);
   });
 });

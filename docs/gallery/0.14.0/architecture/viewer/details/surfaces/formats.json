@@ -1,0 +1,37 @@
+{
+ "n2": {
+  "documentation": "The text files of a model: SysML, KerML and the files generated from code.",
+  "kind": "item def",
+  "name": "FormatSourceFiles",
+  "owner": "SurfaceFormats",
+  "qualifiedName": "SurfaceFormats::FormatSourceFiles"
+ },
+ "n3": {
+  "documentation": "The files of diagrams: the diagram file in both versions, its backups, layout groups and the diagram list.",
+  "kind": "item def",
+  "name": "FormatDiagramFiles",
+  "owner": "SurfaceFormats",
+  "qualifiedName": "SurfaceFormats::FormatDiagramFiles"
+ },
+ "n4": {
+  "documentation": "The files of a project: the manifest, the lock, the ID file, the archive and the agent configuration.",
+  "kind": "item def",
+  "name": "FormatProjectFiles",
+  "owner": "SurfaceFormats",
+  "qualifiedName": "SurfaceFormats::FormatProjectFiles"
+ },
+ "n5": {
+  "documentation": "The records programs leave for each other: discovery records, the command envelope and the tool contract.",
+  "kind": "item def",
+  "name": "FormatRecords",
+  "owner": "SurfaceFormats",
+  "qualifiedName": "SurfaceFormats::FormatRecords"
+ },
+ "n6": {
+  "documentation": "The files made for people and for the viewer: documents, skills, Markdown with diagram links and the viewer data.",
+  "kind": "item def",
+  "name": "FormatPublishedFiles",
+  "owner": "SurfaceFormats",
+  "qualifiedName": "SurfaceFormats::FormatPublishedFiles"
+ }
+}

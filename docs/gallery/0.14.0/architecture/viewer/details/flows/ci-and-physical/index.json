@@ -1,0 +1,44 @@
+{
+ "n2": {
+  "documentation": "The pipeline runs sysml check --strict. The command reads only the files on disk, never an editor's text; the core lists the problems and the format drift; the ID file is brought in step, a file with syntax errors keeping its entries as they are; the exit code tells the pipeline whether to pass or fail.",
+  "kind": "action def",
+  "name": "CheckModelInCiFlow",
+  "owner": "FlowCiAndPhysical",
+  "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow"
+ },
+ "n3": {
+  "documentation": "sysml physical extract reads the code, writes the model text, then gives each element its ID by matching it with the old text, so that a symbol that only moved keeps its ID, and writes the generated model, the library and the ID file together.",
+  "kind": "action def",
+  "name": "UpdatePhysicalModelFlow",
+  "owner": "FlowCiAndPhysical",
+  "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow"
+ },
+ "n4": {
+  "documentation": "sysml physical allocate finds the logical element by name or ID and the code by path and symbol, adds the link to the allocation file and writes the file back in a stable order; repeating it changes nothing.",
+  "kind": "action def",
+  "name": "RecordAllocationToCodeFlow",
+  "owner": "FlowCiAndPhysical",
+  "qualifiedName": "FlowCiAndPhysical::RecordAllocationToCodeFlow"
+ },
+ "n5": {
+  "documentation": "One job runs five commands in a row and each of them can fail the change by itself: the structural comparison with the committed physical model, the strict check of the logical model, the test that this check changed no file, the physical drift check, and the check of the listed diagrams.",
+  "kind": "action def",
+  "name": "CheckArchitectureDriftInCiFlow",
+  "owner": "FlowCiAndPhysical",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow"
+ },
+ "n6": {
+  "documentation": "The order of the calls between the pipeline, the command line, the physical tool and the core when the drift check runs.",
+  "kind": "part def",
+  "name": "CheckArchitectureDriftInCiSequence",
+  "owner": "FlowCiAndPhysical",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence"
+ },
+ "n7": {
+  "documentation": "The drift check of the physical tool, in its two parts: the run reads the files of the project folder, and the drift check compares the logical model, the allocations and the physical model, then the code dependencies and the interfaces.",
+  "kind": "action def",
+  "name": "CheckDriftDetail",
+  "owner": "FnCompositeCiAndPhysical",
+  "qualifiedName": "FnCompositeCiAndPhysical::CheckDriftDetail"
+ }
+}

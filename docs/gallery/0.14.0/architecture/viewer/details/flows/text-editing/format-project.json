@@ -1,0 +1,444 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "runCommand"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "projectEdits : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendProjectEdits : AnswerProjectFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "applyEdits : ApplyFormatEdits"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "summary : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "applyEdits : ApplyFormatEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeSummary"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeSummary"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "formatProject : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askEdits : FormatProjectCommand"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "formatProjectRequest : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askEdits : FormatProjectCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takeProjectRequest : AnswerProjectFormat"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession flow",
+  "name": "projectFiles : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takeProjectRequest : AnswerProjectFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "layOutFiles : FormatDocument"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "layOutFiles : FormatDocument"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "fileParses"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "name": "[fileHasNoSyntaxErrors]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "fileParses"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "proveSameTokens : VerifyFormatResult"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "fileParses"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendProjectEdits : AnswerProjectFormat"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "formattedFiles : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "proveSameTokens : VerifyFormatResult"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendProjectEdits : AnswerProjectFormat"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The server computes the edits of all files from the open text, the extension applies them as one undo step and saves the files that were clean before; files with unsaved edits stay unsaved.",
+  "kind": "action def",
+  "name": "FormatProjectFlow",
+  "owner": "FlowTextEditing",
+  "qualifiedName": "FlowTextEditing::FormatProjectFlow"
+ },
+ "n10": {
+  "documentation": "The core compares the tokens of each result with the original.",
+  "kind": "perform",
+  "name": "proveSameTokens",
+  "owner": "FlowTextEditing::FormatProjectFlow::core",
+  "qualifiedName": "FlowTextEditing::FormatProjectFlow::core::proveSameTokens",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "fileParses"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendProjectEdits : AnswerProjectFormat"
+   }
+  ],
+  "type": "FnRustCore::Formatting::VerifyFormatResult"
+ },
+ "n11": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "runCommand"
+   }
+  ]
+ },
+ "n12": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeSummary"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "fileParses",
+  "owner": "FlowTextEditing::FormatProjectFlow",
+  "qualifiedName": "FlowTextEditing::FormatProjectFlow::fileParses",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "layOutFiles : FormatDocument"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "proveSameTokens : VerifyFormatResult"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "sendProjectEdits : AnswerProjectFormat"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler runs SysML: Format Project.",
+  "kind": "perform",
+  "name": "runCommand",
+  "owner": "FlowTextEditing::FormatProjectFlow::modeler",
+  "qualifiedName": "FlowTextEditing::FormatProjectFlow::modeler::runCommand",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "askEdits : FormatProjectCommand"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler reads the summary: how many files were formatted, were already formatted or were skipped, and which stay unsaved.",
+  "kind": "perform",
+  "name": "seeSummary",
+  "owner": "FlowTextEditing::FormatProjectFlow::modeler",
+  "qualifiedName": "FlowTextEditing::FormatProjectFlow::modeler::seeSummary",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "applyEdits : ApplyFormatEdits"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The extension picks the project of the active file and asks the server for the format edits of all its files.",
+  "kind": "perform",
+  "name": "askEdits",
+  "owner": "FlowTextEditing::FormatProjectFlow::host",
+  "qualifiedName": "FlowTextEditing::FormatProjectFlow::host::askEdits",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "runCommand"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takeProjectRequest : AnswerProjectFormat"
+   }
+  ],
+  "type": "FnExtensionHost::Requests::FormatProjectCommand"
+ },
+ "n6": {
+  "documentation": "The extension applies all edits as one undo step, saves the files that had no unsaved edits before and leaves the others unsaved.",
+  "kind": "perform",
+  "name": "applyEdits",
+  "owner": "FlowTextEditing::FormatProjectFlow::host",
+  "qualifiedName": "FlowTextEditing::FormatProjectFlow::host::applyEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeSummary"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendProjectEdits : AnswerProjectFormat"
+   }
+  ],
+  "type": "FnExtensionHost::Requests::ApplyFormatEdits"
+ },
+ "n7": {
+  "documentation": "The server lists the own files of the project, honouring its format settings.",
+  "kind": "perform",
+  "name": "takeProjectRequest",
+  "owner": "FlowTextEditing::FormatProjectFlow::server",
+  "qualifiedName": "FlowTextEditing::FormatProjectFlow::server::takeProjectRequest",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askEdits : FormatProjectCommand"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "layOutFiles : FormatDocument"
+   }
+  ],
+  "type": "FnLanguageServer::Formatting::AnswerProjectFormat"
+ },
+ "n8": {
+  "documentation": "The server answers with the edits of each file, the hash of the text they belong to and the files it skipped.",
+  "kind": "perform",
+  "name": "sendProjectEdits",
+  "owner": "FlowTextEditing::FormatProjectFlow::server",
+  "qualifiedName": "FlowTextEditing::FormatProjectFlow::server::sendProjectEdits",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "fileParses"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "applyEdits : ApplyFormatEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "proveSameTokens : VerifyFormatResult"
+   }
+  ],
+  "type": "FnLanguageServer::Formatting::AnswerProjectFormat"
+ },
+ "n9": {
+  "documentation": "The core rewrites each file in the standard layout.",
+  "kind": "perform",
+  "name": "layOutFiles",
+  "owner": "FlowTextEditing::FormatProjectFlow::core",
+  "qualifiedName": "FlowTextEditing::FormatProjectFlow::core::layOutFiles",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "fileParses"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takeProjectRequest : AnswerProjectFormat"
+   }
+  ],
+  "type": "FnRustCore::Formatting::FormatDocument"
+ },
+ "pin:n10:formattedText": {
+  "kind": "item",
+  "name": "formattedText",
+  "owner": "FnRustCore::Formatting::VerifyFormatResult",
+  "qualifiedName": "FnRustCore::Formatting::VerifyFormatResult::formattedText",
+  "type": "SourceText"
+ },
+ "pin:n7:serverFormatEdits": {
+  "kind": "item",
+  "name": "serverFormatEdits",
+  "owner": "FnLanguageServer::Formatting::AnswerProjectFormat",
+  "qualifiedName": "FnLanguageServer::Formatting::AnswerProjectFormat::serverFormatEdits",
+  "type": "ServerFormatEdits"
+ },
+ "pin:n7:serverFormatRequest": {
+  "kind": "item",
+  "name": "serverFormatRequest",
+  "owner": "FnLanguageServer::Formatting::AnswerProjectFormat",
+  "qualifiedName": "FnLanguageServer::Formatting::AnswerProjectFormat::serverFormatRequest",
+  "type": "ServerFormatRequest"
+ },
+ "pin:n8:serverFormatEdits": {
+  "kind": "item",
+  "name": "serverFormatEdits",
+  "owner": "FnLanguageServer::Formatting::AnswerProjectFormat",
+  "qualifiedName": "FnLanguageServer::Formatting::AnswerProjectFormat::serverFormatEdits",
+  "type": "ServerFormatEdits"
+ },
+ "pin:n8:serverFormatRequest": {
+  "kind": "item",
+  "name": "serverFormatRequest",
+  "owner": "FnLanguageServer::Formatting::AnswerProjectFormat",
+  "qualifiedName": "FnLanguageServer::Formatting::AnswerProjectFormat::serverFormatRequest",
+  "type": "ServerFormatRequest"
+ },
+ "pin:n9:formatSettings": {
+  "kind": "item",
+  "name": "formatSettings",
+  "owner": "FnRustCore::Formatting::FormatDocument",
+  "qualifiedName": "FnRustCore::Formatting::FormatDocument::formatSettings",
+  "type": "FormatSettings"
+ },
+ "pin:n9:formattedText": {
+  "kind": "item",
+  "name": "formattedText",
+  "owner": "FnRustCore::Formatting::FormatDocument",
+  "qualifiedName": "FnRustCore::Formatting::FormatDocument::formattedText",
+  "type": "SourceText"
+ },
+ "pin:n9:sourceText": {
+  "kind": "item",
+  "name": "sourceText",
+  "owner": "FnRustCore::Formatting::FormatDocument",
+  "qualifiedName": "FnRustCore::Formatting::FormatDocument::sourceText",
+  "type": "SourceText"
+ }
+}

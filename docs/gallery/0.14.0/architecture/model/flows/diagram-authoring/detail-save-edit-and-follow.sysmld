@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail",
+  "sources": [
+    "logical/flows/diagram-authoring.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail",
+      "x": 20,
+      "y": 20,
+      "w": 784,
+      "h": 838
+    },
+    {
+      "id": "n2",
+      "ref": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::modelEditing::writeFiles",
+      "x": 77,
+      "y": 168,
+      "w": 245,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::modelEditing::bringAlong",
+      "x": 81,
+      "y": 351,
+      "w": 236,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::diagramEditor::followChange",
+      "x": 435,
+      "y": 340,
+      "w": 273,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::diagramEditor::recordUndo",
+      "x": 449,
+      "y": 528,
+      "w": 245,
+      "h": 94,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::diagramEditor::buildView",
+      "x": 455,
+      "y": 662,
+      "w": 233,
+      "h": 132,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail",
+        "kind": "succession",
+        "ends": [
+          "modelEditing.writeFiles",
+          "modelEditing.bringAlong"
+        ]
+      },
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 219,
+          "y": 320
+        },
+        {
+          "x": 219,
+          "y": 371
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::diagramChange",
+      "source": "n3",
+      "target": "n4",
+      "points": [
+        {
+          "x": 337,
+          "y": 434
+        },
+        {
+          "x": 455,
+          "y": 434
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail",
+        "kind": "succession",
+        "ends": [
+          "diagramEditor.followChange",
+          "diagramEditor.recordUndo"
+        ]
+      },
+      "source": "n4",
+      "target": "n5",
+      "points": [
+        {
+          "x": 591.5,
+          "y": 508
+        },
+        {
+          "x": 591.5,
+          "y": 548
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail",
+        "kind": "succession",
+        "ends": [
+          "diagramEditor.recordUndo",
+          "diagramEditor.buildView"
+        ]
+      },
+      "source": "n5",
+      "target": "n6",
+      "points": [
+        {
+          "x": 591.5,
+          "y": 642
+        },
+        {
+          "x": 591.5,
+          "y": 682
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "",
+    "title": "Detail of a step: Save edit and follow"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ExtensionHostStructure::ExtensionHost",
+  "sources": [
+    "logical/requirements/formatter.sysml",
+    "logical/requirements/language-server.sysml",
+    "logical/requirements/model-editing.sysml",
+    "logical/requirements/model-synchronization.sysml",
+    "logical/requirements/model-tree-view.sysml",
+    "logical/requirements/project-servers.sysml",
+    "logical/requirements/text-first-authoring.sysml",
+    "logical/structure/extension-host.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ExtensionHostStructure::ExtensionHost",
+      "x": 20,
+      "y": 58,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqFormatter::FormatterCapability",
+      "x": 468,
+      "y": 720,
+      "w": 241,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqLanguageServer::LanguageServerCapability",
+      "x": 468,
+      "y": 860,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqModelEditing::ModelEditingCapability",
+      "x": 468,
+      "y": 20,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqModelSynchronization::ModelSynchronizationCapability",
+      "x": 468,
+      "y": 160,
+      "w": 249,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability",
+      "x": 468,
+      "y": 440,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqProjectServers::ProjectServersCapability",
+      "x": 468,
+      "y": 580,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqTextFirstAuthoring::TextFirstAuthoringCapability",
+      "x": 468,
+      "y": 300,
+      "w": 247,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability",
+          "ExtensionHostStructure::ExtensionHost"
+        ]
+      },
+      "source": "n1",
+      "target": "n2",
+      "points": [
+        {
+          "x": 276,
+          "y": 140
+        },
+        {
+          "x": 302,
+          "y": 140
+        },
+        {
+          "x": 302,
+          "y": 770
+        },
+        {
+          "x": 468,
+          "y": 770
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqLanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "LanguageServerCapability",
+          "ExtensionHostStructure::ExtensionHost"
+        ]
+      },
+      "source": "n1",
+      "target": "n3",
+      "points": [
+        {
+          "x": 276,
+          "y": 156
+        },
+        {
+          "x": 292,
+          "y": 156
+        },
+        {
+          "x": 292,
+          "y": 910
+        },
+        {
+          "x": 468,
+          "y": 910
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqModelEditing",
+        "kind": "satisfy",
+        "ends": [
+          "ModelEditingCapability",
+          "ExtensionHostStructure::ExtensionHost"
+        ]
+      },
+      "source": "n1",
+      "target": "n4",
+      "points": [
+        {
+          "x": 276,
+          "y": 60
+        },
+        {
+          "x": 372,
+          "y": 60
+        },
+        {
+          "x": 372,
+          "y": 41
+        },
+        {
+          "x": 468,
+          "y": 41
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability",
+          "ExtensionHostStructure::ExtensionHost"
+        ]
+      },
+      "source": "n1",
+      "target": "n5",
+      "points": [
+        {
+          "x": 276,
+          "y": 76
+        },
+        {
+          "x": 342,
+          "y": 76
+        },
+        {
+          "x": 342,
+          "y": 210
+        },
+        {
+          "x": 468,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability",
+          "ExtensionHostStructure::ExtensionHost"
+        ]
+      },
+      "source": "n1",
+      "target": "n6",
+      "points": [
+        {
+          "x": 276,
+          "y": 108
+        },
+        {
+          "x": 322,
+          "y": 108
+        },
+        {
+          "x": 322,
+          "y": 490
+        },
+        {
+          "x": 468,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability",
+          "ExtensionHostStructure::ExtensionHost"
+        ]
+      },
+      "source": "n1",
+      "target": "n7",
+      "points": [
+        {
+          "x": 276,
+          "y": 124
+        },
+        {
+          "x": 312,
+          "y": 124
+        },
+        {
+          "x": 312,
+          "y": 630
+        },
+        {
+          "x": 468,
+          "y": 630
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqTextFirstAuthoring",
+        "kind": "satisfy",
+        "ends": [
+          "TextFirstAuthoringCapability",
+          "ExtensionHostStructure::ExtensionHost"
+        ]
+      },
+      "source": "n1",
+      "target": "n8",
+      "points": [
+        {
+          "x": 276,
+          "y": 92
+        },
+        {
+          "x": 332,
+          "y": 92
+        },
+        {
+          "x": 332,
+          "y": 350
+        },
+        {
+          "x": 468,
+          "y": 350
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "Which capabilities does Extension host serve in the area text, model and project?\nExtension host also helps to satisfy Project manifest through its leaves (see their requirement views).",
+    "title": "Extension host: the capabilities it serves (text, model and project)"
+  }
+}

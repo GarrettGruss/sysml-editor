@@ -1,0 +1,285 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDiagramEditor::DiagramEditorCapability::ShowAndHidePartsAndPorts",
+  "sources": [
+    "logical/requirements/diagram-editor.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::ShowAndHidePartsAndPorts",
+      "x": 472,
+      "y": 417,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::DuplicateNodes",
+      "x": 472,
+      "y": 157,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "DiagramWebviewStructure::Keyboard",
+      "x": 21,
+      "y": 400,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 30,
+      "y": 680,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditorPanel",
+      "x": 20,
+      "y": 280,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ExtensionHostDiagramStructure::DiagramLayoutCommands",
+      "x": 20,
+      "y": 20,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ExtensionHostDiagramStructure::DiagramState",
+      "x": 20,
+      "y": 540,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "RustCoreEditStructure::RenameMove",
+      "x": 20,
+      "y": 140,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::CopyAndPasteNodes",
+      "x": 467,
+      "y": 20,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::DisplayRelatedElements",
+      "x": 472,
+      "y": 573,
+      "w": 259,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::ShowAndHidePartsAndPorts",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n6",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 573
+        },
+        {
+          "x": 412,
+          "y": 573
+        },
+        {
+          "x": 412,
+          "y": 483
+        },
+        {
+          "x": 472,
+          "y": 483
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::ShowAndHidePartsAndPorts",
+          "DiagramWebviewStructure::Keyboard"
+        ]
+      },
+      "source": "n2",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 450
+        },
+        {
+          "x": 472,
+          "y": 450
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::CopyAndPasteNodes",
+          "ExtensionHostDiagramStructure::DiagramLayoutCommands"
+        ]
+      },
+      "source": "n5",
+      "target": "n8",
+      "points": [
+        {
+          "x": 275,
+          "y": 70
+        },
+        {
+          "x": 467,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::DisplayRelatedElements",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n6",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 607
+        },
+        {
+          "x": 472,
+          "y": 607
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::DisplayRelatedElements",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n3",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 730
+        },
+        {
+          "x": 412,
+          "y": 730
+        },
+        {
+          "x": 412,
+          "y": 640
+        },
+        {
+          "x": 472,
+          "y": 640
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::DuplicateNodes",
+          "ExtensionHostDiagramStructure::DiagramEditorPanel"
+        ]
+      },
+      "source": "n4",
+      "target": "n10",
+      "points": [
+        {
+          "x": 280,
+          "y": 330
+        },
+        {
+          "x": 412,
+          "y": 330
+        },
+        {
+          "x": 412,
+          "y": 223
+        },
+        {
+          "x": 472,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::DuplicateNodes",
+          "RustCoreEditStructure::RenameMove"
+        ]
+      },
+      "source": "n7",
+      "target": "n10",
+      "points": [
+        {
+          "x": 280,
+          "y": 190
+        },
+        {
+          "x": 472,
+          "y": 190
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about showing related elements, copying and duplicating (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+    "title": "Diagram editor: showing related elements, copying and duplicating"
+  }
+}

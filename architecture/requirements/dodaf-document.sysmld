@@ -1,0 +1,375 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDodafDocument::DodafDocumentCapability",
+  "sources": [
+    "logical/requirements/dodaf-document.sysml",
+    "logical/structure/cli.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/mcp-server.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "RustCoreEditStructure::DodafTools",
+      "x": 360,
+      "y": 20,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqDodafDocument::DodafDocumentCapability::GenerateADocument",
+      "x": 27,
+      "y": 28,
+      "w": 246,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqDodafDocument::DodafDocumentCapability::DiagramsAreCreatedOnDemand",
+      "x": 691,
+      "y": 20,
+      "w": 265,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqDodafDocument::DodafDocumentCapability::RefreshOfExistingDiagrams",
+      "x": 20,
+      "y": 168,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqDodafDocument::DodafDocumentCapability::NeverWritesTheModel",
+      "x": 697,
+      "y": 160,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqDodafDocument::DodafDocumentCapability::AgentSkill",
+      "x": 356,
+      "y": 300,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "CliStructure::SkillsInstall",
+      "x": 34,
+      "y": 308,
+      "w": 233,
+      "h": 84
+    },
+    {
+      "id": "n8",
+      "ref": "ExtensionHostStructure::DodafGenerate",
+      "x": 356,
+      "y": 160,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "McpServerStructure::AgentGuides",
+      "x": 694,
+      "y": 300,
+      "w": 259,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqDodafDocument",
+        "kind": "satisfy",
+        "ends": [
+          "DodafDocumentCapability::GenerateADocument",
+          "ExtensionHostStructure::DodafGenerate"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 356,
+          "y": 180
+        },
+        {
+          "x": 300,
+          "y": 180
+        },
+        {
+          "x": 300,
+          "y": 108
+        },
+        {
+          "x": 273,
+          "y": 108
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqDodafDocument",
+        "kind": "satisfy",
+        "ends": [
+          "DodafDocumentCapability::AgentSkill",
+          "McpServerStructure::AgentGuides"
+        ]
+      },
+      "source": "n9",
+      "target": "n6",
+      "points": [
+        {
+          "x": 694,
+          "y": 350
+        },
+        {
+          "x": 615,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqDodafDocument",
+        "kind": "satisfy",
+        "ends": [
+          "DodafDocumentCapability::GenerateADocument",
+          "RustCoreEditStructure::DodafTools"
+        ]
+      },
+      "source": "n10",
+      "target": "n2",
+      "points": [
+        {
+          "x": 360,
+          "y": 78
+        },
+        {
+          "x": 273,
+          "y": 78
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqDodafDocument",
+        "kind": "satisfy",
+        "ends": [
+          "DodafDocumentCapability::DiagramsAreCreatedOnDemand",
+          "RustCoreEditStructure::DodafTools"
+        ]
+      },
+      "source": "n10",
+      "target": "n3",
+      "points": [
+        {
+          "x": 611,
+          "y": 70
+        },
+        {
+          "x": 691,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqDodafDocument",
+        "kind": "satisfy",
+        "ends": [
+          "DodafDocumentCapability::DiagramsAreCreatedOnDemand",
+          "ExtensionHostStructure::DodafGenerate"
+        ]
+      },
+      "source": "n8",
+      "target": "n3",
+      "points": [
+        {
+          "x": 615,
+          "y": 180
+        },
+        {
+          "x": 668,
+          "y": 180
+        },
+        {
+          "x": 668,
+          "y": 100
+        },
+        {
+          "x": 691,
+          "y": 100
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqDodafDocument",
+        "kind": "satisfy",
+        "ends": [
+          "DodafDocumentCapability::RefreshOfExistingDiagrams",
+          "ExtensionHostStructure::DodafGenerate"
+        ]
+      },
+      "source": "n8",
+      "target": "n4",
+      "points": [
+        {
+          "x": 356,
+          "y": 218
+        },
+        {
+          "x": 280,
+          "y": 218
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqDodafDocument",
+        "kind": "satisfy",
+        "ends": [
+          "DodafDocumentCapability::RefreshOfExistingDiagrams",
+          "RustCoreEditStructure::DodafTools"
+        ]
+      },
+      "source": "n10",
+      "target": "n4",
+      "points": [
+        {
+          "x": 360,
+          "y": 100
+        },
+        {
+          "x": 316,
+          "y": 100
+        },
+        {
+          "x": 316,
+          "y": 124
+        },
+        {
+          "x": 284,
+          "y": 124
+        },
+        {
+          "x": 284,
+          "y": 148
+        },
+        {
+          "x": 260,
+          "y": 148
+        },
+        {
+          "x": 260,
+          "y": 168
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqDodafDocument",
+        "kind": "satisfy",
+        "ends": [
+          "DodafDocumentCapability::NeverWritesTheModel",
+          "ExtensionHostStructure::DodafGenerate"
+        ]
+      },
+      "source": "n8",
+      "target": "n5",
+      "points": [
+        {
+          "x": 615,
+          "y": 210
+        },
+        {
+          "x": 697,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqDodafDocument",
+        "kind": "satisfy",
+        "ends": [
+          "DodafDocumentCapability::NeverWritesTheModel",
+          "RustCoreEditStructure::DodafTools"
+        ]
+      },
+      "source": "n10",
+      "target": "n5",
+      "points": [
+        {
+          "x": 611,
+          "y": 100
+        },
+        {
+          "x": 652,
+          "y": 100
+        },
+        {
+          "x": 652,
+          "y": 164
+        },
+        {
+          "x": 676,
+          "y": 164
+        },
+        {
+          "x": 676,
+          "y": 180
+        },
+        {
+          "x": 697,
+          "y": 180
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqDodafDocument",
+        "kind": "satisfy",
+        "ends": [
+          "DodafDocumentCapability::AgentSkill",
+          "CliStructure::SkillsInstall"
+        ]
+      },
+      "source": "n7",
+      "target": "n6",
+      "points": [
+        {
+          "x": 267,
+          "y": 329
+        },
+        {
+          "x": 356,
+          "y": 329
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about dodaf document, and which parts do it?\nDDC: Generation of the DoDAF 2.02 architecture description document from the model.",
+    "title": "DoDAF document"
+  }
+}

@@ -1,0 +1,419 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 230
+    },
+    {
+     "x": 153,
+     "y": 230
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "requestCheck : ReleaseRequest",
+   "points": [
+    {
+     "x": 408,
+     "y": 230
+    },
+    {
+     "x": 542,
+     "y": 230
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "runWorkflow : WorkflowRun",
+   "points": [
+    {
+     "x": 771,
+     "y": 230
+    },
+    {
+     "x": 897,
+     "y": 230
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 1042.5,
+     "y": 272
+    },
+    {
+     "x": 1042.5,
+     "y": 342
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "label": "[branchIsDeploy]",
+   "points": [
+    {
+     "x": 1023,
+     "y": 362
+    },
+    {
+     "x": 408,
+     "y": 362
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "label": "[not branchIsDeploy]",
+   "points": [
+    {
+     "x": 1063,
+     "y": 362
+    },
+    {
+     "x": 1084,
+     "y": 362
+    },
+    {
+     "x": 1084,
+     "y": 452
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "points": [
+    {
+     "x": 154,
+     "y": 396
+    },
+    {
+     "x": 53,
+     "y": 396
+    },
+    {
+     "x": 53,
+     "y": 489
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "points": [
+    {
+     "x": 917,
+     "y": 502
+    },
+    {
+     "x": 66,
+     "y": 502
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n9"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The maintainer proposes the work of a version to main; only a pull request from a deploy branch may be merged.",
+  "title": "Flow: Merge deploy pull request"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Opening or changing a pull request into main starts the workflow deploy-branch-only, which passes only when the branch is named deploy/...; a pass lets the maintainer merge it (agents never merge into main), a failure blocks the merge.",
+   "geometry": {
+    "h": 576,
+    "w": 1238,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "MergeDeployPullRequestFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Opening or changing a pull request into main starts the workflow deploy-branch-only, which passes only when the branch is named deploy/...; a pass lets the maintainer merge it (agents never merge into main), a failure blocks the merge.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "MergeDeployPullRequestFlow",
+    "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1003,
+    "y": 322
+   },
+   "id": "n2",
+   "label": "branchCheck",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "branchCheck",
+    "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::branchCheck"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The maintainer opens the pull request of the deploy branch into main.",
+   "geometry": {
+    "h": 84,
+    "w": 255,
+    "x": 133,
+    "y": 168
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "openPullRequest",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::maintainer",
+    "path": "maintainer",
+    "type": "Maintainer"
+   },
+   "props": {
+    "documentation": "The maintainer opens the pull request of the deploy branch into main.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "openPullRequest",
+    "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::maintainer::openPullRequest"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The check has passed, so the merge button is open: the maintainer merges the pull request into main. Only a person merges; agents never do.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 134,
+    "y": 292
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "mergePullRequest",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::maintainer",
+    "path": "maintainer",
+    "type": "Maintainer"
+   },
+   "props": {
+    "documentation": "The check has passed, so the merge button is open: the maintainer merges the pull request into main. Only a person merges; agents never do.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "mergePullRequest",
+    "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::maintainer::mergePullRequest"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "GitHub starts the workflow deploy-branch-only for the pull request.",
+   "geometry": {
+    "h": 84,
+    "w": 229,
+    "x": 522,
+    "y": 168
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "startCheck",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::gitHub",
+    "path": "gitHub",
+    "type": "GitHub"
+   },
+   "props": {
+    "documentation": "GitHub starts the workflow deploy-branch-only for the pull request.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "startCheck",
+    "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::gitHub::startCheck"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The workflow reads the name of the head branch of the pull request.",
+   "geometry": {
+    "h": 84,
+    "w": 292,
+    "x": 877,
+    "y": 168
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "checkBranchName : EnforceDeployBranchOnly",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::workflows",
+    "path": "workflows",
+    "type": "Workflows"
+   },
+   "props": {
+    "documentation": "The workflow reads the name of the head branch of the pull request.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkBranchName",
+    "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::workflows::checkBranchName",
+    "type": "FnBuildRelease::Pipelines::EnforceDeployBranchOnly"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The workflow prints that pull requests into main must come from a deploy branch, and fails; the required status check keeps the merge closed.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 897,
+    "y": 432
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "blockMerge : EnforceDeployBranchOnly",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::workflows",
+    "path": "workflows",
+    "type": "Workflows"
+   },
+   "props": {
+    "documentation": "The workflow prints that pull requests into main must come from a deploy branch, and fails; the required status check keeps the merge closed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "blockMerge",
+    "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::workflows::blockMerge",
+    "type": "FnBuildRelease::Pipelines::EnforceDeployBranchOnly"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 200
+   },
+   "id": "n8",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 469
+   },
+   "id": "n9",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  }
+ ],
+ "root": "FlowReleaseAndGallery::MergeDeployPullRequestFlow",
+ "swimlanes": true
+}

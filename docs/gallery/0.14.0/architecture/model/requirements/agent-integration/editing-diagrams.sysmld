@@ -1,0 +1,324 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqAgentIntegration::AgentIntegrationCapability::EditDiagramContents",
+  "sources": [
+    "logical/requirements/agent-integration.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::EditDiagramContents",
+      "x": 471,
+      "y": 20,
+      "w": 230,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ExtensionHostDiagramStructure::DiagramAgentService",
+      "x": 26,
+      "y": 20,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ExtensionHostDiagramStructure::DiagramState",
+      "x": 20,
+      "y": 731,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ExtensionHostStructure::ModelMirror",
+      "x": 23,
+      "y": 451,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ExtensionHostStructure::ModelTreeView",
+      "x": 25,
+      "y": 591,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ExtensionHostStructure::RequirementsHost",
+      "x": 20,
+      "y": 311,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "RustCoreEditStructure::DiagramTools",
+      "x": 20,
+      "y": 191,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::AgentDiagramEditsApplyDirectlyAndAreUndoable",
+      "x": 471,
+      "y": 160,
+      "w": 363,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::LiveViewsReflectAgentEdits",
+      "x": 472,
+      "y": 461,
+      "w": 259,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::EditDiagramContents",
+          "RustCoreEditStructure::DiagramTools"
+        ]
+      },
+      "source": "n7",
+      "target": "n1",
+      "points": [
+        {
+          "x": 279,
+          "y": 224
+        },
+        {
+          "x": 295,
+          "y": 224
+        },
+        {
+          "x": 295,
+          "y": 95
+        },
+        {
+          "x": 471,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::EditDiagramContents",
+          "ExtensionHostDiagramStructure::DiagramAgentService"
+        ]
+      },
+      "source": "n2",
+      "target": "n1",
+      "points": [
+        {
+          "x": 279,
+          "y": 53
+        },
+        {
+          "x": 471,
+          "y": 53
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::AgentDiagramEditsApplyDirectlyAndAreUndoable",
+          "ExtensionHostDiagramStructure::DiagramAgentService"
+        ]
+      },
+      "source": "n2",
+      "target": "n8",
+      "points": [
+        {
+          "x": 279,
+          "y": 87
+        },
+        {
+          "x": 411,
+          "y": 87
+        },
+        {
+          "x": 411,
+          "y": 193
+        },
+        {
+          "x": 471,
+          "y": 193
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::AgentDiagramEditsApplyDirectlyAndAreUndoable",
+          "RustCoreEditStructure::DiagramTools"
+        ]
+      },
+      "source": "n7",
+      "target": "n8",
+      "points": [
+        {
+          "x": 279,
+          "y": 258
+        },
+        {
+          "x": 427,
+          "y": 258
+        },
+        {
+          "x": 427,
+          "y": 227
+        },
+        {
+          "x": 471,
+          "y": 227
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::LiveViewsReflectAgentEdits",
+          "ExtensionHostStructure::ModelMirror"
+        ]
+      },
+      "source": "n4",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 501
+        },
+        {
+          "x": 472,
+          "y": 501
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::LiveViewsReflectAgentEdits",
+          "ExtensionHostStructure::ModelTreeView"
+        ]
+      },
+      "source": "n5",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 641
+        },
+        {
+          "x": 412,
+          "y": 641
+        },
+        {
+          "x": 412,
+          "y": 521
+        },
+        {
+          "x": 472,
+          "y": 521
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::LiveViewsReflectAgentEdits",
+          "ExtensionHostStructure::RequirementsHost"
+        ]
+      },
+      "source": "n6",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 361
+        },
+        {
+          "x": 412,
+          "y": 361
+        },
+        {
+          "x": 412,
+          "y": 481
+        },
+        {
+          "x": 472,
+          "y": 481
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::LiveViewsReflectAgentEdits",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n3",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 781
+        },
+        {
+          "x": 422,
+          "y": 781
+        },
+        {
+          "x": 422,
+          "y": 541
+        },
+        {
+          "x": 472,
+          "y": 541
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about editing diagrams (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+    "title": "Agent integration: editing diagrams"
+  }
+}

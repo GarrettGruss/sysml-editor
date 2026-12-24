@@ -5,6 +5,12 @@ on:
   push:
     branches: [main, "deploy/**"]
 
+# A new push to a pull request makes the run of its previous commit pointless: cancel it. Every push
+# to main or a deploy branch keeps its own run.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   rust:
     runs-on: ubuntu-latest
@@ -30,19 +36,30 @@ jobs:
             exit 0
           fi
           cargo build -p sysml-cli
-          # Regenerate from the repository sources (`source = ".."` in architecture/sysml.toml is the
-          # repository root); the committed files must not change.
-          target/debug/sysml physical extract --project architecture
+          # Regenerate in memory from the repository sources (`source = ".."` in
+          # architecture/sysml.toml is the repository root); fails on structural drift only,
+          # not on changed symbol hashes (#779). Writes nothing.
+          target/debug/sysml physical extract --check --project architecture || {
+            echo "run 'sysml physical extract --project architecture', review the listed IDs and allocations, then commit"
+            exit 1
+          }
           # The logical model itself: 0 errors, 0 warnings. `check` also assigns IDs to new
           # elements, so an element added without running it shows up in the diff below.
           target/debug/sysml check --strict --project architecture
           if [ -n "$(git status --porcelain -- architecture)" ]; then
-            echo "architecture/ differs after regeneration: run 'sysml physical extract --project architecture' and 'sysml check --project architecture', then commit"
+            echo "architecture/ differs after check: run 'sysml check --project architecture' (and 'sysml physical extract --project architecture' if extract --check listed differences), then commit"
             git status --short -- architecture
             git diff -- architecture | head -200
             exit 1
           fi
           target/debug/sysml physical check --project architecture
+          # The listed diagrams of architecture/ match the model and meet the layout bar (add-layout-groups D218).
+          target/debug/sysml diagrams check --project architecture
+          # The requirement texts of the model equal the OpenSpec text (the script calls `sysml` from the PATH).
+          PATH="$PWD/target/debug:$PATH" python3 architecture/tools/requirements/h_verify.py || {
+            echo "the requirements of architecture/ differ from openspec/: bring them in step as architecture/README.md describes, then commit"
+            exit 1
+          }
 
   # D128/#546: `sysml server` listens on a named pipe on Windows; the end-to-end tests run there.
   rust-windows:
@@ -132,9 +149,10 @@ jobs:
       - name: No reference to the removed TypeScript core (#514)
         # Exclusions: openspec/changes (plans and decisions record the removal), docs/gallery (frozen snapshots),
         # CHANGELOG* (release history), crates (Rust modules src/edit and the Rust ModelIndex), architecture (the
-        # logical model names the Rust ModelIndex component), this file (it holds the pattern).
+        # logical model names the Rust ModelIndex component), test/benchmark JSON (lists elements of that model), this
+        # file (it holds the pattern).
         run: |
-          if git grep -nE "(^|[^a-z/-])src/(parser|edit|workspace)/|ModelIndex|TypeScript core" -- . ':!openspec/changes' ':!docs/gallery' ':!CHANGELOG*' ':!crates' ':!architecture' ':!.github/workflows/ci.yml'; then
+          if git grep -nE "(^|[^a-z/-])src/(parser|edit|workspace)/|ModelIndex|TypeScript core" -- . ':!openspec/changes' ':!docs/gallery' ':!CHANGELOG*' ':!crates' ':!architecture' ':!test/benchmark/**/*.json' ':!.github/workflows/ci.yml'; then
             echo "References to the removed TypeScript core found"; exit 1
           fi
       - run: npm run build
@@ -171,6 +189,27 @@ jobs:
       - run: npm ci
       # `npm test` builds the sysml binary first (pretest): the tests read models through `sysml model documents`.
       - run: npm test
+
+  viewer-page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install the toolchain pinned in rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: test-bin-cli
+      - run: npm ci
+      - run: cargo build -q -p sysml-cli --profile test-bin
+      # The only job that downloads a browser.
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm run test:page
 
   integration:
     needs: build

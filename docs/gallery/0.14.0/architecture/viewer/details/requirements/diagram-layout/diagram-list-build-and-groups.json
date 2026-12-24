@@ -1,0 +1,536 @@
+{
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramList"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-09> DiagramList"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-10> BuildAllListedDiagrams"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramListCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-10> BuildAllListedDiagrams"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-10> BuildAllListedDiagrams"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-11> BuildChangesOnlyWhatMustChange"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-11> BuildChangesOnlyWhatMustChange"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-12> ABuildKeepsWhatTheUserAdded"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramListCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-13> BuildWithoutAnEditor"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-13> BuildWithoutAnEditor"
+   }
+  ]
+ },
+ "e21": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramListCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-14> CheckWithoutAnEditor"
+   }
+  ]
+ },
+ "e22": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-14> CheckWithoutAnEditor"
+   }
+  ]
+ },
+ "e23": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-15> LayoutGroups"
+   }
+  ]
+ },
+ "e24": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-15> LayoutGroups"
+   }
+  ]
+ },
+ "e25": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-16> GroupsAreViewData"
+   }
+  ]
+ },
+ "e26": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-16> GroupsAreViewData"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "diagram check, and diagrams init, check and build. The list and the file steps run here without the editor; the layout step needs the editor of the project.",
+  "kind": "part def",
+  "name": "DiagramListCommands",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::DiagramListCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-10> BuildAllListedDiagrams"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-13> BuildWithoutAnEditor"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-14> CheckWithoutAnEditor"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+  "kind": "part def",
+  "name": "AutoLayout",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::AutoLayout",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-11> BuildChangesOnlyWhatMustChange"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-15> LayoutGroups"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "The diagram service for the agent tools in the open editor: the diagram tools that need the open editor (writes, images, the editor context), the render queue, the image size cap, the descriptions of diagrams and the build steps.",
+  "kind": "part def",
+  "name": "DiagramAgentService",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramAgentService",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-10> BuildAllListedDiagrams"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+  "kind": "part def",
+  "name": "DiagramCommands",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-10> BuildAllListedDiagrams"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+  "kind": "part def",
+  "name": "DiagramState",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramState",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-16> GroupsAreViewData"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+  "kind": "part def",
+  "name": "DiagramTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::DiagramTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-11> BuildChangesOnlyWhatMustChange"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-12> ABuildKeepsWhatTheUserAdded"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-13> BuildWithoutAnEditor"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-14> CheckWithoutAnEditor"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "The .sysmld format in versions 1 and 2, layout groups, migration, recovery of stale references and the allocation record shape that diagrams draw.",
+  "kind": "part def",
+  "name": "DiagramFile",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::DiagramFile",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-15> LayoutGroups"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-16> GroupsAreViewData"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "Reads, validates and writes diagrams.toml, the committed list of a project's diagrams and the bar each must meet.",
+  "kind": "part def",
+  "name": "DiagramList",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::DiagramList",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-09> DiagramList"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "A project SHALL be able to keep a list of its diagrams in `diagrams.toml` at the project root, giving for each the file, kind, root, elements and, optionally, the kinds of line to draw. Elements SHALL be given by qualified name or pattern.",
+  "kind": "requirement",
+  "name": "DiagramList",
+  "owner": "ReqDiagramLayout::DiagramLayoutCapability",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::DiagramList",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramList"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "One command SHALL create the missing diagrams of the list, bring the others up to date with the model, lay out those that need it, save them, and report for each whether it meets the bar. It SHALL be available from the command line, as an agent tool and as an editor command.",
+  "kind": "requirement",
+  "name": "BuildAllListedDiagrams",
+  "owner": "ReqDiagramLayout::DiagramLayoutCapability",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::BuildAllListedDiagrams",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramListCommands"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "A build SHALL leave a diagram file unchanged when its nodes and lines match the model and it meets the bar. When it adds a node to a laid-out diagram it SHALL keep the other nodes in place if the result meets the bar. A pinned node SHALL keep its place.",
+  "kind": "requirement",
+  "name": "BuildChangesOnlyWhatMustChange",
+  "owner": "ReqDiagramLayout::DiagramLayoutCapability",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::BuildChangesOnlyWhatMustChange",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramTools"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "A build SHALL keep nodes and lines that the entry does not list and SHALL name them, unless the caller asks to remove them. It SHALL remove what no longer exists in the model and lines of a kind that the entry leaves out, and SHALL name everything it removes. It SHALL NOT change the frame, the banner or the style of a diagram, except a layout direction given in the entry.",
+  "kind": "requirement",
+  "name": "ABuildKeepsWhatTheUserAdded",
+  "owner": "ReqDiagramLayout::DiagramLayoutCapability",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::ABuildKeepsWhatTheUserAdded",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramTools"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Without a running editor the build SHALL update the nodes and lines of the diagrams, SHALL say how many still need a layout and how to finish, and SHALL exit with an error code. It SHALL NOT start VS Code.",
+  "kind": "requirement",
+  "name": "BuildWithoutAnEditor",
+  "owner": "ReqDiagramLayout::DiagramLayoutCapability",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::BuildWithoutAnEditor",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramListCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramTools"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "`sysml diagrams check` SHALL work without the editor and SHALL fail when a listed diagram is missing, does not match the list, has no saved layout, or misses the bar in a way that can be seen from the saved file.",
+  "kind": "requirement",
+  "name": "CheckWithoutAnEditor",
+  "owner": "ReqDiagramLayout::DiagramLayoutCapability",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::CheckWithoutAnEditor",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramListCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramTools"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "A diagram SHALL be able to hold groups of nodes, each with its own algorithm and direction. Groups SHALL be able to contain groups. The same diagram SHALL always get the same layout.",
+  "kind": "requirement",
+  "name": "LayoutGroups",
+  "owner": "ReqDiagramLayout::DiagramLayoutCapability",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::LayoutGroups",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramFile"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Groups SHALL be saved in the diagram file and SHALL be kept by an editor version that does not know them. A model edit SHALL NOT change groups. Setting groups SHALL be undoable and unsaved until the diagram is saved.",
+  "kind": "requirement",
+  "name": "GroupsAreViewData",
+  "owner": "ReqDiagramLayout::DiagramLayoutCapability",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::GroupsAreViewData",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramFile"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramState"
+   }
+  ]
+ }
+}

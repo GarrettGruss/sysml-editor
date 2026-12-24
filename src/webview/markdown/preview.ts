@@ -1,9 +1,11 @@
 /** Preview script of the Markdown preview (D120, #402): draws each linked diagram read-only, with the diagram webview's own layout and drawing code. */
 import ELK from "elkjs/lib/elk.bundled.js";
+import { buildOutline, type OutlineItem } from "../../diagram/outline.js";
 import type { ViewModel } from "../../diagram/view-model.js";
 import { FONT_FAMILY, FONT_SIZE, SMALL_SIZE, type Measure, type TextStyle } from "../diagram/geometry.js";
 import { layoutDiagram, type ElkLike } from "../diagram/layout.js";
 import { LIGHT_PALETTE, buildSvg, wrapStandalone } from "../diagram/svg.js";
+import { diagramName, elementCount, lineCount } from "../diagram/summary.js";
 import { serialTrigger } from "./serial.js";
 
 const ctx = document.createElement("canvas").getContext("2d")!;
@@ -13,6 +15,39 @@ const measure: Measure = (text: string, style: TextStyle) => {
 };
 let elkInstance: ElkLike | undefined;
 const elk = (): ElkLike => (elkInstance ??= new ELK() as unknown as ElkLike);
+
+/** How many rows of the outline are listed; a line has a row under both of its ends. */
+const LISTED = 200;
+const countRows = (items: readonly OutlineItem[]): number => items.reduce((n, i) => n + 1 + countRows(i.children), 0);
+
+/** The text of the diagram under it: a closed `<details>` with the content of the Diagram Outline (D197, D202), each node with its lines and what is in it. */
+function summaryOf(vm: ViewModel): HTMLElement {
+  const box = document.createElement("details");
+  box.className = "sysml-diagram-summary";
+  const head = document.createElement("summary");
+  head.textContent = `Text summary of ${diagramName(vm)}`;
+  box.append(head);
+  if (!vm.nodes.length) { box.append("The diagram is empty."); return box; }
+  let left = LISTED;
+  const tree = (items: readonly OutlineItem[]): HTMLUListElement => {
+    const ul = document.createElement("ul");
+    for (const i of items) {
+      if (left <= 0) break;
+      left--;
+      const li = document.createElement("li");
+      li.textContent = i.resolved ? i.label : `${i.label}, unresolved`;
+      if (i.children.length && left > 0) li.append(tree(i.children));
+      ul.append(li);
+    }
+    return ul;
+  };
+  const p = document.createElement("p");
+  p.textContent = `${elementCount(vm)}, ${lineCount(vm)}`;
+  const outline = buildOutline(vm), rows = countRows(outline);
+  box.append(p, tree(outline));
+  if (rows > LISTED) box.append(`and ${rows - LISTED} more rows`);
+  return box;
+}
 
 async function drawOne(el: HTMLElement): Promise<void> {
   const raw = el.dataset.sysmlVm;
@@ -29,8 +64,9 @@ async function drawOne(el: HTMLElement): Promise<void> {
     s.style.maxWidth = "100%";
     s.style.height = "auto";
     s.setAttribute("role", "img");
-    s.setAttribute("aria-label", `Diagram ${el.dataset.sysmlHref ?? ""}`);
+    s.setAttribute("aria-label", `Diagram ${diagramName(vm)}`);
   }
+  el.append(summaryOf(vm));
   el.dataset.nodes = String(vm.nodes.length);
   report(el, `drawn-n${vm.nodes.length}-l${s?.querySelectorAll("text").length ?? 0}`);
 }

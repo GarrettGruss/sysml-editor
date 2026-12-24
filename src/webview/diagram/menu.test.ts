@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compartmentLabel, placeMenu, relatePair } from "./menu.js";
+import { compartmentLabel, drillItems, placeMenu, relatePair } from "./menu.js";
 
 describe("compartmentLabel", () => {
   it("reads Hide when shown and Show when hidden", () => {
@@ -25,4 +25,22 @@ describe("placeMenu (D143)", () => {
   it("shifts left at the right edge", () => expect(placeMenu(790, 20, 100, 80, 800, 600)).toEqual({ left: 700, top: 20 }));
   it("sits at the bottom when it fits neither below nor above", () => expect(placeMenu(10, 300, 100, 450, 800, 600).top).toBe(150));
   it("scrolls inside the view when taller than it", () => expect(placeMenu(10, 300, 100, 900, 800, 600)).toEqual({ left: 10, top: 0, maxHeight: 600 }));
+});
+
+describe("drillItems", () => {
+  it("starts the node menu with Open Inside (Enter), Go Up (Shift+Enter) and Shown In", () => {
+    const items = drillItems(true, true);
+    expect(items.map((i) => i.label)).toEqual(["Open Inside", "Go Up", "Shown In\u2026"]);
+    expect(items.map((i) => i.key)).toEqual(["Enter", "Shift+Enter", undefined]);
+    expect(items.every((i) => !i.disabled)).toBe(true);
+  });
+  it("disables Open Inside where nothing can be opened (#1033)", () => {
+    expect(drillItems(true, true, false).find((i) => i.action === "openInside")!.disabled).toBe(true);
+    expect(drillItems(true, true).find((i) => i.action === "openInside")!.disabled).toBe(false);
+  });
+  it("disables Go Up without a parent and leaves Shown In out of an unresolved node", () => {
+    const items = drillItems(false, false);
+    expect(items.find((i) => i.action === "goUp")!.disabled).toBe(true);
+    expect(items.some((i) => i.action === "shownIn")).toBe(false);
+  });
 });

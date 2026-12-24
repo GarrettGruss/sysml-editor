@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowTextEditing::DiagnoseWhileTypingSequence",
+  "sources": [
+    "logical/flows/text-editing.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingSequence"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingSequence::host"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingSequence::server"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingSequence::core"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingSequence::typedText",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingSequence::newText",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingSequence::problems",
+      "source": "n4",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingSequence::publishedProblems",
+      "source": "n3",
+      "target": "n2"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingSequence::modelChanged",
+      "source": "n3",
+      "target": "n2"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingSequence::dependentFiles",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e7",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingSequence::laterProblems",
+      "source": "n4",
+      "target": "n3"
+    },
+    {
+      "id": "e8",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingSequence::publishedLater",
+      "source": "n3",
+      "target": "n2"
+    }
+  ],
+  "frame": {
+    "kind": "sd",
+    "legend": "The modeler types SysML text and sees problems in the editor and the Problems view at once, without saving.",
+    "title": "Sequence: Diagnose while typing"
+  }
+}

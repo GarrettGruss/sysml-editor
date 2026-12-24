@@ -30,7 +30,7 @@ JSON paths such as `$.nodes[2].parent`. A unit test keeps schema and parser in a
 
 ## Fields
 
-- `version`: always `1`. `kind`: `general`, `interconnection`, `requirements`, `actionFlow`, `stateTransition` or `sequence` (the last three match `ActionFlowView`, `StateTransitionView` and `SequenceView` of the standard view definitions; use cases have no view of their own and are drawn in the `general` kind).
+- `version`: always `1`. (`sysml diagram migrate --allow-version-2` writes a version 2 file with stable IDs; the editor, Markdown preview and web viewer cannot read it. `sysml diagram migrate --to 1 FILE` writes version 1 again.) `kind`: `general`, `interconnection`, `requirements`, `actionFlow`, `stateTransition` or `sequence` (the last three match `ActionFlowView`, `StateTransitionView` and `SequenceView` of the standard view definitions; use cases have no view of their own and are drawn in the `general` kind).
 - `root`: qualified name of the root element. `sources`: workspace-relative paths of the `.sysml` files
   the diagram draws from; when a qualified name is declared in several files, the declaration in a
   listed source wins.
@@ -175,4 +175,29 @@ Trigger, guard and effect are never stored in the diagram file. They are read fr
 
 ## Frame, banner and node style
 
+`style.swimlanes: true` draws an Action Flow view with one lane per performer (the part that owns each `perform action`); `false` draws none. No key means that nobody decided: such a file, and every file from before swimlanes, is drawn without lanes and is never changed by itself. Which lanes exist and what is in them comes from the model each time the diagram is drawn; only this switch is stored. A new Action Flow view gets `true` with 2 to 6 performers (TBR) and `false` with one or more than 6, once: when it is made with its actions, or when the first ones are added to a view that shows only its root; the tools' answers say so and suggest splitting the flow or a detail diagram. Turn it on or off in the diagram's Properties, in the View menu, with "Toggle Swimlanes", or with `swimlanes` of `sysml_diagram_view` and `sysml_layout_diagram`; a `[[diagram]]` entry of `diagrams.toml` may set `swimlanes = true` or `false`. `sysml_read_diagram` gives each node in a lane its `lane` (the performer's qualified name, or `root`) and lists `lanes: [{ performer, actions }]` in the order they are drawn, each with its actions in flow order. Dragging an action into another lane changes nothing in the model: it returns to its lane and the editor says why.
+
+Variants, time slices and snapshots: a variation lists its variants, and an occurrence its time slices and snapshots, in `variants`, `timeslices` and `snapshots` compartments when they are not drawn as nodes. When both ends are drawn, a derived line joins them (variant membership with a circled plus at the variation; portion line with a notched disc at the occurrence). These lines are not stored; `sysml_read_diagram` lists them as derived edges with `relationship: "variant"` or `"portion"`.
+
 `frame` is an optional object `{ "title": string, "kind": string, "legend": string }` (all optional): the diagram draws a frame round its content with a `kind title` tab, and the `legend` text once inside the frame below the drawing (no length limit; files without it load as before). Click the tab, the legend or the banner on the canvas to select it; double-click or F2 edits it in place, and Properties shows its fields. `banner` is an optional string drawn above and below the diagram, for example a classification marking. A node's `style` may hold `fill` and `line` (a colour) and `font` (`{ "color": colour, "bold": true }`). A colour is `#rgb`, `#rrggbb`, `#rrggbbaa` or a CSS colour name; any other value is ignored. They are layout: set from the "Set Diagram Frame...", "Set Diagram Banner..." and "Style..." commands, kept in memory until the diagram is saved, and never written by a model edit.
+
+## Nodes placed by hand
+
+A node's `style.placed: true` says the user moved, resized, aligned or arranged it in the editor. `sysml_layout_diagram` keeps the position and size of such a node, as it keeps a pinned one, and lays out the rest around it; `replacePlaced: true` lays it out too and removes the mark (a pinned node stays). The toolbar "Auto-layout" replaces placed nodes, because the user asks for it there. A file written before v0.14.0 has no mark, so only its pinned nodes keep their place.
+
+## Layout groups
+
+Groups are view data (add-layout-groups D210 to D215): the optional top-level key `groups`, and `style.layoutStrategy` (the strategy an agent or user chose; absent means automatic). The format version stays. A reader that does not know them keeps them. A model edit never changes them: rename changes nothing (members are node ids, version 2 keys), a removed node or a model delete takes the node out of its group, and a group that this empties is removed (also from the group that held it). Undo of the edit puts the node back in its group.
+
+```json
+"groups": [
+  { "id": "g1", "title": "Core", "members": ["n3", "n4", "g2"], "layout": { "algorithm": "layered", "direction": "right" }, "hull": "none" },
+  { "id": "g2", "members": ["n5", "n6"], "layout": { "algorithm": "columns" } }
+]
+```
+
+- `members`: node ids and group ids (a group id nests); a node or group is in at most one group.
+- `layout.algorithm`: `layered`, `row` (left to right), `column` (top to bottom), `columns`, `tree`, `radial`, `stress` or `grid`; `direction`: `down`, `right`, `left`, `up`. `order`: `given` keeps the members in the listed order, `auto` lets the layout order them so that fewer lines cross. Absent: the parent group's, else the diagram's; an absent `order` is `given` for `row`, `column` and `grid`, else `auto`. `tree`, `radial` and `stress` place by the lines and take no order. A `row` with direction `left` and a `column` with direction `up` run the other way; other directions change nothing there. `hull`: `none` (default) or `dashed` (drawn by the editor in a later change).
+- Written in the order `id`, `title`, `members`, `layout`, `hull`, after `derivedEdges`.
+- Warnings of `sysml diagram check` and the editor's lint: `group-invalid` (malformed entry, repeated id, unknown algorithm, direction, order or hull), `group-unknown-member`, `group-redundant-member` (a node listed with its own container; the node is ignored), `group-overlap` (shares a member with an earlier group; the group is ignored), `group-cycle` (a group contains itself; ignored). The layout ignores what it cannot use.
+- Layout: a group is one more level of the layout. The container is the lowest common container of its members; a deeper member stands for its ancestor in that container (reported as `lifted`). A group that holds every child of a container sets that container's layout. A line between two groups has no ELK route; the router draws it between the real ends. An algorithm that fails or leaves boxes overlapping falls back to `layered` and the layout result says so (`groups.fallbacks`).

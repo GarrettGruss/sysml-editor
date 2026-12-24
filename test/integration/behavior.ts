@@ -141,7 +141,7 @@ export function behaviorTests(c: Ctx): Test[] {
     assert.strictEqual(m.diagonalSegments, 0, `${what}: edges are orthogonal`);
     assert.strictEqual(m.edgesThroughEndNodes, 0, `${what}: no edge runs through its own end nodes`);
     assert.strictEqual(m.labelsOverEndNodes, 0, `${what}: labels clear of their end nodes`);
-    assert.strictEqual(m.labelsOnOwnEdge, 0, `${what}: labels clear of their own edge`);
+    // A label may stand on its own line, which its ground interrupts (#1014); the unit tests check that it is not nearer to another.
     assert.strictEqual(m.labelsOverNodes, 0, `${what}: labels clear of nodes`);
     assert.strictEqual(m.labelsOverLabels, 0, `${what}: labels clear of each other`);
     assert.strictEqual(m.overflows, 0, `${what}: text fits its node`);
@@ -271,6 +271,24 @@ export function behaviorTests(c: Ctx): Test[] {
       png("diagram-sequence.png", await api.diagram.png(uriOf(f)));
     })],
 
+    ["Sequence: the context box selects the root (#833): the agent sees it, Go to Definition opens it, and it is not removed or deleted", withFixtureDiagram("ordering-sequence.sysmld", async (f) => {
+      await c.eventually(async () => assert.ok((await metrics(f)).edges.length === 3), "rendered");
+      const model = onDisk("interaction.sysml");
+      const root = "Ordering::OrderInteraction";
+      await gesture(f, { kind: "select", id: "n1" });
+      const selected = async () => (JSON.parse((await viaMcp(api, "sysml_get_editor_context", {})).text) as { selected: { id: string; element?: { qualifiedName?: string } }[] }).selected;
+      await c.eventually(async () => assert.deepStrictEqual((await selected()).map((s) => [s.id, s.element?.qualifiedName]), [["n1", root]]), "the root is the selected element");
+      await gesture(f, { kind: "key", key: "Delete" });
+      await vscode.commands.executeCommand("sysml.diagram.deleteFromModel");
+      await sleep(300);
+      assert.strictEqual(dirty(f), false, "nothing was removed from the diagram");
+      assert.strictEqual(onDisk("interaction.sysml"), model, "nothing was deleted from the model");
+      await gesture(f, { kind: "menu", id: "n1", action: "goto" });
+      await waitFor(() => vscode.window.activeTextEditor?.document.uri.fsPath === uriOf("interaction.sysml").fsPath, 5000, "the text editor opens");
+      // VS Code makes the editor active before it applies the selection that was asked for.
+      await c.eventually(async () => { const ed = vscode.window.activeTextEditor!; assert.strictEqual(ed.document.getText(ed.selection), "OrderInteraction", "the root's name is selected"); }, "the root's name is selected");
+    })],
+
     ["Sequence: Time order is not editable by dragging; dragging a lifeline reorders the columns (a layout edit, saved only on save)", withFixtureDiagram("ordering-sequence.sysmld", async (f) => {
       await c.eventually(async () => assert.ok((await metrics(f)).edges.length === 3), "rendered");
       const model = new Map(["interaction.sysml"].map((n) => [n, readFileSync(uriOf(n).fsPath)] as const));
@@ -353,7 +371,7 @@ export function behaviorTests(c: Ctx): Test[] {
       await settled(model, { equals: original }, 15000, "undo removes the action");
     })],
 
-    ["Start and Done from the palette: `first start;` first and `then done;` last, saved at once, one undo each, once only; Add Item on the action writes an in item and the items compartment lists it", scenario("BhPseudo", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id, original }) => {
+    ["Start and Done from the palette: `first start;` first and `then done;` last, saved at once, one undo each, once only; Add Item on the action writes an in item, drawn as its pin", scenario("BhPseudo", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id, original }) => {
       const root = id("deliverOrder");
       assert.ok(!mem(diagram).nodes.some((n) => (n as { locator?: { kind: string } }).locator?.kind === "start"), "no start node yet");
       await gesture(diagram, { kind: "palette", item: "start", id: root, x: 30, y: 20 });
@@ -377,7 +395,7 @@ export function behaviorTests(c: Ctx): Test[] {
       await gesture(diagram, { kind: "menu", id: root, action: "addItem" });
       await settled(model, { present: [/in item crate;/] }, 15000, "the item is on disk");
       await savedAndClean(model);
-      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.text?.includes("crate"))), "the item is listed");
+      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.id === `pin:${root}:crate`)), "the item is drawn as a pin of the action");
       await vscode.commands.executeCommand("undo");
       await settled(model, { present: ["then done;"], absent: [/in item crate;/] }, 15000, "undo removes the item");
       await vscode.commands.executeCommand("undo");
@@ -520,7 +538,7 @@ export function behaviorTests(c: Ctx): Test[] {
       await gesture(diagram, { kind: "menu", id: lamp, action: "addTransition" });
       await settled(model, { present: [/transition first off accept Reset then operating;/] }, 15000, "the transition is written with its trigger");
       await savedAndClean(model);
-      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.text?.includes("Reset"))), "the transitions compartment lists it");
+      await c.eventually(async () => { const m = await metrics(diagram); assert.ok(m.edges.some((e) => e.label?.includes("Reset")) || m.nodes.some((n) => n.text?.includes("Reset"))); }, "the transition is shown: as a line, or in the transitions compartment when it has none");
       await vscode.commands.executeCommand("undo");
       await settled(model, { equals: original }, 15000, "undo removes the transition");
     }, { text: (t) => t.replace("    first start then off;\n", "") })],
@@ -808,10 +826,12 @@ export function behaviorTests(c: Ctx): Test[] {
       assert.strictEqual(onDisk(model), original);
       assert.strictEqual((await metrics(diagram)).ghost, undefined);
     })],
-    ["Handle to another state: hovering shows four handles; dragging the right handle onto a state writes the transition and the route leaves from the right side", scenario("AuHandle", "states.sysml", "stateTransition", "lamp", async ({ model, diagram, id }) => {
+    ["Handle to another state: selecting shows four handles, hovering does not; dragging the right handle onto a state writes the transition and the route leaves from the right side", scenario("AuHandle", "states.sysml", "stateTransition", "lamp", async ({ model, diagram, id }) => {
       assert.strictEqual((await metrics(diagram)).connectHandles, 0);
       await gesture(diagram, { kind: "hoverNode", id: id("lamp::off") });
-      await c.eventually(async () => assert.strictEqual((await metrics(diagram)).connectHandles, 4), "four handles show on the hovered state");
+      assert.strictEqual((await metrics(diagram)).connectHandles, 0, "hovering shows no handles");
+      await gesture(diagram, { kind: "select", id: id("lamp::off") });
+      await c.eventually(async () => assert.strictEqual((await metrics(diagram)).connectHandles, 4), "four handles show on the selected state");
       await gesture(diagram, { kind: "connectDrag", source: id("lamp::off"), side: "R", target: id("lamp::operating") });
       await settled(model, { present: ["transition first off then operating;"] }, 15000, "the transition is on disk");
       await savedAndClean(model);
@@ -825,9 +845,13 @@ export function behaviorTests(c: Ctx): Test[] {
         assert.ok(Math.abs(e.points[0]!.x - (off.x + off.w)) < 1.5, `the route leaves from the right side of off: ${JSON.stringify(e.points[0])} vs ${off.x + off.w}`);
       }, "the route leaves from the right side");
     })],
-    ["An Action Flow action shows quick-connect handles when hovered", scenario("AuNoHandle", "actions.sysml", "actionFlow", "deliverOrder", async ({ diagram, id }) => {
+    ["An Action Flow action shows quick-connect handles when selected, not when hovered", scenario("AuNoHandle", "actions.sysml", "actionFlow", "deliverOrder", async ({ diagram, id }) => {
       await gesture(diagram, { kind: "hoverNode", id: id("deliverOrder::retry") });
+      assert.strictEqual((await metrics(diagram)).connectHandles, 0, "hovering shows no handles");
+      await gesture(diagram, { kind: "select", id: id("deliverOrder::retry") });
       await c.eventually(async () => assert.strictEqual((await metrics(diagram)).connectHandles, 4), "an action has handles");
+      await gesture(diagram, { kind: "hoverNode", id: id("deliverOrder::ship") });
+      assert.strictEqual((await metrics(diagram)).connectHandles, 4, "hovering another node leaves the handles of the selected one");
     })],
     ["Action Flow succession released over empty canvas: the quick bar offers the node kinds; Fork writes the fork and the succession together, one undo reverses both (screenshot)", scenario("AuQuick", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id, original }) => {
       const m0 = await metrics(diagram);
@@ -1148,6 +1172,50 @@ export function behaviorTests(c: Ctx): Test[] {
         await close();
         rmSync(file.fsPath, { force: true });
         rmSync(uriOf(f).fsPath, { force: true });
+      }
+    }],
+
+    ["a flow with three performers opens with three lanes and the right actions in each", async () => {
+      const file = vscode.Uri.joinPath(folder, "tmp-lanes3.sysml");
+      const diagram = "tmp-lanes3.sysmld";
+      writeFileSync(file.fsPath, "package Lanes3 {\n  action def Act;\n  part def S {\n    part a { perform action a1 : Act; }\n    part b { perform action b1 : Act; }\n    part c { perform action c1 : Act; }\n    first c.c1 then a.a1; first a.a1 then b.b1;\n  }\n}\n");
+      rmSync(uriOf(diagram).fsPath, { force: true });
+      try {
+        await api.model.ready;
+        await vscode.workspace.openTextDocument(file);
+        await waitFor(() => api.model.index.findByQualifiedName("Lanes3::S::c::c1").length > 0, 300000, "Lanes3 is in the model");
+        // A new view of one action has nothing to decide on; the first actions added to it do.
+        const made = await viaLm("sysml_create_diagram", { root: "Lanes3::S::a::a1", kind: "actionFlow", path: diagram });
+        assert.ok(made.text.startsWith("{"), made.text);
+        const added = JSON.parse((await viaLm("sysml_add_to_diagram", { path: diagram, elements: ["Lanes3::S::b::b1", "Lanes3::S::c::c1"] })).text);
+        assert.strictEqual(added.swimlanes?.on, true, JSON.stringify(added));
+        await api.diagram.open(uriOf(diagram));
+        const read = JSON.parse((await viaLm("sysml_read_diagram", { path: diagram })).text);
+        const id = (name: string): string => mem(diagram).nodes.find((n) => n.ref?.endsWith(`::${name}`))!.id;
+        // In flow order: the performer of the first action stands first.
+        assert.deepStrictEqual(read.lanes, [{ performer: "Lanes3::S::c", actions: [id("c1")] }, { performer: "Lanes3::S::a", actions: [id("a1")] }, { performer: "Lanes3::S::b", actions: [id("b1")] }]);
+        await c.eventually(async () => {
+          const m = await metrics(diagram);
+          const [c1, a1, b1] = ["c1", "a1", "b1"].map((n) => m.nodes.find((x) => x.id === id(n))!);
+          assert.ok(mem(diagram).nodes.every((n) => n.x !== undefined), "the layout is in memory");
+          assert.ok(c1!.x + c1!.w < a1!.x && a1!.x + a1!.w < b1!.x, `three lanes side by side in flow order: ${JSON.stringify([c1, a1, b1])}`);
+        }, "three lanes are drawn");
+        // The command turns them off; one undo takes back the setting and the layout.
+        const was = JSON.stringify(mem(diagram).nodes);
+        await vscode.commands.executeCommand("sysml.diagram.toggleSwimlanes");
+        await c.eventually(async () => assert.ok(mem(diagram).style?.["swimlanes"] === false && JSON.stringify(mem(diagram).nodes) !== was), "lanes are off and the flow is laid out again");
+        await vscode.commands.executeCommand("undo");
+        await c.eventually(async () => assert.ok(mem(diagram).style?.["swimlanes"] === true && JSON.stringify(mem(diagram).nodes) === was), "one undo takes back both");
+        // An agent lays it out without lanes and with them again: the answer lists the lanes and nothing is saved.
+        const off = JSON.parse((await viaLm("sysml_layout_diagram", { path: diagram, swimlanes: false })).text);
+        assert.deepStrictEqual(off.swimlanes, { on: false, performers: 3 });
+        const on = JSON.parse((await viaLm("sysml_layout_diagram", { path: diagram, swimlanes: true })).text);
+        assert.deepStrictEqual(on.swimlanes, { on: true, performers: 3, lanes: read.lanes });
+        assert.ok(api.diagram.state(uriOf(diagram)).dirty, "the diagram is marked unsaved");
+      } finally {
+        await close();
+        rmSync(file.fsPath, { force: true });
+        rmSync(uriOf(diagram).fsPath, { force: true });
       }
     }],
 

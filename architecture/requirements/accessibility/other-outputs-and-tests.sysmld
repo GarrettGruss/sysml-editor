@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqAccessibility::AccessibilityCapability",
+  "sources": [
+    "logical/requirements/accessibility.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/markdown-preview.sysml",
+    "logical/structure/requirements-webview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 28,
+      "y": 433,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "MarkdownPreviewStructure::PreviewScript",
+      "x": 20,
+      "y": 573,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "RequirementsWebviewStructure::MatrixTables",
+      "x": 380,
+      "y": 280,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "RequirementsWebviewStructure::RequirementsPage",
+      "x": 387,
+      "y": 140,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqAccessibility::AccessibilityCapability::TextAlternativeOfAnExportedSVG",
+      "x": 470,
+      "y": 417,
+      "w": 274,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqAccessibility::AccessibilityCapability::TextSummaryInTheMarkdownPreview",
+      "x": 470,
+      "y": 557,
+      "w": 296,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqAccessibility::AccessibilityCapability::RowsOfTheMatrixView",
+      "x": 831,
+      "y": 297,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqAccessibility::AccessibilityCapability::AnnounceTheMatrixFilter",
+      "x": 831,
+      "y": 157,
+      "w": 247,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqAccessibility::AccessibilityCapability::AutomatedAccessibilityChecks",
+      "x": 553,
+      "y": 20,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqAccessibility::AccessibilityCapability::NamesAndAnnouncementsAreTestedDirectly",
+      "x": 20,
+      "y": 140,
+      "w": 340,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqAccessibility::AccessibilityCapability::KeyboardOnlyScenario",
+      "x": 20,
+      "y": 20,
+      "w": 236,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqAccessibility::AccessibilityCapability::ScreenReaderRecord",
+      "x": 276,
+      "y": 20,
+      "w": 257,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::TextAlternativeOfAnExportedSVG",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n10",
+      "target": "n2",
+      "points": [
+        {
+          "x": 278,
+          "y": 467
+        },
+        {
+          "x": 470,
+          "y": 467
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::TextSummaryInTheMarkdownPreview",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n10",
+      "target": "n3",
+      "points": [
+        {
+          "x": 278,
+          "y": 500
+        },
+        {
+          "x": 410,
+          "y": 500
+        },
+        {
+          "x": 410,
+          "y": 590
+        },
+        {
+          "x": 470,
+          "y": 590
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::TextSummaryInTheMarkdownPreview",
+          "MarkdownPreviewStructure::PreviewScript"
+        ]
+      },
+      "source": "n11",
+      "target": "n3",
+      "points": [
+        {
+          "x": 278,
+          "y": 623
+        },
+        {
+          "x": 470,
+          "y": 623
+        }
+      ]
+    },
+    {
+      "id": "e23",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::RowsOfTheMatrixView",
+          "RequirementsWebviewStructure::MatrixTables"
+        ]
+      },
+      "source": "n12",
+      "target": "n4",
+      "points": [
+        {
+          "x": 639,
+          "y": 347
+        },
+        {
+          "x": 831,
+          "y": 347
+        }
+      ]
+    },
+    {
+      "id": "e24",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::AnnounceTheMatrixFilter",
+          "RequirementsWebviewStructure::MatrixTables"
+        ]
+      },
+      "source": "n12",
+      "target": "n5",
+      "points": [
+        {
+          "x": 639,
+          "y": 313
+        },
+        {
+          "x": 655,
+          "y": 313
+        },
+        {
+          "x": 655,
+          "y": 223
+        },
+        {
+          "x": 831,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "e25",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::AnnounceTheMatrixFilter",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n13",
+      "target": "n5",
+      "points": [
+        {
+          "x": 639,
+          "y": 190
+        },
+        {
+          "x": 831,
+          "y": 190
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about other outputs and tests (accessibility), and which parts do it?\nACC: The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.\nACC-43 Automated accessibility checks: not satisfied by a part (out of scope: Test requirement: the accessibility checker runs in the integration suite, which is outside this model.).\nACC-44 Names and announcements are tested directly: not satisfied by a part (out of scope: Test requirement: names and announcements have their own tests; tests are outside this model.).\nACC-45 Keyboard only scenario: not satisfied by a part (out of scope: Test requirement: a keyboard-only scenario in the integration suite; tests are outside this model.).\nACC-46 Screen reader record: not satisfied by a part (out of scope: Process requirement: docs/accessibility.md records screen reader sessions; it is a document, not shipped code.).",
+    "title": "Accessibility: other outputs and tests"
+  }
+}

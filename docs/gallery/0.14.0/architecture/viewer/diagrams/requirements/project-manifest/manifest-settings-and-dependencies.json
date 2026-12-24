@@ -1,0 +1,520 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 532
+    },
+    {
+     "x": 301,
+     "y": 532
+    },
+    {
+     "x": 301,
+     "y": 644
+    },
+    {
+     "x": 411,
+     "y": 644
+    },
+    {
+     "x": 411,
+     "y": 647
+    },
+    {
+     "x": 471,
+     "y": 647
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 70
+    },
+    {
+     "x": 471,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 401.2
+    },
+    {
+     "x": 319,
+     "y": 401.2
+    },
+    {
+     "x": 319,
+     "y": 613
+    },
+    {
+     "x": 471,
+     "y": 613
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 557
+    },
+    {
+     "x": 293,
+     "y": 557
+    },
+    {
+     "x": 293,
+     "y": 784
+    },
+    {
+     "x": 411,
+     "y": 784
+    },
+    {
+     "x": 411,
+     "y": 787
+    },
+    {
+     "x": 471,
+     "y": 787
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 418
+    },
+    {
+     "x": 309,
+     "y": 418
+    },
+    {
+     "x": 309,
+     "y": 753
+    },
+    {
+     "x": 471,
+     "y": 753
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 507
+    },
+    {
+     "x": 471,
+     "y": 507
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 384.4
+    },
+    {
+     "x": 329,
+     "y": 384.4
+    },
+    {
+     "x": 329,
+     "y": 473
+    },
+    {
+     "x": 471,
+     "y": 473
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 367
+    },
+    {
+     "x": 471,
+     "y": 367
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 120
+    },
+    {
+     "x": 295,
+     "y": 120
+    },
+    {
+     "x": 295,
+     "y": 333
+    },
+    {
+     "x": 471,
+     "y": 333
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 95
+    },
+    {
+     "x": 305,
+     "y": 95
+    },
+    {
+     "x": 305,
+     "y": 210
+    },
+    {
+     "x": 471,
+     "y": 210
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about manifest, settings and dependencies (project manifest), and which parts do it?\nPMF: The `sysml.toml` project manifest: project root discovery, scope, dependencies and library resolution for the editor, language server and CLI.",
+  "title": "Project manifest: manifest, settings and dependencies"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Finds the nearest project, selects the files in its scope, resolves dependencies from paths, library folders and bundled projects, and matches globs.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 482
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "Scope",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Finds the nearest project, selects the files in its scope, resolves dependencies from paths, library folders and bundled projects, and matches globs.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Scope",
+    "qualifiedName": "RustCoreStructure::Scope"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A folder containing a `sysml.toml` with a `[project]` table that has `name` and `version` SHALL be a project root. The editor, language server and CLI SHALL load only the `.sysml` and `.kerml` files selected by `[scope]` and the files of the transitive dependencies, whichever folder or file inside the project is opened. Files of a nested project SHALL belong to that project only. With no `sysml.toml` at or above the opened folder, behaviour SHALL be unchanged from before the manifest existed.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 471,
+    "y": 580
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<PMF-01> ProjectManifestAndDiscovery",
+   "props": {
+    "documentation": "A folder containing a `sysml.toml` with a `[project]` table that has `name` and `version` SHALL be a project root. The editor, language server and CLI SHALL load only the `.sysml` and `.kerml` files selected by `[scope]` and the files of the transitive dependencies, whichever folder or file inside the project is opened. Files of a nested project SHALL belong to that project only. With no `sysml.toml` at or above the opened folder, behaviour SHALL be unchanged from before the manifest existed.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ProjectManifestAndDiscovery",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::ProjectManifestAndDiscovery",
+    "shortName": "PMF-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`[scope].include` and `[scope].exclude` SHALL be globs relative to the project root. The default `[scope].include` SHALL be `**/*.sysml` and `**/*.kerml`, so adding a manifest does not drop `.kerml` files. `sysml.exclude` SHALL apply in addition to `[scope].exclude`. Hidden folders SHALL stay skipped.",
+   "geometry": {
+    "h": 100,
+    "w": 249,
+    "x": 471,
+    "y": 720
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<PMF-02> ScopeSettings",
+   "props": {
+    "documentation": "`[scope].include` and `[scope].exclude` SHALL be globs relative to the project root. The default `[scope].include` SHALL be `**/*.sysml` and `**/*.kerml`, so adding a manifest does not drop `.kerml` files. `sysml.exclude` SHALL apply in addition to `[scope].exclude`. Hidden folders SHALL stay skipped.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ScopeSettings",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::ScopeSettings",
+    "shortName": "PMF-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`[dependencies]` SHALL accept `name = \"range\"` and `name = { path, version }`. A dependency SHALL be resolved from its path, then the configured library folders, then the bundled projects. The standard library SHALL be implicit. One version per name SHALL be used in a project graph. Elements of dependencies SHALL be read-only.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 471,
+    "y": 440
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<PMF-03> Dependencies",
+   "props": {
+    "documentation": "`[dependencies]` SHALL accept `name = \"range\"` and `name = { path, version }`. A dependency SHALL be resolved from its path, then the configured library folders, then the bundled projects. The standard library SHALL be implicit. One version per name SHALL be used in a project graph. Elements of dependencies SHALL be read-only.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "Dependencies",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::Dependencies",
+    "shortName": "PMF-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The system SHALL report `manifest-parse`, `dependency-unresolved`, `dependency-version`, `dependency-conflict`, `dependency-cycle`, `dependency-name-mismatch` and `lock-stale` on `sysml.toml` with the range of the offending key, and `sysml project check` SHALL exit non-zero on errors.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 471,
+    "y": 300
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<PMF-04> DependencyDiagnostics",
+   "props": {
+    "documentation": "The system SHALL report `manifest-parse`, `dependency-unresolved`, `dependency-version`, `dependency-conflict`, `dependency-cycle`, `dependency-name-mismatch` and `lock-stale` on `sysml.toml` with the range of the offending key, and `sysml project check` SHALL exit non-zero on errors.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DependencyDiagnostics",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::DependencyDiagnostics",
+    "shortName": "PMF-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml init [DIR]` SHALL create `sysml.toml` (name from the folder, version `0.1.0`), and a starter `model.sysml` if the folder has no `.sysml` file, and SHALL refuse to overwrite an existing manifest. `--from-folder` SHALL infer `[scope].include` globs from the existing `.sysml` and `.kerml` files. `--lib` SHALL mark the project as a library.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 471,
+    "y": 160
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<PMF-05> ProjectInitialisation",
+   "props": {
+    "documentation": "`sysml init [DIR]` SHALL create `sysml.toml` (name from the folder, version `0.1.0`), and a starter `model.sysml` if the folder has no `.sysml` file, and SHALL refuse to overwrite an existing manifest. `--from-folder` SHALL infer `[scope].include` globs from the existing `.sysml` and `.kerml` files. `--lib` SHALL mark the project as a library.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ProjectInitialisation",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::ProjectInitialisation",
+    "shortName": "PMF-05"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml add <dep> [--path P] [--version RANGE]` and `sysml remove <dep>` SHALL edit `[dependencies]` in place, preserving comments and formatting of the rest of the file, then re-resolve and update `sysml.lock`.",
+   "geometry": {
+    "h": 100,
+    "w": 273,
+    "x": 471,
+    "y": 20
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<PMF-06> EditingDependenciesFromTheCLI",
+   "props": {
+    "documentation": "`sysml add <dep> [--path P] [--version RANGE]` and `sysml remove <dep>` SHALL edit `[dependencies]` in place, preserving comments and formatting of the rest of the file, then re-resolve and update `sysml.lock`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "EditingDependenciesFromTheCLI",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::EditingDependenciesFromTheCLI",
+    "shortName": "PMF-06"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "init, add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 23,
+    "y": 45
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "ManifestCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "init, add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ManifestCommands",
+    "qualifiedName": "CliStructure::ManifestCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Parses and checks sysml.toml and reads and writes sysml.lock with content hashes.",
+   "geometry": {
+    "h": 84,
+    "w": 247,
+    "x": 32,
+    "y": 350
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "Manifest",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Parses and checks sysml.toml and reads and writes sysml.lock with content hashes.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Manifest",
+    "qualifiedName": "RustCoreStructure::Manifest"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqProjectManifest::ProjectManifestCapability"
+}

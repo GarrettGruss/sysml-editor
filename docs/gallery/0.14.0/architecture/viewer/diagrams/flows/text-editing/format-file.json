@@ -1,0 +1,965 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 257
+    },
+    {
+     "x": 162,
+     "y": 257
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "lineEdits : LspReply",
+   "points": [
+    {
+     "x": 925,
+     "y": 620
+    },
+    {
+     "x": 780,
+     "y": 620
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "refusal : LspReply",
+   "points": [
+    {
+     "x": 925,
+     "y": 460
+    },
+    {
+     "x": 796,
+     "y": 460
+    },
+    {
+     "x": 796,
+     "y": 572
+    },
+    {
+     "x": 780,
+     "y": 572
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e12",
+   "label": "newLayout : ScreenUpdate",
+   "points": [
+    {
+     "x": 533,
+     "y": 620
+    },
+    {
+     "x": 404,
+     "y": 620
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e13",
+   "points": [
+    {
+     "x": 151,
+     "y": 620
+    },
+    {
+     "x": 66,
+     "y": 620
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "formatCommand : UserAction",
+   "points": [
+    {
+     "x": 393,
+     "y": 257
+    },
+    {
+     "x": 538,
+     "y": 257
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "formatRequest : LspMessage",
+   "points": [
+    {
+     "x": 775,
+     "y": 257
+    },
+    {
+     "x": 924,
+     "y": 257
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e4",
+   "label": "bufferText : CoreRequest",
+   "points": [
+    {
+     "x": 1176,
+     "y": 257
+    },
+    {
+     "x": 1298,
+     "y": 257
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "points": [
+    {
+     "x": 1419.5,
+     "y": 342
+    },
+    {
+     "x": 1419.5,
+     "y": 428
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "label": "[fileHasNoSyntaxErrors]",
+   "points": [
+    {
+     "x": 1440,
+     "y": 448
+    },
+    {
+     "x": 1460,
+     "y": 448
+    },
+    {
+     "x": 1460,
+     "y": 557
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 1400,
+     "y": 448
+    },
+    {
+     "x": 1174,
+     "y": 448
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e8",
+   "label": "formattedText : CoreResult",
+   "points": [
+    {
+     "x": 1295,
+     "y": 620
+    },
+    {
+     "x": 1174,
+     "y": 620
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n8"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler formats the open file (Format Document, or format on save) and the text is laid out in the one style of the editor.  A file with syntax errors is left as it is, with a message.",
+  "title": "Flow: Format file"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core rewrites the whole file and proves it kept every token before the server hands the line edits to the editor; a file with syntax errors is refused.",
+   "geometry": {
+    "h": 710,
+    "w": 1594,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "FormatFileFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The core rewrites the whole file and proves it kept every token before the server hands the line edits to the editor; a file with syntax errors is refused.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "FormatFileFlow",
+    "qualifiedName": "FlowTextEditing::FormatFileFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core rewrites the whole file in the standard layout and refuses a file that has syntax errors.",
+   "geometry": {
+    "h": 170,
+    "w": 243,
+    "x": 1278,
+    "y": 152
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "layOutText : FormatDocument",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::FormatFileFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core rewrites the whole file in the standard layout and refuses a file that has syntax errors.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "layOutText",
+    "qualifiedName": "FlowTextEditing::FormatFileFlow::core::layOutText",
+    "type": "FnRustCore::Formatting::FormatDocument"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core parses the result again and compares tokens and tree with the original, so formatting never changes meaning.",
+   "geometry": {
+    "h": 126,
+    "w": 249,
+    "x": 1275,
+    "y": 537
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "proveSameTokens : VerifyFormatResult",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::FormatFileFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core parses the result again and compares tokens and tree with the original, so formatting never changes meaning.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "proveSameTokens",
+    "qualifiedName": "FlowTextEditing::FormatFileFlow::core::proveSameTokens",
+    "type": "FnRustCore::Formatting::VerifyFormatResult"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 227
+   },
+   "id": "n12",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 587
+   },
+   "id": "n13",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1380,
+    "y": 408
+   },
+   "id": "n2",
+   "label": "textParses",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "textParses",
+    "qualifiedName": "FlowTextEditing::FormatFileFlow::textParses"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler runs Format Document, or saves with format on save.",
+   "geometry": {
+    "h": 84,
+    "w": 231,
+    "x": 142,
+    "y": 195
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "pressFormat",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::FormatFileFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler runs Format Document, or saves with format on save.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "pressFormat",
+    "qualifiedName": "FlowTextEditing::FormatFileFlow::modeler::pressFormat"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the text in the new layout as one undo step, or the warning.",
+   "geometry": {
+    "h": 84,
+    "w": 253,
+    "x": 131,
+    "y": 558
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "seeResult",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::FormatFileFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the text in the new layout as one undo step, or the warning.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeResult",
+    "qualifiedName": "FlowTextEditing::FormatFileFlow::modeler::seeResult"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The language client sends the formatting request for the file.",
+   "geometry": {
+    "h": 132,
+    "w": 237,
+    "x": 518,
+    "y": 171
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "askFormat : ForwardEditorRequests",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::FormatFileFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The language client sends the formatting request for the file.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askFormat",
+    "qualifiedName": "FlowTextEditing::FormatFileFlow::host::askFormat",
+    "type": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The language client hands the edits, or the refusal as a warning, to VS Code.",
+   "geometry": {
+    "h": 132,
+    "w": 247,
+    "x": 513,
+    "y": 534
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "bringBack : ForwardEditorRequests",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::FormatFileFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The language client hands the edits, or the refusal as a warning, to VS Code.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "bringBack",
+    "qualifiedName": "FlowTextEditing::FormatFileFlow::host::bringBack",
+    "type": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server takes the text of the open buffer, which may be unsaved.",
+   "geometry": {
+    "h": 132,
+    "w": 252,
+    "x": 904,
+    "y": 171
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "takeFormat : AnswerFormatRequest",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::FormatFileFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server takes the text of the open buffer, which may be unsaved.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takeFormat",
+    "qualifiedName": "FlowTextEditing::FormatFileFlow::server::takeFormat",
+    "type": "FnLanguageServer::Formatting::AnswerFormatRequest"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server turns the new text into line edits and answers.",
+   "geometry": {
+    "h": 132,
+    "w": 249,
+    "x": 905,
+    "y": 534
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "sendLineEdits : AnswerFormatRequest",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::FormatFileFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server turns the new text into line edits and answers.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendLineEdits",
+    "qualifiedName": "FlowTextEditing::FormatFileFlow::server::sendLineEdits",
+    "type": "FnLanguageServer::Formatting::AnswerFormatRequest"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server answers that the file has syntax errors and was not formatted.",
+   "geometry": {
+    "h": 132,
+    "w": 249,
+    "x": 905,
+    "y": 362
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "refuseFile : AnswerFormatRequest",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::FormatFileFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server answers that the file has syntax errors and was not formatted.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "refuseFile",
+    "qualifiedName": "FlowTextEditing::FormatFileFlow::server::refuseFile",
+    "type": "FnLanguageServer::Formatting::AnswerFormatRequest"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:sourceText",
+   "inherited": {
+    "from": "FnRustCore::Formatting::FormatDocument"
+   },
+   "label": "sourceText",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Formatting::FormatDocument::sourceText",
+    "type": "SourceText"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "sourceText",
+    "qualifiedName": "FnRustCore::Formatting::FormatDocument::sourceText",
+    "type": "SourceText"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in sourceText : SourceText (inherited from FormatDocument)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:formatSettings",
+   "inherited": {
+    "from": "FnRustCore::Formatting::FormatDocument"
+   },
+   "label": "formatSettings",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Formatting::FormatDocument::formatSettings",
+    "type": "FormatSettings"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "formatSettings",
+    "qualifiedName": "FnRustCore::Formatting::FormatDocument::formatSettings",
+    "type": "FormatSettings"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in formatSettings : FormatSettings (inherited from FormatDocument)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:formattedText",
+   "inherited": {
+    "from": "FnRustCore::Formatting::FormatDocument"
+   },
+   "label": "formattedText",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Formatting::FormatDocument::formattedText",
+    "type": "SourceText"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "formattedText",
+    "qualifiedName": "FnRustCore::Formatting::FormatDocument::formattedText",
+    "type": "SourceText"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out formattedText : SourceText (inherited from FormatDocument)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:formattedText",
+   "inherited": {
+    "from": "FnRustCore::Formatting::VerifyFormatResult"
+   },
+   "label": "formattedText",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Formatting::VerifyFormatResult::formattedText",
+    "type": "SourceText"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "formattedText",
+    "qualifiedName": "FnRustCore::Formatting::VerifyFormatResult::formattedText",
+    "type": "SourceText"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in formattedText : SourceText (inherited from VerifyFormatResult)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:lspMessage",
+   "inherited": {
+    "from": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspMessage : LspMessage (inherited from ForwardEditorRequests)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:lspReply",
+   "inherited": {
+    "from": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspReply : LspReply (inherited from ForwardEditorRequests)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:lspMessage",
+   "inherited": {
+    "from": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspMessage : LspMessage (inherited from ForwardEditorRequests)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:lspReply",
+   "inherited": {
+    "from": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspReply : LspReply (inherited from ForwardEditorRequests)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:serverFormatRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Formatting::AnswerFormatRequest"
+   },
+   "label": "serverFormatRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Formatting::AnswerFormatRequest::serverFormatRequest",
+    "type": "ServerFormatRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverFormatRequest",
+    "qualifiedName": "FnLanguageServer::Formatting::AnswerFormatRequest::serverFormatRequest",
+    "type": "ServerFormatRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverFormatRequest : ServerFormatRequest (inherited from AnswerFormatRequest)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:serverFormatEdits",
+   "inherited": {
+    "from": "FnLanguageServer::Formatting::AnswerFormatRequest"
+   },
+   "label": "serverFormatEdits",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Formatting::AnswerFormatRequest::serverFormatEdits",
+    "type": "ServerFormatEdits"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverFormatEdits",
+    "qualifiedName": "FnLanguageServer::Formatting::AnswerFormatRequest::serverFormatEdits",
+    "type": "ServerFormatEdits"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverFormatEdits : ServerFormatEdits (inherited from AnswerFormatRequest)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:serverFormatRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Formatting::AnswerFormatRequest"
+   },
+   "label": "serverFormatRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Formatting::AnswerFormatRequest::serverFormatRequest",
+    "type": "ServerFormatRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverFormatRequest",
+    "qualifiedName": "FnLanguageServer::Formatting::AnswerFormatRequest::serverFormatRequest",
+    "type": "ServerFormatRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverFormatRequest : ServerFormatRequest (inherited from AnswerFormatRequest)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:serverFormatEdits",
+   "inherited": {
+    "from": "FnLanguageServer::Formatting::AnswerFormatRequest"
+   },
+   "label": "serverFormatEdits",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Formatting::AnswerFormatRequest::serverFormatEdits",
+    "type": "ServerFormatEdits"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverFormatEdits",
+    "qualifiedName": "FnLanguageServer::Formatting::AnswerFormatRequest::serverFormatEdits",
+    "type": "ServerFormatEdits"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverFormatEdits : ServerFormatEdits (inherited from AnswerFormatRequest)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:serverFormatRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Formatting::AnswerFormatRequest"
+   },
+   "label": "serverFormatRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Formatting::AnswerFormatRequest::serverFormatRequest",
+    "type": "ServerFormatRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverFormatRequest",
+    "qualifiedName": "FnLanguageServer::Formatting::AnswerFormatRequest::serverFormatRequest",
+    "type": "ServerFormatRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverFormatRequest : ServerFormatRequest (inherited from AnswerFormatRequest)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:serverFormatEdits",
+   "inherited": {
+    "from": "FnLanguageServer::Formatting::AnswerFormatRequest"
+   },
+   "label": "serverFormatEdits",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Formatting::AnswerFormatRequest::serverFormatEdits",
+    "type": "ServerFormatEdits"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverFormatEdits",
+    "qualifiedName": "FnLanguageServer::Formatting::AnswerFormatRequest::serverFormatEdits",
+    "type": "ServerFormatEdits"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverFormatEdits : ServerFormatEdits (inherited from AnswerFormatRequest)"
+  }
+ ],
+ "root": "FlowTextEditing::FormatFileFlow",
+ "swimlanes": true
+}

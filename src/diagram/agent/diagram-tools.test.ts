@@ -4,7 +4,8 @@ import type { ServerIndex } from "../../../src/client/server-index.js";
 import { serializeDiagram, type DiagramDocument } from "../../shared/diagram-format.js";
 import { callTool, DIAGRAM_ELEMENT_CAP, DIAGRAM_FILE_CAP, toolDefinitions, validateDiagramPath, type ToolContext } from "../../agent-tools/index.js";
 import { FakeDiagrams, fixtureDiagram, fixtureText } from "../../agent-tools/test-support.js";
-import { layoutVerdict } from "./diagram-tools.js";
+import { compareBars, judgeBar, layoutSize, layoutVerdict } from "./diagram-tools.js";
+import type { BarSummary } from "../protocol.js";
 
 const text = fixtureText;
 const diagram = fixtureDiagram;
@@ -43,7 +44,7 @@ describe("diagram write tool replies", () => {
 describe("diagram tool definitions", () => {
   it("the write tools are marked not read-only, the others read-only", () => {
     const writes = toolDefinitions.filter((t) => !t.readOnly).map((t) => t.name).sort();
-    expect(writes).toEqual(["sysml_add_case_member", "sysml_add_to_diagram", "sysml_apply_diagram_aspect", "sysml_create_diagram", "sysml_create_element", "sysml_create_relationship", "sysml_create_requirement", "sysml_create_variation", "sysml_delete_element", "sysml_diagram_view", "sysml_dodaf_generate", "sysml_duplicate_element", "sysml_export_package", "sysml_find_replace", "sysml_layout_diagram", "sysml_physical_allocate", "sysml_physical_extract", "sysml_redefine_feature", "sysml_remove_from_diagram", "sysml_rename_element", "sysml_repair_element", "sysml_requirement_part", "sysml_set_element_properties", "sysml_set_expression", "sysml_set_transition", "sysml_set_variant", "sysml_set_visibility", "sysml_show_hide_diagram_members", "sysml_state_action", "sysml_ui_answer", "sysml_ui_command", "sysml_ui_diagram", "sysml_ui_requirements", "sysml_ui_tree"]);
+    expect(writes).toEqual(["sysml_add_case_member", "sysml_add_to_diagram", "sysml_apply_diagram_aspect", "sysml_build_diagrams", "sysml_create_diagram", "sysml_create_element", "sysml_create_relationship", "sysml_create_requirement", "sysml_create_variation", "sysml_delete_element", "sysml_diagram_view", "sysml_dodaf_generate", "sysml_duplicate_element", "sysml_export_package", "sysml_find_replace", "sysml_layout_diagram", "sysml_physical_allocate", "sysml_physical_extract", "sysml_redefine_feature", "sysml_remove_from_diagram", "sysml_rename_element", "sysml_repair_element", "sysml_requirement_part", "sysml_set_element_properties", "sysml_set_expression", "sysml_set_transition", "sysml_set_variant", "sysml_set_visibility", "sysml_show_hide_diagram_members", "sysml_state_action", "sysml_ui_answer", "sysml_ui_command", "sysml_ui_diagram", "sysml_ui_requirements", "sysml_ui_tree"]);
     expect(toolDefinitions.filter((t) => t.readOnly).map((t) => t.name)).toEqual(["sysml_list_files", "sysml_get_element_tree", "sysml_get_element", "sysml_validate", "sysml_guide", "sysml_list_diagrams", "sysml_read_diagram", "sysml_diagram_check", "sysml_get_editor_context", "sysml_delete_impact", "sysml_related_elements", "sysml_shown_in", "sysml_read_requirements_document", "sysml_read_verification_matrix", "sysml_physical_check", "sysml_relationship_kinds", "sysml_ui_state", "sysml_ui_screenshot", "sysml_ui_highlight", "sysml_ui_wait_for_user"]);
     for (const t of toolDefinitions) expect(t.description.length).toBeGreaterThan(80);
   });
@@ -78,10 +79,11 @@ describe("sysml_list_diagrams", () => {
 });
 
 describe("sysml_read_diagram", () => {
-  it("always has a crossings count, from the saved routes when the editor measured none (#759)", async () => {
+  it("says crossings are not measured for a closed diagram that stores no routes (#896)", async () => {
     const { ctx } = await setup();
     const r = await ok(ctx, "sysml_read_diagram", { path: "ports-general.sysmld" });
-    expect(typeof r.crossings.count).toBe("number");
+    expect(r.crossings.count).toBeNull();
+    expect(r.crossings.measured).toBe(false);
     expect(r.crossings.measuredWhileOpen).toBe(false);
   });
   it("describes nodes with resolved names, types, containment and positions", async () => {
@@ -437,5 +439,41 @@ describe("sysml_list_diagrams stale references (#450)", () => {
     diagrams.files.set("ports-general.sysmld", d);
     const r = await ok(ctx, "sysml_list_diagrams");
     expect(r.diagrams[0].unresolved).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe("the bar decides which layout is kept (D216, D217)", () => {
+  const bar = (o: Partial<BarSummary>): BarSummary => ({ meetsBar: true, crossings: 0, problems: [], width: 500, height: 400, ...o });
+  const placedDoc = { version: 1, kind: "general", root: "P", sources: [], nodes: [{ id: "a", x: 0, y: 0 }], edges: [] } as unknown as DiagramDocument;
+  it("fewest other problems first, then crossings, then area; two crossings or fewer go by area when both meet the bar", () => {
+    const overlap = bar({ meetsBar: false, problems: [{ code: "node-overlap", count: 1, items: ["a / b"], message: "1 nodes overlap" }] });
+    expect(compareBars(bar({ crossings: 9 }), overlap)).toBeLessThan(0);
+    expect(compareBars(bar({ crossings: 3 }), bar({ crossings: 6 }))).toBeLessThan(0);
+    expect(compareBars(bar({ crossings: 4, width: 300 }), bar({ crossings: 2 }))).toBeLessThan(0);
+    expect(compareBars(bar({ crossings: 6, width: 300 }), bar({ crossings: 2 }))).toBeGreaterThan(0);
+  });
+  it("counts every problem, not only the ten that are named", () => {
+    const items = Array.from({ length: 10 }, (_, i) => `x${i}`), many = (count: number) => bar({ meetsBar: false, problems: [{ code: "node-overlap", count, items, message: "" }] });
+    expect(compareBars(many(12), many(30))).toBeLessThan(0);
+  });
+  it("keeps the previous layout when the new one is worse by that order, unless forced", () => {
+    const worse = bar({ meetsBar: false, problems: [{ code: "line-through-node", count: 1, items: ["x"], message: "1 lines run through a node" }] });
+    expect(layoutVerdict(placedDoc, placedDoc, false, { before: bar({}), after: worse })).toMatchObject({ kept: true });
+    expect(layoutVerdict(placedDoc, placedDoc, true, { before: bar({}), after: worse }).kept).toBe(false);
+    expect(layoutVerdict(placedDoc, placedDoc, false, { before: worse, after: bar({}) }).kept).toBe(false);
+  });
+  it("judges the crossings by the limit of the diagram list, and leaves the other problems", () => {
+    const drawn = bar({ crossings: 4, crossingItems: ["a -> b x c -> d"] });
+    expect(judgeBar(drawn).meetsBar).toBe(true);
+    const strict = judgeBar(drawn, 3);
+    expect(strict).toMatchObject({ meetsBar: false, problems: [{ code: "crossings", count: 4, items: ["a -> b x c -> d"], message: "4 line crossings, at most 3 allowed" }] });
+    expect(judgeBar(strict, 4)).toMatchObject({ meetsBar: true, problems: [] });
+    const overlap = { code: "node-overlap", count: 1, items: ["a / b"], message: "m" };
+    expect(judgeBar(bar({ meetsBar: false, crossings: 12, problems: [overlap] }), 20)).toMatchObject({ meetsBar: false, problems: [overlap] });
+  });
+  it("size counts the elements against the limit and names containers with 5 or more", () => {
+    const nodes = [{ id: "k", ref: "P::K" }, ...[1, 2, 3, 4, 5].map((i) => ({ id: `c${i}`, ref: `P::K::c${i}`, parent: "k" }))];
+    expect(layoutSize({ ...placedDoc, nodes } as unknown as DiagramDocument, 20)).toEqual({ elements: 6, max: 20, over: false, split: ["P::K"] });
+    expect(layoutSize({ ...placedDoc, nodes } as unknown as DiagramDocument, 5)).toMatchObject({ over: true });
   });
 });

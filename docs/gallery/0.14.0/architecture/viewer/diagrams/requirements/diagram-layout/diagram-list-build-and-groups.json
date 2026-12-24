@@ -1,0 +1,826 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 269,
+     "y": 70
+    },
+    {
+     "x": 461,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 992,
+     "y": 210
+    },
+    {
+     "x": 1184,
+     "y": 210
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 992,
+     "y": 423
+    },
+    {
+     "x": 1008,
+     "y": 423
+    },
+    {
+     "x": 1008,
+     "y": 305
+    },
+    {
+     "x": 1124,
+     "y": 305
+    },
+    {
+     "x": 1124,
+     "y": 235
+    },
+    {
+     "x": 1184,
+     "y": 235
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 992,
+     "y": 70
+    },
+    {
+     "x": 1124,
+     "y": 70
+    },
+    {
+     "x": 1124,
+     "y": 185
+    },
+    {
+     "x": 1184,
+     "y": 185
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 992,
+     "y": 699
+    },
+    {
+     "x": 1124,
+     "y": 699
+    },
+    {
+     "x": 1124,
+     "y": 753
+    },
+    {
+     "x": 1184,
+     "y": 753
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e17",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 992,
+     "y": 787
+    },
+    {
+     "x": 1184,
+     "y": 787
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e18",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 992,
+     "y": 679
+    },
+    {
+     "x": 1042,
+     "y": 679
+    },
+    {
+     "x": 1042,
+     "y": 630
+    },
+    {
+     "x": 1184,
+     "y": 630
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e19",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 992,
+     "y": 448
+    },
+    {
+     "x": 1018,
+     "y": 448
+    },
+    {
+     "x": 1018,
+     "y": 336
+    },
+    {
+     "x": 1124,
+     "y": 336
+    },
+    {
+     "x": 1124,
+     "y": 333
+    },
+    {
+     "x": 1184,
+     "y": 333
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e20",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 992,
+     "y": 639
+    },
+    {
+     "x": 1022,
+     "y": 639
+    },
+    {
+     "x": 1022,
+     "y": 367
+    },
+    {
+     "x": 1184,
+     "y": 367
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e21",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 992,
+     "y": 473
+    },
+    {
+     "x": 1184,
+     "y": 473
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e22",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 992,
+     "y": 659
+    },
+    {
+     "x": 1032,
+     "y": 659
+    },
+    {
+     "x": 1032,
+     "y": 507
+    },
+    {
+     "x": 1184,
+     "y": 507
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e23",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 992,
+     "y": 820
+    },
+    {
+     "x": 1124,
+     "y": 820
+    },
+    {
+     "x": 1124,
+     "y": 893
+    },
+    {
+     "x": 1184,
+     "y": 893
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e24",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 992,
+     "y": 927
+    },
+    {
+     "x": 1184,
+     "y": 927
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e25",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 992,
+     "y": 960
+    },
+    {
+     "x": 1124,
+     "y": 960
+    },
+    {
+     "x": 1124,
+     "y": 1050
+    },
+    {
+     "x": 1184,
+     "y": 1050
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e26",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 992,
+     "y": 1083
+    },
+    {
+     "x": 1184,
+     "y": 1083
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n9"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about diagram list, build and groups (diagram layout), and which parts do it?\nDLY: The goal is 80% less agent effort on layout.  The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.",
+  "title": "Diagram layout: diagram list, build and groups"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "diagram check, and diagrams init, check and build. The list and the file steps run here without the editor; the layout step needs the editor of the project.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 734,
+    "y": 398
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "DiagramListCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "diagram check, and diagrams init, check and build. The list and the file steps run here without the editor; the layout step needs the editor of the project.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramListCommands",
+    "qualifiedName": "CliStructure::DiagramListCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+   "geometry": {
+    "h": 100,
+    "w": 229,
+    "x": 763,
+    "y": 753
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "AutoLayout",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AutoLayout",
+    "qualifiedName": "DiagramWebviewStructure::AutoLayout"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram service for the agent tools in the open editor: the diagram tools that need the open editor (writes, images, the editor context), the render queue, the image size cap, the descriptions of diagrams and the build steps.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 739,
+    "y": 160
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "DiagramAgentService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The diagram service for the agent tools in the open editor: the diagram tools that need the open editor (writes, images, the editor context), the render queue, the image size cap, the descriptions of diagrams and the build steps.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramAgentService",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramAgentService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 735,
+    "y": 20
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "DiagramCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramCommands",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 732,
+    "y": 1033
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "DiagramState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramState",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 733,
+    "y": 613
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "DiagramTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramTools",
+    "qualifiedName": "RustCoreEditStructure::DiagramTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The .sysmld format in versions 1 and 2, layout groups, migration, recovery of stale references and the allocation record shape that diagrams draw.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 732,
+    "y": 893
+   },
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "DiagramFile",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The .sysmld format in versions 1 and 2, layout groups, migration, recovery of stale references and the allocation record shape that diagrams draw.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramFile",
+    "qualifiedName": "RustCoreStructure::DiagramFile"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Reads, validates and writes diagrams.toml, the committed list of a project's diagrams and the bar each must meet.",
+   "geometry": {
+    "h": 100,
+    "w": 249,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n17",
+   "keyword": "«part def»",
+   "label": "DiagramList",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reads, validates and writes diagrams.toml, the committed list of a project's diagrams and the bar each must meet.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramList",
+    "qualifiedName": "RustCoreStructure::DiagramList"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A project SHALL be able to keep a list of its diagrams in `diagrams.toml` at the project root, giving for each the file, kind, root, elements and, optionally, the kinds of line to draw. Elements SHALL be given by qualified name or pattern.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 461,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<DLY-09> DiagramList",
+   "props": {
+    "documentation": "A project SHALL be able to keep a list of its diagrams in `diagrams.toml` at the project root, giving for each the file, kind, root, elements and, optionally, the kinds of line to draw. Elements SHALL be given by qualified name or pattern.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramList",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::DiagramList",
+    "shortName": "DLY-09"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "One command SHALL create the missing diagrams of the list, bring the others up to date with the model, lay out those that need it, save them, and report for each whether it meets the bar. It SHALL be available from the command line, as an agent tool and as an editor command.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 1184,
+    "y": 160
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<DLY-10> BuildAllListedDiagrams",
+   "props": {
+    "documentation": "One command SHALL create the missing diagrams of the list, bring the others up to date with the model, lay out those that need it, save them, and report for each whether it meets the bar. It SHALL be available from the command line, as an agent tool and as an editor command.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "BuildAllListedDiagrams",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::BuildAllListedDiagrams",
+    "shortName": "DLY-10"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A build SHALL leave a diagram file unchanged when its nodes and lines match the model and it meets the bar. When it adds a node to a laid-out diagram it SHALL keep the other nodes in place if the result meets the bar. A pinned node SHALL keep its place.",
+   "geometry": {
+    "h": 100,
+    "w": 285,
+    "x": 1184,
+    "y": 720
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<DLY-11> BuildChangesOnlyWhatMustChange",
+   "props": {
+    "documentation": "A build SHALL leave a diagram file unchanged when its nodes and lines match the model and it meets the bar. When it adds a node to a laid-out diagram it SHALL keep the other nodes in place if the result meets the bar. A pinned node SHALL keep its place.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "BuildChangesOnlyWhatMustChange",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::BuildChangesOnlyWhatMustChange",
+    "shortName": "DLY-11"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A build SHALL keep nodes and lines that the entry does not list and SHALL name them, unless the caller asks to remove them. It SHALL remove what no longer exists in the model and lines of a kind that the entry leaves out, and SHALL name everything it removes. It SHALL NOT change the frame, the banner or the style of a diagram, except a layout direction given in the entry.",
+   "geometry": {
+    "h": 100,
+    "w": 267,
+    "x": 1184,
+    "y": 580
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<DLY-12> ABuildKeepsWhatTheUserAdded",
+   "props": {
+    "documentation": "A build SHALL keep nodes and lines that the entry does not list and SHALL name them, unless the caller asks to remove them. It SHALL remove what no longer exists in the model and lines of a kind that the entry leaves out, and SHALL name everything it removes. It SHALL NOT change the frame, the banner or the style of a diagram, except a layout direction given in the entry.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ABuildKeepsWhatTheUserAdded",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::ABuildKeepsWhatTheUserAdded",
+    "shortName": "DLY-12"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Without a running editor the build SHALL update the nodes and lines of the diagrams, SHALL say how many still need a layout and how to finish, and SHALL exit with an error code. It SHALL NOT start VS Code.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 1184,
+    "y": 300
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<DLY-13> BuildWithoutAnEditor",
+   "props": {
+    "documentation": "Without a running editor the build SHALL update the nodes and lines of the diagrams, SHALL say how many still need a layout and how to finish, and SHALL exit with an error code. It SHALL NOT start VS Code.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "BuildWithoutAnEditor",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::BuildWithoutAnEditor",
+    "shortName": "DLY-13"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml diagrams check` SHALL work without the editor and SHALL fail when a listed diagram is missing, does not match the list, has no saved layout, or misses the bar in a way that can be seen from the saved file.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 1184,
+    "y": 440
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<DLY-14> CheckWithoutAnEditor",
+   "props": {
+    "documentation": "`sysml diagrams check` SHALL work without the editor and SHALL fail when a listed diagram is missing, does not match the list, has no saved layout, or misses the bar in a way that can be seen from the saved file.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CheckWithoutAnEditor",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::CheckWithoutAnEditor",
+    "shortName": "DLY-14"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A diagram SHALL be able to hold groups of nodes, each with its own algorithm and direction. Groups SHALL be able to contain groups. The same diagram SHALL always get the same layout.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 1184,
+    "y": 860
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<DLY-15> LayoutGroups",
+   "props": {
+    "documentation": "A diagram SHALL be able to hold groups of nodes, each with its own algorithm and direction. Groups SHALL be able to contain groups. The same diagram SHALL always get the same layout.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LayoutGroups",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::LayoutGroups",
+    "shortName": "DLY-15"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Groups SHALL be saved in the diagram file and SHALL be kept by an editor version that does not know them. A model edit SHALL NOT change groups. Setting groups SHALL be undoable and unsaved until the diagram is saved.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 1184,
+    "y": 1017
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<DLY-16> GroupsAreViewData",
+   "props": {
+    "documentation": "Groups SHALL be saved in the diagram file and SHALL be kept by an editor version that does not know them. A model edit SHALL NOT change groups. Setting groups SHALL be undoable and unsaved until the diagram is saved.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "GroupsAreViewData",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::GroupsAreViewData",
+    "shortName": "DLY-16"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqDiagramLayout::DiagramLayoutCapability"
+}

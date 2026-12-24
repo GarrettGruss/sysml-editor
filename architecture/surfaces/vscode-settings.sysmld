@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "SurfaceVscode",
+  "sources": [
+    "logical/surfaces/vscode.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "SurfaceVscode::VsCodeProjectSettings",
+      "x": 20,
+      "y": 20,
+      "w": 269,
+      "h": 202
+    },
+    {
+      "id": "n3",
+      "ref": "SurfaceVscode::VsCodeLanguageSettings",
+      "x": 329,
+      "y": 20,
+      "w": 317,
+      "h": 170
+    },
+    {
+      "id": "n4",
+      "ref": "SurfaceVscode::VsCodeDiagramSettings",
+      "x": 20,
+      "y": 262,
+      "w": 280,
+      "h": 202
+    },
+    {
+      "id": "n5",
+      "ref": "SurfaceVscode::VsCodeTreeSettings",
+      "x": 340,
+      "y": 262,
+      "w": 292,
+      "h": 266
+    },
+    {
+      "id": "n6",
+      "ref": "SurfaceVscode::VsCodeAgentSettings",
+      "x": 672,
+      "y": 262,
+      "w": 238,
+      "h": 154
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "What does the VS Code interface offer (settings)?\nEach box is a group of entries; the entries are in the documents.",
+    "title": "VS Code: settings"
+  }
+}

@@ -44,9 +44,9 @@ pub struct Target {
 
 /// Find an element by qualified name, also through inheritance.
 pub fn locate(p: &Project, qn: &str) -> Option<Target> {
-    if let Some(e) = p.ws.with_qualified_name(qn).first() {
+    if let Some(e) = p.own_first(qn) {
         return Some(Target {
-            el: *e,
+            el: e,
             context: None,
         });
     }
@@ -54,11 +54,7 @@ pub fn locate(p: &Project, qn: &str) -> Option<Target> {
     let r = Resolver::new(&p.ws);
     for n in (1..segs.len()).rev() {
         let prefix: Vec<String> = segs[..n].iter().map(|s| quote_name(s)).collect();
-        let Some(start) =
-            p.ws.with_qualified_name(&prefix.join("::"))
-                .first()
-                .copied()
-        else {
+        let Some(start) = p.own_first(&prefix.join("::")) else {
             continue;
         };
         let mut cur = start;
@@ -474,6 +470,9 @@ pub fn summary(ctx: &ToolContext, plan: &Plan, extra: Vec<(&str, Value)>) -> Val
         .collect();
     if !skipped.is_empty() {
         m.insert("diagramFilesNotUpdated".into(), json!(skipped));
+    }
+    if !plan.diagram_list_notes.is_empty() {
+        m.insert("diagramListNotes".into(), json!(plan.diagram_list_notes));
     }
     for (k, v) in extra {
         m.insert(k.to_string(), v);

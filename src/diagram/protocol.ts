@@ -1,6 +1,7 @@
 /** Messages between the extension host and the diagram webview. No `vscode` import, no DOM. */
 import type { EdgeSnaps, LabelLayout } from "../shared/diagram-format.js";
 import type { ViewModel } from "./view-model.js";
+import type { DiagramGroup } from "../shared/diagram-groups.js";
 
 /** `light`: the fixed export theme. `editor-dark`: the editor appearance (selection handles included) in a fixed dark palette, for test artifacts. */
 export type PngTheme = "light" | "editor-dark" | "editor-light";
@@ -53,17 +54,19 @@ export interface EdgePoints {
 /** User edits from the webview. Each one is a single undoable edit of the diagram file only. */
 export type DiagramEdit =
   /** `routes` and `drop`: the stored routes of lines at the moved or resized nodes, adjusted by the webview (or to be removed), in the same edit. */
-  | { kind: "layout"; label: "Move" | "Resize" | "Nudge" | "Align"; boxes: BoxPatch[]; routes?: EdgePoints[]; drop?: string[]; /** Nodes pinned in the same edit (a Ctrl drag, D144). */ pin?: string[] }
-  | { kind: "autoLayout"; boxes: NodeBox[]; edges: EdgePoints[] }
+  | { kind: "layout"; label: "Move" | "Resize" | "Nudge" | "Align"; boxes: BoxPatch[]; routes?: EdgePoints[]; drop?: string[]; /** Nodes pinned in the same edit (a Ctrl drag, D144). */ pin?: string[]; /** Of `boxes`, the nodes the user placed (D217); the others only followed (a container that grew). */ placed?: string[] }
+  | { kind: "autoLayout"; boxes: NodeBox[]; edges: EdgePoints[]; /** The bar of the layout as drawn (D217). */ bar?: BarSummary; /** The direction the layout runs in, when it is not the one the diagram had: stored with it (D216). */ direction?: "down" | "right" | "left" | "up"; /** Nodes placed by hand that this layout placed anew: they lose their mark (D217). */ replaced?: string[] }
   /** The per-diagram style (D35): show or hide the descriptions (first `doc`) on the nodes. Layout only; the `.sysml` text is untouched. */
-  | { kind: "style"; descriptions?: boolean; /** The legend of the kinds drawn (D49). */ legend?: boolean; containment?: boolean; /** Layout direction (D71). */ layoutDirection?: "down" | "right" | "left" | "up"; /** Quick handles on or off (#680). */ quickHandles?: boolean; /** Draw the owner of a Sequence View as its context (#788). */ sequenceContext?: boolean }
+  | { kind: "style"; descriptions?: boolean; /** The legend of the kinds drawn (D49). */ legend?: boolean; containment?: boolean; /** Layout direction (D71). */ layoutDirection?: "down" | "right" | "left" | "up"; /** Quick handles on or off (#680). */ quickHandles?: boolean; /** Draw the owner of a Sequence View as its context (#788). */ sequenceContext?: boolean; /** Draw an Action Flow view with one lane per performer (D226); the host lays the diagram out. */ swimlanes?: boolean }
   /** Show or hide compartments of one node (D49); `hidden` lists the titles that are hidden. Diagram style only. */
   | { kind: "compartments"; id: string; hidden: string[] }
   /** A hand-edited route or label layout of lines. */
   | { kind: "edgeLayout"; label: "Route" | "Label" | "Reset"; edges: EdgePatch[] }
   | { kind: "remove"; ids: string[] }
   /** The frame title, kind or legend, or the banner, edited on the canvas or in Properties (#790); empty text removes the part (`frame`: the whole frame). Layout only. */
-  | { kind: "frameText"; part: "frame" | "title" | "kind" | "legend" | "banner"; text: string };
+  | { kind: "frameText"; part: "frame" | "title" | "kind" | "legend" | "banner"; text: string }
+  /** A change of the layout groups (add-layout-groups D217) with the layout it caused, as one undo step. No `boxes`: nothing moved (a title, a group dissolved). `groups` null: none left; `strategy` null: automatic; absent: unchanged. Layout only. */
+  | { kind: "groups"; label: "Group for Layout" | "Add to Group" | "Remove from Group" | "Ungroup" | "Rename Group" | "Set Group Layout" | "Set Layout Strategy"; groups: DiagramGroup[] | null; strategy?: string | null; boxes: NodeBox[]; edges: EdgePoints[]; replaced?: string[]; /** As in `autoLayout`. */ direction?: "down" | "right" | "left" | "up" };
 
 /** What the properties panel edits; `null` removes a value. */
 export interface PropertyChanges {
@@ -108,6 +111,8 @@ export type ModelIntent =
   | { kind: "rename"; id: string; name: string }
   | { kind: "setProperties"; id: string; changes: PropertyChanges }
   | { kind: "goToDefinition"; id: string }
+  /** "Shown In…" for node `id`: the same list as in the model tree (D184). */
+  | { kind: "shownIn"; id: string }
   /** Nest by dropping (D33): move the declaration of node `id` into the element of node `targetId` (the diagram's root when absent). */
   | { kind: "nest"; id: string; targetId?: string };
 
@@ -117,11 +122,24 @@ export type { ConnectRelation, NodeCommand };
 
 
 export type AlignCommand = "alignLeft" | "alignRight" | "alignTop" | "alignBottom" | "alignCenter" | "alignMiddle" | "distributeHorizontal" | "distributeVertical" | "arrangeRow" | "arrangeColumn" | "arrangeGrid" | "sameWidth" | "sameHeight" | "sameSize";
-export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | AlignCommand;
+/** The bar problems of a drawn diagram (webview `bar.ts`), and the area it covers. */
+/** One layout the automatic layout tried (D217). */
+export interface LayoutCandidateReport { strategy: string; crossings: number; problems: number; width: number; height: number }
+export interface BarSummary { meetsBar: boolean; crossings: number; /** The first 10 crossings, also when there are few enough. */ crossingItems?: string[]; problems: { code: string; /** How many there are; `items` names the first 10. */ count: number; items: string[]; message: string }[]; width: number; height: number; /** The strategy of the layout that was drawn (`layered` is the layout without one) and every layout that was tried (D216, D217). Not stored. */ strategy?: string; candidates?: LayoutCandidateReport[] }
 
-export type TestGesture = DiagramGesture;
+export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | "togglePalette" | "toggleProperties" | "toggleFocus" | "toggleZoomDetail" | "showShortcuts" | AlignCommand;
+
+/** `relationRow`: click the row of Connected to or Flows in Properties with this text (integration tests only). */
+export type TestGesture = DiagramGesture | { kind: "relationRow"; text: string };
+
+/** The choices about the palette and the Properties panel (D199). A panel hidden for lack of room is not a choice. */
+export interface PanelView { paletteHidden?: boolean; propsHidden?: boolean; paletteW?: number; propsW?: number }
 
 export type HostToWebview =
+  /** The defaults of the view settings `sysml.diagram.zoomDetail` and `sysml.diagram.focusSelected`: sent on `ready` and when a setting changes. A choice made in the view wins. */
+  | { type: "viewSettings"; zoomDetail: boolean; focusSelected: boolean }
+  /** The user's panel choices: sent on `ready`, and when they change in another diagram. */
+  | { type: "panels"; view: PanelView }
   /** `generation` is the document generation (bumped by every load); the webview echoes it in its edits so stale ones can be dropped. */
   | { type: "render"; viewModel: ViewModel; generation: number }
   /** Copy the whole diagram to the clipboard as a PNG; the webview answers with `copyResult`. */
@@ -129,10 +147,23 @@ export type HostToWebview =
   | { type: "exportPng"; requestId: number; theme: PngTheme; /** The SVG text of the whole diagram instead of a PNG (`pngResult.svg`). */ svg?: boolean; /** Cap on the image width in px (default 1600). */ maxWidth?: number; /** Test artifact: the editor window with the palette and properties panel drawn from the live DOM, in the editor's own theme. */ panels?: boolean }
   | { type: "getMetrics"; requestId: number }
   /** `whole`: Auto-layout lays out the whole diagram even when nodes are selected (the agent tool). */
-  | { type: "command"; name: DiagramCommand; whole?: boolean }
+  | { type: "command"; name: DiagramCommand; whole?: boolean; /** With `whole`: nodes placed by hand keep their box (D217). */ keepPlaced?: boolean; /** The layout may run in another direction than the stored one when nothing meets the bar in it (D216). */ turn?: boolean }
   /** The host cleared its hover state: the webview reports its next hover even when it is unchanged. */
+  /** Lay out the groups that differ from the stored ones, leaving the rest of the diagram where it is, and answer with one `groups` edit (add-layout-groups D217). */
+  | { type: "layoutGroups"; label: Extract<DiagramEdit, { kind: "groups" }>["label"]; groups: DiagramGroup[] | null; strategy?: string | null }
   | { type: "resetHover" }
-  | { type: "select"; ids: string[] }
+  /**
+   * Select nodes. `reveal`: scroll them into view with the smallest pan (no edit, nothing becomes dirty); with no `ids` the whole drawing is
+   * fitted instead (Go Up when the node is no longer shown, D186). `focus`: the canvas gets keyboard focus afterwards.
+   */
+  | { type: "select"; ids: string[]; reveal?: boolean; focus?: boolean }
+  /**
+   * Drill-down state of this panel (D185, D187), sent after the first drawing and whenever diagram files, open diagrams or the model change.
+   * Not part of `render`: finding it reads every diagram file once and the drawing must not wait for that.
+   */
+  | ({ type: "inside" } & InsideState)
+  /** What Properties lists for the selection `node` (absent: nothing selected, the diagram itself); the groups are left out when empty (D188). */
+  | ({ type: "relations" } & RelationsState)
   | { type: "testGesture"; requestId: number; gesture: TestGesture }
   /** The tutor: spotlight a node (id) or a selector with a callout; answered with a `gestureResult` (error when the target is missing). `text` is plain text. */
   | { type: "highlight"; requestId: number; node?: string; selector?: string; text: string }
@@ -141,7 +172,12 @@ export type HostToWebview =
   /** The answer to `nameCheck`: why the name cannot be used (absent: fine), and the default name of the kind. */
   | { type: "nameCheckResult"; requestId: number; problem?: string; suggested?: string }
   /** A model edit was refused or failed; shown in the properties panel as well as in a notification. */
-  | { type: "notice"; message: string }
+  | { type: "notice"; message: string; /** Shown but not spoken: another view of this diagram speaks it. */ quiet?: boolean }
+  /**
+   * What the user just did from this page (a model edit, a command, Undo or Redo) is done: `text` says it for a screen reader (D195). Sent only to the
+   * view the user acted in, never for an edit made elsewhere.
+   */
+  | { type: "editDone"; text: string }
   /** The host did not apply the last diagram edit (stale or refused): the webview draws the committed state again. */
   | { type: "editRejected" }
   /** The host applied the last diagram edit; sent after any render it caused, so a preview is dropped even when the drawing did not change. */
@@ -205,9 +241,12 @@ export interface DiagramMetrics {
   /** Labels the user placed: touching a node, or outside the canvas. */
   userLabelsOverNodes: number;
   userLabelsOffCanvas: number;
+  /** Ids of the selected nodes and lines, however they were selected. */
   selected: string[];
   /** The tutor callout text while a highlight is shown. */
   highlight?: string;
+  /** The last text the live region said (D195). */
+  announcement?: string;
   /** Labels of the open context menu's items (empty when none is open). */
   menu: string[];
   /** Selected nodes that carry an accessible name (aria-label). */
@@ -224,8 +263,8 @@ export interface DiagramMetrics {
   /** The text in the palette search field (the palette lists only the tools that match it). */
   paletteSearch: string;
   tool?: string;
-  properties: { visible: boolean; id?: string; kind?: string; qualifiedName?: string; fields: Record<string, { value: string; disabled: boolean }>; note?: string };
-  /** Lines selected with a modifier click or a lasso, besides the one a plain click selects (which is in `selected`). */
+  properties: { visible: boolean; id?: string; kind?: string; qualifiedName?: string; fields: Record<string, { value: string; disabled: boolean }>; note?: string; /** Inside, Connected to and Flows as listed now: the group title and the text of each row (D188). */ relations?: { title: string; rows: string[] }[] };
+  /** The lines among `selected` that were selected with a modifier click, a lasso or Shift+Space (not the one a plain click selects). */
   selectedLines?: string[];
   /** An inline name editor is open. */
   inlineEditor: boolean;
@@ -248,9 +287,13 @@ export interface DiagramMetrics {
   focusable: boolean;
   /** Zoom factor. */
   zoom: number;
+  /** The view options #883 and #884 (view only): whether each is on, whether the low-detail drawing applies now, and what it marks. */
+  viewOptions?: { zoomDetail: boolean; lowDetail: boolean; bigNames: number; detailHidden: number; focus: boolean; kept: number; dimmed: number };
   /** The pan and zoom, and the size of the canvas in px. */
   view: { x: number; y: number; k: number };
   canvas: { w: number; h: number };
+  /** The part of the canvas that the palette and Properties leave free (canvas px): where a drawing is fitted. */
+  freeCanvas: { left: number; right: number };
   /** Selected-line highlight strokes drawn. */
   highlights: number;
   /** Nodes not drawn because they are outside the visible area (diagrams of 300 nodes or more). */
@@ -270,22 +313,93 @@ export interface DiagramMetrics {
   nodeFills: Record<string, string>;
 }
 
+/** What the strip, the markers and the node menu need to know (D185, D187). Sent per panel, as the origin belongs to the editor group. */
+export interface InsideState {
+  /** Ids of the nodes whose element has a diagram of its own or its definition's (Open Inside opens one): they get a marker. */
+  markers: string[];
+  /** The path above the canvas, outermost first; the last level is the open diagram (never a button). */
+  path: PathLevelState[];
+  /** Whether Go Up has a parent diagram. */
+  canGoUp: boolean;
+  /** The diagram has never been saved (D183): show the notice with Save. */
+  unsaved: boolean;
+}
+
+/** One row of Connected to or Flows: the other end, the connector or flow, and where the other end is. */
+export interface RelationRow {
+  name: string;
+  qualifiedName: string;
+  /** The connector or flow, by name. */
+  via?: string;
+  /** The other end is not on the diagram. */
+  outside: boolean;
+  /** The node of the other end when it is on the diagram. */
+  id?: string;
+  /** Not on the diagram and nested (`hq.desk`): the outer part, which a diagram may show instead. */
+  within?: string;
+  /** Shown in: the diagram file that shows the element, with the node that does, or the package of the requirements table. */
+  diagram?: string;
+  itemId?: string;
+  table?: string;
+}
+
+export interface RelationGroup { kind: "connection" | "flow" | "typed" | "satisfy" | "shown"; title: string; rows: RelationRow[] }
+
+/** What Properties lists under Inside, Connected to and Flows (D188). */
+export interface RelationsState {
+  /** The selected node; absent for the diagram itself. */
+  node?: string;
+  /** What Open Inside would do, for a selected node. */
+  inside?: string;
+  /** For a selected node: whether Open Inside has anything to open from here (#1033). Absent: not answered. */
+  canOpenInside?: boolean;
+  /** Why it has not, for the tooltip of the disabled button and the menu item. */
+  openInsideWhy?: string;
+  groups: RelationGroup[];
+}
+
+/** One level of the path. `button`: activating it sends `openLevel` with its index in `path`. */
+export interface PathLevelState {
+  label: string;
+  button: boolean;
+  /** Qualified name of the level's element, when it has one. */
+  qualifiedName?: string;
+}
+
 export type WebviewToHost =
   | { type: "ready" }
+  /** The user hid, showed or resized a panel: kept for all diagrams, never in a file (D199). */
+  | { type: "panels"; view: PanelView }
+  /**
+   * Open Inside for the node `id` (absent: the single selected node), as Enter, the node menu, the strip button and the marker do (D184).
+   * Go Up does what Shift+Enter does. `openLevel` activates level `index` of the last `inside.path`. The host does the same as the commands
+   * `sysml.diagram.openInside` and `sysml.diagram.goUp`; the webview applies the guards of D184 (focus, selection, repeat) before sending.
+   */
+  | { type: "openInside"; id?: string }
+  | { type: "goUp" }
+  /** The Save button of the unsaved notice: the normal save of this diagram (D183). */
+  | { type: "saveDiagram" }
+  | { type: "openLevel"; index: number }
+  /** A row of Connected to or Flows whose other end is not on the diagram: open a diagram that shows it, selected (D188). */
+  | { type: "openRelation"; qualifiedName: string; within?: string }
+  /** A row of Shown in: open the diagram with its node `itemId` selected, or the requirements table with `qualifiedName` selected (D198). */
+  | { type: "openShown"; qualifiedName: string; diagram?: string; itemId?: string; table?: string }
   /** The first drawing is done: layout and render times in ms (webview clock). */
   | { type: "rendered"; layoutMs: number; renderMs: number }
   /** Positions the webview computed for nodes that had none (relative to the parent node), and routes for edges. */
   | { type: "layoutChanged"; nodes: NodeBox[]; edges: EdgePoints[] }
   /** The line crossings of the drawing after a layout or render (D148): the lint reads them; the host routes nothing. */
-  | { type: "crossings"; edgeCrossings: number; pairs: CrossingPair[]; intents?: IntentFailureReport[] }
+  | { type: "crossings"; edgeCrossings: number; pairs: CrossingPair[]; intents?: IntentFailureReport[]; /** The bar of the drawing (D217). */ bar?: BarSummary }
   /** `generation` is that of the last render the edit was made on. */
   | { type: "edit"; edit: DiagramEdit; generation?: number }
-  | { type: "selection"; ids: string[] }
+  | { type: "selection"; ids: string[]; /** A selected row of a compartment (the qualified name of its element), or the description of the node (#1034). */ row?: string; doc?: true }
+  /** The live region said this (D195); the host keeps the last one for `sysml_ui_state`. */
+  | { type: "announced"; text: string }
   /** The node or edge id under the pointer; `id` absent when the pointer left the diagram. Throttled by the webview. */
   | { type: "hover"; id?: string }
   | { type: "relink"; id: string }
   /** `id`: the node the command was chosen on (absent: the selection). */
-  | { type: "nodeCommand"; command: NodeCommand; id?: string; /** The ids selected, for copy. */ ids?: string[] }
+  | { type: "nodeCommand"; command: NodeCommand; id?: string; /** The ids selected, for copy. */ ids?: string[]; /** A value from the Properties view (a change of a group's arrangement or title). */ arg?: unknown }
   | { type: "model"; intent: ModelIntent; generation?: number }
   /**
    * Is `name` free? For a new element of `kind` in the element of node `ownerId` (the diagram's root when absent), or, with `siblingOf`,
@@ -295,7 +409,9 @@ export type WebviewToHost =
   /** Completion for the type field of the properties panel. */
   | { type: "typeSuggestions"; requestId: number; id: string; query: string }
   /** Qualified names dropped from the tree onto the diagram. */
-  | { type: "dropElements"; names: string[]; x?: number; y?: number }
+  | { type: "dropElements"; names: Dragged[]; x?: number; y?: number }
+  /** A drop from the Model tree: VS Code hands a webview the handles of the dragged rows only, never what the extension put on the drag. */
+  | { type: "dropTreeRows"; handles: string[]; x?: number; y?: number }
   | { type: "pngResult"; requestId: number; base64: string; svg?: string; error?: string }
   /** `base64` is the PNG that was produced; `copied` says whether the clipboard took it (`error` when not). */
   | { type: "copyResult"; requestId: number; base64: string; copied: boolean; error?: string }
@@ -304,5 +420,31 @@ export type WebviewToHost =
   | { type: "openAsText" }
   | { type: "error"; message: string };
 
-/** MIME type the tree puts its dragged element references under. The payload is a JSON array of qualified names. */
+/** A dragged element: its qualified name; with several projects also its file, because their names repeat. */
+export type Dragged = string | { name: string; uri: string };
+
+/** The dragged elements in a payload or message, which can come from outside the extension. */
+export function draggedOf(v: unknown): Dragged[] {
+  if (!Array.isArray(v)) return [];
+  return v.flatMap((x: unknown): Dragged[] => {
+    if (typeof x === "string") return [x];
+    const o = x as { name?: unknown; uri?: unknown } | null;
+    return o && typeof o === "object" && typeof o.name === "string" && typeof o.uri === "string" ? [{ name: o.name, uri: o.uri }] : [];
+  });
+}
+
+/** MIME type the tree puts its dragged element references under. The payload is a JSON array of `Dragged`. */
 export const ELEMENT_MIME = "application/vnd.sysml-editor.elements";
+
+/** MIME type VS Code itself puts the dragged rows of the Model tree under: `{"id": "sysmlModel", "itemHandles": [...]}`. */
+export const TREE_MIME = "application/vnd.code.tree.sysmlmodel";
+
+/** The row handles in a payload of `TREE_MIME`; empty when it is something else. */
+export function treeHandlesOf(raw: string): string[] {
+  try {
+    const h = (JSON.parse(raw) as { itemHandles?: unknown } | null)?.itemHandles;
+    return Array.isArray(h) ? h.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}

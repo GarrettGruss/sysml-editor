@@ -1,0 +1,733 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which flows are there for project manifest?\nHow a project is set up, locked, shared as an archive, opened next to other projects and renamed across a dependency: the flows of the project manifest sysml.toml.",
+  "title": "Project manifest: flows"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "attributes",
+    "parts",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "dependenciesResolve : Boolean"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "dependenciesResolve",
+        "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::dependenciesResolve",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::dependenciesResolve"
+      }
+     },
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "modeler : Modeler",
+      "extensionHost : ExtensionHost",
+      "cli : Cli",
+      "rustCore : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "extensionHost",
+        "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::extensionHost",
+        "type": "ExtensionHost"
+       },
+       "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::extensionHost"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "cli",
+        "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::cli",
+        "type": "Cli"
+       },
+       "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::cli"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "rustCore",
+        "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::rustCore",
+        "type": "RustCore"
+       },
+       "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::rustCore"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "canResolve"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "canResolve",
+        "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::canResolve"
+       },
+       "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::canResolve"
+      }
+     },
+     "title": "decides"
+    }
+   ],
+   "doc": "The command SysML: Initialise Project runs sysml init. Later the modeler types sysml add in a terminal (VS Code has no command for it): the dependency is put into the manifest text in memory, resolved, and only when it resolves are sysml.toml and sysml.lock written; otherwise nothing is changed.",
+   "geometry": {
+    "h": 262,
+    "w": 260,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«action def»",
+   "label": "SetUpProjectFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The command SysML: Initialise Project runs sysml init. Later the modeler types sysml add in a terminal (VS Code has no command for it): the dependency is put into the manifest text in memory, resolved, and only when it resolves are sysml.toml and sysml.lock written; otherwise nothing is changed.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "SetUpProjectFlow",
+    "qualifiedName": "FlowProjectManifest::SetUpProjectFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "attributes",
+    "parts",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "dependenciesResolve : Boolean",
+      "onlyVerify : Boolean",
+      "lockIsCurrent : Boolean"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "dependenciesResolve",
+        "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::dependenciesResolve",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::dependenciesResolve"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "onlyVerify",
+        "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::onlyVerify",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::onlyVerify"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "lockIsCurrent",
+        "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::lockIsCurrent",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::lockIsCurrent"
+      }
+     },
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "modeler : Modeler",
+      "cli : Cli",
+      "rustCore : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "cli",
+        "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::cli",
+        "type": "Cli"
+       },
+       "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::cli"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "rustCore",
+        "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::rustCore",
+        "type": "RustCore"
+       },
+       "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::rustCore"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "canResolve",
+      "verifyOnly",
+      "lockCheck"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "canResolve",
+        "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::canResolve"
+       },
+       "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::canResolve"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "verifyOnly",
+        "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::verifyOnly"
+       },
+       "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::verifyOnly"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "lockCheck",
+        "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::lockCheck"
+       },
+       "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::lockCheck"
+      }
+     },
+     "title": "decides"
+    }
+   ],
+   "doc": "The command reads the manifest and the existing lock and resolves the dependencies; dependencies that do not resolve end it with exit code 1 before any lock is written. sysml lock and sysml sync then write the lock file, while --locked and --frozen only compare and stop with exit code 1 when it is out of date (--frozen also refuses at once when the lock lacks a dependency).",
+   "geometry": {
+    "h": 310,
+    "w": 260,
+    "x": 320,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«action def»",
+   "label": "LockDependenciesFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The command reads the manifest and the existing lock and resolves the dependencies; dependencies that do not resolve end it with exit code 1 before any lock is written. sysml lock and sysml sync then write the lock file, while --locked and --frozen only compare and stop with exit code 1 when it is out of date (--frozen also refuses at once when the lock lacks a dependency).",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "LockDependenciesFlow",
+    "qualifiedName": "FlowProjectManifest::LockDependenciesFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "attributes",
+    "parts",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "archiveIsValid : Boolean"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "archiveIsValid",
+        "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::archiveIsValid",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::archiveIsValid"
+      }
+     },
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "modeler : Modeler",
+      "cli : Cli",
+      "rustCore : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "cli",
+        "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli",
+        "type": "Cli"
+       },
+       "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "rustCore",
+        "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore",
+        "type": "RustCore"
+       },
+       "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "archiveCheck"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "archiveCheck",
+        "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::archiveCheck"
+       },
+       "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::archiveCheck"
+      }
+     },
+     "title": "decides"
+    }
+   ],
+   "doc": "sysml export --kpar collects the model files of the project into an archive with checksums; sysml import checks every entry and checksum and writes the project into an empty folder, all or nothing.",
+   "geometry": {
+    "h": 246,
+    "w": 260,
+    "x": 620,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«action def»",
+   "label": "ShareProjectAsArchiveFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "sysml export --kpar collects the model files of the project into an archive with checksums; sysml import checks every entry and checksum and writes the project into an empty folder, all or nothing.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "ShareProjectAsArchiveFlow",
+    "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "extensionHost : ExtensionHost",
+      "languageServer : LanguageServer",
+      "rustCore : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "extensionHost",
+        "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow::extensionHost",
+        "type": "ExtensionHost"
+       },
+       "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow::extensionHost"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "languageServer",
+        "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow::languageServer",
+        "type": "LanguageServer"
+       },
+       "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow::languageServer"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "rustCore",
+        "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow::rustCore",
+        "type": "RustCore"
+       },
+       "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow::rustCore"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "The extension asks the server for one model per project, the server finds each project root and its dependencies, and the extension keeps one index for each project and draws one tree.",
+   "geometry": {
+    "h": 186,
+    "w": 259,
+    "x": 20,
+    "y": 370
+   },
+   "id": "n5",
+   "keyword": "«action def»",
+   "label": "OpenSeveralProjectsFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension asks the server for one model per project, the server finds each project root and its dependencies, and the extension keeps one index for each project and draws one tree.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "OpenSeveralProjectsFlow",
+    "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "extensionHost : ExtensionHost",
+      "languageServer : LanguageServer",
+      "rustCore : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "extensionHost",
+        "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsSequence::extensionHost",
+        "type": "ExtensionHost"
+       },
+       "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsSequence::extensionHost"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "languageServer",
+        "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsSequence::languageServer",
+        "type": "LanguageServer"
+       },
+       "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsSequence::languageServer"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "rustCore",
+        "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsSequence::rustCore",
+        "type": "RustCore"
+       },
+       "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsSequence::rustCore"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "The order of the messages when a window opens on several projects.",
+   "geometry": {
+    "h": 154,
+    "w": 249,
+    "x": 319,
+    "y": 370
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "OpenSeveralProjectsSequence",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The order of the messages when a window opens on several projects.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "OpenSeveralProjectsSequence",
+    "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsSequence"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "attributes",
+    "parts",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "dependentsCanFollow : Boolean"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "dependentsCanFollow",
+        "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::dependentsCanFollow",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::dependentsCanFollow"
+      }
+     },
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "modeler : Modeler",
+      "extensionHost : ExtensionHost",
+      "languageServer : LanguageServer",
+      "rustCore : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "extensionHost",
+        "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::extensionHost",
+        "type": "ExtensionHost"
+       },
+       "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::extensionHost"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "languageServer",
+        "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer",
+        "type": "LanguageServer"
+       },
+       "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "rustCore",
+        "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::rustCore",
+        "type": "RustCore"
+       },
+       "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::rustCore"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "dependentsCheck"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "dependentsCheck",
+        "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::dependentsCheck"
+       },
+       "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::dependentsCheck"
+      }
+     },
+     "title": "decides"
+    }
+   ],
+   "doc": "The rename is planned in the project that declares the element and then followed into each open project that depends on it; if one of them cannot follow, nothing changes and the error names that project, which VS Code shows to the modeler.",
+   "geometry": {
+    "h": 262,
+    "w": 256,
+    "x": 608,
+    "y": 370
+   },
+   "id": "n7",
+   "keyword": "«action def»",
+   "label": "RenameAcrossProjectsFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The rename is planned in the project that declares the element and then followed into each open project that depends on it; if one of them cannot follow, nothing changes and the error names that project, which VS Code shows to the modeler.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "RenameAcrossProjectsFlow",
+    "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "extensionHost : ExtensionHost",
+      "languageServer : LanguageServer",
+      "rustCore : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "extensionHost",
+        "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsSequence::extensionHost",
+        "type": "ExtensionHost"
+       },
+       "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsSequence::extensionHost"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "languageServer",
+        "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsSequence::languageServer",
+        "type": "LanguageServer"
+       },
+       "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsSequence::languageServer"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "rustCore",
+        "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsSequence::rustCore",
+        "type": "RustCore"
+       },
+       "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsSequence::rustCore"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "The order of the messages when a rename is planned in one project and followed into its dependents.",
+   "geometry": {
+    "h": 170,
+    "w": 259,
+    "x": 904,
+    "y": 370
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "RenameAcrossProjectsSequence",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The order of the messages when a rename is planned in one project and followed into its dependents.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RenameAcrossProjectsSequence",
+    "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsSequence"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "FlowProjectManifest"
+}

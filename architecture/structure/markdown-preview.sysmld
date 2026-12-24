@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "MarkdownPreviewStructure::MarkdownPreview",
+  "sources": [
+    "logical/structure/markdown-preview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "MarkdownPreviewStructure::MarkdownPreview",
+      "x": 20,
+      "y": 20,
+      "w": 636,
+      "h": 162
+    },
+    {
+      "id": "n2",
+      "ref": "MarkdownPreviewStructure::MarkdownPreview::extensionSide",
+      "x": 30,
+      "y": 106,
+      "w": 241,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "MarkdownPreviewStructure::MarkdownPreview::previewScript",
+      "x": 417,
+      "y": 106,
+      "w": 189,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "MarkdownPreviewStructure::MarkdownPreview::diagramPlaceholders",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 291,
+          "y": 149
+        },
+        {
+          "x": 437,
+          "y": 149
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do the parts of Markdown preview work together?\nThe code of the leaves is in: Code ownership: Markdown preview.",
+    "title": "Markdown preview: structure"
+  }
+}

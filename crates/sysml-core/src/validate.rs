@@ -8,12 +8,14 @@ use crate::model::{Direction, Element, Position};
 use crate::parser::ParseError;
 use crate::resolve::Resolver;
 use crate::workspace::{Eid, Workspace};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Severity {
     Error,
     Warning,
+    /// Reported but never counted as a warning (`format-drift`, D239).
+    Hint,
 }
 
 impl Severity {
@@ -21,6 +23,7 @@ impl Severity {
         match self {
             Severity::Error => "error",
             Severity::Warning => "warning",
+            Severity::Hint => "hint",
         }
     }
 }
@@ -40,6 +43,36 @@ pub struct Diagnostic {
 
 pub const UNRESOLVED_CODE: &str = "unresolved-name";
 pub const SYNTAX_CODE: &str = "syntax-error";
+/// Two members of one element with the same name (KerML `validateNamespaceDistinguishibility`).
+pub const DUPLICATE_CODE: &str = "duplicate-name";
+
+/// The kinds of usage a kind specializes directly in the SysML metamodel, as far as it matters for
+/// names. A kind that is not listed conforms only to itself.
+fn super_kinds(kind: &str) -> &'static [&'static str] {
+    match kind {
+        "enum" => &["attribute"],
+        "item" | "port" | "action" | "constraint" | "event" | "event occurrence" => &["occurrence"],
+        "part" => &["item"],
+        "connection" | "view" | "rendering" => &["part"],
+        "interface" | "allocation" => &["connection"],
+        "state" | "calc" | "perform" | "perform action" | "flow" | "send" | "accept" | "assign"
+        | "terminate" | "if" | "while" | "fork" | "join" | "decide" | "merge" | "transition" => {
+            &["action"]
+        }
+        "message" | "succession flow" => &["flow"],
+        "exhibit" | "exhibit state" => &["state", "perform"],
+        "analysis" | "verification" | "use case" => &["case"],
+        "case" => &["calc"],
+        "include" | "include use case" => &["use case", "perform"],
+        "requirement" | "assert" | "assert constraint" => &["constraint"],
+        "concern" | "viewpoint" | "satisfy" => &["requirement"],
+        _ => &[],
+    }
+}
+
+fn kind_conforms(kind: &str, to: &str) -> bool {
+    kind == to || super_kinds(kind).iter().any(|k| kind_conforms(k, to))
+}
 
 /// Byte offset to line and UTF-16 column.
 struct Lines<'a> {
@@ -419,6 +452,8 @@ impl Validator<'_> {
             }
             let (all, complete) = self.closure(cur);
             let mut found = None;
+            // Members with that name that are not visible from here: reported when no visible one exists.
+            let mut hidden: Vec<Eid> = Vec::new();
             for t in all {
                 let named = |m: Eid| {
                     let x = self.el(m);
@@ -431,13 +466,14 @@ impl Validator<'_> {
                                     == Some(name.clone())
                             }))
                 };
-                found = self.ws.members(t).find(|m| named(*m)).or_else(|| {
-                    self.r
-                        .inherited_members(t)
-                        .into_iter()
-                        .map(|i| i.member)
-                        .find(|m| named(*m))
-                });
+                let (visible, not): (Vec<Eid>, Vec<Eid>) = self
+                    .ws
+                    .members(t)
+                    .chain(self.r.inherited_members(t).into_iter().map(|i| i.member))
+                    .filter(|m| named(*m))
+                    .partition(|m| self.hidden_from(id, *m).is_none());
+                hidden.extend(not);
+                found = visible.first().copied();
                 if found.is_some() {
                     break;
                 }
@@ -446,6 +482,31 @@ impl Validator<'_> {
             // through it as through the redefined feature itself.
             if found.is_none() {
                 found = self.redefinition_member(cur, &name);
+            }
+            if found.is_none() {
+                if let Some((vis, owner)) = hidden
+                    .iter()
+                    .min_by_key(|m| (m.doc, m.el))
+                    .and_then(|m| self.hidden_from(id, *m))
+                {
+                    let off = find_token(self.text, &name, base, e.span.end).unwrap_or(base);
+                    let p = self.lines.pos(off);
+                    out.push(Diagnostic {
+                        code: UNRESOLVED_CODE.to_string(),
+                        severity: Severity::Warning,
+                        message: format!(
+                            "Unresolved {what} '{text}': '{name}' is {vis} in '{}' and not visible here",
+                            self.label(owner)
+                        ),
+                        start: p,
+                        end: Position {
+                            line: p.line,
+                            column: p.column + utf16_len(&name),
+                        },
+                        element: None,
+                    });
+                    return;
+                }
             }
             match found {
                 Some(m) => cur = m,
@@ -470,6 +531,59 @@ impl Validator<'_> {
                 }
             }
         }
+    }
+
+    fn label(&self, id: Eid) -> String {
+        let e = self.el(id);
+        e.name.clone().unwrap_or_else(|| e.kind.clone())
+    }
+
+    /// The visibility and the owner of `m` when a feature chain written in `from` cannot reach it
+    /// (KerML 7.3.4.6: only visible memberships): a private member is visible inside its owner
+    /// only, a protected one also inside the owner's specializations (KerML 7.3.2.3). Silent when
+    /// a supertype of an enclosing element cannot be resolved.
+    fn hidden_from(&self, from: Eid, m: Eid) -> Option<(&'static str, Eid)> {
+        use crate::model::Visibility;
+        let (vis, protected) = match self.el(m).visibility {
+            Some(Visibility::Private) => ("private", false),
+            Some(Visibility::Protected) => ("protected", true),
+            _ => return None,
+        };
+        let owner = self.ws.owner(m)?;
+        let mut cur = Some(from);
+        while let Some(c) = cur {
+            if c == owner || (protected && self.may_specialize(c, owner)) {
+                return None;
+            }
+            cur = self.ws.owner(c);
+        }
+        Some((vis, owner))
+    }
+
+    /// Whether `el` specializes, is typed by or redefines `general`, directly or not; also true
+    /// when one of its supertypes cannot be resolved.
+    fn may_specialize(&self, el: Eid, general: Eid) -> bool {
+        let mut seen = HashSet::from([el]);
+        let mut todo = vec![el];
+        while let Some(t) = todo.pop() {
+            if t == general {
+                return true;
+            }
+            let x = self.el(t);
+            let texts: HashSet<&String> = x
+                .type_names
+                .iter()
+                .chain(&x.specializes)
+                .chain(&x.subsets)
+                .chain(&x.redefines)
+                .collect();
+            let sups = self.r.supertypes(t);
+            if sups.len() < texts.len() {
+                return true;
+            }
+            todo.extend(sups.into_iter().filter(|s| seen.insert(*s)));
+        }
+        false
     }
 
     /// True when an enclosing element's header names an end `first ::> ...` (as in
@@ -504,7 +618,7 @@ impl Validator<'_> {
             }
             if let Some(head) = self.r.resolve(&r.name, id) {
                 if let Some(m) = (!self.ws.is_library(id))
-                    .then(|| self.missing_chain_member(head, r.span.end))
+                    .then(|| self.missing_chain_member(id, head, r.span.end))
                     .flatten()
                 {
                     out.push((m.message(), m.offset, m.name));
@@ -606,8 +720,9 @@ impl Validator<'_> {
     /// The first member of a feature chain in an expression (`head.a.b`, `head_end` is where the
     /// head's name ends) that the head's type, its supertypes, redefinitions and library types do
     /// not have. Silent (`None`) whenever the head, a segment's type or a supertype cannot be
-    /// resolved: a false warning is worse than a miss.
-    fn missing_chain_member(&self, head: Eid, head_end: usize) -> Option<MissingMember> {
+    /// resolved: a false warning is worse than a miss. A member that is not visible from `from`
+    /// (the element the expression is written in) is reported too.
+    fn missing_chain_member(&self, from: Eid, head: Eid, head_end: usize) -> Option<MissingMember> {
         let mut cur = head;
         let mut pos = head_end;
         let bytes = self.text.as_bytes();
@@ -628,6 +743,22 @@ impl Validator<'_> {
             }
             match self.member_of(cur, &name) {
                 Lookup::Found(m) => {
+                    let m = match self.hidden_from(from, m) {
+                        None => m,
+                        // A visible member of the same name in another supertype is the one meant.
+                        Some(hidden) => match self.visible_member(from, cur, &name) {
+                            Some(v) => v,
+                            None => {
+                                return Some(MissingMember {
+                                    name,
+                                    offset: start,
+                                    owner: label,
+                                    types: Vec::new(),
+                                    hidden: Some((hidden.0, self.label(hidden.1))),
+                                })
+                            }
+                        },
+                    };
                     cur = m;
                     pos = end;
                     label = format!("{label}.{name}");
@@ -646,10 +777,21 @@ impl Validator<'_> {
                         offset: start,
                         owner: label,
                         types,
+                        hidden: None,
                     });
                 }
             }
         }
+    }
+
+    fn visible_member(&self, from: Eid, el: Eid, name: &str) -> Option<Eid> {
+        let mut all: Vec<Eid> = self.closure(el).0.into_iter().collect();
+        all.sort_by_key(|t| (t.doc, t.el));
+        all.into_iter()
+            .flat_map(|t| self.ws.members(t).collect::<Vec<_>>())
+            .find(|m| {
+                self.el(*m).name.as_deref() == Some(name) && self.hidden_from(from, *m).is_none()
+            })
     }
 
     /// Look `name` up in `el`: its own and nested members, and those of its types, supertypes,
@@ -783,6 +925,82 @@ impl Validator<'_> {
     fn spec_rules(&self, doc: u32, out: &mut Vec<Diagnostic>) {
         for root in self.ws.doc_roots(doc) {
             self.walk_spec(root, out);
+            self.walk_duplicates(root, out);
+        }
+    }
+
+    /// Whether a member takes part in the `duplicate-name` rule. A name taken from a redefined
+    /// feature is not declared here, and imports and aliases are left out.
+    fn declares_name(&self, m: Eid) -> bool {
+        let e = self.el(m);
+        !e.name_implicit
+            && e.alias_for.is_none()
+            && e.import_info.is_none()
+            && e.kind != "unknown"
+            && (e.is_definition || e.is_usage || e.kind.ends_with("package"))
+    }
+
+    /// KerML `Membership::isDistinguishableFrom`, on the metaclasses: members of unrelated kinds
+    /// may share a name (a part and an action). Definitions and packages are all compared with each
+    /// other, which is stricter than KerML: a reference by name finds only one of them.
+    fn kinds_clash(&self, a: Eid, b: Eid) -> bool {
+        let (a, b) = (self.el(a), self.el(b));
+        if a.is_usage || b.is_usage {
+            return a.is_usage
+                && b.is_usage
+                && (kind_conforms(&a.kind, &b.kind) || kind_conforms(&b.kind, &a.kind));
+        }
+        true
+    }
+
+    /// Two members of one element with the same name or short name: one warning for each
+    /// duplicate, at the later declaration.
+    fn walk_duplicates(&self, id: Eid, out: &mut Vec<Diagnostic>) {
+        let mut seen: HashMap<&str, Vec<Eid>> = HashMap::new();
+        for m in self.ws.members(id) {
+            self.walk_duplicates(m, out);
+            if !self.declares_name(m) {
+                continue;
+            }
+            let me = self.el(m);
+            let mut dup = None;
+            for n in [&me.name, &me.short_name].into_iter().flatten() {
+                let list = seen.entry(n).or_default();
+                match list.iter().find(|f| **f != m && self.kinds_clash(**f, m)) {
+                    Some(f) => dup = dup.or(Some((n, *f))),
+                    None => list.push(m),
+                }
+            }
+            let Some((n, f)) = dup else { continue };
+            let first = self.el(f);
+            let owner = self.el(id);
+            let place = match &owner.qualified_name {
+                Some(q) => format!("'{q}'"),
+                None => format!("this {}", owner.kind),
+            };
+            let kind = |e: &Element| match e.direction {
+                Some(d) => format!("{} parameter", d.as_str()),
+                None => e.kind.clone(),
+            };
+            let fix = match (me.direction, first.direction) {
+                (Some(a), Some(b)) if a != b => "rename one, or declare one `inout` parameter",
+                _ => "rename or remove one",
+            };
+            self.report(
+                out,
+                DUPLICATE_CODE,
+                m,
+                format!(
+                    "{place} has two members named '{n}': the {} at line {} and the {} at line {}. References to the name find only one of them; {fix}",
+                    kind(first),
+                    first.span.start_pos.line + 1,
+                    kind(me),
+                    me.span.start_pos.line + 1,
+                ),
+            );
+            if let Some(d) = out.last_mut() {
+                d.severity = Severity::Warning;
+            }
         }
     }
 
@@ -803,6 +1021,7 @@ impl Validator<'_> {
             .iter()
             .chain(&x.specializes)
             .chain(&x.subsets)
+            .chain(&x.redefines)
             .collect();
         let found = self.r.supertypes_of(e);
         if found.len() < texts.len() {
@@ -813,6 +1032,22 @@ impl Validator<'_> {
                 self.closure_visit(s, depth + 1, all, complete);
             }
         }
+    }
+
+    /// Whether `id` is typed by a conjugated port definition (`~P`); a feature that writes no type
+    /// (`port :>> p;`, `port x :> p;`) is, when a feature it redefines or subsets is.
+    fn conjugated(&self, id: Eid, depth: usize) -> bool {
+        let e = self.el(id);
+        if e.type_conjugated.iter().any(|c| *c) {
+            return true;
+        }
+        e.type_names.is_empty()
+            && depth < 8
+            && self
+                .r
+                .supertypes_of(id)
+                .into_iter()
+                .any(|t| self.conjugated(t, depth + 1))
     }
 
     fn target(&self, el: Eid, name: &str) -> Target {
@@ -957,7 +1192,7 @@ impl Validator<'_> {
                 }
                 if !incomplete {
                     let oe = self.el(owner);
-                    let conjugated_owner = oe.type_conjugated.iter().any(|c| *c);
+                    let conjugated_owner = self.conjugated(owner, 0);
                     let own = mb;
                     let owner_closure = self.closure(owner);
                     let nm = el.name.as_deref();
@@ -1178,10 +1413,18 @@ pub(crate) struct MissingMember {
     pub offset: usize,
     owner: String,
     types: Vec<String>,
+    /// The visibility and the owner of the member that exists but is not visible here.
+    hidden: Option<(&'static str, String)>,
 }
 
 impl MissingMember {
     fn message(&self) -> String {
+        if let Some((vis, owner)) = &self.hidden {
+            return format!(
+                "Unresolved name '{}' in expression: it is {vis} in '{owner}' and not visible here",
+                self.name
+            );
+        }
         let ty = if self.types.is_empty() {
             String::new()
         } else {
@@ -1218,13 +1461,14 @@ fn read_member(text: &str, start: usize) -> Option<(String, usize)> {
     Some((name.to_string(), start + len))
 }
 
-/// The first unresolved member of a feature chain written after `head_end` in `text` (the head
+/// The first unresolved member of a feature chain written in `from`, after `head_end` in `text` (the head
 /// resolved to `head`); the message names the member and what it was looked up in. Used by
 /// `sysml_set_expression` so it refuses what `sysml check` would warn about.
 pub(crate) fn unresolved_chain_member(
     ws: &Workspace,
     r: &Resolver<'_>,
     text: &str,
+    from: Eid,
     head: Eid,
     head_end: usize,
 ) -> Option<String> {
@@ -1235,6 +1479,6 @@ pub(crate) fn unresolved_chain_member(
         lines: &lines,
         text,
     };
-    v.missing_chain_member(head, head_end)
+    v.missing_chain_member(from, head, head_end)
         .map(|m| format!("{}.{}", m.owner, m.name))
 }

@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Context::EditorContext",
+  "sources": [
+    "logical/context.sysml",
+    "logical/requirements/formatter.sysml",
+    "logical/requirements/language-server.sysml",
+    "logical/requirements/model-editing.sysml",
+    "logical/requirements/model-synchronization.sysml",
+    "logical/requirements/model-tree-view.sysml",
+    "logical/requirements/project-manifest.sysml",
+    "logical/requirements/project-servers.sysml",
+    "logical/requirements/text-first-authoring.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqFormatter::FormatterCapability",
+      "x": 20,
+      "y": 20,
+      "w": 241,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqLanguageServer::LanguageServerCapability",
+      "x": 301,
+      "y": 20,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqModelEditing::ModelEditingCapability",
+      "x": 20,
+      "y": 160,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqModelSynchronization::ModelSynchronizationCapability",
+      "x": 317,
+      "y": 160,
+      "w": 249,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability",
+      "x": 20,
+      "y": 300,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqProjectManifest::ProjectManifestCapability",
+      "x": 313,
+      "y": 300,
+      "w": 247,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqProjectServers::ProjectServersCapability",
+      "x": 20,
+      "y": 440,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqTextFirstAuthoring::TextFirstAuthoringCapability",
+      "x": 318,
+      "y": 440,
+      "w": 247,
+      "h": 100
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which capabilities does the editor need to have in the area text, model and project?\nOpen a capability to see its requirements and the parts that satisfy them.",
+    "title": "Map: what is required, text, model and project"
+  }
+}

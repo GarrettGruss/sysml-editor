@@ -1,0 +1,203 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-22> UIControlGate"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditorUiDriver"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-22> UIControlGate"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-23> AllowlistedEditorCommands"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditorUiDriver"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-23> AllowlistedEditorCommands"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-27> AnsweringPrompts"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditorUiDriver"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-27> AnsweringPrompts"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The UI-control tools SHALL be available only when the setting `sysml.agent.uiControl` is on (user-level only, default off) and the workspace is trusted. Otherwise each call SHALL be refused with a reason naming the missing condition. Every UI action SHALL be written to the \"SysML Agent UI\" output channel with tool, target and arguments, whether or not it succeeded.",
+  "kind": "requirement",
+  "name": "UIControlGate",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::UIControlGate",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EditorUiDriver"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The tool layer in TypeScript: the tool list built from the contract file, the check of every input against its schema, the UI-control tools (run a command, answer prompts, read the UI state, screenshots, highlights) and the reader of what the user selected.",
+  "kind": "part def",
+  "name": "AgentTools",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::AgentTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-22> UIControlGate"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-23> AllowlistedEditorCommands"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-27> AnsweringPrompts"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Runs the commands and gestures of the UI tools in the editor behind the gate and writes the audit line. It also owns command-events.ts, through which the commands of eight leaves of the extension are registered so that wait-for-user can see what the user did; a command registered with VS Code directly would be invisible to the tutor.",
+  "kind": "part def",
+  "name": "EditorUiDriver",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::EditorUiDriver",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-22> UIControlGate"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-23> AllowlistedEditorCommands"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-27> AnsweringPrompts"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "`sysml_ui_command` SHALL run only commands on a fixed allowlist: `sysml.*` (delete commands included) and core undo, redo, save, save all, back, forward, close editor and close all editors. Other ids SHALL be refused; file-path arguments SHALL resolve inside the workspace. Prompts, including delete confirmations, SHALL be answered with `sysml_ui_answer` and logged.",
+  "kind": "requirement",
+  "name": "AllowlistedEditorCommands",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::AllowlistedEditorCommands",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EditorUiDriver"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "`sysml_ui_answer` SHALL answer the open quick pick, multi-pick, input box, confirmation, choice dialog, or save dialog: pick by label, enter text (validation messages SHALL be returned), confirm, or cancel. A save or open dialog answer SHALL resolve inside the workspace.",
+  "kind": "requirement",
+  "name": "AnsweringPrompts",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::AnsweringPrompts",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EditorUiDriver"
+   }
+  ]
+ }
+}

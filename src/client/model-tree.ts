@@ -1,4 +1,4 @@
-/** The Model view when `sysml.core` is `rust`: a tree data provider over the server's `model/tree` request. */
+/** The Model view: a tree data provider over the server's `model/tree` request. */
 import * as vscode from "vscode";
 import { itemData, type RustModelTree, type TreeNodeDto } from "./model-requests.js";
 

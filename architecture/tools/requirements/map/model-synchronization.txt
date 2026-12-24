@@ -1,0 +1,33 @@
+L MSY-01 | ModelMirror | src/client/server-index.ts | ServerIndexSource | ServerIndex: the client's copy is re-read from the server's parsed model @@ SysML text is the source of truth
+L MSY-01 | WorkspaceIndex | crates/sysml-core/src/workspace.rs | Workspace | Workspace: element trees derived from text @@ SysML text is the source of truth
+L MSY-02 | Parser | crates/sysml-core/src/parser/mod.rs | parse | full SysML v2 and KerML grammar, keyword set by file kind @@ Full language coverage
+L MSY-02 | Scope | crates/sysml-core/src/project.rs | in_scope | .kerml files are in the project scope @@ Full language coverage
+L MSY-03 | LibrarySnapshot | crates/sysml-core/src/snapshot.rs | LIBRARY_URI_SCHEME | standard library parsed at build time, read-only @@ Standard library resolution
+L MSY-03 | NameResolution | crates/sysml-core/src/resolve.rs | ResolverMemo | resolution of library names @@ Standard library resolution
+L MSY-04 | ServerLoop | crates/sysml-ls/src/lib.rs | folders_changed | re-parse on change and model/changed notification @@ Text edits propagate to views
+L MSY-04 | ModelMirror | src/client/server-index.ts | ServerIndexSource | applies model/changed to the client index and the views @@ Text edits propagate to views
+L MSY-05 | ModelMirror | src/client/server-index.ts | ServerDocumentDto | stale document keeps its last good model @@ Display with syntax errors
+L MSY-05 | ModelTreeView | src/tree/tree-provider.ts | error | syntax error tooltip with first error location @@ Display with syntax errors
+L MSY-06 | PlanCore | crates/sysml-core/src/edit/mod.rs | validate | Plan: minimal TextEdits @@ GUI edits produce minimal text edits
+L MSY-06 | ModelEditHost | src/model-service/vscode-host.ts | VsCodeModelHost | VsCodeModelHost applies plans as workspace edit or to disk @@ GUI edits produce minimal text edits
+L MSY-07 | PlanCore | crates/sysml-core/src/edit/mod.rs | validate | plans are validated by re-parsing the edited text @@ Generated text is valid SysML v2
+L MSY-08 | ModelService | src/model-service/undo.ts | UndoPlan | EditRecord, planUndo, planRedo @@ Undo and redo across views
+L MSY-08 | DiagramState | src/diagram/session.ts | DiagramState | history restores the diagram view state with the text @@ Undo and redo across views
+L MSY-09 | PlanCore | crates/sysml-core/src/edit/mod.rs | check_element | refuse when a file has syntax errors @@ Edits blocked on syntax errors
+L MSY-09 | ModelEditHost | src/model-service/vscode-host.ts | showFailure | showFailure with Go to error @@ Edits blocked on syntax errors
+L MSY-10 | RenameMove | crates/sysml-core/src/edit/rename.rs | plan_rename | rename plan: declaration and references @@ Rename refactoring
+L MSY-10 | DiagramSync | crates/sysml-core/src/edit/diagrams.rs | LoadedDiagram | diagram file references follow the rename @@ Rename refactoring
+L MSY-11 | ModelEditHost | src/model-service/vscode-host.ts | savedText | edits applied and saved at once @@ Editors and text stay in sync
+L MSY-11 | ModelService | src/model-service/service.ts | ModelHost | model-changing operations shared by tree, diagram and agent tools @@ Editors and text stay in sync
+L MSY-12 | PlanCore | crates/sysml-core/src/edit/refs.rs | ImportNeed | reference_text, insert_with_imports, ImportNeed @@ References in generated text
+L MSY-13 | ElementModel | crates/sysml-core/src/model/names.rs | quote_name | quote_name @@ Names are quoted when needed
+L MSY-14 | WorkspaceIndex | crates/sysml-core/src/engine.rs | Engine | incremental engine for large workspaces @@ Scale budgets
+L MSY-14 | Renderer | src/webview/diagram/cull.ts | CULL_MIN_NODES | culling of off-screen items for large diagrams @@ Scale budgets
+L MSY-15 | PlanService | crates/sysml-ls/src/plan.rs | ts_plan | the server plans the edit as text edits @@ Edits flow through the server
+L MSY-15 | EditRequests | src/client/plan-requests.ts | ServerIntent | PlanRequests sends the intent @@ Edits flow through the server
+L MSY-15 | ModelEditHost | src/model-service/vscode-host.ts | planText | applies the plan as one undoable step and saves @@ Edits flow through the server
+L MSY-13 | ModelReader | src/shared/model/names.ts | quoteName | TypeScript copy of the quoting @@ Names are quoted when needed
+L MSY-06 | PropertyEdits | crates/sysml-core/src/edit/settype.rs | plan_set_type | retype as a minimal text edit @@ GUI edits produce minimal text edits
+L MSY-02 | Lexer | crates/sysml-core/src/lexer.rs | lex | no byte lost, so the full notation round-trips @@ Full language coverage
+S MSY-14 | implemented @@ Scale budgets
+C MSY-14 | Proved by tests outside the model: scale budgets in the Rust and Vitest suites; the code that holds them is the incremental index and culling. @@ Scale budgets

@@ -114,6 +114,13 @@ pub(crate) fn name_of(p: &Project, n: N) -> Option<&str> {
     n.el().and_then(|e| p.el(e).name.as_deref())
 }
 
+/// The kinds of usage that perform actions: the performer of a lane (view-model.ts `performerOf`).
+pub(crate) fn is_performer_kind(kind: &str) -> bool {
+    ["part", "item", "actor", "occurrence", "individual"]
+        .iter()
+        .any(|k| kind == *k || kind.ends_with(&format!(" {k}")))
+}
+
 pub(crate) fn is_action_node(p: &Project, n: N) -> bool {
     n.el().is_some_and(|e| {
         let x = p.el(e);
@@ -446,6 +453,109 @@ pub(crate) struct Analysis {
     pub flows: Vec<FlowInfo>,
     pub transitions: Vec<TransitionInfo>,
     pub synthetic: Vec<N>,
+    /// Successions and transitions with an end named by a chain (`host1.open`) to a feature that another part
+    /// has too (`host2.open`): no line is drawn, because the one node of the feature cannot say which is meant.
+    pub shared: Vec<SharedEnd>,
+}
+
+/// An end named by a chain to a feature that another part has too, so its one node cannot say which part is meant.
+#[derive(Debug, Clone)]
+pub(crate) struct SharedEnd {
+    pub statement: N,
+    /// The end as written (`host1.open`).
+    pub text: String,
+    /// Another way to the same feature (`host2.open`).
+    pub other: String,
+    /// The feature the chain ends at (`Host::open`).
+    pub feature: Eid,
+    /// The definition that owns it.
+    pub definition: Eid,
+}
+
+/// Where a chain led.
+pub(crate) struct Chain {
+    /// The element at the end of the chain.
+    pub feature: Eid,
+    /// The parts the chain went through, up to the last one that has the rest from its definition; empty when
+    /// every step is declared in the one before.
+    path: Vec<Eid>,
+    /// The end through another part of the same owner that leads to the same element (`host2.open`).
+    other: Option<String>,
+}
+
+/// The member of `el` with this name: its own, else the one it inherits.
+fn chain_member(p: &Project, r: &Resolver, el: Eid, name: &str) -> Option<Eid> {
+    p.ws.members(el)
+        .find(|&m| p.el(m).name.as_deref() == Some(name) && p.el(m).kind != "import")
+        .or_else(|| {
+            r.inherited_members(el)
+                .iter()
+                .map(|i| i.member)
+                .find(|&m| p.el(m).name.as_deref() == Some(name))
+        })
+}
+
+/// An end written as a feature chain (`host.open`) whose first name is not a member of `owner`: the first
+/// name is looked up from `owner` outward, the rest through the own and inherited members of what the name
+/// stands for. A feature of a definition is one element whatever part has it, so the chain also says whether
+/// another part beside one on the way, declared or inherited there, leads to the same element
+/// ([`Chain::other`]). The twin of `chainEnd` in behavior.ts.
+pub(crate) fn chain_end(p: &Project, r: &Resolver, owner: Eid, segs: &[String]) -> Option<Chain> {
+    let names: Vec<String> = segs.iter().map(|s| unquote_name(s)).collect();
+    let (first, rest) = names.split_first()?;
+    if rest.is_empty() || first.is_empty() {
+        return None;
+    }
+    let mut path = vec![r.resolve(&crate::model::names::quote_name(first), owner)?];
+    let mut crossed = 0;
+    for name in rest {
+        let cur = *path.last()?;
+        let next = chain_member(p, r, cur, name)?;
+        if p.ws.owner(next) != Some(cur) {
+            crossed = path.len();
+        }
+        path.push(next);
+    }
+    let feature = path.pop()?;
+    path.truncate(crossed);
+    let has = |c: Eid, m: Eid| {
+        p.ws.owner(m) == Some(c) || r.inherited_members(c).iter().any(|i| i.member == m)
+    };
+    let mut other = None;
+    for (i, &via) in path.iter().enumerate() {
+        // What holds the part: the element before it, or for the first the nearest owner that has or inherits it.
+        let holder = if i > 0 {
+            Some(path[i - 1])
+        } else {
+            std::iter::successors(Some(owner), |&o| p.ws.owner(o))
+                .find(|&o| has(o, via))
+                .or_else(|| p.ws.owner(via))
+        };
+        let Some(holder) = holder else { continue };
+        let beside =
+            p.ws.members(holder)
+                .chain(r.inherited_members(holder).iter().map(|x| x.member))
+                .find(|&m| {
+                    m != via
+                        && p.el(m).is_usage
+                        && p.el(m).name.is_some()
+                        && names[i + 1..]
+                            .iter()
+                            .try_fold(m, |c, name| chain_member(p, r, c, name))
+                            == Some(feature)
+                });
+        if let Some(m) = beside {
+            let mut way = segs.to_vec();
+            way[i] = crate::model::names::quote_name(p.el(m).name.as_deref().unwrap_or_default());
+            other = Some(way.join("."));
+            break;
+        }
+    }
+    Some(Chain {
+        feature,
+        path,
+        other,
+    })
 }
 
 #[derive(Debug, Default, Clone)]
@@ -488,6 +598,38 @@ pub(crate) fn parse_transition(p: &Project, el: Eid) -> TransitionParts {
     out
 }
 
+/// The sections (`first`, `if`, `then`, `else`) of a succession statement.
+fn succession_sections(doc: &Doc, e: &Element) -> Vec<Part> {
+    let toks = decl_tokens(doc, e);
+    let mut i = 0;
+    if toks.first().map(|t| t.text(&doc.text)) == Some("succession") {
+        i = 1;
+        if let Some(t) = toks.get(i) {
+            if !SECTION.contains(&t.text(&doc.text)) {
+                i += 1;
+            }
+        }
+    }
+    sections(&doc.text, &toks[i.min(toks.len())..], &SECTION).1
+}
+
+/// The guard written in a succession or transition statement (`else` for an else branch), also when
+/// an end is inherited and so not among the owner's members.
+pub(crate) fn guard_of(p: &Project, el: Eid) -> Option<String> {
+    let e = p.el(el);
+    if e.kind == "transition" {
+        return parse_transition(p, el).if_;
+    }
+    if !is_succession_stmt(e) {
+        return None;
+    }
+    let parts = succession_sections(p.doc_of(el)?, e);
+    if parts.iter().any(|s| s.kw == "else") {
+        return Some("else".into());
+    }
+    parts.into_iter().find(|s| s.kw == "if").map(|s| s.text)
+}
+
 fn named_member(p: &Project, owner: Eid, name: &str) -> Option<Eid> {
     members_of(p, owner)
         .into_iter()
@@ -508,6 +650,10 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
     let text = doc.text.as_str();
     let (mut used_start, mut used_done) = (false, false);
     let mut synth: Vec<N> = Vec::new();
+    let resolver = Resolver::new(&p.ws);
+    // The ends of the statement at hand that go through a part to a feature of its definition, then all of them.
+    let hits: std::cell::RefCell<Vec<(String, Chain)>> = Default::default();
+    let mut chains: Vec<(Eid, String, Chain)> = Vec::new();
     let end_el = |txt: Option<&str>, strict: bool, us: &mut bool, ud: &mut bool| -> Option<N> {
         let txt = txt?;
         if txt.is_empty() {
@@ -516,12 +662,21 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
         let t = txt.trim();
         let segs = split_segs(t);
         let seg = unquote_name(&first_segment(t));
+        // A chain through a part the owner does not hold (`host.open`, `host` being a part of the owner's owner).
+        let by_chain = || {
+            let c = chain_end(p, &resolver, owner, &segs)?;
+            let end = c.other.is_none().then_some(N::El(c.feature));
+            if !c.path.is_empty() {
+                hits.borrow_mut().push((t.to_string(), c));
+            }
+            end
+        };
         if let Some(m) = named_member(p, owner, &seg) {
             let mut cur = m;
             if strict {
                 for part in segs.iter().skip(1) {
                     let name = unquote_name(part);
-                    cur = members_of(p, cur)
+                    let next = members_of(p, cur)
                         .into_iter()
                         .find(|&x| {
                             p.el(x).name.as_deref() == Some(&name) && p.el(x).kind != "import"
@@ -530,13 +685,45 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
                             members_of(p, cur)
                                 .into_iter()
                                 .find(|&x| p.el(x).short_name.as_deref() == Some(&name))
-                        })?;
+                        });
+                    match next {
+                        Some(x) => cur = x,
+                        None => return by_chain(),
+                    }
+                }
+            }
+            // A flow end through the parts that perform the steps (`from user.press to host.save`) is the step (#1009).
+            if !strict {
+                let mut c = cur;
+                for part in segs.iter().skip(1) {
+                    let x = p.el(c);
+                    if !(x.is_usage && is_performer_kind(&x.kind)) {
+                        break;
+                    }
+                    let name = unquote_name(part);
+                    match members_of(p, c).into_iter().find(|&y| {
+                        p.el(y).name.as_deref() == Some(&name) && p.el(y).kind != "import"
+                    }) {
+                        Some(y) => c = y,
+                        None => break,
+                    }
+                    if is_action_node(p, N::El(c)) {
+                        return Some(N::El(c));
+                    }
+                }
+                // The step is declared in the definition of the part: the chain through the part.
+                if segs.len() > 1 && p.el(cur).is_usage && is_performer_kind(&p.el(cur).kind) {
+                    if let Some(via) = by_chain() {
+                        if is_action_node(p, via) {
+                            return Some(via);
+                        }
+                    }
                 }
             }
             return Some(N::El(cur));
         }
         if strict && segs.len() > 1 {
-            return None;
+            return by_chain();
         }
         if seg == "start" {
             *us = true;
@@ -554,6 +741,7 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
         let me = p.el(m);
         if me.kind == "first" && !me.ends.is_empty() {
             last = end_el(Some(&me.ends[0]), true, &mut used_start, &mut used_done);
+            chains.extend(hits.borrow_mut().drain(..).map(|(t, c)| (m, t, c)));
             continue;
         }
         let slice = &text[me.span.start..me.span.end];
@@ -592,18 +780,8 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
             continue;
         }
         if is_succession_stmt(me) || me.kind == "transition" {
-            let toks = decl_tokens(doc, me);
             if is_succession_stmt(me) {
-                let mut i = 0;
-                if toks.first().map(|t| t.text(text)) == Some("succession") {
-                    i = 1;
-                    if let Some(t) = toks.get(i) {
-                        if !SECTION.contains(&t.text(text)) {
-                            i += 1;
-                        }
-                    }
-                }
-                let (_, parts) = sections(text, &toks[i.min(toks.len())..], &SECTION);
+                let parts = succession_sections(doc, me);
                 let get = |kw: &str| parts.iter().find(|x| x.kw == kw).map(|x| x.text.as_str());
                 let else_target = get("else");
                 let target = end_el(
@@ -617,6 +795,7 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
                 } else {
                     last
                 };
+                chains.extend(hits.borrow_mut().drain(..).map(|(t, c)| (m, t, c)));
                 if let (Some(source), Some(target)) = (source, target) {
                     let guard = if else_target.is_some() {
                         Some("else".to_string())
@@ -639,6 +818,7 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
                     last
                 };
                 let target = end_el(info.then.as_deref(), true, &mut used_start, &mut used_done);
+                chains.extend(hits.borrow_mut().drain(..).map(|(t, c)| (m, t, c)));
                 if let (Some(source), Some(target)) = (source, target) {
                     out.transitions.push(TransitionInfo {
                         statement: m,
@@ -652,7 +832,15 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
             }
             continue;
         }
-        if me.kind == "flow" {
+        // A message between the steps of an action is drawn as a flow between them (#1009).
+        if me.kind == "flow"
+            || me.kind == "succession flow"
+            || (me.kind == "message"
+                && matches!(
+                    p.el(owner).kind.as_str(),
+                    "action" | "action def" | "perform" | "perform action"
+                ))
+        {
             if me.ends.len() >= 2 {
                 let s = end_el(Some(&me.ends[0]), false, &mut used_start, &mut used_done);
                 let t = end_el(
@@ -661,6 +849,14 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
                     &mut used_start,
                     &mut used_done,
                 );
+                if me.kind == "message"
+                    && !(s.is_some_and(|x| is_action_node(p, x))
+                        && t.is_some_and(|x| is_action_node(p, x)))
+                {
+                    hits.borrow_mut().clear();
+                    continue;
+                }
+                chains.extend(hits.borrow_mut().drain(..).map(|(t, c)| (m, t, c)));
                 out.flows.push(FlowInfo {
                     statement: m,
                     source: s,
@@ -692,6 +888,43 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
             last = Some(N::El(m));
         }
     }
+    // `host.open` and `sub.host.open` in one behavior: two parts, and one element for the step of both.
+    for (statement, text, c) in &chains {
+        let other = c.other.clone().or_else(|| {
+            chains
+                .iter()
+                .find(|(_, _, d)| d.feature == c.feature && d.path != c.path)
+                .map(|(_, t, _)| t.clone())
+        });
+        if let (Some(other), Some(definition)) = (other, p.ws.owner(c.feature)) {
+            let feature = N::El(c.feature);
+            out.successions
+                .retain(|s| s.source != feature && s.target != feature);
+            out.transitions
+                .retain(|t| t.source != feature && t.target != feature);
+            // A flow keeps its statement and ends at the part, as one whose chain leads to two parts at once: it is not drawn.
+            if let Some(&part) = c.path.first() {
+                for end in out
+                    .flows
+                    .iter_mut()
+                    .flat_map(|f| [&mut f.source, &mut f.target])
+                {
+                    if *end == Some(feature) {
+                        *end = Some(N::El(part));
+                    }
+                }
+            }
+            out.shared.push(SharedEnd {
+                statement: N::El(*statement),
+                text: text.clone(),
+                other,
+                feature: c.feature,
+                definition,
+            });
+        }
+    }
+    let drawn: Vec<N> = out.successions.iter().map(|s| s.statement).collect();
+    synth.retain(|s| drawn.contains(s));
     out.nodes = members
         .iter()
         .map(|&m| N::El(m))
@@ -709,11 +942,16 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
     out
 }
 
+/// An item written `of ::T` or `of :T` is named `T`.
+fn trim_colons(s: String) -> String {
+    s.trim_start_matches(':').to_string()
+}
+
 fn is_word(c: char) -> bool {
     c.is_ascii_alphanumeric() || c == '_'
 }
 
-/// `/\bflow\s+(?:[\w']+\s+)?of\s+(?:[\w']+\s*:\s*)?([\w':.]+)/` (first match anywhere).
+/// `/\b(?:flow|message)\s+(?:[\w']+\s+)?of\s+(?:[\w']+\s*:\s*)?([\w':.]+)/` (first match anywhere).
 fn flow_item(s: &str) -> Option<String> {
     let b: Vec<char> = s.chars().collect();
     let ws = |i: usize| b.get(i).is_some_and(|c| c.is_whitespace());
@@ -732,13 +970,16 @@ fn flow_item(s: &str) -> Option<String> {
     let wq = |c: char| is_word(c) || c == '\'';
     let cap = |c: char| is_word(c) || matches!(c, '\'' | ':' | '.');
     let mut at = 0;
-    while at + 4 <= b.len() {
-        let hit = b[at..at + 4] == ['f', 'l', 'o', 'w'] && (at == 0 || !is_word(b[at - 1]));
+    while at < b.len() {
+        // `flow` or `message`, as a word of its own.
+        let kw = ["flow", "message"].into_iter().find(|k| {
+            at + k.len() <= b.len()
+                && b[at..at + k.len()].iter().copied().eq(k.chars())
+                && (at == 0 || !is_word(b[at - 1]))
+        });
         at += 1;
-        if !hit {
-            continue;
-        }
-        let i = at - 1 + 4;
+        let Some(kw) = kw else { continue };
+        let i = at - 1 + kw.len();
         let j = skip_ws(i);
         if j == i {
             continue;
@@ -761,13 +1002,13 @@ fn flow_item(s: &str) -> Option<String> {
                         let n = skip_ws(c + 1);
                         let e = run(n, &cap);
                         if e > n {
-                            return Some(b[n..e].iter().collect());
+                            return Some(trim_colons(b[n..e].iter().collect()));
                         }
                     }
                 }
                 let e = run(m, &cap);
                 if e > m {
-                    return Some(b[m..e].iter().collect());
+                    return Some(trim_colons(b[m..e].iter().collect()));
                 }
             }
         }

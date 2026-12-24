@@ -5,12 +5,12 @@ The requirements document and verification matrix editor.
 
 ## Requirements
 
-### Requirement: Requirements table
-The extension SHALL provide a requirements editor that lists requirement definitions and usages within a selected scope (package or file) as a table with columns for short name / id, name, documentation text, owner, and counts of satisfy and verify relationships.
+### Requirement: Requirements editor views
+The extension SHALL provide a requirements editor that shows the requirement definitions and usages of a selected scope (a package or a file) in two views, Matrix and Document, switched with tabs.
 
-#### Scenario: Open table for a package
+#### Scenario: Open for a package
 - **WHEN** the user runs "Open Requirements Editor" on package `VehicleRequirements`
-- **THEN** a table shows each requirement in that package and its nested packages
+- **THEN** the editor shows each requirement in that package and its nested packages
 
 ### Requirement: Edit requirement properties
 The user SHALL be able to edit a requirement's id (short name), name, and documentation text in the requirements editor; each edit SHALL modify the corresponding SysML text.
@@ -20,10 +20,10 @@ The user SHALL be able to edit a requirement's id (short name), name, and docume
 - **THEN** the `doc /* ... */` comment of that requirement in the `.sysml` file contains the new text
 
 ### Requirement: Create and delete requirements
-The user SHALL be able to add a new requirement (definition or usage) to the current scope and delete an existing one, with changes applied to the SysML text.
+The user SHALL be able to add a new requirement usage to the current scope and delete an existing requirement, with changes applied to the SysML text.
 
 #### Scenario: Add requirement
-- **WHEN** the user clicks "Add Requirement" and enters id `R2` and name `rangeReq`
+- **WHEN** the user clicks "+ requirement" and enters id `R2` and name `rangeReq`
 - **THEN** `requirement <'R2'> rangeReq;` is inserted into the scope package
 
 ### Requirement: Satisfy relationships
@@ -31,14 +31,14 @@ The user SHALL be able to view, add, and remove `satisfy` relationships between 
 
 #### Scenario: Add satisfy
 - **WHEN** the user adds a satisfy relationship from requirement `massLimit` to part `vehicle`
-- **THEN** a `satisfy massLimit by vehicle;` declaration is added to the model and the satisfy count updates
+- **THEN** a `satisfy massLimit by vehicle;` declaration is added to the model and the status of the requirement updates
 
 ### Requirement: Verify relationships
 The user SHALL be able to view, add, and remove verification of a requirement. Because SysML v2 allows `verify` only inside a verification case, adding one SHALL require choosing an existing verification case or creating a new one, and SHALL place the `verify` statement in that case's objective.
 
 #### Scenario: Add verify to an existing case
 - **WHEN** the user adds verification of `massLimit` and picks verification case `weighVehicle`
-- **THEN** `verify massLimit;` is added inside the objective of `weighVehicle`, and the verify count updates
+- **THEN** `verify massLimit;` is added inside the objective of `weighVehicle`, and the status of the requirement updates
 
 #### Scenario: No verification case exists
 - **WHEN** the user adds verification of `massLimit` and no verification case exists
@@ -56,10 +56,10 @@ Selecting a requirement in the editor SHALL be able to reveal it in the tree, te
 
 #### Scenario: External edit
 - **WHEN** a requirement name is changed in the text editor
-- **THEN** the open requirements table shows the new name
+- **THEN** the open requirements editor shows the new name
 
 ### Requirement: Document view of requirements
-The requirements editor SHALL offer a document view, alongside the table view, that renders a package as a structured specification document: title block, generated table of contents, numbered sections and subsections, prose paragraphs, requirement items, and appendices. The document SHALL be a projection of SysML v2 text only; no separate document file SHALL be stored.
+The requirements editor SHALL offer a document view, alongside the verification matrix, that renders a package as a structured specification document: title block, generated table of contents, numbered sections and subsections, prose paragraphs, requirement items, and appendices. The document SHALL be a projection of SysML v2 text only; no separate document file SHALL be stored.
 
 #### Scenario: Open document view
 - **WHEN** the user switches the requirements editor for package `VehicleSpec` to Document view
@@ -131,7 +131,7 @@ Paragraph bodies SHALL support a limited Markdown subset (emphasis, inline code,
 - **THEN** the document view renders them as a bulleted list
 
 ### Requirement: Document layout default
-The requirements editor SHALL open a package or requirement definition as a document: the owner as a heading, each requirement as a sub-heading `<id> : <name>`, its text as a paragraph, and satisfy and verify status as inline badges. Every part SHALL be editable in place with the same model edits and conflict detection as before. A plain package with no annotations SHALL render this way.
+The requirements editor SHALL open a package or requirement definition as a document: the owner as a heading, each requirement as a sub-heading `<id> : <name>`, its text as a paragraph, and its satisfy and verify status as a tint and a trace line. Every part SHALL be editable in place with the same model edits and conflict detection as before. A plain package with no annotations SHALL render this way.
 
 #### Scenario: Open a plain package
 - **WHEN** the user opens `MiningFrigateRequirementsDef` with no `DocumentAnnotations`
@@ -142,22 +142,18 @@ The requirements editor SHALL open a package or requirement definition as a docu
 - **THEN** the `doc` of that requirement is rewritten at once
 
 ### Requirement: Inline add
-Each section SHALL end with an inline "+ requirement" control. The Add Requirement bar SHALL be removed.
+Each section SHALL end with an inline "+ requirement" control. The Add Requirement bar SHALL be removed. Requirements SHALL have no inline add handles; adding to a requirement uses its action palette.
 
 #### Scenario: Add at the end
 - **WHEN** the user clicks "+ requirement" in a section
 - **THEN** inline inputs for id and name open and the requirement is written on confirm
 
 ### Requirement: Requirement hierarchy
-A requirement that owns requirements SHALL be a heading with its requirements as sub-headings at any depth. Numbers SHALL be computed from nesting and order and never stored. Headings SHALL collapse and expand, and the TOC SHALL include requirement headings.
+A requirement that owns requirements SHALL be a heading with its requirements as sub-headings at any depth. Numbers SHALL be computed from nesting and order and never stored. The TOC SHALL include requirement headings.
 
 #### Scenario: Nested numbering
 - **WHEN** `MFRQ01` owns two requirements
 - **THEN** they are numbered 1.1 and 1.2 and no number appears in the text
-
-#### Scenario: Collapse
-- **WHEN** the user collapses a heading
-- **THEN** its sub-headings are hidden
 
 ### Requirement: Right-click palette with ghost
 Right-clicking the background or the space between two items SHALL open a palette at the pointer with Requirement, Child Requirement, and Package. Choosing one SHALL show a ghost following the pointer and open a gap with live shifting at each allowed position, including the nesting level. Disallowed positions SHALL show no gap.
@@ -189,21 +185,21 @@ Dragging a requirement SHALL use the same ghost and live gaps. Dropping between 
 - **THEN** it is refused with a reason
 
 ### Requirement: Verification matrix
-The requirements editor SHALL provide a verification matrix, replacing the table, with one row per requirement, hierarchical and numbered, and columns for id and name, satisfied by, verification method, verified by, and status. The matrix SHALL be derived from the model.
+The requirements editor SHALL provide a verification matrix with one row per requirement, hierarchical and numbered, and columns for id and name, satisfied by, verification method, verified by, and status. The matrix SHALL be derived from the model.
 
 #### Scenario: Rows
 - **WHEN** a package has nested requirements
 - **THEN** rows are numbered and nested like the document
 
 ### Requirement: Matrix cells
-The method SHALL be read from `VerificationMethod` metadata on the verification case (inspect, analyze, demo, test). Cells SHALL link to their declaration. The matrix SHALL be read-only, except that cells offer the document view's add and remove actions for `satisfy` and `verify`.
+The method SHALL be read from `VerificationMethod` metadata on the verification case (inspect, analyze, demo, test). Cells SHALL link to their declaration. The matrix SHALL be read-only, except that a row's action palette adds `satisfy`, `verify`, a derivation or a sub-requirement and deletes the requirement, and that a satisfying element or verification case in a cell can be removed.
 
 #### Scenario: Method from metadata
 - **WHEN** a verification case has `@VerificationMethod { kind = VerificationMethodKind::test; }` and verifies `MFRQ01`
 - **THEN** the row of `MFRQ01` shows method "test" and the case as verified by
 
-#### Scenario: Add satisfy from a cell
-- **WHEN** the user adds a satisfying element in the Satisfied by cell
+#### Scenario: Add satisfy from a row
+- **WHEN** the user right-clicks a row, chooses "Satisfied by…" and picks an element
 - **THEN** a `satisfy` statement is written at once
 
 ### Requirement: Matrix status and coverage
@@ -225,21 +221,14 @@ The matrix SHALL be exportable as CSV and Markdown with the same rows and column
 - **THEN** a CSV file with one row per requirement is written to the chosen path
 
 ### Requirement: Trace line
-For a selected requirement the editor SHALL show a trace line from the requirement to its satisfying elements and its verification cases. Results SHALL NOT be part of it.
+Each requirement in the document view SHALL have a trace line that names its satisfying elements and its verification cases, or says that there are none yet. Results SHALL NOT be part of it.
 
-#### Scenario: Select a requirement
-- **WHEN** the user selects `MFRQ01`
-- **THEN** its satisfying elements and verification cases are shown
-
-### Requirement: No overlap in the old table layout
-Until the table is removed, its ID and Name inputs SHALL NOT truncate, the Owner SHALL NOT overrun the Satisfy column, and badges SHALL NOT wrap mid-word.
-
-#### Scenario: Normal width
-- **WHEN** the table is shown at normal width
-- **THEN** no text overlaps another column
+#### Scenario: Read the trace line
+- **WHEN** `MFRQ01` is satisfied by a part and verified by a case
+- **THEN** the line below its text names both
 
 ### Requirement: Requirement constraints, stakeholders and concerns
-The requirements editor SHALL create and remove `require constraint`, `assume constraint`, `stakeholder` (picking an existing part usage) and `frame concern` members, shown in compartments.
+The requirements editor SHALL create and remove `require constraint`, `assume constraint`, `stakeholder` (picking an existing part usage) and `frame concern` members, shown in compartments. The document view SHALL add all four from the action palette of the requirement.
 
 #### Scenario: Add stakeholder
 - **WHEN** the user picks part usage `owner` for a requirement
@@ -249,16 +238,63 @@ The requirements editor SHALL create and remove `require constraint`, `assume co
 - **WHEN** the picked element is not a part usage
 - **THEN** it is refused with a message
 
-### Requirement: Table row actions
-The requirements table SHALL offer "Remove from table" (the element stays; state is in memory until saved), "Add sub-requirement" and a hierarchy toggle.
+### Requirement: Matrix row actions
+The action palette of a matrix row SHALL offer "Remove from table" and "Sub-requirement", and the matrix SHALL have a hierarchy toggle. Removed rows and the toggle are view state of the editor and SHALL NOT be written to the model or a file.
 
 #### Scenario: Remove from table
 - **WHEN** the user removes a row from the table
 - **THEN** the requirement remains in the model and can be added back
 
 ### Requirement: Configurations table
-A configurations table SHALL list configurable attributes and variations, one row per feature path, with layout kept in memory until saved.
+A configurations table SHALL list configurable attributes and variations, one row per feature path. Choosing the variant of a variation for the usage SHALL write the redefinition to the model at once.
 
 #### Scenario: Rows per path
 - **WHEN** a usage has two variations
 - **THEN** each feature path has its own row
+
+### Requirement: Requirement action palette
+Right-clicking a requirement in the document or matrix view, or pressing the context-menu key or Shift+F10 on it, SHALL open a palette with every action on it: Add, Trace, Show in Diagram, Hide and Show children, Move up and down, Nest and Un-nest, Rename, Reveal in Model view and Delete. Items that do not apply SHALL be disabled.
+
+#### Scenario: Add a child from the palette
+- **WHEN** the user right-clicks requirement `MFRQ01` and chooses Add, Child requirement
+- **THEN** inline inputs for id and name open and the requirement is written inside `MFRQ01` on confirm
+
+#### Scenario: Add an attribute
+- **WHEN** the user chooses Add, Attribute on requirement `massLimit` and enters `limit`
+- **THEN** `attribute limit;` is saved inside `massLimit`
+
+#### Scenario: Keyboard
+- **WHEN** a requirement has focus and the user presses Shift+F10
+- **THEN** the palette opens at that requirement and Escape closes it
+
+### Requirement: Add and Trace menus of the palette
+The palette's Add menu SHALL offer child, sibling, assume, require, subject, attribute, stakeholder and framed concern. Its Trace menu SHALL offer satisfied by, verified by and derive from, and one Remove derivation item for each derivation of the requirement.
+
+#### Scenario: Remove a derivation
+- **WHEN** the user opens the palette of a requirement that is derived from `R1` and chooses Remove derivation from `R1`
+- **THEN** the derivation is removed in one undoable step and both requirements stay
+
+### Requirement: Hide and show children
+Hide children and Show children SHALL hide and reveal the nested requirements of a requirement in the view only; nothing SHALL be written to the model or a file.
+
+#### Scenario: Hide children
+- **WHEN** the user chooses Hide children on a requirement that owns two requirements
+- **THEN** the two are not shown and the `.sysml` text is unchanged
+
+### Requirement: Tree lines and spacing
+Nesting in the document view SHALL be shown with tree lines (branch, elbow and continuing vertical lines), 16 px per level, with no expand markers. The number, ID and title SHALL be 6 px apart and the description SHALL be aligned under the ID.
+
+#### Scenario: Nested requirements
+- **WHEN** `MFRQ01` owns two requirements
+- **THEN** they are drawn one level in, with a branch line to the first and an elbow line to the last
+
+### Requirement: Status tint and legend
+The trace status of a requirement SHALL be shown as a light tint over its whole block (title row and text) with a 3 px left border flush to the list's left edge: red when not satisfied, amber when partly satisfied, blue when satisfied without verification, and none when covered. There SHALL be no separate "not satisfied" label. A legend panel SHALL explain the colours and be collapsible.
+
+#### Scenario: Not satisfied
+- **WHEN** a requirement has no satisfy relationship
+- **THEN** its title row and text have the red tint and left border
+
+#### Scenario: Covered
+- **WHEN** a requirement is satisfied and verified
+- **THEN** it has no tint and no left border

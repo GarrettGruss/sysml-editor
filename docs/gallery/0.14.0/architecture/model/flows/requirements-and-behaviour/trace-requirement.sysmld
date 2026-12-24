@@ -1,0 +1,551 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowRequirementsAndBehaviour::TraceRequirementFlow",
+  "sources": [
+    "logical/flows/behaviour-and-requirements.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1986,
+      "h": 1128
+    },
+    {
+      "id": "n10",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host::saveText",
+      "x": 921,
+      "y": 786,
+      "w": 241,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host::publishState",
+      "x": 912,
+      "y": 958,
+      "w": 258,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::server::takeIntent",
+      "x": 1317,
+      "y": 450,
+      "w": 252,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::server::sendPlan",
+      "x": 1339,
+      "y": 794,
+      "w": 209,
+      "h": 116,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::core::planSatisfy",
+      "x": 1696,
+      "y": 630,
+      "w": 209,
+      "h": 116,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::core::planVerify",
+      "x": 1681,
+      "y": 794,
+      "w": 239,
+      "h": 116,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 205,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n17",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 503,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::targetPicked",
+      "x": 227,
+      "y": 496,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::linkKind",
+      "x": 1423,
+      "y": 668,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::modeler::chooseTrace",
+      "x": 121,
+      "y": 165,
+      "w": 252,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::modeler::pickTarget",
+      "x": 123,
+      "y": 318,
+      "w": 247,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::modeler::seeStatus",
+      "x": 125,
+      "y": 971,
+      "w": 244,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::page::sendLink",
+      "x": 495,
+      "y": 152,
+      "w": 257,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host::askTarget",
+      "x": 914,
+      "y": 152,
+      "w": 255,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host::makeLink",
+      "x": 917,
+      "y": 442,
+      "w": 249,
+      "h": 148,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.chooseTrace"
+        ]
+      },
+      "source": "n16",
+      "target": "n4",
+      "points": [
+        {
+          "x": 63,
+          "y": 235
+        },
+        {
+          "x": 141,
+          "y": 235
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow",
+        "kind": "succession",
+        "ends": [
+          "server.takeIntent",
+          "linkKind"
+        ]
+      },
+      "source": "n12",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1463,
+          "y": 602
+        },
+        {
+          "x": 1463,
+          "y": 688
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow",
+        "kind": "succession",
+        "ends": [
+          "core.planSatisfy"
+        ]
+      },
+      "source": "n3",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1483,
+          "y": 708
+        },
+        {
+          "x": 1716,
+          "y": 708
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow",
+        "kind": "succession",
+        "ends": [
+          "core.planVerify"
+        ]
+      },
+      "source": "n3",
+      "target": "n15",
+      "points": [
+        {
+          "x": 1443,
+          "y": 708
+        },
+        {
+          "x": 1420,
+          "y": 708
+        },
+        {
+          "x": 1420,
+          "y": 796
+        },
+        {
+          "x": 1684,
+          "y": 796
+        },
+        {
+          "x": 1684,
+          "y": 836
+        },
+        {
+          "x": 1701,
+          "y": 836
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::satisfyPlan",
+      "source": "n14",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1925,
+          "y": 716
+        },
+        {
+          "x": 1956,
+          "y": 716
+        },
+        {
+          "x": 1956,
+          "y": 948
+        },
+        {
+          "x": 1548,
+          "y": 948
+        },
+        {
+          "x": 1548,
+          "y": 930
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::verifyPlan",
+      "source": "n15",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1701,
+          "y": 872
+        },
+        {
+          "x": 1568,
+          "y": 872
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::planAnswer",
+      "source": "n13",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1359,
+          "y": 872
+        },
+        {
+          "x": 1182,
+          "y": 872
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow",
+        "kind": "succession",
+        "ends": [
+          "host.saveText",
+          "host.publishState"
+        ]
+      },
+      "source": "n10",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1061,
+          "y": 938
+        },
+        {
+          "x": 1061,
+          "y": 978
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::traceStatus",
+      "source": "n11",
+      "target": "n6",
+      "points": [
+        {
+          "x": 932,
+          "y": 1041
+        },
+        {
+          "x": 389,
+          "y": 1041
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::traceAction",
+      "source": "n4",
+      "target": "n7",
+      "points": [
+        {
+          "x": 393,
+          "y": 235
+        },
+        {
+          "x": 515,
+          "y": 235
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeStatus",
+          "done"
+        ]
+      },
+      "source": "n6",
+      "target": "n17",
+      "points": [
+        {
+          "x": 145,
+          "y": 1012
+        },
+        {
+          "x": 53,
+          "y": 1012
+        },
+        {
+          "x": 53,
+          "y": 549
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::linkIntent",
+      "source": "n7",
+      "target": "n8",
+      "points": [
+        {
+          "x": 772,
+          "y": 235
+        },
+        {
+          "x": 934,
+          "y": 235
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::targetList",
+      "source": "n8",
+      "target": "n5",
+      "points": [
+        {
+          "x": 934,
+          "y": 276
+        },
+        {
+          "x": 796,
+          "y": 276
+        },
+        {
+          "x": 796,
+          "y": 356
+        },
+        {
+          "x": 390,
+          "y": 356
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.pickTarget",
+          "targetPicked"
+        ]
+      },
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 266.5,
+          "y": 422
+        },
+        {
+          "x": 266.5,
+          "y": 516
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow",
+        "kind": "succession",
+        "ends": [
+          "host.makeLink"
+        ]
+      },
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 287,
+          "y": 536
+        },
+        {
+          "x": 937,
+          "y": 536
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow",
+        "kind": "succession",
+        "ends": [
+          "done"
+        ]
+      },
+      "source": "n2",
+      "target": "n17",
+      "points": [
+        {
+          "x": 247,
+          "y": 536
+        },
+        {
+          "x": 66,
+          "y": 536
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow::editIntent",
+      "source": "n9",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1186,
+          "y": 536
+        },
+        {
+          "x": 1337,
+          "y": 536
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler chooses Satisfy by, Verify in or Derived from in the action menu of a requirement, picks the other end in a list, and the link is written as text; its trace status shows at once.  Cancel changes nothing.",
+    "title": "Flow: Trace requirement"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

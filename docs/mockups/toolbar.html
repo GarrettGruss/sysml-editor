@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagram toolbar and palette: design pass (#885)</title>
+<style>
+/* ---- Scale: one set of variables. Colours come from VS Code (--vscode-*); the fallbacks below are the four themes. ---- */
+:root{
+  --sp-1:2px;--sp-2:4px;--sp-3:8px;--sp-4:12px;--sp-5:16px;--sp-6:24px;
+  --target:24px;      /* smallest allowed target, any control, any theme */
+  --control:28px;     /* default height of a toolbar button, palette row, menu row */
+  --icon:16px;--icon-tool:20px;
+  --radius:3px;--bw:1px;--bw-strong:2px;
+  --fs:var(--vscode-font-size,13px);--fs-sm:12px;
+  --ff:var(--vscode-font-family,"Segoe UI",system-ui,sans-serif);
+}
+[data-theme=dark]{--fb-bg:#1f1f1f;--fb-fg:#cccccc;--fb-muted:#9d9d9d;--fb-bar:#181818;--fb-panel:#202020;--fb-border:#767676;--fb-btn:#2b2b2b;--fb-hover:#3c3c3c;--fb-pbg:#0078d4;--fb-pfg:#ffffff;--fb-focus:#4daafc;--fb-input:#313131;--fb-node:#2a2d2e;--fb-link:#4daafc;--fb-dis:#858585}
+[data-theme=light]{--fb-bg:#ffffff;--fb-fg:#3b3b3b;--fb-muted:#616161;--fb-bar:#f3f3f3;--fb-panel:#f8f8f8;--fb-border:#767676;--fb-btn:#ececec;--fb-hover:#dcdcdc;--fb-pbg:#005fb8;--fb-pfg:#ffffff;--fb-focus:#005fb8;--fb-input:#ffffff;--fb-node:#f3f3f3;--fb-link:#005fb8;--fb-dis:#767676}
+[data-theme=hcDark]{--fb-bg:#000000;--fb-fg:#ffffff;--fb-muted:#d0d0d0;--fb-bar:#000000;--fb-panel:#000000;--fb-border:#6fc3df;--fb-btn:#000000;--fb-hover:#2a2a2a;--fb-pbg:#ffffff;--fb-pfg:#000000;--fb-focus:#f38518;--fb-input:#000000;--fb-node:#000000;--fb-link:#3794ff;--fb-dis:#a0a0a0}
+[data-theme=hcLight]{--fb-bg:#ffffff;--fb-fg:#292929;--fb-muted:#4a4a4a;--fb-bar:#ffffff;--fb-panel:#ffffff;--fb-border:#0f4a85;--fb-btn:#ffffff;--fb-hover:#e4e4e4;--fb-pbg:#0f4a85;--fb-pfg:#ffffff;--fb-focus:#006bbd;--fb-input:#ffffff;--fb-node:#ffffff;--fb-link:#0f4a85;--fb-dis:#6e6e6e}
+body{
+  --c-bg:var(--vscode-editor-background,var(--fb-bg));
+  --c-fg:var(--vscode-foreground,var(--fb-fg));
+  --c-muted:var(--vscode-descriptionForeground,var(--fb-muted));
+  --c-bar:var(--vscode-editorGroupHeader-tabsBackground,var(--fb-bar));
+  --c-panel:var(--vscode-sideBar-background,var(--fb-panel));
+  --c-border:var(--vscode-contrastBorder,var(--fb-border));   /* 3:1 on every background; VS Code's own panel borders are only about 1.3:1 */
+  --c-btn:var(--vscode-button-secondaryBackground,var(--fb-btn));
+  --c-hover:var(--vscode-toolbar-hoverBackground,var(--fb-hover));
+  --c-pbg:var(--vscode-button-background,var(--fb-pbg));
+  --c-pfg:var(--vscode-button-foreground,var(--fb-pfg));
+  --c-focus:var(--vscode-focusBorder,var(--fb-focus));
+  --c-input:var(--vscode-input-background,var(--fb-input));
+  --c-node:var(--vscode-editorWidget-background,var(--fb-node));
+  --c-link:var(--vscode-textLink-foreground,var(--fb-link));
+  --c-dis:var(--fb-dis);
+  margin:0;padding:var(--sp-5);background:var(--c-bg);color:var(--c-fg);font:var(--fs)/1.45 var(--ff);
+}
+*{box-sizing:border-box}
+h1{font-size:20px;margin:0 0 var(--sp-3)}h2{font-size:16px;margin:var(--sp-6) 0 var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--c-border)}h3{font-size:var(--fs);margin:var(--sp-4) 0 var(--sp-2)}
+p,li{max-width:96ch}a{color:var(--c-link)}code,kbd{font-family:var(--vscode-editor-font-family,Consolas,monospace);font-size:.92em}
+kbd{border:1px solid var(--c-border);border-radius:var(--radius);padding:0 var(--sp-2)}
+.note{background:var(--c-panel);border-left:4px solid var(--c-border);padding:var(--sp-3) var(--sp-4);margin:var(--sp-3) 0}
+.ctl{display:flex;flex-wrap:wrap;gap:var(--sp-3) var(--sp-6);align-items:center;background:var(--c-panel);border:1px solid var(--c-border);padding:var(--sp-3) var(--sp-4);border-radius:var(--radius)}
+.ctl fieldset{border:0;margin:0;padding:0;display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap}
+.ctl legend{float:left;margin-right:var(--sp-3);color:var(--c-muted);padding:0}
+.ctl label{display:inline-flex;align-items:center;min-height:var(--target);padding:0 var(--sp-3);border:1px solid var(--c-border);border-radius:var(--radius);cursor:pointer;background:var(--c-btn)}
+.ctl label:has(input:checked){background:var(--c-pbg);color:var(--c-pfg);box-shadow:inset 0 -3px 0 var(--c-pfg);font-weight:600}
+.ctl label:has(input:focus-visible){outline:2px solid var(--c-focus);outline-offset:1px}
+.ctl input[type=radio],.ctl input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px}
+.ctl .chk{margin-right:var(--sp-2)}
+figure{margin:var(--sp-3) 0 0}figcaption{color:var(--c-muted);font-size:var(--fs-sm);margin-top:var(--sp-2)}
+/* ---- the simulated editor ---- */
+.frame{container:fr/inline-size;border:1px solid var(--c-border);background:var(--c-bg);position:relative;margin:0 auto 0 0}
+.frame.w1280{width:1280px}.frame.w900{width:900px}.frame.w640{width:640px}.frame.w420{width:420px}
+.pagew{max-width:100%}
+.crumbrow{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-3);min-height:36px;background:var(--c-bar);border-bottom:1px solid var(--c-border)}
+.crumbrow .grow{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumbrow a{color:var(--c-link)}
+.bar{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);min-height:36px;background:var(--c-bar);border-bottom:1px solid var(--c-border);white-space:nowrap}
+.grp{display:flex;align-items:center;gap:var(--sp-1)}
+.sep{width:1px;height:20px;background:var(--c-border);margin:0 var(--sp-2);flex:none}
+.sp{flex:1}
+.tb{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);height:var(--control);min-width:var(--control);padding:0 var(--sp-3);border:1px solid transparent;border-radius:var(--radius);background:transparent;color:var(--c-fg);font:inherit;cursor:pointer;flex:none}
+.tb:hover{background:var(--c-hover);border-color:var(--c-border)}
+.tb:focus-visible,.tool:focus-visible,.sec:focus-visible,.mi:focus-visible,.pal input:focus-visible{outline:2px solid var(--c-focus);outline-offset:1px}
+.tb svg{width:var(--icon);height:var(--icon);flex:none}
+.tb[aria-pressed=true]{background:var(--c-pbg);color:var(--c-pfg);border-color:var(--c-pbg);box-shadow:inset 0 -3px 0 var(--c-pfg)}
+.tb[aria-disabled=true]{color:var(--c-dis);border:1px dashed var(--c-dis);background:transparent;cursor:not-allowed}
+.tb .car{width:10px;height:10px;margin-left:calc(-1*var(--sp-1))}
+.tb.btn{background:var(--c-btn);border-color:var(--c-border)}
+.zoomv{min-width:44px;text-align:center;font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
+.more{display:none}
+.lbl{white-space:nowrap}
+/* narrow window: labels first, then groups fold into the More menu (thresholds are the width of this editor, not the screen) */
+@container fr (max-width:1199px){
+  .bar .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .bar .tb{padding:0}
+  .bar .tb.hasv{padding:0 var(--sp-2)}
+  .tb[data-tip]:hover::after,.tb[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;top:calc(100% + var(--sp-2));left:50%;transform:translateX(-50%);z-index:20;background:var(--c-fg);color:var(--c-bg);padding:var(--sp-1) var(--sp-3);border-radius:var(--radius);font-size:var(--fs-sm);white-space:nowrap;pointer-events:none}
+  .tb.tipr[data-tip]:hover::after,.tb.tipr[data-tip]:focus-visible::after{left:auto;right:0;transform:none}
+}
+@container fr (max-width:619px){ .grp[data-fold=arrange],.grp[data-fold=arrange]+.sep{display:none} .more{display:inline-flex} }
+@container fr (max-width:459px){ .grp[data-fold=nav],.grp[data-fold=nav]+.sep{display:none} .crumbrow .lbl2{display:none} }
+/* body of the editor */
+.body{display:flex;height:372px;position:relative}
+.pal{width:208px;flex:none;background:var(--c-panel);border-right:1px solid var(--c-border);display:flex;flex-direction:column;min-height:0;padding:var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-3)}
+.pal[hidden]{display:none}
+.pal-h{display:flex;align-items:center;justify-content:space-between;font-size:var(--fs-sm);letter-spacing:.06em;text-transform:uppercase;color:var(--c-muted);min-height:var(--target)}
+.pal input{width:100%;height:var(--control);margin:var(--sp-2) 0 var(--sp-3);padding:0 var(--sp-3);background:var(--c-input);color:var(--c-fg);border:1px solid var(--c-border);border-radius:var(--radius);font:inherit}
+.pal input::placeholder{color:var(--c-muted);opacity:1}
+.pal-body{overflow:auto;flex:1;min-height:0;margin:0 calc(-1*var(--sp-2));padding:0 var(--sp-2)}
+.sec{display:flex;align-items:center;gap:var(--sp-2);width:100%;height:var(--control);padding:0 var(--sp-2);border:0;background:transparent;color:var(--c-fg);font:inherit;font-weight:600;cursor:pointer;border-radius:var(--radius);text-align:left}
+.sec:hover,.tool:hover{background:var(--c-hover)}
+.sec svg{width:var(--icon);height:var(--icon);flex:none;transition:transform .12s}
+.sec[aria-expanded=false] svg{transform:rotate(-90deg)}
+.sec .n{margin-left:auto;color:var(--c-muted);font-weight:400;font-size:var(--fs-sm)}
+.pal ul{list-style:none;margin:0 0 var(--sp-2);padding:0}
+.pal ul[hidden]{display:none}
+.tool{display:flex;align-items:center;gap:var(--sp-3);width:100%;height:var(--control);padding:0 var(--sp-3) 0 var(--sp-3);margin-bottom:var(--sp-1);border:1px solid transparent;border-left:4px solid transparent;background:transparent;color:var(--c-fg);font:inherit;cursor:pointer;border-radius:var(--radius);text-align:left}
+.tool svg{width:var(--icon-tool);height:var(--icon-tool);flex:none}
+.tool .ck{margin-left:auto;width:var(--icon);height:var(--icon);visibility:hidden}
+.tool[aria-pressed=true]{background:var(--c-pbg);color:var(--c-pfg);border-color:var(--c-pbg);border-left-color:var(--c-pfg);font-weight:600}
+.tool[aria-pressed=true] .ck{visibility:visible}
+.tool .kind{margin-left:auto;font-size:var(--fs-sm);color:var(--c-muted)}
+.tool[aria-pressed=true] .kind{color:var(--c-pfg)}
+.nomatch{color:var(--c-muted);padding:var(--sp-3)}
+.canvaswrap{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.canvas{flex:1;min-height:0;position:relative}
+.canvas>svg{width:100%;height:100%;display:block}
+.status{min-height:var(--target);display:flex;align-items:center;padding:0 var(--sp-3);font-size:var(--fs-sm);color:var(--c-muted);border-top:1px solid var(--c-border);background:var(--c-bar)}
+.props{width:196px;flex:none;background:var(--c-panel);border-left:1px solid var(--c-border);padding:var(--sp-3) var(--sp-4)}
+.props[hidden]{display:none}
+.props p{margin:var(--sp-2) 0;color:var(--c-muted)}
+/* resize splitter: 1px line, 24px grab area */
+.split{position:absolute;top:0;bottom:0;width:var(--target);margin-left:calc(var(--target)/-2);cursor:col-resize;z-index:5}
+.split::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px}
+.showgrab .split{background:repeating-linear-gradient(135deg,transparent 0 4px,var(--c-focus) 4px 5px);opacity:.55}
+/* canvas drawing */
+.cv .grid{fill:var(--c-muted);opacity:.55}
+.cv .fr{fill:none;stroke:var(--c-border);stroke-width:1.5}
+.cv .nd{fill:var(--c-node);stroke:var(--c-fg);stroke-width:1.5}
+.cv .ln{stroke:var(--c-fg);stroke-width:1.5;fill:none}
+.cv .ls{stroke:var(--c-fg);stroke-width:1.2;fill:none;stroke-dasharray:6 4}
+.cv .t{fill:var(--c-fg);font-size:12px;text-anchor:middle;font-weight:600}
+.cv .s{fill:var(--c-muted);font-size:11px;text-anchor:middle;font-style:italic}
+.cv .d{fill:var(--c-muted);font-size:10.5px;text-anchor:middle}
+.cv .fill{fill:var(--c-fg);stroke:var(--c-fg)}
+.cv .pt{fill:var(--c-bg);stroke:var(--c-fg);stroke-width:1.5}
+.cv .selr{fill:none;stroke:var(--c-focus);stroke-width:3;stroke-dasharray:none}
+.cv .hd{fill:var(--c-bg);stroke:var(--c-focus);stroke-width:2}
+.cv .gd{stroke:var(--c-focus);stroke-dasharray:5 4;stroke-width:1}
+.cv .lg{fill:var(--c-panel);stroke:var(--c-border)}
+.cv .ban{fill:var(--c-panel);stroke:var(--c-border)}
+.cv [hidden]{display:none}
+/* menus */
+.menu{position:absolute;z-index:30;min-width:240px;background:var(--c-panel);color:var(--c-fg);border:1px solid var(--c-border);border-radius:var(--radius);padding:var(--sp-2);box-shadow:0 4px 12px rgb(0 0 0/.35)}
+.menu .mh{padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm);color:var(--c-muted);text-transform:uppercase;letter-spacing:.06em}
+.menu hr{border:0;border-top:1px solid var(--c-border);margin:var(--sp-2) 0}
+.mi{display:flex;align-items:center;gap:var(--sp-3);width:100%;height:var(--control);padding:0 var(--sp-3);border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:var(--radius)}
+.mi:hover,.mi:focus{background:var(--c-pbg);color:var(--c-pfg)}
+.mi .ck{width:var(--icon);height:var(--icon);flex:none;visibility:hidden}
+.mi[aria-checked=true] .ck{visibility:visible}
+.mi[aria-disabled=true]{color:var(--c-dis);cursor:not-allowed}.mi[aria-disabled=true]:hover,.mi[aria-disabled=true]:focus{background:transparent;color:var(--c-dis)}
+.mi .hint{margin-left:auto;font-size:var(--fs-sm);opacity:.85}
+.mi svg:not(.ck){width:var(--icon);height:var(--icon);flex:none}
+/* "today" frame: how the code renders now, indicative */
+.today .bar{flex-wrap:wrap;white-space:normal;gap:var(--sp-2)}
+.today .tb{height:26px;border-radius:0;background:var(--c-btn);border:1px solid var(--c-border);padding:0 var(--sp-3)}
+.today .tb[aria-pressed=true]{box-shadow:inset 0 -3px 0 var(--c-pfg)}
+.today .pal{width:190px;padding-right:var(--sp-3)}
+.today .tool{height:22px;border-radius:0;border:1px solid var(--c-border);border-left-width:1px;background:var(--c-btn);margin-bottom:var(--sp-2);padding:0 var(--sp-3);font-size:var(--fs-sm)}
+.today .tool[aria-pressed=true]{background:var(--c-pbg);color:var(--c-pfg)}
+.today .cb{display:flex;align-items:center;gap:var(--sp-3);height:20px;margin:var(--sp-2) 0;font-size:var(--fs-sm)}
+.today .cb input{width:14px;height:14px;margin:0;opacity:1;position:static}
+.today .pal-body{margin:0;padding:0}
+/* tables */
+table{border-collapse:collapse;margin:var(--sp-3) 0;font-size:var(--fs-sm)}td,th{border:1px solid var(--c-border);padding:var(--sp-2) var(--sp-3);text-align:left;vertical-align:top}th{background:var(--c-panel)}
+.pass{font-weight:600}.fail{font-weight:700;text-decoration:underline}
+.sw{display:inline-block;width:14px;height:14px;border:1px solid var(--c-border);vertical-align:-2px;margin-right:var(--sp-2)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:var(--sp-5)}
+.choice{border:1px solid var(--c-border);border-radius:var(--radius);padding:var(--sp-3) var(--sp-4);margin:var(--sp-3) 0;background:var(--c-panel)}
+.choice b.rec{display:block;margin-top:var(--sp-2)}
+.grabdemo{background:var(--c-panel);border:1px solid var(--c-border);padding:var(--sp-3)}
+.grabdemo svg{display:block;max-width:100%}
+.grabdemo .hit{fill:none;stroke:none}
+.showgrab .grabdemo .hit{fill:var(--c-focus);fill-opacity:.18;stroke:var(--c-focus);stroke-dasharray:3 2}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style></head>
+<body data-theme="dark">
+<!-- icon sprite: toolbar icons 16x16, palette icons 24x24, drawn here -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<style>.i{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.f{fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}.bg{fill:var(--c-panel);stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}</style>
+<symbol id="i-panelL" viewBox="0 0 16 16"><path class="i" d="M2 3h12v10H2zM6 3v10"/><path class="f" d="M2 3h4v10H2z" opacity=".35" stroke="none"/></symbol>
+<symbol id="i-panelR" viewBox="0 0 16 16"><path class="i" d="M2 3h12v10H2zM10 3v10"/><path class="f" d="M10 3h4v10h-4z" opacity=".35" stroke="none"/></symbol>
+<symbol id="i-fit" viewBox="0 0 16 16"><path class="i" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></symbol>
+<symbol id="i-find" viewBox="0 0 16 16"><circle class="i" cx="7" cy="7" r="4"/><path class="i" d="M10 10l4 4"/></symbol>
+<symbol id="i-zout" viewBox="0 0 16 16"><path class="i" d="M3 8h10"/></symbol>
+<symbol id="i-zin" viewBox="0 0 16 16"><path class="i" d="M3 8h10M8 3v10"/></symbol>
+<symbol id="i-lasso" viewBox="0 0 16 16"><path class="i" stroke-dasharray="2.2 2" d="M3 7c0-3 4-5 7-4s4 4 1 6-7 1-8-2z"/><path class="i" d="M7 11c0 2-1 3-2 3"/></symbol>
+<symbol id="i-layout" viewBox="0 0 16 16"><path class="i" d="M6 2h4v3H6zM1.5 11h4v3h-4zM10.5 11h4v3h-4zM8 5v3M3.5 11V8h9v3"/></symbol>
+<symbol id="i-dir" viewBox="0 0 16 16"><path class="i" d="M8 2v11M4 9l4 4 4-4"/></symbol>
+<symbol id="i-snap" viewBox="0 0 16 16"><g class="f" stroke="none"><circle cx="3.5" cy="3.5" r="1"/><circle cx="8" cy="3.5" r="1"/><circle cx="12.5" cy="3.5" r="1"/><circle cx="3.5" cy="8" r="1"/><circle cx="12.5" cy="8" r="1"/><circle cx="3.5" cy="12.5" r="1"/><circle cx="8" cy="12.5" r="1"/><circle cx="12.5" cy="12.5" r="1"/></g><path class="i" d="M6.5 6.5h3v3h-3z"/></symbol>
+<symbol id="i-guides" viewBox="0 0 16 16"><path class="i" stroke-dasharray="2 1.8" d="M5 1v14M1 10.5h14"/><path class="i" d="M8 5h6v4H8z" opacity=".0"/></symbol>
+<symbol id="i-eye" viewBox="0 0 16 16"><path class="i" d="M1 8s2.7-4.5 7-4.5S15 8 15 8s-2.7 4.5-7 4.5S1 8 1 8z"/><circle class="i" cx="8" cy="8" r="1.8"/></symbol>
+<symbol id="i-keys" viewBox="0 0 16 16"><path class="i" d="M1.5 4h13v8h-13zM4 7h.01M6.5 7h.01M9 7h.01M11.5 7h.01M5 10h6"/></symbol>
+<symbol id="i-more" viewBox="0 0 16 16"><g class="f" stroke="none"><circle cx="3.5" cy="8" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="12.5" cy="8" r="1.3"/></g></symbol>
+<symbol id="i-up" viewBox="0 0 16 16"><path class="i" d="M8 14V3M4 7l4-4 4 4"/></symbol>
+<symbol id="i-in" viewBox="0 0 16 16"><path class="i" d="M9 3h4.5v10H9M2 8h8M7 5l3 3-3 3"/></symbol>
+<symbol id="i-chev" viewBox="0 0 16 16"><path class="i" d="M4 6l4 4 4-4"/></symbol>
+<symbol id="i-check" viewBox="0 0 16 16"><path class="i" d="M3 8.5l3.2 3L13 4.5"/></symbol>
+<!-- palette icons: SysML v2 graphical notation, simplified -->
+<symbol id="p-part" viewBox="0 0 24 24"><rect class="bg" x="3" y="6" width="18" height="12" rx="3"/></symbol>
+<symbol id="p-partdef" viewBox="0 0 24 24"><rect class="bg" x="3" y="5" width="18" height="14" rx="1"/><path class="i" d="M3 10h18"/></symbol>
+<symbol id="p-port" viewBox="0 0 24 24"><path class="i" d="M12 3v18" opacity=".55"/><rect class="bg" x="8" y="8" width="8" height="8"/></symbol>
+<symbol id="p-inport" viewBox="0 0 24 24"><path class="i" d="M3 3v18" opacity=".55"/><rect class="bg" x="3" y="7" width="10" height="10"/><path class="f" d="M5.5 9.5v5l5-2.5z"/></symbol>
+<symbol id="p-outport" viewBox="0 0 24 24"><path class="i" d="M3 3v18" opacity=".55"/><rect class="bg" x="3" y="7" width="10" height="10"/><path class="f" d="M10.5 9.5v5l-5-2.5z"/><path class="i" d="M13 12h8"/></symbol>
+<symbol id="p-ioport" viewBox="0 0 24 24"><path class="i" d="M3 3v18" opacity=".55"/><rect class="bg" x="3" y="7" width="10" height="10"/><path class="f" d="M4.8 12l2.4-3v6zM11.2 12l-2.4-3v6z"/></symbol>
+<symbol id="p-attr" viewBox="0 0 24 24"><rect class="bg" x="3" y="4" width="18" height="16" rx="1"/><path class="i" d="M3 9h18M6 13h8M6 16.5h5"/></symbol>
+<symbol id="p-conn" viewBox="0 0 24 24"><rect class="bg" x="2" y="14" width="6" height="6"/><rect class="bg" x="16" y="4" width="6" height="6"/><path class="i" d="M8 17h4V7h4"/></symbol>
+<symbol id="p-action" viewBox="0 0 24 24"><rect class="bg" x="2.5" y="6" width="19" height="12" rx="6"/></symbol>
+<symbol id="p-start" viewBox="0 0 24 24"><circle class="f" cx="12" cy="12" r="6"/></symbol>
+<symbol id="p-done" viewBox="0 0 24 24"><circle class="i" cx="12" cy="12" r="8"/><circle class="f" cx="12" cy="12" r="4.5"/></symbol>
+<symbol id="p-fork" viewBox="0 0 24 24"><path class="i" d="M12 2v5M7 17v5M17 17v5M7 17l5-5M17 17l-5-5" opacity=".0"/><path class="i" d="M12 2v6"/><rect class="f" x="3" y="8" width="18" height="4" rx="1"/><path class="i" d="M6 12v9M18 12v9"/></symbol>
+<symbol id="p-join" viewBox="0 0 24 24"><path class="i" d="M6 3v9M18 3v9"/><rect class="f" x="3" y="12" width="18" height="4" rx="1"/><path class="i" d="M12 16v6"/></symbol>
+<symbol id="p-decide" viewBox="0 0 24 24"><path class="bg" d="M12 5l8 7-8 7-8-7z"/><path class="i" d="M12 1.5V5M12 19v0" /></symbol>
+<symbol id="p-merge" viewBox="0 0 24 24"><path class="bg" d="M12 3l8 7-8 7-8-7z"/><path class="i" d="M12 17v5"/></symbol>
+<symbol id="p-succ" viewBox="0 0 24 24"><path class="i" d="M2 12h18M15 7l5 5-5 5"/></symbol>
+<symbol id="p-flow" viewBox="0 0 24 24"><path class="i" d="M2 12h18M15 7l5 5-5 5"/><path class="f" d="M7 8.5v7l5-3.5z"/></symbol>
+<symbol id="p-msg" viewBox="0 0 24 24"><path class="i" stroke-dasharray="2.5 2.5" d="M3 2v20M21 2v20" opacity=".6"/><path class="i" d="M3 12h15"/><path class="f" d="M18 8l4 4-4 4z"/></symbol>
+<symbol id="p-state" viewBox="0 0 24 24"><rect class="bg" x="2.5" y="5" width="19" height="14" rx="5"/><path class="i" d="M2.5 10.5h19"/></symbol>
+<symbol id="p-trans" viewBox="0 0 24 24"><path class="i" d="M2 12h18"/><path class="f" d="M15 7l6 5-6 5z"/></symbol>
+<symbol id="p-req" viewBox="0 0 24 24"><rect class="bg" x="3" y="4" width="18" height="16" rx="1"/><path class="i" d="M3 9h18M6.5 13h11M6.5 16.5h7"/></symbol>
+<symbol id="p-sat" viewBox="0 0 24 24"><path class="i" stroke-dasharray="3 2.5" d="M2 12h17"/><path class="i" d="M14 7l6 5-6 5"/><path class="i" d="M8 4.5l1.5 2L12.5 3"/></symbol>
+<symbol id="p-ver" viewBox="0 0 24 24"><path class="i" stroke-dasharray="3 2.5" d="M2 12h17"/><path class="i" d="M14 7l6 5-6 5"/><circle class="i" cx="9" cy="5.5" r="2.5"/></symbol>
+<symbol id="p-spec" viewBox="0 0 24 24"><path class="i" d="M2 12h12"/><path class="bg" d="M22 12l-8-6v12z"/></symbol>
+<symbol id="p-dep" viewBox="0 0 24 24"><path class="i" stroke-dasharray="3 2.5" d="M2 12h17"/><path class="i" d="M14 7l6 5-6 5"/></symbol>
+<symbol id="p-actor" viewBox="0 0 24 24"><circle class="i" cx="12" cy="5.5" r="2.8"/><path class="i" d="M12 8.5v7M6 11.5h12M12 15.5l-4.5 6M12 15.5l4.5 6"/></symbol>
+<symbol id="p-item" viewBox="0 0 24 24"><rect class="bg" x="3" y="6" width="18" height="12" rx="1" stroke-dasharray="3 2"/></symbol>
+</defs></svg>
+
+<h1>Diagram toolbar and palette: design pass</h1>
+<p>Mockup for issue <b>#885</b>. No product code. Static drawings of the diagram editor in the state after PR #950 (Palette, Properties and Keys buttons, resizable panels). The theme, the editor width and the diagram kind are switches; the toolbar and the palette work by keyboard. Open it in a browser and try it.</p>
+<div class="note"><b>Short version.</b> The toolbar of 13 text buttons in one row becomes four groups (Panels, Navigate, Arrange, and a View menu with Keys) with an icon and a label on each button. When the window narrows, labels go first, then Arrange and Navigate fold into a "More" menu. The palette gets headings that fold, the likely tools of the diagram kind first, notation icons and a search. The five check boxes at the foot of the palette move to the View menu. Every control is at least 24 px (28 px by default), colours come from VS Code with fallbacks for the four themes, and an active tool is recognisable without colour. Choices for the maintainer are at the end.</div>
+
+<div class="ctl" role="group" aria-label="Mockup switches">
+  <fieldset><legend>Theme</legend>
+    <label><input type="radio" name="theme" value="dark" checked>Dark</label><label><input type="radio" name="theme" value="light">Light</label><label><input type="radio" name="theme" value="hcDark">High contrast dark</label><label><input type="radio" name="theme" value="hcLight">High contrast light</label></fieldset>
+  <fieldset><legend>Editor width</legend>
+    <label><input type="radio" name="width" value="" checked>Page</label><label><input type="radio" name="width" value="w1280">1280</label><label><input type="radio" name="width" value="w900">900</label><label><input type="radio" name="width" value="w640">640</label><label><input type="radio" name="width" value="w420">420</label></fieldset>
+  <fieldset><legend>Diagram</legend>
+    <label><input type="radio" name="kind" value="ic" checked>Interconnection</label><label><input type="radio" name="kind" value="af">Action flow</label><label><input type="radio" name="kind" value="sq">Sequence</label><label><input type="radio" name="kind" value="gn">General</label></fieldset>
+  <fieldset><legend>Show</legend><label><input type="checkbox" id="grab"><span class="chk" aria-hidden="true"></span>Grab areas</label></fieldset>
+</div>
+
+<h2>1. Proposal</h2>
+<figure class="pagew"><div class="frame" id="newf"></div>
+<figcaption>Interactive. Tab enters the toolbar once; Left, Right, Home and End move inside it; Enter or Space acts; Down opens a menu. In the palette Up and Down move, Left and Right fold a heading, Enter picks a tool. Change "Editor width" to see labels go and groups fold.</figcaption></figure>
+
+<h2>2. Today (for comparison)</h2>
+<figure class="pagew"><div class="frame today" id="oldf"></div>
+<figcaption>As the code renders now: ten text buttons that wrap when narrow, a flat list, and view settings at the foot of the palette. Same width switch.</figcaption></figure>
+
+<h2>3. Where each action went</h2>
+<table><thead><tr><th>Today</th><th>Proposal</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Palette, Properties (toggles)</td><td>Panels group; also checked items in the View menu</td><td>Pressed state as today.</td></tr>
+<tr><td>Fit</td><td>Navigate group</td><td></td></tr>
+<tr><td>Find (Ctrl+F)</td><td>Navigate group</td><td></td></tr>
+<tr><td>+ and &minus;</td><td>Navigate group: one zoom control, &minus; 100% +</td><td>The percentage is new; it is read by screen readers.</td></tr>
+<tr><td>Lasso (toggle)</td><td>Navigate group</td><td>Alt-drag unchanged.</td></tr>
+<tr><td>Auto-layout</td><td>Arrange group</td><td>Replaces hand-placed nodes, as today.</td></tr>
+<tr><td>Direction (cycles)</td><td>Arrange group; the arrow shows the current direction</td><td>Disabled for sequence diagrams, which have no direction. It stays focusable and says why.</td></tr>
+<tr><td>Snap, Guides (toggles)</td><td>Arrange group</td><td>Kept with the diagram view as today.</td></tr>
+<tr><td>View (menu: Palette, Properties, Icons, Line hops, Inherited Members, Filter, Expose Package, Show Hidden Nodes)</td><td>"View" menu, same items, in sections</td><td>Gets the five settings below.</td></tr>
+<tr><td>Palette foot: Descriptions, Legend, Containment, Show quick handles, Context</td><td>View menu, section "Show"</td><td>Context only for sequence diagrams. Quick handles is also in the Properties panel today; both stay bound to one setting.</td></tr>
+<tr><td>Keys</td><td>End of the bar, icon button, always visible</td><td>Also <kbd>?</kbd>.</td></tr>
+<tr><td>Go Up, Open Inside</td><td>Unchanged, in the path row; own small toolbar</td><td>Only restyled to the scale.</td></tr>
+<tr><td>Palette item list</td><td>Headed sections with icons and search</td><td>No tool removed or added.</td></tr>
+</tbody></table>
+
+<h2>4. Scale and contrast</h2>
+<div class="cols"><div>
+<h3>Size and spacing (CSS variables)</h3>
+<table><tbody>
+<tr><th>--sp-1 .. --sp-6</th><td>2, 4, 8, 12, 16, 24 px</td></tr>
+<tr><th>--target</th><td>24 px: the smallest target anywhere</td></tr>
+<tr><th>--control</th><td>28 px: toolbar buttons, palette rows, menu rows, search</td></tr>
+<tr><th>--icon, --icon-tool</th><td>16 px toolbar and menu; 20 px palette</td></tr>
+<tr><th>--radius, --bw, --bw-strong</th><td>3 px, 1 px, 2 px (focus ring, pressed bar is 3 px)</td></tr>
+<tr><th>--fs, --fs-sm</th><td>the VS Code font size (13 px); 12 px for hints</td></tr>
+</tbody></table>
+<p>Colours are <code>var(--vscode-*, fallback)</code>. The fallbacks of this page are the four themes' values; your switch above changes only them, because this page has no VS Code. Borders of controls use <code>--vscode-contrastBorder</code> or a fixed 3:1 grey, since VS Code's panel borders are far below 3:1.</p>
+</div><div>
+<h3>Measured now, in the theme above</h3>
+<table id="contrast"><thead><tr><th>Pair</th><th>Need</th><th>Ratio</th></tr></thead><tbody></tbody></table>
+</div></div>
+<h3>Resize handles and ports: larger grab area, same look</h3>
+<div class="grabdemo"><svg width="760" height="150" viewBox="0 0 760 150" role="img" aria-label="A node with eight resize handles and a port, each with a 24 pixel grab area" id="grabsvg"></svg></div>
+<p style="color:var(--c-muted);font-size:var(--fs-sm)">Switch "Grab areas" on at the top to draw the hit areas (the panel splitters in the editor above too). Handles stay 8 px, ports 10 px, the splitter stays a 1 px line; each has a transparent 24 x 24 px hit area (the splitter 24 px wide) centred on it. Where hit areas of neighbouring handles would overlap on a small node, the corner handles win and the side handles shrink to the free part of the side.</p>
+
+<h2>5. What changes, why, and what you choose</h2>
+<div class="cols"><div>
+<h3>What changes</h3>
+<ul>
+<li>Toolbar: four groups with dividers, icon and label per button, pressed buttons shown by fill and a bar under the icon, disabled buttons dashed.</li>
+<li>One tab stop for the toolbar, arrow keys inside (toolbar pattern); menus by Down, Enter, Space; Escape returns the focus.</li>
+<li>Palette: Structure, Behaviour, Requirements, Relationships headings that fold (state kept per diagram kind), the heading most likely for the kind first, notation icons, a search that opens matching headings.</li>
+<li>View settings leave the palette and sit in the View menu; the palette is only for tools.</li>
+<li>One scale of sizes and spacing, VS Code colours with fallbacks, 24 px minimum, larger grab areas.</li>
+</ul>
+<h3>Why</h3>
+<ul>
+<li>Thirteen equal text buttons give no hint of what belongs together; the flat list buries the tools that the kind of diagram needs.</li>
+<li>Five check boxes under the tools look like tools and take half the palette at small heights.</li>
+<li>At narrow widths the bar wraps onto three rows and covers the canvas (see "Today" at 420 px).</li>
+<li>Targets of 22 px, grey-on-grey disabled text and colour-only pressed states fail the checks of the accessibility change.</li>
+</ul></div><div>
+<h3>Choices for the maintainer</h3>
+<div class="choice"><b>A. Direction button.</b> Keep the one button that cycles four directions, or a menu with the four. <b class="rec">Recommend: keep the cycle; the arrow icon shows the current direction and the tooltip names the next. No new menu.</b></div>
+<div class="choice"><b>B. Fold order.</b> When narrow, which group folds first. <b class="rec">Recommend: labels off below 1200 px, Arrange into More below 620 px, Navigate into More below 460 px. Panels, View, More and Keys never fold.</b></div>
+<div class="choice"><b>C. Check items in the View menu.</b> Close after each click, or stay open so several can be set. <b class="rec">Recommend: stay open for check items, close for actions (Filter, Expose Package).</b></div>
+<div class="choice"><b>D. Palette folding.</b> All headings open, or only the first. <b class="rec">Recommend: open the first two headings of the kind, fold the rest, remember the user's choice per diagram kind in the webview state.</b></div>
+<div class="choice"><b>E. Pressed look.</b> Filled with a bar, or an outline. <b class="rec">Recommend: filled with the 3 px bar. An outline is the same as the focus ring and hover.</b></div>
+<div class="choice"><b>F. Disabled actions.</b> Hide or keep visible and focusable. <b class="rec">Recommend: keep visible, dashed, with aria-disabled and a tooltip saying why (Direction in a sequence diagram).</b></div>
+<div class="choice"><b>G. Annotations heading and a "Recently used" row.</b> The palette has no comment or note tool today. <b class="rec">Recommend: no Annotations heading until a tool exists, and no recent row; both are cheap to add later.</b></div>
+<div class="choice"><b>H. Splitter grab area.</b> 24 px wide hit area overlaps 12 px of the panel edge. <b class="rec">Recommend: accept it and keep 12 px padding at that edge of each panel so no control sits under it.</b></div>
+</div></div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ic=(id,cls="")=>`<svg class="${cls}" aria-hidden="true" focusable="false"><use href="#${id}"/></svg>`;
+const S={theme:"dark",kind:"ic",width:"",palette:true,props:false,lasso:false,snap:true,guides:false,dir:{ic:"right",af:"down",sq:null,gn:"right"},zoom:100,tool:{ic:"part",af:"action",sq:"message",gn:"part"},fold:{},search:"",
+  show:{desc:true,legend:false,contain:false,handles:true,context:true,icons:false,hops:true,inherited:true},status:"Ready."};
+const KINDS={ic:"Interconnection",af:"Action flow",sq:"Sequence",gn:"General"};
+const DIRN={down:"Down",right:"Right",up:"Up",left:"Left"},DROT={down:0,right:-90,up:180,left:90},DNEXT={down:"right",right:"up",up:"left",left:"down"};
+/* palette content: heading, tools. Order is the order of likelihood for the kind. */
+const T=(k,l,i)=>({k,l,i});
+const PAL={
+ ic:[["Structure",[T("part","Part","p-part"),T("port","Port","p-port"),T("in port","In Port","p-inport"),T("out port","Out Port","p-outport"),T("inout port","Inout Port","p-ioport"),T("attribute","Attribute","p-attr")]],["Relationships",[T("connection","Connection","p-conn")]]],
+ af:[["Behaviour",[T("action","Action","p-action"),T("start","Start","p-start"),T("done","Done","p-done")]],["Control",[T("decide","Decision","p-decide"),T("merge","Merge","p-merge"),T("fork","Fork","p-fork"),T("join","Join","p-join")]],["Relationships",[T("succession","Succession","p-succ"),T("flow","Flow","p-flow")]]],
+ sq:[["Relationships",[T("message","Message","p-msg")]]],
+ gn:[["Structure",[T("part","Part","p-part"),T("part def","Part Def","p-partdef"),T("port","Port","p-port"),T("attribute","Attribute","p-attr"),T("item","Item","p-item")]],["Behaviour",[T("action","Action","p-action"),T("state","State","p-state"),T("actor","Actor","p-actor")]],["Requirements",[T("requirement","Requirement","p-req"),T("satisfy","Satisfy","p-sat"),T("verify","Verify","p-ver")]],["Relationships",[T("specialization","Specialization","p-spec"),T("dependency","Dependency","p-dep"),T("connection","Connection","p-conn")]]]};
+const CONNECT=new Set(["connection","specialization","dependency","satisfy","verify","succession","flow","message","transition"]);
+/* ---------- canvas drawings ---------- */
+function canvas(kind){
+ const show=S.show;
+ const desc=(x,y,t)=>show.desc?`<text class="d" x="${x}" y="${y}">${t}</text>`:"";
+ let g="";
+ if(kind==="ic"||kind==="gn"){
+  g=`<rect class="fr" x="30" y="14" width="580" height="300"/><text class="s" x="320" y="34">\u00abpart def\u00bb</text><text class="t" x="320" y="50">DispatchSystem</text>
+  <path class="ln" d="M230 112H350M455 140V218M300 246H340"/>
+  <rect class="nd" x="60" y="84" width="170" height="56" rx="10"/><text class="s" x="145" y="106">\u00abpart\u00bb</text><text class="t" x="145" y="122">calls : CallHandlingSystem</text>${desc(145,134,"takes the emergency call")}
+  <rect class="nd" x="350" y="84" width="210" height="56" rx="10"/><text class="s" x="455" y="106">\u00abpart\u00bb</text><text class="t" x="455" y="122">centre : DispatchCentre</text>${desc(455,134,"assigns responders")}
+  <rect class="nd" x="110" y="218" width="190" height="56" rx="10"/><text class="s" x="205" y="240">\u00abpart\u00bb</text><text class="t" x="205" y="256">map</text>
+  <rect class="nd" x="340" y="218" width="230" height="56" rx="10"/><text class="s" x="455" y="240">\u00abpart\u00bb</text><text class="t" x="455" y="256">units : ResponderUnit [1..*]</text>
+  <rect class="pt" x="225" y="107" width="10" height="10"/><rect class="pt" x="345" y="107" width="10" height="10"/>`;
+  if(kind==="gn")g+=`<path class="ls" d="M205 218V150H145V140"/>`;
+  g+=`<rect class="selr" x="348" y="82" width="214" height="60" rx="11"/>`+(show.handles?[[348,82],[455,82],[562,82],[348,112],[562,112],[348,142],[455,142],[562,142]].map(([x,y])=>`<rect class="hd" x="${x-4}" y="${y-4}" width="8" height="8"/>`).join(""):"");
+ }else if(kind==="af"){
+  g=`<circle class="fill" cx="320" cy="30" r="9"/><path class="ln" d="M320 39V54M320 90V104M320 134V152M232 144V158M320 144V152M408 144V158M232 200V232M408 200V232M320 262V284"/>
+  <rect class="nd" x="240" y="54" width="160" height="38" rx="14"/><text class="t" x="320" y="78">Receive call</text>
+  <path class="nd" d="M320 104l30 28-30 28-30-28z" transform="translate(0 -8) "/>
+  <path class="ln" d="M290 124H232V156M350 124H408V156"/>
+  <rect class="nd" x="152" y="158" width="160" height="40" rx="14"/><text class="t" x="232" y="183">Dispatch unit</text>
+  <rect class="nd" x="328" y="158" width="160" height="40" rx="14"/><text class="t" x="408" y="183">Log refusal</text>
+  <text class="d" x="260" y="118" style="text-anchor:end">[available]</text><text class="d" x="378" y="118" style="text-anchor:start">[else]</text>
+  <path class="nd" d="M320 234l22 20-22 20-22-20z"/><path class="ln" d="M232 198V254H298M408 198V254H342"/>
+  <path class="ln" d="M320 274V292"/><circle class="ln" cx="320" cy="304" r="11"/><circle class="fill" cx="320" cy="304" r="6"/>
+  <path class="ln" d="M314 50l6 6 6-6M314 150l0 0" opacity="0"/><rect class="selr" x="238" y="52" width="164" height="42" rx="15"/>`+(show.handles?`<circle class="hd" cx="320" cy="97" r="5"/><circle class="hd" cx="405" cy="73" r="5"/><circle class="hd" cx="235" cy="73" r="5"/>`:"");
+ }else{
+  const x=[110,320,530];
+  g=x.map((v,i)=>`<rect class="nd" x="${v-70}" y="24" width="140" height="32" rx="2"/><text class="t" x="${v}" y="45">${[":Caller",":DispatchCentre",":ResponderUnit"][i]}</text><path class="ls" d="M${v} 56V300"/>`).join("")+
+  `<rect class="nd" x="314" y="96" width="12" height="150"/><rect class="nd" x="524" y="146" width="12" height="60"/>
+  <path class="ln" d="M110 104H312"/><path class="fill" d="M312 104l-10 -5v10z"/><text class="t" x="215" y="96">dispatch(call)</text>
+  <path class="ln" d="M326 148H522"/><path class="fill" d="M522 148l-10 -5v10z"/><text class="t" x="424" y="140">assign(unit)</text>
+  <path class="ls" d="M524 200H328"/><path class="ln" d="M338 195l-10 5 10 5"/><text class="t" x="426" y="192">accepted</text>
+  <path class="ls" d="M314 240H112"/><path class="ln" d="M122 235l-10 5 10 5"/><text class="t" x="214" y="232">confirmed</text>`+
+  (show.context?`<rect class="ban" x="30" y="268" width="560" height="26" rx="2"/><text class="d" x="310" y="285" style="font-size:11.5px">Context: EmergencyDispatch::DispatchSystem  (owner of the three lifelines)</text>`:"");
+ }
+ const grid=S.snap?`<defs><pattern id="gd" width="20" height="20" patternUnits="userSpaceOnUse"><circle class="grid" cx="2" cy="2" r="1"/></pattern></defs><rect width="640" height="330" fill="url(#gd)"/>`:"";
+ const guide=S.guides&&kind!=="sq"?`<path class="gd" d="${kind==="af"?"M240 20V320M400 20V320":"M60 20V320M350 20V320"}"/>`:"";
+ const legend=show.legend?`<g><rect class="lg" x="${kind==="af"?20:470}" y="270" width="150" height="50" rx="2"/><text class="d" x="${kind==="af"?95:545}" y="288" style="font-weight:600">Legend</text><text class="d" x="${kind==="af"?95:545}" y="304">box: part  line: connection</text></g>`:"";
+ return `<svg class="cv" viewBox="0 0 640 330" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${KINDS[kind]} diagram">${grid}${g}${guide}${legend}</svg>`;
+}
+/* ---------- menus ---------- */
+let openMenuEl=null,menuOwner=null;
+function closeMenu(refocus=true){if(openMenuEl){openMenuEl.remove();openMenuEl=null;const o=menuOwner;menuOwner=null;if(o){o.setAttribute("aria-expanded","false");if(refocus)o.focus();}}}
+function openMenu(btn,items,frame){
+ closeMenu(false);
+ const m=document.createElement("div");m.className="menu";m.setAttribute("role","menu");m.setAttribute("aria-label",btn.dataset.name||"Menu");
+ items.forEach((it,ix)=>{
+  if(it.sep){m.append(document.createElement("hr"));return;}
+  if(it.head){const h=document.createElement("div");h.className="mh";h.setAttribute("role","presentation");h.textContent=it.head;m.append(h);return;}
+  const b=document.createElement("button");b.type="button";b.className="mi";b.tabIndex=-1;
+  const chk="check"in it;b.setAttribute("role",chk?"menuitemcheckbox":"menuitem");if(chk)b.setAttribute("aria-checked",String(!!it.check));
+  if(it.disabled)b.setAttribute("aria-disabled","true");
+  b.innerHTML=(chk?ic("i-check","ck"):(it.icon?ic(it.icon):""))+`<span>${it.label}</span>`+(it.hint?`<span class="hint">${it.hint}</span>`:"");
+  b.addEventListener("click",()=>{if(it.disabled)return;it.run();if(chk){it.check=!it.check;b.setAttribute("aria-checked",String(it.check));}else closeMenu(true);});
+  m.append(b);
+ });
+ frame.append(m);
+ const fr=frame.getBoundingClientRect(),br=btn.getBoundingClientRect();
+ m.style.top=(br.bottom-fr.top+4)+"px";
+ const left=Math.min(br.left-fr.left,fr.width-m.offsetWidth-4);m.style.left=Math.max(4,left)+"px";
+ btn.setAttribute("aria-expanded","true");openMenuEl=m;menuOwner=btn;
+ const its=$$(".mi",m);(its[0]||m).focus();
+ m.addEventListener("keydown",e=>{
+  const i=its.indexOf(document.activeElement);
+  if(e.key==="ArrowDown"){its[(i+1)%its.length].focus();e.preventDefault();}
+  else if(e.key==="ArrowUp"){its[(i-1+its.length)%its.length].focus();e.preventDefault();}
+  else if(e.key==="Home"){its[0].focus();e.preventDefault();}
+  else if(e.key==="End"){its[its.length-1].focus();e.preventDefault();}
+  else if(e.key==="Escape"){closeMenu(true);e.preventDefault();e.stopPropagation();}
+  else if(e.key==="Tab"){closeMenu(true);e.preventDefault();}
+ });
+}
+document.addEventListener("mousedown",e=>{if(openMenuEl&&!openMenuEl.contains(e.target)&&!menuOwner.contains(e.target))closeMenu(false);});
+/* ---------- the proposal ---------- */
+function say(t){S.status=t;const s=$("#newf .status");if(s)s.textContent=t;}
+function actions(){
+ const k=S.kind,seq=k==="sq";
+ return {
+  palette:{label:"Palette",icon:"i-panelL",group:"panels",toggle:()=>S.palette,run:()=>{S.palette=!S.palette;say(S.palette?"Palette shown.":"Palette hidden.");},tip:"Palette: show or hide"},
+  props:{label:"Properties",icon:"i-panelR",group:"panels",toggle:()=>S.props,run:()=>{S.props=!S.props;say(S.props?"Properties shown.":"Properties hidden.");},tip:"Properties: show or hide"},
+  fit:{label:"Fit",icon:"i-fit",group:"nav",run:()=>{S.zoom=100;say("Fitted to window (100%).");},tip:"Fit diagram to window"},
+  find:{label:"Find",icon:"i-find",group:"nav",run:()=>say("Find: type a node label (Ctrl+F)."),tip:"Find a node (Ctrl+F)"},
+  zout:{label:"Zoom out",icon:"i-zout",group:"nav",run:()=>{S.zoom=Math.max(25,Math.round(S.zoom*0.8));say("Zoom "+S.zoom+"%.");},tip:"Zoom out"},
+  zin:{label:"Zoom in",icon:"i-zin",group:"nav",run:()=>{S.zoom=Math.min(400,Math.round(S.zoom*1.25));say("Zoom "+S.zoom+"%.");},tip:"Zoom in"},
+  lasso:{label:"Lasso",icon:"i-lasso",group:"nav",toggle:()=>S.lasso,run:()=>{S.lasso=!S.lasso;say(S.lasso?"Lasso on: drag a loop on empty canvas.":"Lasso off.");},tip:"Lasso select (Alt-drag)"},
+  layout:{label:"Auto-layout",icon:"i-layout",group:"arrange",run:()=>say("Auto-layout applied"+(seq?".":", direction "+DIRN[S.dir[k]]+".")),tip:"Auto-layout: arrange the selected elements again"},
+  dir:{label:"Direction",icon:"i-dir",group:"arrange",disabled:seq,run:()=>{if(seq)return say("Sequence diagrams have no layout direction.");S.dir[k]=DNEXT[S.dir[k]];say("Direction "+DIRN[S.dir[k]]+"; use Auto-layout to apply it.");},tip:seq?"Direction: not available in a sequence diagram":"Direction: "+DIRN[S.dir[k]]+" (click for "+DIRN[DNEXT[S.dir[k]]]+")"},
+  snap:{label:"Snap",icon:"i-snap",group:"arrange",toggle:()=>S.snap,run:()=>{S.snap=!S.snap;say("Snap to grid "+(S.snap?"on.":"off."));},tip:"Snap to grid"},
+  guides:{label:"Guides",icon:"i-guides",group:"arrange",toggle:()=>S.guides,disabled:seq,run:()=>{if(seq)return say("Guides are not used in a sequence diagram.");S.guides=!S.guides;say("Guides "+(S.guides?"on.":"off."));},tip:seq?"Guides: not available in a sequence diagram":"Guides: helper lines"},
+ };
+}
+function viewItems(){
+ const sh=S.show,k=S.kind,rf=()=>{renderCanvas();};
+ const chk=(label,key,extra)=>({label,check:sh[key],run:()=>{sh[key]=!sh[key];renderCanvas();say(label+(sh[key]?" on.":" off."));}});
+ const items=[{head:"Panels"},{label:"Palette",check:S.palette,run:()=>{S.palette=!S.palette;sync();}},{label:"Properties",check:S.props,run:()=>{S.props=!S.props;sync();}},{sep:1},{head:"Show"},chk("Descriptions","desc"),chk("Legend","legend"),chk("Containment","contain"),chk("Quick handles","handles")];
+ if(k==="sq")items.push(chk("Context","context"));
+ items.push({sep:1},{head:"Elements"},chk("Icons","icons"),chk("Line hops","hops"),chk("Inherited Members","inherited"),{sep:1},{label:"Filter\u2026",run:()=>say("Filter: choose element kinds.")},{label:"Expose Package\u2026",run:()=>say("Expose Package: choose a package.")},{label:"Show Hidden Nodes (2)",run:()=>say("2 hidden nodes shown.")});
+ return items;
+}
+function moreItems(frame){
+ const A=actions(),out=[];
+ const folded=g=>{const el=$(`.grp[data-fold=${g}]`,frame);return el&&el.offsetParent===null;};
+ const add=(id)=>{const a=A[id];out.push({label:a.label,icon:a.icon,disabled:a.disabled,...(a.toggle?{check:a.toggle()}:{}),run:()=>{a.run();if(!a.toggle)sync();else sync(true);}});};
+ if(folded("nav")){out.push({head:"Navigate"});["fit","find","zout","zin","lasso"].forEach(add);}
+ if(folded("arrange")){if(out.length)out.push({sep:1});out.push({head:"Arrange"});["layout","dir","snap","guides"].forEach(add);}
+ return out;
+}
+function tbBtn(id,a,extra=""){
+ const pressed=a.toggle?` aria-pressed="${a.toggle()}"`:"";
+ const dis=a.disabled?` aria-disabled="true"`:"";
+ return `<button type="button" class="tb ${extra}" data-id="${id}" data-tip="${a.tip}" tabindex="-1"${pressed}${dis}>${id==="dir"?`<svg aria-hidden="true" style="transform:rotate(${DROT[S.dir[S.kind]??"down"]}deg)"><use href="#i-dir"/></svg>`:ic(a.icon)}<span class="lbl">${a.label}</span></button>`;
+}
+function buildNew(){
+ const f=$("#newf"),A=actions(),k=S.kind;
+ f.className="frame"+(S.width?" "+S.width:"");
+ f.innerHTML=`
+ <div class="crumbrow"><div class="grow"><a href="#" tabindex="-1" onclick="return false">EmergencyDispatch</a> &nbsp;/&nbsp; <b>DispatchSystem</b> <span style="color:var(--c-muted)">\u00b7 ${KINDS[k]}</span></div>
+  <div class="grp" role="toolbar" aria-label="Level" id="lvl"><button type="button" class="tb btn" data-id="up" tabindex="0" data-tip="Go Up (Shift+Enter)">${ic("i-up")}<span class="lbl2">Go Up</span></button><button type="button" class="tb btn" data-id="inside" aria-disabled="true" tabindex="-1" data-tip="Open Inside (Enter): select a node first">${ic("i-in")}<span class="lbl2">Open Inside</span></button></div></div>
+ <div class="bar" role="toolbar" aria-label="Diagram" aria-orientation="horizontal" id="tbar">
+  <div class="grp" data-fold="panels" role="group" aria-label="Panels">${tbBtn("palette",A.palette)}${tbBtn("props",A.props)}</div><span class="sep" role="separator"></span>
+  <div class="grp" data-fold="nav" role="group" aria-label="Navigate">${tbBtn("fit",A.fit)}${tbBtn("find",A.find)}${tbBtn("zout",A.zout)}<span class="zoomv" aria-live="polite" aria-label="Zoom ${S.zoom} percent">${S.zoom}%</span>${tbBtn("zin",A.zin)}${tbBtn("lasso",A.lasso)}</div><span class="sep" role="separator"></span>
+  <div class="grp" data-fold="arrange" role="group" aria-label="Arrange">${tbBtn("layout",A.layout)}${tbBtn("dir",A.dir)}${tbBtn("snap",A.snap)}${tbBtn("guides",A.guides)}</div><span class="sep" role="separator"></span>
+  <button type="button" class="tb tipr hasv" data-id="view" data-name="View" aria-haspopup="menu" aria-expanded="false" tabindex="-1" data-tip="View: what the diagram shows">${ic("i-eye")}<span class="lbl">View</span>${ic("i-chev","car")}</button>
+  <button type="button" class="tb tipr more hasv" data-id="more" data-name="More" aria-haspopup="menu" aria-expanded="false" tabindex="-1" data-tip="More actions">${ic("i-more")}<span class="lbl">More</span></button>
+  <span class="sp"></span>
+  <button type="button" class="tb tipr" data-id="keys" tabindex="-1" data-tip="Keyboard shortcuts (?)">${ic("i-keys")}<span class="lbl">Keys</span></button>
+ </div>
+ <div class="body${S.palette?"":" nopal"}">
+  <aside class="pal" id="pal" aria-label="Palette"${S.palette?"":" hidden"}></aside>
+  ${S.palette?`<div class="split" style="left:208px" role="separator" aria-orientation="vertical" aria-label="Resize palette" tabindex="-1"></div>`:""}
+  <div class="canvaswrap"><div class="canvas" id="cvs"></div><div class="status" role="status">${S.status}</div></div>
+  <aside class="props" id="prp" aria-label="Properties"${S.props?"":" hidden"}><div class="pal-h">Properties</div><p>Select one element to edit its properties.</p><p>Editing</p><p><label><input type="checkbox" ${S.show.handles?"checked":""} disabled> Show quick handles</label> (same setting as in View)</p></aside>
+ </div>`;
+ renderCanvas();buildPalette();wireToolbar();
+}
+function renderCanvas(){const c=$("#cvs");if(c){c.innerHTML=canvas(S.kind);}}
+/* roving focus for a toolbar */
+function wireToolbar(){
+ const f=$("#newf");
+ $$('[role=toolbar]',f).forEach(bar=>{
+  const vis=()=>$$(".tb",bar).filter(b=>b.offsetParent!==null);
+  const setCur=(b)=>{$$(".tb",bar).forEach(x=>x.tabIndex=-1);b.tabIndex=0;};
+  if(bar.id==="tbar"){const v=vis();setCur(S.cur&&v.find(x=>x.dataset.id===S.cur)||v[0]);}
+  bar.addEventListener("focusin",e=>{const b=e.target.closest(".tb");if(b){setCur(b);if(bar.id==="tbar")S.cur=b.dataset.id;}});
+  bar.addEventListener("keydown",e=>{
+   const v=vis(),i=v.indexOf(document.activeElement);if(i<0)return;
+   let n=-1;
+   if(e.key==="ArrowRight")n=(i+1)%v.length;else if(e.key==="ArrowLeft")n=(i-1+v.length)%v.length;else if(e.key==="Home")n=0;else if(e.key==="End")n=v.length-1;
+   if(n>=0){v[n].focus();e.preventDefault();return;}
+   const b=document.activeElement;
+   if(e.key==="ArrowDown"&&b.hasAttribute("aria-haspopup")){b.click();e.preventDefault();}
+  });
+  bar.addEventListener("click",e=>{
+   const b=e.target.closest(".tb");if(!b)return;
+   const id=b.dataset.id,A=actions();
+   if(id==="view"){if(menuOwner===b)closeMenu(true);else openMenu(b,viewItems(),f);return;}
+   if(id==="more"){if(menuOwner===b)closeMenu(true);else openMenu(b,moreItems(f),f);return;}
+   if(id==="keys")return say("Keyboard shortcuts: Tab moves between toolbar, palette and canvas; arrows move inside each.");
+   if(id==="up")return say("Go Up: parent diagram opens.");
+   if(id==="inside")return say("Open Inside: select a node that has a diagram first.");
+   const a=A[id];if(!a)return;
+   if(a.disabled){say(a.tip+".");return;}
+   a.run();sync(true);
+  });
+ });
+}
+function sync(keep){
+ const f=$("#newf"),cur=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.id:null,inMenu=!!openMenuEl;
+ const A=actions();
+ $$("#tbar .tb",f).forEach(b=>{const a=A[b.dataset.id];if(!a)return;
+  if(a.toggle)b.setAttribute("aria-pressed",String(a.toggle()));
+  if(b.dataset.id==="dir"){b.firstElementChild.style.transform=`rotate(${DROT[S.dir[S.kind]??"down"]}deg)`;b.dataset.tip=a.tip;}
+ });
+ const zv=$(".zoomv",f);zv.textContent=S.zoom+"%";zv.setAttribute("aria-label","Zoom "+S.zoom+" percent");
+ $("#pal",f).hidden=!S.palette;$("#prp",f).hidden=!S.props;
+ const sp=$(".split",f);if(sp)sp.style.display=S.palette?"":"none";else if(S.palette)buildNew();
+ $(".status",f).textContent=S.status;
+ renderCanvas();
+}
+/* ---------- palette ---------- */
+function visibleTools(){return $$("#pal .sec, #pal .tool").filter(b=>b.offsetParent!==null);}
+function buildPalette(){
+ const p=$("#pal");if(!p)return;
+ const k=S.kind,q=S.search.trim().toLowerCase();
+ const secs=PAL[k];
+ S.fold[k]??=secs.map((_,i)=>i>=2);   // choice D: first two open
+ let html=`<div class="pal-h">Palette</div><input type="search" id="q" placeholder="Search tools" aria-label="Search tools" value="${S.search.replace(/"/g,"&quot;")}" autocomplete="off"><div class="pal-body" id="pb">`;
+ let any=false;
+ secs.forEach(([name,tools],si)=>{
+  const list=q?tools.filter(t=>t.l.toLowerCase().includes(q)||name.toLowerCase().includes(q)):tools;
+  if(q&&!list.length)return;any=true;
+  const open=q?true:!S.fold[k][si];
+  html+=`<section><h3 style="margin:0"><button type="button" class="sec" data-si="${si}" aria-expanded="${open}" aria-controls="sl${si}" tabindex="-1">${ic("i-chev")}<span>${name}</span><span class="n">${list.length}</span></button></h3><ul id="sl${si}"${open?"":" hidden"}>`+
+   list.map(t=>`<li><button type="button" class="tool" data-k="${t.k}" aria-pressed="${S.tool[k]===t.k}" tabindex="-1">${ic(t.i)}<span>${t.l}</span><span class="kind">${CONNECT.has(t.k)?"line":""}</span>${ic("i-check","ck")}</button></li>`).join("")+`</ul></section>`;
+ });
+ if(!any)html+=`<div class="nomatch" role="status">No tool matches \u201c${S.search}\u201d.</div>`;
+ html+=`</div>`;
+ p.innerHTML=html;
+ const first=$(`.tool[aria-pressed=true]`,p)||$(".sec",p);if(S.pcur&&$$(".sec,.tool",p).find(b=>(b.dataset.k||"s"+b.dataset.si)===S.pcur))$$(".sec,.tool",p).find(b=>(b.dataset.k||"s"+b.dataset.si)===S.pcur).tabIndex=0;else if(first)first.tabIndex=0;
+ const q_=$("#q",p);
+ q_.addEventListener("input",()=>{S.search=q_.value;buildPalette();const n=$("#q");n.focus();n.setSelectionRange(n.value.length,n.value.length);});
+ q_.addEventListener("keydown",e=>{if(e.key==="ArrowDown"){const v=visibleTools();if(v[0]){v[0].focus();e.preventDefault();}}else if(e.key==="Escape"&&S.search){S.search="";buildPalette();$("#q").focus();e.stopPropagation();}});
+ p.addEventListener("click",e=>{
+  const s=e.target.closest(".sec"),t=e.target.closest(".tool");
+  if(s&&!q){const i=+s.dataset.si;S.fold[k][i]=!S.fold[k][i];S.pcur="s"+i;buildPalette();$(`.sec[data-si="${i}"]`).focus();}
+  else if(t){S.tool[k]=t.dataset.k;S.pcur=t.dataset.k;$$(".tool",p).forEach(x=>x.setAttribute("aria-pressed",String(x===t)));say((CONNECT.has(t.dataset.k)?"Line tool: ":"Tool: ")+t.querySelector("span").textContent+". "+(CONNECT.has(t.dataset.k)?"Click the source, then the target.":"Click the canvas to place it."));}
+ });
+ p.addEventListener("focusin",e=>{const b=e.target.closest(".sec,.tool");if(b){$$(".sec,.tool",p).forEach(x=>x.tabIndex=-1);b.tabIndex=0;S.pcur=b.dataset.k||"s"+b.dataset.si;}});
+ p.addEventListener("keydown",e=>{
+  const b=e.target.closest(".sec,.tool");if(!b)return;
+  const v=visibleTools(),i=v.indexOf(b);let n=-1;
+  if(e.key==="ArrowDown")n=Math.min(v.length-1,i+1);else if(e.key==="ArrowUp"){if(i===0){$("#q").focus();e.preventDefault();return;}n=i-1;}else if(e.key==="Home")n=0;else if(e.key==="End")n=v.length-1;
+  if(n>=0){v[n].focus();e.preventDefault();return;}
+  if(b.classList.contains("sec")&&!S.search){const open=b.getAttribute("aria-expanded")==="true";if((e.key==="ArrowRight"&&!open)||(e.key==="ArrowLeft"&&open)){b.click();e.preventDefault();}}
+  else if(b.classList.contains("tool")&&e.key==="ArrowLeft"){const sec=b.closest("section").querySelector(".sec");sec.focus();e.preventDefault();}
+ });
+}
+/* ---------- today ---------- */
+function buildOld(){
+ const f=$("#oldf"),k=S.kind;
+ f.className="frame today"+(S.width?" "+S.width:"");
+ const flat={ic:["Part","Port","In Port","Out Port","Inout Port","Attribute","Connection"],af:["Action","Start","Done","Fork","Join","Decide","Merge","Succession","Flow"],sq:["Message"],gn:["Part","Port","In Port","Out Port","Inout Port","Attribute","Item","Action","Actor","Include","Timeslice","Snapshot","Specialization","Dependency","Connection"]}[k];
+ const boxes=["Descriptions","Legend","Containment","Show quick handles"].concat(k==="sq"?["Context"]:[]);
+ const btn=(t,p)=>`<button type="button" class="tb" tabindex="-1"${p===undefined?"":` aria-pressed="${p}"`}${t==="Direction"&&k==="sq"?"":""}>${t}</button>`;
+ f.innerHTML=`<div class="crumbrow"><div class="grow"><a href="#" tabindex="-1" onclick="return false">EmergencyDispatch</a> &nbsp;/&nbsp; <b>DispatchSystem</b></div><button type="button" class="tb" tabindex="-1">Go Up&nbsp;&nbsp;Shift+Enter</button><button type="button" class="tb" tabindex="-1" aria-disabled="true">Open Inside&nbsp;&nbsp;Enter</button></div>
+ <div class="bar">${btn("Palette",true)}${btn("Properties",false)}${btn("Fit")}${btn("Find")}${btn("+")}${btn("\u2212")}${btn("Lasso",false)}${btn("Auto-layout")}${btn("Direction")}${btn("View")}${btn("Snap",true)}${btn("Guides",false)}${btn("Keys")}</div>
+ <div class="body"><aside class="pal" aria-label="Palette (today)"><div class="pal-h">Palette</div><input type="search" placeholder="Search tools" aria-label="Search tools (today)" tabindex="-1"><div class="pal-body">${flat.map((t,i)=>`<button type="button" class="tool" tabindex="-1" aria-pressed="${i===0}" style="display:block;width:100%;text-align:left">${t}</button>`).join("")}${boxes.map((b,i)=>`<label class="cb"><input type="checkbox" ${i===0||i===3?"checked":""} tabindex="-1"> ${b}</label>`).join("")}</div></aside>
+ <div class="canvaswrap"><div class="canvas">${canvas(k)}</div><div class="status">Tool: ${flat[0]}.</div></div></div>`;
+}
+/* ---------- contrast table ---------- */
+function rgb(c){const m=c.match(/[\d.]+/g).map(Number);return m.slice(0,3);}
+function lum([r,g,b]){const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b);}
+function cr(a,b){const x=lum(rgb(a)),y=lum(rgb(b));return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+function contrast(){
+ const probe=document.createElement("i");document.body.append(probe);
+ const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color;};
+ const P=[["Text on editor background","--c-fg","--c-bg",4.5],["Hint text on panel","--c-muted","--c-panel",4.5],["Button text on button","--c-fg","--c-btn",4.5],["Pressed text on pressed fill","--c-pfg","--c-pbg",4.5],["Disabled text (exempt, shown)","--c-dis","--c-bar",0],["Control border on panel","--c-border","--c-panel",3],["Control border on editor","--c-border","--c-bg",3],["Icon on toolbar","--c-fg","--c-bar",3],["Focus ring on editor","--c-focus","--c-bg",3],["Focus ring on toolbar","--c-focus","--c-bar",3],["Pressed fill against toolbar","--c-pbg","--c-bar",3],["Link text","--c-link","--c-bg",4.5]];
+ $("#contrast tbody").innerHTML=P.map(([n,a,b,need])=>{const r=cr(col(a),col(b));const ok=need===0||r>=need;return `<tr><td>${n}</td><td>${need?need+":1":"none"}</td><td class="${ok?"pass":"fail"}">${r.toFixed(1)}:1 ${need?(ok?"pass":"FAIL"):""}</td></tr>`}).join("");
+ probe.remove();
+}
+function grab(){
+ const hs=[[60,40],[140,40],[220,40],[60,80],[220,80],[60,120],[140,120],[220,120]];
+ $("#grabsvg").innerHTML=`<style>.gn{fill:var(--c-node);stroke:var(--c-fg);stroke-width:1.5}.gh{fill:var(--c-bg);stroke:var(--c-focus);stroke-width:2}.gp{fill:var(--c-bg);stroke:var(--c-fg);stroke-width:1.5}.gt{fill:var(--c-fg);font-size:12px}.gl{stroke:var(--c-muted);stroke-width:1}</style>
+ <rect class="gn" x="60" y="40" width="160" height="80" rx="10"/>`+hs.map(([x,y])=>`<rect class="hit" x="${x-12}" y="${y-12}" width="24" height="24"/><rect class="gh" x="${x-4}" y="${y-4}" width="8" height="8"/>`).join("")+
+ `<rect class="hit" x="${220-12}" y="${80-12}" width="24" height="24"/>`+
+ `<rect class="hit" x="${300-12}" y="${80-12}" width="24" height="24"/><rect class="gn" x="300" y="45" width="0" height="0"/><path class="gl" d="M300 30v100" /><rect class="gp" x="295" y="75" width="10" height="10"/>
+ <text class="gt" x="330" y="50">Resize handle: 8 px drawn, 24 x 24 px to grab</text><text class="gt" x="330" y="84">Port: 10 px drawn, 24 x 24 px to grab, centred on the edge</text><text class="gt" x="330" y="118">Splitter: 1 px line, 24 px wide to grab</text>`;
+}
+/* ---------- wire up ---------- */
+function all(){closeMenu(false);buildNew();buildOld();contrast();grab();}
+$$("input[name=theme]").forEach(r=>r.addEventListener("change",()=>{document.body.dataset.theme=r.value;S.theme=r.value;contrast();}));
+$$("input[name=width]").forEach(r=>r.addEventListener("change",()=>{S.width=r.value;closeMenu(false);$("#newf").className="frame"+(S.width?" "+S.width:"");$("#oldf").className="frame today"+(S.width?" "+S.width:"");}));
+$$("input[name=kind]").forEach(r=>r.addEventListener("change",()=>{S.kind=r.value;S.search="";S.pcur=null;S.status="Ready.";all();}));
+$("#grab").addEventListener("change",e=>document.body.classList.toggle("showgrab",e.target.checked));
+new ResizeObserver(()=>{const b=$("#tbar");if(!b)return;const cur=$(`.tb[data-id="${S.cur}"]`,b);if(cur&&cur.offsetParent===null){const first=$$(".tb",b).find(x=>x.offsetParent!==null);$$(".tb",b).forEach(x=>x.tabIndex=-1);if(first){first.tabIndex=0;S.cur=first.dataset.id;}}}).observe($("#newf"));
+const q=new URLSearchParams(location.search);
+if(q.get("theme")){const r=$(`input[name=theme][value=${q.get("theme")}]`);if(r){r.checked=true;document.body.dataset.theme=q.get("theme");}}
+if(q.get("kind")){const r=$(`input[name=kind][value=${q.get("kind")}]`);if(r){r.checked=true;S.kind=q.get("kind");}}
+if(q.get("width")!==null){const r=$(`input[name=width][value="${q.get("width")}"]`);if(r){r.checked=true;S.width=q.get("width");}}
+all();
+</script>
+</body></html>

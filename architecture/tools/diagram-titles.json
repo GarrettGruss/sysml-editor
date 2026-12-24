@@ -1,0 +1,2293 @@
+{
+ "context/c0-what-it-is.sysmld": {
+  "title": "What the SysML Editor is",
+  "kind": "bdd",
+  "legend": "The SysML Editor lets people and AI agents write, check and draw SysML v2 models as text, diagrams and requirements tables, inside VS Code or from a command line. A change of the model made in a diagram is written to the SysML text at once, so the text and the diagrams never disagree; layout and style are kept when the diagram is saved.\nOpen the editor for its parts, the context box for the interfaces and the requirements, the modeler for what the editor does.",
+  "hide": {
+   "Context::Modeler": [
+    "parts",
+    "ports"
+   ],
+   "Context::AiAgent": [
+    "parts",
+    "ports"
+   ],
+   "Context::CiPipeline": [
+    "parts",
+    "ports"
+   ],
+   "Context::ReleaseInstaller": [
+    "parts",
+    "ports"
+   ],
+   "Context::Maintainer": [
+    "parts",
+    "ports"
+   ],
+   "SystemStructure::SysMLEditor": [
+    "parts",
+    "ports"
+   ],
+   "Context::VsCode": [
+    "parts",
+    "ports"
+   ],
+   "Context::WorkspaceFiles": [
+    "parts",
+    "ports"
+   ],
+   "Context::GitHub": [
+    "parts",
+    "ports"
+   ],
+   "Context::editorContext": [
+    "parts",
+    "ports"
+   ]
+  },
+  "groups": [
+   {
+    "title": "People and programs that use it",
+    "members": [
+     "Context::Modeler",
+     "Context::AiAgent",
+     "Context::CiPipeline",
+     "Context::ReleaseInstaller",
+     "Context::Maintainer"
+    ]
+   },
+   {
+    "title": "The product",
+    "members": [
+     "SystemStructure::SysMLEditor"
+    ]
+   },
+   {
+    "title": "What it depends on",
+    "members": [
+     "Context::VsCode",
+     "Context::WorkspaceFiles",
+     "Context::GitHub"
+    ]
+   },
+   {
+    "title": "Interfaces and requirements",
+    "members": [
+     "Context::editorContext"
+    ]
+   }
+  ],
+  "arrange": [
+   [
+    1
+   ],
+   [
+    2,
+    3,
+    4
+   ]
+  ]
+ },
+ "context/c1-people-and-vs-code.sysmld": {
+  "title": "People and VS Code",
+  "kind": "ibd",
+  "legend": "Who uses the SysML Editor, and what does it need from VS Code?"
+ },
+ "context/c2-agents-and-pipelines.sysmld": {
+  "title": "Agents and pipelines",
+  "kind": "ibd",
+  "legend": "How do AI agents and CI pipelines use the SysML Editor?"
+ },
+ "context/c3-who-touches-the-files.sysmld": {
+  "title": "Who touches the user's files",
+  "kind": "ibd",
+  "legend": "Which parts of the SysML Editor read and write the user's files?\nThe extension host applies text edits to open documents; writes other model files, diagram files, exports and the DoDAF library; creates folders and deletes files (to the trash); and reads files for its views.\nThe language server reads and watches the files of every open project; for an agent without an editor it also writes model and diagram files, and it removes its own discovery record when it stops.\nThe command line reads files and rewrites them in place (edits, formatting, migration); it writes the diagram list, the files that init, add, lock, export and import create, the discovery record of a running server, and the agent skills it installs.\nThe core library reads source files; it writes the lock file, the ID file, migrated diagram files with their backups, and a parse cache outside the workspace.\nThe physical tool reads the source code and writes the physical model, the allocation records and the ID file.\nThe command sysml mcp, when no server is live, changes model and diagram files itself and writes the agent's MCP configuration (.mcp.json).\nThe Markdown preview reads diagram files and never writes."
+ },
+ "context/c4-github.sysmld": {
+  "title": "GitHub",
+  "kind": "ibd",
+  "legend": "How does the maintainer release the editor and publish the gallery on GitHub?\n1 more interface between these parts are drawn in: People and VS Code."
+ },
+ "system/s0-subsystems.sysmld": {
+  "title": "What runs where",
+  "kind": "bdd",
+  "legend": "Which parts is the SysML Editor made of, and in which program does each run?\nThree subsystems run in more than one program. The agent server (mcpServer) runs mostly in the extension host; its command sysml mcp is part of the binary sysml (SysmlMcpCommand), and its Node bridge is a small program that an agent starts (NodeBridge). The Markdown preview has a host side in the extension host (PreviewExtensionSide) and a script in the preview page. The gallery viewer is a page in a browser; the scripts that build the gallery (GalleryBuild) run on the developer's computer. The core library is part of the binary sysml: the command line, the language server and the physical tool use it.",
+  "hide": {
+   "SystemStructure::SysMLEditor::rustCore": [
+    "parts",
+    "ports"
+   ],
+   "SystemStructure::SysMLEditor::languageServer": [
+    "parts",
+    "ports"
+   ],
+   "SystemStructure::SysMLEditor::cli": [
+    "parts",
+    "ports"
+   ],
+   "SystemStructure::SysMLEditor::sysmlPhysical": [
+    "parts",
+    "ports"
+   ],
+   "McpServerStructure::SysmlMcpCommand": [
+    "parts",
+    "ports",
+    "performs"
+   ],
+   "SystemStructure::SysMLEditor::extensionHost": [
+    "parts",
+    "ports"
+   ],
+   "SystemStructure::SysMLEditor::mcpServer": [
+    "parts",
+    "ports"
+   ],
+   "MarkdownPreviewStructure::PreviewExtensionSide": [
+    "parts",
+    "ports",
+    "performs"
+   ],
+   "McpServerStructure::NodeBridge": [
+    "parts",
+    "ports",
+    "performs"
+   ],
+   "SystemStructure::SysMLEditor::diagramWebview": [
+    "parts",
+    "ports"
+   ],
+   "SystemStructure::SysMLEditor::requirementsWebview": [
+    "parts",
+    "ports"
+   ],
+   "SystemStructure::SysMLEditor::markdownPreview": [
+    "parts",
+    "ports"
+   ],
+   "SystemStructure::SysMLEditor::webViewer": [
+    "parts",
+    "ports"
+   ],
+   "SystemStructure::SysMLEditor::buildRelease": [
+    "parts",
+    "ports"
+   ],
+   "WebViewerStructure::GalleryBuild": [
+    "parts",
+    "ports",
+    "performs"
+   ]
+  },
+  "groups": [
+   {
+    "title": "Binary sysml",
+    "members": [
+     "SystemStructure::SysMLEditor::rustCore",
+     "SystemStructure::SysMLEditor::languageServer",
+     "SystemStructure::SysMLEditor::cli",
+     "SystemStructure::SysMLEditor::sysmlPhysical",
+     "McpServerStructure::SysmlMcpCommand"
+    ]
+   },
+   {
+    "title": "Extension host (Node.js, one in each VS Code window)",
+    "members": [
+     "SystemStructure::SysMLEditor::extensionHost",
+     "SystemStructure::SysMLEditor::mcpServer",
+     "MarkdownPreviewStructure::PreviewExtensionSide"
+    ]
+   },
+   {
+    "title": "Started by the agent",
+    "members": [
+     "McpServerStructure::NodeBridge"
+    ]
+   },
+   {
+    "title": "Sandboxed pages",
+    "members": [
+     "SystemStructure::SysMLEditor::diagramWebview",
+     "SystemStructure::SysMLEditor::requirementsWebview",
+     "SystemStructure::SysMLEditor::markdownPreview"
+    ]
+   },
+   {
+    "title": "Browser",
+    "members": [
+     "SystemStructure::SysMLEditor::webViewer"
+    ]
+   },
+   {
+    "title": "GitHub and the developer computer",
+    "members": [
+     "SystemStructure::SysMLEditor::buildRelease",
+     "WebViewerStructure::GalleryBuild"
+    ]
+   }
+  ]
+ },
+ "system/s1-text-server-and-command-line.sysmld": {
+  "title": "Text, server and command line",
+  "kind": "ibd",
+  "legend": "How does text editing in VS Code reach the model, and how does the command line?"
+ },
+ "system/s2-pages-that-draw.sysmld": {
+  "title": "Pages that draw",
+  "kind": "ibd",
+  "legend": "Which parts draw diagrams and requirements, and who sends them what?"
+ },
+ "system/s3-agent-tools-in-the-editor.sysmld": {
+  "title": "Agent tools in the editor",
+  "kind": "ibd",
+  "legend": "How do agent tools reach the open editor and its pages?"
+ },
+ "system/s4-agent-tools-and-the-core.sysmld": {
+  "title": "Agent tools and the core",
+  "kind": "ibd",
+  "legend": "How do agent tools reach the model without an open editor?"
+ },
+ "system/s5-build-and-release.sysmld": {
+  "title": "Build and release",
+  "kind": "ibd",
+  "legend": "What does the build produce for each part?\n15 more interfaces between these parts are drawn in: Text, server and command line; Pages that draw; Agent tools and the core; Agent tools in the editor."
+ },
+ "structure/build-release.sysmld": {
+  "title": "Build release: structure",
+  "kind": "ibd",
+  "legend": "How do the parts of Build release work together?\nThe code of the leaves is in: Code ownership: Build release."
+ },
+ "structure/cli.sysmld": {
+  "title": "CLI: structure",
+  "kind": "ibd",
+  "legend": "How do the parts of CLI work together?\nThe code of the leaves is in: Code ownership: CLI: Manifest commands and Diagram list commands."
+ },
+ "structure/cli/tooling-commands.sysmld": {
+  "title": "Tooling commands: structure",
+  "kind": "ibd",
+  "legend": "The code of the leaves is in: Code ownership: Tooling commands."
+ },
+ "structure/diagram-webview-drawing.sysmld": {
+  "title": "Diagram webview: Drawing a diagram",
+  "kind": "ibd",
+  "legend": "How does the page lay out, route and draw a diagram?\nThe code of the leaves is in: Code ownership: Diagram webview: Auto layout, Edge routing, Renderer and Palette and properties."
+ },
+ "structure/diagram-webview-gestures-and-keys.sysmld": {
+  "title": "Diagram webview: What the user does on the canvas",
+  "kind": "ibd",
+  "legend": "How do pointer gestures and keys reach the drawing, the routes and the page?\n4 more interfaces between these parts are drawn in: Diagram webview: Drawing a diagram; Diagram webview: Palette and Properties.\nThe code of the leaves is in: Code ownership: Diagram webview: Auto layout, Edge routing, Renderer and Palette and properties."
+ },
+ "structure/diagram-webview-panels.sysmld": {
+  "title": "Diagram webview: Palette and Properties",
+  "kind": "ibd",
+  "legend": "How do the palette and the Properties panel work with the page?\nThe code of the leaves is in: Code ownership: Diagram webview: Auto layout, Edge routing, Renderer and Palette and properties."
+ },
+ "structure/extension-host/diagram-editor-panel-and-state.sysmld": {
+  "title": "Diagram editor: Opening and drawing a diagram",
+  "kind": "ibd",
+  "legend": "How does the editor panel open a diagram, keep its state and send the page what to draw?\nThe code of the leaves is in: Code ownership: Diagram editor: Diagram editor panel, Diagram file IO, Diagram layout commands and Diagram navigation; Code ownership: Diagram editor: Diagram commands, Diagram state, Diagram view model and Diagram agent service."
+ },
+ "structure/extension-host/diagram-editor-commands.sysmld": {
+  "title": "Diagram editor: The commands of a diagram",
+  "kind": "ibd",
+  "legend": "Which parts run the diagram commands the user chooses?\n5 more interfaces between these parts are drawn in: Diagram editor: Opening and drawing a diagram.\nThe code of the leaves is in: Code ownership: Diagram editor: Diagram editor panel, Diagram file IO, Diagram layout commands and Diagram navigation; Code ownership: Diagram editor: Diagram commands, Diagram state, Diagram view model and Diagram agent service."
+ },
+ "structure/extension-host/diagram-editor-agents-and-checks.sysmld": {
+  "title": "Diagram editor: Agent tools and warnings",
+  "kind": "ibd",
+  "legend": "How do the agent tools and the diagram warnings work on an open diagram?\n7 more interfaces between these parts are drawn in: Diagram editor: Opening and drawing a diagram; Diagram editor: The commands of a diagram.\nThe code of the leaves is in: Code ownership: Diagram editor: Diagram editor panel, Diagram file IO, Diagram layout commands and Diagram navigation; Code ownership: Diagram editor: Diagram commands, Diagram state, Diagram view model and Diagram agent service; Code ownership: Diagram editor: Diagram lint."
+ },
+ "structure/extension-host-runtime-and-shared-model.sysmld": {
+  "title": "Extension host: Start-up and the shared model",
+  "kind": "ibd",
+  "legend": "How does the extension host start its components, and what do they share?\n19 more interfaces between these parts are drawn in: Extension host: Editing the model from the host; Extension host: The diagram editor and the other components; Extension host: Who uses the shared model code."
+ },
+ "structure/extension-host-model-editing-and-the-tree.sysmld": {
+  "title": "Extension host: Editing the model from the host",
+  "kind": "ibd",
+  "legend": "Who changes the model in the extension host, and how do they find the element?\n9 more interfaces between these parts are drawn in: Extension host: Start-up and the shared model; Extension host: The diagram editor and the other components."
+ },
+ "structure/extension-host-diagram-editor-links.sysmld": {
+  "title": "Extension host: The diagram editor and the other components",
+  "kind": "ibd",
+  "legend": "How does the diagram editor work together with the tree, the editing operations and the generators?\n12 more interfaces between these parts are drawn in: Extension host: Start-up and the shared model; Extension host: Editing the model from the host."
+ },
+ "structure/extension-host-shared-model-use.sysmld": {
+  "title": "Extension host: Who uses the shared model code",
+  "kind": "ibd",
+  "legend": "Which components use the code that the host and the pages share?\n11 more interfaces between these parts are drawn in: Extension host: Editing the model from the host; Extension host: The diagram editor and the other components."
+ },
+ "structure/extension-host/runtime.sysmld": {
+  "title": "Runtime: structure",
+  "kind": "ibd",
+  "legend": "How do the parts of Runtime work together?\nThe code of the leaves is in: Code ownership: Runtime."
+ },
+ "structure/extension-host/model-editing.sysmld": {
+  "title": "Model editing: structure",
+  "kind": "ibd",
+  "legend": "How do the parts of Model editing work together?\nproperties state has no interface with the other parts shown here.\nThe code of the leaves is in: Code ownership: Model editing."
+ },
+ "structure/extension-host/model-tree.sysmld": {
+  "title": "Model tree: structure",
+  "kind": "ibd",
+  "legend": "How do the parts of Model tree work together?\nThe code of the leaves is in: Code ownership: Model tree."
+ },
+ "structure/extension-host/shared-model.sysmld": {
+  "title": "Shared model: structure",
+  "kind": "ibd",
+  "legend": "How do the parts of Shared model work together?\nThe code of the leaves is in: Code ownership: Shared model."
+ },
+ "structure/language-server.sysmld": {
+  "title": "Language server: structure",
+  "kind": "ibd",
+  "legend": "How do the parts of Language server work together?"
+ },
+ "structure/language-server/request-server.sysmld": {
+  "title": "Request server: structure",
+  "kind": "ibd",
+  "legend": "How do the parts of Request server work together?\nThe code of the leaves is in: Code ownership: Language server."
+ },
+ "structure/markdown-preview.sysmld": {
+  "title": "Markdown preview: structure",
+  "kind": "ibd",
+  "legend": "How do the parts of Markdown preview work together?\nThe code of the leaves is in: Code ownership: Markdown preview."
+ },
+ "structure/mcp-server.sysmld": {
+  "title": "MCP server: structure",
+  "kind": "ibd",
+  "legend": "How do the parts of MCP server work together?\nSysML MCP command has no interface with the other parts shown here.\nThe code of the leaves is in: Code ownership: MCP server: HTTP server, Node bridge, SysML MCP command, Agent tools and Agent guides."
+ },
+ "structure/mcp-server/integration.sysmld": {
+  "title": "Integration: structure",
+  "kind": "ibd",
+  "legend": "How do the parts of Integration work together?\neditor UI driver has no interface with the other parts shown here.\nThe code of the leaves is in: Code ownership: Integration."
+ },
+ "structure/sysml-physical.sysmld": {
+  "title": "SysML physical: structure",
+  "kind": "ibd",
+  "legend": "How do the parts of SysML physical work together?"
+ },
+ "structure/requirements-webview.sysmld": {
+  "title": "Requirements webview: structure",
+  "kind": "ibd",
+  "legend": ""
+ },
+ "structure/requirements-webview/requirements-ui.sysmld": {
+  "title": "Requirements UI: structure",
+  "kind": "ibd",
+  "legend": "How do the parts of Requirements UI work together?\nThe code of the leaves is in: Code ownership: Requirements webview."
+ },
+ "structure/rust-core/edit-planner-base-and-simple-plans.sysmld": {
+  "title": "Edit planner: The base and the simple plans",
+  "kind": "ibd",
+  "legend": "How do the simple plans use the base of the planner?\nThe code of the leaves is in: Code ownership: Edit planner: Plan core, Property edits, Rename move and Relation edits; Code ownership: Edit planner: Behaviour edits, Requirement edits and Diagram sync."
+ },
+ "structure/rust-core/edit-planner-plans-that-build-on-others.sysmld": {
+  "title": "Edit planner: Plans that build on other plans",
+  "kind": "ibd",
+  "legend": "Which plans are built from the relation and refactoring plans?\n3 more interfaces between these parts are drawn in: Edit planner: The base and the simple plans.\nThe code of the leaves is in: Code ownership: Edit planner: Plan core, Property edits, Rename move and Relation edits; Code ownership: Edit planner: Behaviour edits, Requirement edits and Diagram sync."
+ },
+ "structure/rust-core/tool-handlers.sysmld": {
+  "title": "Tool handlers: structure",
+  "kind": "ibd",
+  "legend": "How do the parts of Tool handlers work together?\nThe code of the leaves is in: Code ownership: Tool handlers: Tool dispatch, Diagram tools, Model edit tools and Requirements tools; Code ownership: Tool handlers: DoDAF tools."
+ },
+ "structure/rust-core/api.sysmld": {
+  "title": "Api: structure",
+  "kind": "ibd",
+  "legend": "The code of the leaves is in: Code ownership: Api."
+ },
+ "structure/rust-core-reading-and-answering.sysmld": {
+  "title": "Rust core: From text to answers",
+  "kind": "ibd",
+  "legend": "How does the core turn text into a model and answer questions about it?"
+ },
+ "structure/rust-core-editing-and-tools.sysmld": {
+  "title": "Rust core: Planning edits and running tools",
+  "kind": "ibd",
+  "legend": "How does the core plan edits and run the agent tools?\n13 more interfaces between these parts are drawn in: Rust core: From text to answers; Rust core: What the tools and the API read."
+ },
+ "structure/rust-core-tools-and-api-reading.sysmld": {
+  "title": "Rust core: What the tools and the API read",
+  "kind": "ibd",
+  "legend": "Which parts of the core do the tool handlers and the API use for reading?\n4 more interfaces between these parts are drawn in: Rust core: From text to answers."
+ },
+ "structure/rust-core/syntax.sysmld": {
+  "title": "Syntax: structure",
+  "kind": "ibd",
+  "legend": "How do the parts of Syntax work together?\nThe code of the leaves is in: Code ownership: Syntax."
+ },
+ "structure/rust-core/model.sysmld": {
+  "title": "Model: structure",
+  "kind": "ibd",
+  "legend": "How do the parts of Model work together?\nThe code of the leaves is in: Code ownership: Model."
+ },
+ "structure/rust-core/analysis.sysmld": {
+  "title": "Analysis: structure",
+  "kind": "ibd",
+  "legend": "How do the parts of Analysis work together?\nThe code of the leaves is in: Code ownership: Analysis."
+ },
+ "structure/rust-core/project.sysmld": {
+  "title": "Project: structure",
+  "kind": "ibd",
+  "legend": "How do the parts of Project work together?\nThe code of the leaves is in: Code ownership: Project."
+ },
+ "structure/rust-core/diagrams.sysmld": {
+  "title": "Diagrams: structure",
+  "kind": "ibd",
+  "legend": "The code of the leaves is in: Code ownership: Diagrams."
+ },
+ "structure/web-viewer.sysmld": {
+  "title": "Web viewer: structure",
+  "kind": "ibd",
+  "legend": "How do the parts of Web viewer work together?\nThe code of the leaves is in: Code ownership: Web viewer."
+ },
+ "surfaces/cli.sysmld": {
+  "title": "Command line: groups of the interface",
+  "kind": "bdd",
+  "legend": "What does the Command line interface offer?\nEach box is a group of entries; the entries are in the documents."
+ },
+ "surfaces/formats.sysmld": {
+  "title": "File formats: groups of the interface",
+  "kind": "bdd",
+  "legend": "What does the File formats interface offer?\nEach box is a group of entries; the entries are in the documents."
+ },
+ "surfaces/lsp.sysmld": {
+  "title": "Language server protocol: groups of the interface",
+  "kind": "bdd",
+  "legend": "What does the Language server protocol interface offer?\nEach box is a group of entries; the entries are in the documents."
+ },
+ "surfaces/mcp.sysmld": {
+  "title": "Agent tools (MCP): groups of the interface",
+  "kind": "bdd",
+  "legend": "What does the Agent tools (MCP) interface offer?\nEach box is a group of entries; the entries are in the documents."
+ },
+ "surfaces/vscode-commands.sysmld": {
+  "title": "VS Code: commands",
+  "kind": "bdd",
+  "legend": "What does the VS Code interface offer (commands)?\nEach box is a group of entries; the entries are in the documents."
+ },
+ "surfaces/vscode-settings.sysmld": {
+  "title": "VS Code: settings",
+  "kind": "bdd",
+  "legend": "What does the VS Code interface offer (settings)?\nEach box is a group of entries; the entries are in the documents."
+ },
+ "surfaces/vscode-views-menus-and-other-contributions.sysmld": {
+  "title": "VS Code: views, menus and other contributions",
+  "kind": "bdd",
+  "legend": "What does the VS Code interface offer (views, menus and other contributions)?\nEach box is a group of entries; the entries are in the documents."
+ },
+ "surfaces/webview.sysmld": {
+  "title": "Page messages (webviews): groups of the interface",
+  "kind": "bdd",
+  "legend": "What does the Page messages (webviews) interface offer?\nEach box is a group of entries; the entries are in the documents."
+ },
+ "flows/activation/start-and-supervise-language-server.sysmld": {
+  "title": "Flow: Start and supervise language server",
+  "kind": "act",
+  "legend": "The modeler opens a window on a workspace and the editor starts its language server, shows its state, and starts it again if it stops."
+ },
+ "flows/activation/seq-start-and-supervise-language-server.sysmld": {
+  "title": "Sequence: Start and supervise language server",
+  "kind": "sd",
+  "legend": "The modeler opens a window on a workspace and the editor starts its language server, shows its state, and starts it again if it stops."
+ },
+ "flows/activation/discover-mcp-bridge.sysmld": {
+  "title": "Flow: Discover MCP bridge",
+  "kind": "act",
+  "legend": "An AI agent starts the Node bridge and it finds the MCP server that the open editor hosts for the workspace."
+ },
+ "flows/activation/seq-discover-mcp-bridge.sysmld": {
+  "title": "Sequence: Discover MCP bridge",
+  "kind": "sd",
+  "legend": "An AI agent starts the Node bridge and it finds the MCP server that the open editor hosts for the workspace."
+ },
+ "flows/agent-sessions/agent-refactors-with-tool.sysmld": {
+  "title": "Flow: Agent refactors with tool",
+  "kind": "act",
+  "legend": "An AI agent renames an element with a model tool; the server plans it and the open editor applies it to all files, or the server writes the files itself when no editor is attached."
+ },
+ "flows/agent-sessions/editor-applies-agent-plan.sysmld": {
+  "title": "Flow: Editor applies agent plan",
+  "kind": "act",
+  "legend": "The open editor applies a plan that the server made for an agent, as it applies every model edit, and protects the text of the user."
+ },
+ "flows/agent-sessions/seq-agent-refactors-with-tool.sysmld": {
+  "title": "Sequence: Agent refactors with tool",
+  "kind": "sd",
+  "legend": "An AI agent renames an element with a model tool; the server plans it and the open editor applies it to all files, or the server writes the files itself when no editor is attached."
+ },
+ "flows/agent-sessions/agent-reads-editor-context.sysmld": {
+  "title": "Flow: Agent reads editor context",
+  "kind": "act",
+  "legend": "An AI agent asks what the user is looking at and gets the open surface and the selected elements."
+ },
+ "flows/agent-sessions/query-with-unsaved-editor-text.sysmld": {
+  "title": "Flow: Query with unsaved editor text",
+  "kind": "act",
+  "legend": "An AI agent or a script queries or validates the model from the command line and sees the text the editor holds, not only the saved files."
+ },
+ "flows/agent-sessions/seq-query-with-unsaved-editor-text.sysmld": {
+  "title": "Sequence: Query with unsaved editor text",
+  "kind": "sd",
+  "legend": "An AI agent or a script queries or validates the model from the command line and sees the text the editor holds, not only the saved files."
+ },
+ "flows/agent-sessions/editor-follows-agent-text-edits.sysmld": {
+  "title": "Flow: Editor follows agent text edits",
+  "kind": "act",
+  "legend": "An AI agent writes SysML text into a file and the open editor shows the new problems and the new model at once."
+ },
+ "flows/agent-sessions/agent-drives-editor-ui.sysmld": {
+  "title": "Flow: Agent drives editor UI",
+  "kind": "act",
+  "legend": "An AI agent performs a gesture on the open diagram as a user would, when the user has allowed it.  The same checks apply to every UI tool; running a command and taking a screenshot are further calls of the same kind."
+ },
+ "flows/agent-sessions/tutor-guides-user.sysmld": {
+  "title": "Flow: Tutor guides user",
+  "kind": "act",
+  "legend": "An AI agent teaches the user by highlighting an element of the open diagram and waiting until the user acts on it."
+ },
+ "flows/requirements-and-behaviour/create-requirement-in-document.sysmld": {
+  "title": "Flow: Create requirement in document",
+  "kind": "act",
+  "legend": "The modeler drags a new requirement from the Document view palette to a place between sections, and the requirement is written to the model text and saved."
+ },
+ "flows/requirements-and-behaviour/seq-create-requirement-in-document.sysmld": {
+  "title": "Sequence: Create requirement in document",
+  "kind": "sd",
+  "legend": "The modeler drags a new requirement from the Document view palette to a place between sections, and the requirement is written to the model text and saved."
+ },
+ "flows/requirements-and-behaviour/trace-requirement.sysmld": {
+  "title": "Flow: Trace requirement",
+  "kind": "act",
+  "legend": "The modeler chooses Satisfy by, Verify in or Derived from in the action menu of a requirement, picks the other end in a list, and the link is written as text; its trace status shows at once.  Cancel changes nothing."
+ },
+ "flows/requirements-and-behaviour/read-verification-matrix.sysmld": {
+  "title": "Flow: Read verification matrix",
+  "kind": "act",
+  "legend": "The modeler opens the verification matrix of a package, sees which requirements are satisfied and verified, filters to the gaps and exports the table as CSV or Markdown."
+ },
+ "flows/requirements-and-behaviour/export-requirements-markdown.sysmld": {
+  "title": "Flow: Export requirements markdown",
+  "kind": "act",
+  "legend": "The modeler exports the requirements of a package as one Markdown document with numbers and a table of contents, for people who do not use the editor, and picks the file.  Cancelling the file dialog asks for nothing and writes nothing."
+ },
+ "flows/requirements-and-behaviour/edit-state-machine-from-diagram.sysmld": {
+  "title": "Flow: Edit state machine from diagram",
+  "kind": "act",
+  "legend": "The modeler draws a transition between two states in a state diagram; a bare transition is written into the state machine text.  Trigger, guard and effect are set afterwards by changing the transition.  What differs from any model edit is the transition itself and the loops."
+ },
+ "flows/requirements-and-behaviour/edit-action-flow-with-swimlanes.sysmld": {
+  "title": "Flow: Edit action flow with swimlanes",
+  "kind": "act",
+  "legend": "The modeler adds actions and successions in an action flow, and each action shows in the lane of the part that performs it.  What differs from any model edit is the succession and the lanes."
+ },
+ "flows/requirements-and-behaviour/edit-sequence-diagram.sysmld": {
+  "title": "Flow: Edit sequence diagram",
+  "kind": "act",
+  "legend": "The modeler draws a message between two lifelines in a sequence diagram and names it; the message is written in time order into the interaction."
+ },
+ "flows/ci-and-physical/check-model-in-ci.sysmld": {
+  "title": "Flow: Check model in CI",
+  "kind": "act",
+  "legend": "Any build pipeline checks a model project without an editor and fails the change when the model has problems."
+ },
+ "flows/ci-and-physical/update-physical-model.sysmld": {
+  "title": "Flow: Update physical model",
+  "kind": "act",
+  "legend": "The modeler or an agent regenerates the physical model from the source code."
+ },
+ "flows/ci-and-physical/record-allocation-to-code.sysmld": {
+  "title": "Flow: Record allocation to code",
+  "kind": "act",
+  "legend": "The modeler or an agent records which code realises a logical element, so that a change of that code can be traced back to it."
+ },
+ "flows/ci-and-physical/check-architecture-drift-in-ci.sysmld": {
+  "title": "Flow: Check architecture drift in CI",
+  "kind": "act",
+  "legend": "The build pipeline of this repository fails a change when the architecture model no longer matches the code: a changed structure, a model with problems, a function or code without allocation, or a code dependency without an interface."
+ },
+ "flows/ci-and-physical/seq-check-architecture-drift-in-ci.sysmld": {
+  "title": "Sequence: Check architecture drift in CI",
+  "kind": "sd",
+  "legend": "The build pipeline of this repository fails a change when the architecture model no longer matches the code: a changed structure, a model with problems, a function or code without allocation, or a code dependency without an interface."
+ },
+ "flows/ci-and-physical/detail-check-drift.sysmld": {
+  "title": "Detail of a step: Check drift",
+  "kind": "act",
+  "legend": ""
+ },
+ "flows/diagram-authoring/create-diagram.sysmld": {
+  "title": "Flow: Create diagram",
+  "kind": "act",
+  "legend": "The modeler chooses an element and a kind (SysML: New Diagram) and gets a new diagram, laid out and drawn, in a tab that is marked as new and is not saved until the modeler saves it."
+ },
+ "flows/diagram-authoring/save-diagram.sysmld": {
+  "title": "Flow: Save diagram",
+  "kind": "act",
+  "legend": "The modeler saves the open diagram and its layout and style go to the diagram file.  A new diagram gets its file now; a file that changed on disk meanwhile is never overwritten unseen: the modeler chooses Overwrite or Revert, and dismissing the question cancels the save and keeps the changes."
+ },
+ "flows/diagram-authoring/move-node-on-diagram.sysmld": {
+  "title": "Flow: Move node on diagram",
+  "kind": "act",
+  "legend": "The modeler moves, resizes or reroutes nodes and lines on a diagram.  Only the diagram changes, never the model, and nothing is saved until the modeler saves."
+ },
+ "flows/diagram-authoring/edit-model-from-diagram.sysmld": {
+  "title": "Flow: Edit model from diagram",
+  "kind": "act",
+  "legend": "The modeler adds, connects, renames or deletes an element on a diagram.  The element is changed in the model and the text is saved at once; the diagram shows the result.  A refused edit changes nothing and says why."
+ },
+ "flows/diagram-authoring/seq-edit-model-from-diagram.sysmld": {
+  "title": "Sequence: Edit model from diagram",
+  "kind": "sd",
+  "legend": "The modeler adds, connects, renames or deletes an element on a diagram.  The element is changed in the model and the text is saved at once; the diagram shows the result.  A refused edit changes nothing and says why."
+ },
+ "flows/diagram-authoring/undo-model-edit-from-diagram.sysmld": {
+  "title": "Flow: Undo model edit from diagram",
+  "kind": "act",
+  "legend": "The modeler presses Undo after an edit made from a diagram, and the text of the model and the diagram go back together.  If the text was changed by something else meanwhile, nothing is undone and the modeler is told."
+ },
+ "flows/diagram-authoring/arrange-automatically.sysmld": {
+  "title": "Flow: Arrange automatically",
+  "kind": "act",
+  "legend": "The modeler presses Auto-layout, or an agent asks for it, and the nodes and lines are arranged so that the diagram meets the readability bar."
+ },
+ "flows/diagram-authoring/arrange-layout-groups.sysmld": {
+  "title": "Flow: Arrange layout groups",
+  "kind": "act",
+  "legend": "The modeler selects nodes and chooses Group for Layout or Set Layout Strategy, and only those groups are arranged again; the rest of the diagram stays where it is."
+ },
+ "flows/diagram-authoring/drill-down.sysmld": {
+  "title": "Flow: Drill down",
+  "kind": "act",
+  "legend": "The modeler clicks the mark on a node, or runs Open Inside, and the diagram of what is inside the element opens with a path that leads back up.  With several diagrams the modeler chooses; with none and something inside, a new unsaved one is made; with nothing inside the modeler is told."
+ },
+ "flows/diagram-authoring/go-up-from-inside.sysmld": {
+  "title": "Flow: Go up from inside",
+  "kind": "act",
+  "legend": "The modeler presses Go Up in a diagram that was opened from another, and returns to that diagram with the node he came from selected."
+ },
+ "flows/diagram-authoring/build-diagram-list.sysmld": {
+  "title": "Flow: Build diagram list",
+  "kind": "act",
+  "legend": "One command builds every diagram of the list diagrams.toml: each file is created or brought up to date, laid out and written, and a summary names the diagrams that miss the bar.  The build goes through the list one diagram after the other."
+ },
+ "flows/diagram-authoring/seq-build-diagram-list.sysmld": {
+  "title": "Sequence: Build diagram list",
+  "kind": "sd",
+  "legend": "One command builds every diagram of the list diagrams.toml: each file is created or brought up to date, laid out and written, and a summary names the diagrams that miss the bar.  The build goes through the list one diagram after the other."
+ },
+ "flows/diagram-authoring/edit-by-keyboard-alone.sysmld": {
+  "title": "Flow: Edit by keyboard alone",
+  "kind": "act",
+  "legend": "A modeler who cannot or does not want to use the pointer moves, resizes, connects and nests nodes with keys alone, and hears what each step did."
+ },
+ "flows/diagram-authoring/keep-diagram-edits-when-file-changes-on-disk.sysmld": {
+  "title": "Flow: Keep diagram edits when file changes on disk",
+  "kind": "act",
+  "legend": "A diagram file changes on disk (a pull, an agent, a script) while it is open.  A diagram without unsaved changes follows the file; one with unsaved changes keeps them and warns, and the next save asks what to do."
+ },
+ "flows/diagram-authoring/detail-save-edit-and-follow.sysmld": {
+  "title": "Detail of a step: Save edit and follow",
+  "kind": "act",
+  "legend": ""
+ },
+ "flows/dodaf-and-preview/add-dodaf-library.sysmld": {
+  "title": "Flow: Add DoDAF library",
+  "kind": "act",
+  "legend": "The modeler adds the DoDAF annotation library to the workspace (SysML: Add DoDAF Library) so that elements can be tagged with the DoDAF stereotypes; a copy that is already there is left as it is."
+ },
+ "flows/dodaf-and-preview/tag-element-for-dodaf.sysmld": {
+  "title": "Flow: Tag element for DoDAF",
+  "kind": "act",
+  "legend": "The modeler tags an element with a DoDAF stereotype by typing it in the text (for example #OperationalPerformer before a part), with the names from the DoDAF library offered in the completion list.  The Properties panel does not write tags; an agent writes them with sysml_set_element_properties."
+ },
+ "flows/dodaf-and-preview/plan-dodaf-views.sysmld": {
+  "title": "Flow: Plan DoDAF views",
+  "kind": "act",
+  "legend": "An agent (or the modeler through the Generate command) asks which of the 17 DoDAF views the tags of the model fill and what is missing for the others, without generating anything."
+ },
+ "flows/dodaf-and-preview/generate-dodaf-document.sysmld": {
+  "title": "Flow: Generate DoDAF document",
+  "kind": "act",
+  "legend": "The modeler generates the architecture description from a tagged model (SysML: Generate DoDAF Document): diagrams with their images, tables in Markdown and CSV, and one document file."
+ },
+ "flows/dodaf-and-preview/preview-diagram-in-markdown.sysmld": {
+  "title": "Flow: Preview diagram in markdown",
+  "kind": "act",
+  "legend": "The modeler writes a link to a .sysmld file in a Markdown file and sees the diagram, read-only and drawn from the current model, in the Markdown preview.  A link that cannot be resolved shows its reason in place of the drawing."
+ },
+ "flows/project-manifest/set-up-project.sysmld": {
+  "title": "Flow: Set up project",
+  "kind": "act",
+  "legend": "The modeler creates a project with a manifest and a starter model, then adds a library that the model depends on."
+ },
+ "flows/project-manifest/lock-dependencies.sysmld": {
+  "title": "Flow: Lock dependencies",
+  "kind": "act",
+  "legend": "The modeler or the build pipeline brings sysml.lock in step with the manifest (sysml lock, sysml sync), or only verifies it (--locked, --frozen)."
+ },
+ "flows/project-manifest/share-project-as-archive.sysmld": {
+  "title": "Flow: Share project as archive",
+  "kind": "act",
+  "legend": "The modeler packs a project into one .kpar archive for someone else and that person unpacks it into a new folder."
+ },
+ "flows/project-manifest/open-several-projects.sysmld": {
+  "title": "Flow: Open several projects",
+  "kind": "act",
+  "legend": "The modeler opens a window on two folders that each have a sysml.toml and sees one model for each project instead of one merged model."
+ },
+ "flows/project-manifest/seq-open-several-projects.sysmld": {
+  "title": "Sequence: Open several projects",
+  "kind": "sd",
+  "legend": "The modeler opens a window on two folders that each have a sysml.toml and sees one model for each project instead of one merged model."
+ },
+ "flows/project-manifest/rename-across-projects.sysmld": {
+  "title": "Flow: Rename across projects",
+  "kind": "act",
+  "legend": "The modeler renames an element in a project that other open projects depend on, and the references in the dependent projects change with it, saved at once."
+ },
+ "flows/project-manifest/seq-rename-across-projects.sysmld": {
+  "title": "Sequence: Rename across projects",
+  "kind": "sd",
+  "legend": "The modeler renames an element in a project that other open projects depend on, and the references in the dependent projects change with it, saved at once."
+ },
+ "flows/release-and-gallery/merge-deploy-pull-request.sysmld": {
+  "title": "Flow: Merge deploy pull request",
+  "kind": "act",
+  "legend": "The maintainer proposes the work of a version to main; only a pull request from a deploy branch may be merged."
+ },
+ "flows/release-and-gallery/release-version.sysmld": {
+  "title": "Flow: Release version",
+  "kind": "act",
+  "legend": "The maintainer tags a version; GitHub builds the program for six platforms, packages the extension for each, checks the installer and creates the release."
+ },
+ "flows/release-and-gallery/publish-gallery-site.sysmld": {
+  "title": "Flow: Publish gallery site",
+  "kind": "act",
+  "legend": "The gallery of acceptance runs is built and published to GitHub Pages when a version is tagged."
+ },
+ "flows/release-and-gallery/publish-case-to-gallery.sysmld": {
+  "title": "Flow: Publish case to gallery",
+  "kind": "act",
+  "legend": "The maintainer adds a curated acceptance run to the gallery of a version, with the data the web viewer needs to draw its diagrams."
+ },
+ "flows/release-and-gallery/build-viewer-page-for-version.sysmld": {
+  "title": "Flow: Build viewer page for version",
+  "kind": "act",
+  "legend": "The maintainer builds the viewer page of a version once; the gallery then keeps it and never rebuilds it."
+ },
+ "flows/release-and-gallery/browse-case-in-web-viewer.sysmld": {
+  "title": "Flow: Browse case in web viewer",
+  "kind": "act",
+  "legend": "A reader opens a case of the gallery in the browser, looks at its diagrams, selects an element and opens the diagram inside it, without VS Code."
+ },
+ "flows/text-editing/diagnose-while-typing.sysmld": {
+  "title": "Flow: Diagnose while typing",
+  "kind": "act",
+  "legend": "The modeler types SysML text and sees problems in the editor and the Problems view at once, without saving."
+ },
+ "flows/text-editing/seq-diagnose-while-typing.sysmld": {
+  "title": "Sequence: Diagnose while typing",
+  "kind": "sd",
+  "legend": "The modeler types SysML text and sees problems in the editor and the Problems view at once, without saving."
+ },
+ "flows/text-editing/hover-and-complete.sysmld": {
+  "title": "Flow: Hover and complete",
+  "kind": "act",
+  "legend": "The modeler rests the pointer on a name to see what it is, or types where a name or keyword is expected and picks from a list.  Go to Definition and Find References take the same route."
+ },
+ "flows/text-editing/rename-in-text-editor.sysmld": {
+  "title": "Flow: Rename in text editor",
+  "kind": "act",
+  "legend": "The modeler presses F2 on a name in the text, types the new name, and the element and every reference to it are renamed in all files, which are saved.  A rename that would change what a reference means is refused with a message."
+ },
+ "flows/text-editing/seq-rename-in-text-editor.sysmld": {
+  "title": "Sequence: Rename in text editor",
+  "kind": "sd",
+  "legend": "The modeler presses F2 on a name in the text, types the new name, and the element and every reference to it are renamed in all files, which are saved.  A rename that would change what a reference means is refused with a message."
+ },
+ "flows/text-editing/format-file.sysmld": {
+  "title": "Flow: Format file",
+  "kind": "act",
+  "legend": "The modeler formats the open file (Format Document, or format on save) and the text is laid out in the one style of the editor.  A file with syntax errors is left as it is, with a message."
+ },
+ "flows/text-editing/format-project.sysmld": {
+  "title": "Flow: Format project",
+  "kind": "act",
+  "legend": "The modeler formats every own file of the project with one command (SysML: Format Project) and is told how many files changed, were already formatted or were skipped."
+ },
+ "flows/text-editing/keep-edits-when-file-changes-on-disk.sysmld": {
+  "title": "Flow: Keep edits when file changes on disk",
+  "kind": "act",
+  "legend": "Another program (git, an agent, a script) changes a model file on disk.  A file without unsaved edits is read again; a file with unsaved edits keeps them and the modeler chooses Compare, Keep Mine or Use the File on Disk."
+ },
+ "flows/workspace-and-tree/browse-model-tree.sysmld": {
+  "title": "Flow: Browse model tree",
+  "kind": "act",
+  "legend": "The modeler opens a folder with SysML files and sees its model as a tree in the Model view, ready to open, search and edit."
+ },
+ "flows/workspace-and-tree/seq-browse-model-tree.sysmld": {
+  "title": "Sequence: Browse model tree",
+  "kind": "sd",
+  "legend": "The modeler opens a folder with SysML files and sees its model as a tree in the Model view, ready to open, search and edit."
+ },
+ "flows/workspace-and-tree/delete-element-with-impact.sysmld": {
+  "title": "Flow: Delete element with impact",
+  "kind": "act",
+  "legend": "The modeler deletes an element in the Model view.  Before anything changes, the editor shows what depends on it and asks for confirmation; Cancel changes nothing."
+ },
+ "flows/workspace-and-tree/change-element-in-properties-panel.sysmld": {
+  "title": "Flow: Change element in properties panel",
+  "kind": "act",
+  "legend": "The modeler selects an element and changes its name, type, multiplicity, direction, visibility or documentation in the Properties panel; the change is written to the model text and saved at once.  A feature that a usage only inherits is read-only and offers Redefine instead."
+ },
+ "flows/workspace-and-tree/find-and-replace-in-model.sysmld": {
+  "title": "Flow: Find and replace in model",
+  "kind": "act",
+  "legend": "The modeler replaces a name or a text of documentation in the whole model (SysML: Find and Replace in Model): every match is listed first, and nothing changes until the modeler agrees.  A rename is carried into the open projects that depend on this one."
+ },
+ "flows/activation/index.sysmld": {
+  "title": "Activation: flows",
+  "kind": "bdd",
+  "legend": "Which flows are there for activation?\nThe flows that start the parts of the editor: the language server under the supervision of the extension, and the hosted MCP server that an agent's bridge finds."
+ },
+ "flows/agent-sessions/index.sysmld": {
+  "title": "Agent sessions: flows",
+  "kind": "bdd",
+  "legend": "Which flows are there for agent sessions?\nThe flows of an AI agent that works on a model through the tools of the editor: a refactor and how the editor applies it, reading what the user looks at, reading unsaved text from the command line, the editor following the agent's text, driving the editor, and teaching the user."
+ },
+ "flows/ci-and-physical/index.sysmld": {
+  "title": "CI and physical: flows",
+  "kind": "bdd",
+  "legend": "Which flows are there for ci and physical?\nThe flows of the build pipeline and of the physical model: the check that runs without an editor, the update of the physical model, the record of an allocation, and the drift check that fails a change."
+ },
+ "flows/diagram-authoring/index-drawing-and-arranging.sysmld": {
+  "title": "Diagram authoring: drawing and arranging",
+  "kind": "bdd",
+  "legend": "Which flows are there for diagram authoring?\nThe flows of creating and editing diagrams: create, save, move, edit the model from a diagram, undo, arrange, groups, drill-down, build the list, keyboard and a file that changes on disk."
+ },
+ "flows/diagram-authoring/index-editing-drilling-and-building.sysmld": {
+  "title": "Diagram authoring: editing, drilling and building",
+  "kind": "bdd",
+  "legend": "Which flows are there for diagram authoring?\nThe flows of creating and editing diagrams: create, save, move, edit the model from a diagram, undo, arrange, groups, drill-down, build the list, keyboard and a file that changes on disk."
+ },
+ "flows/dodaf-and-preview/index.sysmld": {
+  "title": "DoDAF and preview: flows",
+  "kind": "bdd",
+  "legend": "Which flows are there for dodaf and preview?\nThe flows of DoDAF (add the library, tag, plan, generate) and of the Markdown preview of a diagram."
+ },
+ "flows/project-manifest/index.sysmld": {
+  "title": "Project manifest: flows",
+  "kind": "bdd",
+  "legend": "Which flows are there for project manifest?\nHow a project is set up, locked, shared as an archive, opened next to other projects and renamed across a dependency: the flows of the project manifest sysml.toml."
+ },
+ "flows/release-and-gallery/index.sysmld": {
+  "title": "Release and gallery: flows",
+  "kind": "bdd",
+  "legend": "Which flows are there for release and gallery?\nThe flows of the release and of the gallery: the rule for the deploy pull request, a version going from tag to published release, the gallery site built on the same tag, a curated case added to the gallery, and a reader browsing a case in the web viewer."
+ },
+ "flows/requirements-and-behaviour/index.sysmld": {
+  "title": "Requirements and behaviour: flows",
+  "kind": "bdd",
+  "legend": "Which flows are there for requirements and behaviour?\nThe flows of the requirements editor (create, trace, matrix, Markdown export) and of the behaviour diagrams (state machine, action flow, sequence)."
+ },
+ "flows/text-editing/index.sysmld": {
+  "title": "Text editing: flows",
+  "kind": "bdd",
+  "legend": "Which flows are there for text editing?\nThe flows of editing SysML text: problems while typing, hover and completion, rename, formatting a file and a project, and a file that changes on disk."
+ },
+ "flows/workspace-and-tree/index.sysmld": {
+  "title": "Workspace and tree: flows",
+  "kind": "bdd",
+  "legend": "Which flows are there for workspace and tree?\nHow a modeler opens a folder and gets the Model tree, and how the model is changed from the tree and the Properties panel: delete with impact, change a property, find and replace."
+ },
+ "states/diagram-document-lifecycle.sysmld": {
+  "title": "States: Diagram document lifecycle",
+  "kind": "stm",
+  "legend": "Which states does Diagram document lifecycle go through, and what moves it from one to the next?",
+  "hide": {
+   "StateDiagramDocument::DiagramDocumentLifecycle": [
+    "transitions"
+   ]
+  }
+ },
+ "states/language-server-lifecycle.sysmld": {
+  "title": "States: Language server lifecycle",
+  "kind": "stm",
+  "legend": "Which states does Language server lifecycle go through, and what moves it from one to the next?",
+  "hide": {
+   "StateServerAndBridge::LanguageServerLifecycle": [
+    "transitions"
+   ]
+  }
+ },
+ "states/mcp-bridge-connection.sysmld": {
+  "title": "States: MCP bridge connection",
+  "kind": "stm",
+  "legend": "Which states does MCP bridge connection go through, and what moves it from one to the next?",
+  "hide": {
+   "StateServerAndBridge::McpBridgeConnection": [
+    "transitions"
+   ]
+  }
+ },
+ "allocation/rust-core/syntax.sysmld": {
+  "title": "Code ownership: Syntax",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Syntax own?\nParser owns 8 modules; the 3 with most entry points are shown, 5 more are in crates/sysml-core/src/parser/grammar (5).",
+  "hide": {
+   "RustCoreStructure::Lexer": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreStructure::Parser": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreStructure::Formatter": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/rust-core/model.sysmld": {
+  "title": "Code ownership: Model",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Model own?\nElement IDs owns 5 modules; the 3 with most entry points are shown, 2 more are in crates/sysml-core/src/ids (2).",
+  "hide": {
+   "RustCoreStructure::ElementModel": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreStructure::NameResolution": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreStructure::WorkspaceIndex": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreStructure::LibrarySnapshot": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreStructure::ElementIds": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/rust-core/analysis.sysmld": {
+  "title": "Code ownership: Analysis",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Analysis own?",
+  "hide": {
+   "RustCoreStructure::Validator": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreStructure::CheckReport": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreStructure::Navigation": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreStructure::Assist": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/rust-core/project.sysmld": {
+  "title": "Code ownership: Project",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Project own?\nScope owns 4 modules; the 3 with most entry points are shown, 1 more are in crates/sysml-core/src (1).",
+  "hide": {
+   "RustCoreStructure::Manifest": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreStructure::Scope": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreStructure::Kpar": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/rust-core/diagrams.sysmld": {
+  "title": "Code ownership: Diagrams",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Diagrams own?\nDiagram file owns 4 modules; the 3 with most entry points are shown, 1 more are in crates/sysml-core/src/diagram (1).",
+  "hide": {
+   "RustCoreStructure::DiagramFile": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreStructure::DiagramCheck": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreStructure::DiagramList": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/rust-core/edit-planner-plan-core-relation-edits.sysmld": {
+  "title": "Code ownership: Edit planner: Plan core, Property edits, Rename move and Relation edits",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Edit planner own?\nPlan core owns 9 modules; the 3 with most entry points are shown, 6 more are in crates/sysml-core/src/edit (6).\nRename move owns 9 modules; the 3 with most entry points are shown, 6 more are in crates/sysml-core/src/edit (6).\nRelation edits owns 8 modules; the 3 with most entry points are shown, 5 more are in crates/sysml-core/src/edit (5).",
+  "hide": {
+   "RustCoreEditStructure::PlanCore": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreEditStructure::PropertyEdits": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreEditStructure::RenameMove": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreEditStructure::RelationEdits": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/rust-core/edit-planner-behaviour-edits-diagram-sync.sysmld": {
+  "title": "Code ownership: Edit planner: Behaviour edits, Requirement edits and Diagram sync",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Edit planner own?\nBehaviour edits owns 4 modules; the 3 with most entry points are shown, 1 more are in crates/sysml-core/src/edit (1).",
+  "hide": {
+   "RustCoreEditStructure::BehaviourEdits": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreEditStructure::RequirementEdits": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreEditStructure::DiagramSync": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/rust-core/tool-handlers-tool-dispatch-requirements-tools.sysmld": {
+  "title": "Code ownership: Tool handlers: Tool dispatch, Diagram tools, Model edit tools and Requirements tools",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Tool handlers own?\nTool dispatch owns 6 modules; the 3 with most entry points are shown, 3 more are in crates/sysml-core/src/tools (3).\nDiagram tools owns 4 modules; the 3 with most entry points are shown, 1 more are in crates/sysml-core/src/tools/diagram_tools (1).",
+  "hide": {
+   "RustCoreEditStructure::ToolDispatch": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreEditStructure::DiagramTools": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreEditStructure::ModelEditTools": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreEditStructure::RequirementsTools": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/rust-core/tool-handlers-dodaf-tools.sysmld": {
+  "title": "Code ownership: Tool handlers: DoDAF tools",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Tool handlers own?\nDoDAF tools owns 4 modules; the 3 with most entry points are shown, 1 more are in crates/sysml-core/src/tools (1).",
+  "hide": {
+   "RustCoreEditStructure::DodafTools": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/rust-core/api.sysmld": {
+  "title": "Code ownership: Api",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Api own?",
+  "hide": {
+   "RustCoreEditStructure::ModelApi": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreEditStructure::BatchApply": [
+    "ports",
+    "performs"
+   ],
+   "RustCoreEditStructure::Facade": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/language-server.sysmld": {
+  "title": "Code ownership: Language server",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Language server own?",
+  "hide": {
+   "LanguageServerStructure::ServerLoop": [
+    "ports",
+    "performs"
+   ],
+   "LanguageServerStructure::ProjectState": [
+    "ports",
+    "performs"
+   ],
+   "LanguageServerStructure::PlanService": [
+    "ports",
+    "performs"
+   ],
+   "LanguageServerStructure::FormatService": [
+    "ports",
+    "performs"
+   ],
+   "LanguageServerStructure::FollowService": [
+    "ports",
+    "performs"
+   ],
+   "LanguageServerStructure::SocketHub": [
+    "ports",
+    "performs"
+   ],
+   "LanguageServerStructure::DocumentsSnapshot": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/cli/frame.sysmld": {
+  "title": "Code ownership: Frame",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Frame own?\nDispatch owns 5 modules; the 3 with most entry points are shown, 2 more are in crates/sysml-cli/src (2).",
+  "hide": {
+   "CliStructure::Dispatch": [
+    "ports",
+    "performs"
+   ],
+   "CliStructure::HeadlessAccess": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/cli/model-commands.sysmld": {
+  "title": "Code ownership: Model commands",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Model commands own?\nModel verbs owns 4 modules; the 3 with most entry points are shown, 1 more are in crates/sysml-cli/src (1).",
+  "hide": {
+   "CliStructure::ModelVerbs": [
+    "ports",
+    "performs"
+   ],
+   "CliStructure::CheckAndFormat": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/cli/tooling-commands.sysmld": {
+  "title": "Code ownership: Tooling commands",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Tooling commands own?",
+  "hide": {
+   "CliStructure::PhysicalCommands": [
+    "ports",
+    "performs"
+   ],
+   "CliStructure::ServerCommands": [
+    "ports",
+    "performs"
+   ],
+   "CliStructure::SkillsInstall": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/cli-manifest-commands-diagram-list-commands.sysmld": {
+  "title": "Code ownership: CLI: Manifest commands and Diagram list commands",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of CLI own?",
+  "hide": {
+   "CliStructure::ManifestCommands": [
+    "ports",
+    "performs"
+   ],
+   "CliStructure::DiagramListCommands": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/sysml-physical.sysmld": {
+  "title": "Code ownership: SysML physical",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of SysML physical own?\nSource extraction owns 5 modules; the 3 with most entry points are shown, 2 more are in crates/sysml-physical/src/extract (2).",
+  "hide": {
+   "SysmlPhysicalStructure::SourceExtraction": [
+    "ports",
+    "performs"
+   ],
+   "SysmlPhysicalStructure::PhysicalIds": [
+    "ports",
+    "performs"
+   ],
+   "SysmlPhysicalStructure::AllocationRecords": [
+    "ports",
+    "performs"
+   ],
+   "SysmlPhysicalStructure::DriftCheck": [
+    "ports",
+    "performs"
+   ],
+   "SysmlPhysicalStructure::PhysicalConfig": [
+    "ports",
+    "performs"
+   ],
+   "SysmlPhysicalStructure::PhysicalRun": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/extension-host/runtime.sysmld": {
+  "title": "Code ownership: Runtime",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Runtime own?\nServer link owns 8 modules; the 3 with most entry points are shown, 5 more are in src/client (5).\nModel mirror owns 5 modules; the 3 with most entry points are shown, 2 more are in src/client (2).\nEdit requests owns 7 modules; the 3 with most entry points are shown, 4 more are in src/client (4).",
+  "hide": {
+   "ExtensionHostStructure::Activation": [
+    "ports",
+    "performs"
+   ],
+   "ExtensionHostStructure::ServerLink": [
+    "ports",
+    "performs"
+   ],
+   "ExtensionHostStructure::ModelMirror": [
+    "ports",
+    "performs"
+   ],
+   "ExtensionHostStructure::EditRequests": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/extension-host/model-editing.sysmld": {
+  "title": "Code ownership: Model editing",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Model editing own?\nModel service owns 7 modules; the 3 with most entry points are shown, 4 more are in src/model-service (4).\nModel edit host owns 5 modules; the 3 with most entry points are shown, 2 more are in src/model-service (2).",
+  "hide": {
+   "ExtensionHostStructure::ModelService": [
+    "ports",
+    "performs"
+   ],
+   "ExtensionHostStructure::ModelEditHost": [
+    "ports",
+    "performs"
+   ],
+   "ExtensionHostStructure::PropertiesState": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/extension-host/model-tree.sysmld": {
+  "title": "Code ownership: Model tree",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Model tree own?\nModel tree view owns 9 modules; the 3 with most entry points are shown, 6 more are in src/tree (6).\nTree actions owns 6 modules; the 3 with most entry points are shown, 3 more are in src/tree (3).\nSidebar views owns 6 modules; the 3 with most entry points are shown, 3 more are in src/tree (1), src/webview/properties (1), src/webview/search (1).",
+  "hide": {
+   "ExtensionHostStructure::ModelTreeView": [
+    "ports",
+    "performs"
+   ],
+   "ExtensionHostStructure::TreeActions": [
+    "ports",
+    "performs"
+   ],
+   "ExtensionHostStructure::SidebarViews": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/extension-host/requirements-editor.sysmld": {
+  "title": "Code ownership: Requirements editor",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Requirements editor own?\nRequirements host owns 5 modules; the 3 with most entry points are shown, 2 more are in src/requirements (2).\nRequirements model owns 7 modules; the 3 with most entry points are shown, 4 more are in src/requirements (4).",
+  "hide": {
+   "ExtensionHostStructure::RequirementsHost": [
+    "ports",
+    "performs"
+   ],
+   "ExtensionHostStructure::RequirementsModel": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/extension-host/dodaf-generator.sysmld": {
+  "title": "Code ownership: DoDAF generator",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of DoDAF generator own?\nDoDAF plan owns 7 modules; the 3 with most entry points are shown, 4 more are in src/dodaf (4).\nDoDAF generate owns 13 modules; the 3 with most entry points are shown, 10 more are in src/dodaf (5), src/dodaf/tables (5).",
+  "hide": {
+   "ExtensionHostStructure::DodafPlan": [
+    "ports",
+    "performs"
+   ],
+   "ExtensionHostStructure::DodafGenerate": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/extension-host/shared-model.sysmld": {
+  "title": "Code ownership: Shared model",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Shared model own?\nShared format owns 8 modules; the 3 with most entry points are shown, 5 more are in src/shared (5).\nModel reader owns 9 modules; the 3 with most entry points are shown, 6 more are in src/shared/model (6).\nEdit support owns 25 modules; the 3 with most entry points are shown, 22 more are in src/shared/edit (22).",
+  "hide": {
+   "ExtensionHostStructure::SharedFormat": [
+    "ports",
+    "performs"
+   ],
+   "ExtensionHostStructure::ModelReader": [
+    "ports",
+    "performs"
+   ],
+   "ExtensionHostStructure::EditSupport": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/extension-host/diagram-editor-diagram-editor-panel-diagram-navigation.sysmld": {
+  "title": "Code ownership: Diagram editor: Diagram editor panel, Diagram file IO, Diagram layout commands and Diagram navigation",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Diagram editor own?\nDiagram editor panel owns 5 modules; the 3 with most entry points are shown, 2 more are in src/diagram (2).\nDiagram layout commands owns 4 modules; the 3 with most entry points are shown, 1 more are in src/diagram (1).\nDiagram navigation owns 4 modules; the 3 with most entry points are shown, 1 more are in src/diagram (1).",
+  "hide": {
+   "ExtensionHostDiagramStructure::DiagramEditorPanel": [
+    "ports",
+    "performs"
+   ],
+   "ExtensionHostDiagramStructure::DiagramFileIo": [
+    "ports",
+    "performs"
+   ],
+   "ExtensionHostDiagramStructure::DiagramLayoutCommands": [
+    "ports",
+    "performs"
+   ],
+   "ExtensionHostDiagramStructure::DiagramNavigation": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/extension-host/diagram-editor-diagram-commands-diagram-agent-service.sysmld": {
+  "title": "Code ownership: Diagram editor: Diagram commands, Diagram state, Diagram view model and Diagram agent service",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Diagram editor own?\nDiagram state owns 17 modules; the 3 with most entry points are shown, 14 more are in src/diagram (14).\nDiagram view model owns 9 modules; the 3 with most entry points are shown, 6 more are in src/diagram (6).\nDiagram agent service owns 6 modules; the 3 with most entry points are shown, 3 more are in src/diagram (3).",
+  "hide": {
+   "ExtensionHostDiagramStructure::DiagramCommands": [
+    "ports",
+    "performs"
+   ],
+   "ExtensionHostDiagramStructure::DiagramState": [
+    "ports",
+    "performs"
+   ],
+   "ExtensionHostDiagramStructure::DiagramViewModel": [
+    "ports",
+    "performs"
+   ],
+   "ExtensionHostDiagramStructure::DiagramAgentService": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/extension-host/diagram-editor-diagram-lint.sysmld": {
+  "title": "Code ownership: Diagram editor: Diagram lint",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Diagram editor own?",
+  "hide": {
+   "ExtensionHostDiagramStructure::DiagramLint": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/diagram-webview/interaction.sysmld": {
+  "title": "Code ownership: Interaction",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Interaction own?\nGestures owns 7 modules; the 3 with most entry points are shown, 4 more are in src/webview/diagram (4).\nKeyboard owns 7 modules; the 3 with most entry points are shown, 4 more are in src/webview/diagram (4).",
+  "hide": {
+   "DiagramWebviewStructure::Gestures": [
+    "ports",
+    "performs"
+   ],
+   "DiagramWebviewStructure::Keyboard": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/diagram-webview/shell.sysmld": {
+  "title": "Code ownership: Shell",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Shell own?",
+  "hide": {
+   "DiagramWebviewStructure::PageEntry": [
+    "ports",
+    "performs"
+   ],
+   "DiagramWebviewStructure::WebviewSupport": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/diagram-webview-auto-layout-palette-and-properties.sysmld": {
+  "title": "Code ownership: Diagram webview: Auto layout, Edge routing, Renderer and Palette and properties",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Diagram webview own?\nAuto layout owns 10 modules; the 3 with most entry points are shown, 7 more are in src/webview/diagram (7).\nEdge routing owns 14 modules; the 3 with most entry points are shown, 11 more are in src/webview/diagram (11).\nRenderer owns 14 modules; the 3 with most entry points are shown, 11 more are in src/webview/diagram (11).\nPalette and properties owns 4 modules; the 3 with most entry points are shown, 1 more are in src/webview/diagram (1).",
+  "hide": {
+   "DiagramWebviewStructure::AutoLayout": [
+    "ports",
+    "performs"
+   ],
+   "DiagramWebviewStructure::EdgeRouting": [
+    "ports",
+    "performs"
+   ],
+   "DiagramWebviewStructure::Renderer": [
+    "ports",
+    "performs"
+   ],
+   "DiagramWebviewStructure::PaletteAndProperties": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/requirements-webview.sysmld": {
+  "title": "Code ownership: Requirements webview",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Requirements webview own?\nRequirements page owns 7 modules; the 3 with most entry points are shown, 4 more are in src/requirements (2), src/webview/requirements (2).",
+  "hide": {
+   "RequirementsWebviewStructure::RequirementsPage": [
+    "ports",
+    "performs"
+   ],
+   "RequirementsWebviewStructure::MatrixTables": [
+    "ports",
+    "performs"
+   ],
+   "RequirementsWebviewStructure::RequirementsProtocol": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/markdown-preview.sysmld": {
+  "title": "Code ownership: Markdown preview",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Markdown preview own?",
+  "hide": {
+   "MarkdownPreviewStructure::PreviewPlugin": [
+    "ports",
+    "performs"
+   ],
+   "MarkdownPreviewStructure::PreviewResolve": [
+    "ports",
+    "performs"
+   ],
+   "MarkdownPreviewStructure::PreviewScript": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/web-viewer.sysmld": {
+  "title": "Code ownership: Web viewer",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Web viewer own?\nViewer page owns 5 modules; the 3 with most entry points are shown, 2 more are in src/webview/viewer (2).\nViewer data owns 4 modules; the 3 with most entry points are shown, 1 more are in src/webview/viewer (1).\nGallery build owns 4 modules; the 3 with most entry points are shown, 1 more are in scripts (1).",
+  "hide": {
+   "WebViewerStructure::ViewerPage": [
+    "ports",
+    "performs"
+   ],
+   "WebViewerStructure::ViewerData": [
+    "ports",
+    "performs"
+   ],
+   "WebViewerStructure::GalleryBuild": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/mcp-server/integration.sysmld": {
+  "title": "Code ownership: Integration",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Integration own?",
+  "hide": {
+   "McpServerStructure::AgentChannelHost": [
+    "ports",
+    "performs"
+   ],
+   "McpServerStructure::ToolCallRouter": [
+    "ports",
+    "performs"
+   ],
+   "McpServerStructure::EditorUiDriver": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/mcp-server-http-server-agent-guides.sysmld": {
+  "title": "Code ownership: MCP server: HTTP server, Node bridge, SysML MCP command, Agent tools and Agent guides",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of MCP server own?\nHTTP server owns 4 modules; the 3 with most entry points are shown, 1 more are in src/mcp (1).\nAgent tools owns 10 modules; the 3 with most entry points are shown, 7 more are in src/agent-tools (7).",
+  "hide": {
+   "McpServerStructure::HttpServer": [
+    "ports",
+    "performs"
+   ],
+   "McpServerStructure::NodeBridge": [
+    "ports",
+    "performs"
+   ],
+   "McpServerStructure::SysmlMcpCommand": [
+    "ports",
+    "performs"
+   ],
+   "McpServerStructure::AgentTools": [
+    "ports",
+    "performs"
+   ],
+   "McpServerStructure::AgentGuides": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "allocation/build-release.sysmld": {
+  "title": "Code ownership: Build release",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Build release own?\nBundling owns 7 modules; the 3 with most entry points are shown, 4 more are in scripts (4).",
+  "hide": {
+   "BuildReleaseStructure::Bundling": [
+    "ports",
+    "performs"
+   ],
+   "BuildReleaseStructure::Installer": [
+    "ports",
+    "performs"
+   ],
+   "BuildReleaseStructure::Workflows": [
+    "ports",
+    "performs"
+   ],
+   "BuildReleaseStructure::ParserGate": [
+    "ports",
+    "performs"
+   ]
+  }
+ },
+ "requirements/agent-acceptance.sysmld": {
+  "title": "Agent acceptance",
+  "kind": "req",
+  "legend": "What is required about agent acceptance, and which parts do it?\nAAC: How agent acceptance cases are defined, run by builder subagents and graded, so that agent behaviour on a whole task can be measured and compared.\nAAC-01 Acceptance case issue: not satisfied by a part (out of scope: Acceptance tooling: an issue template of the repository, not shipped code.).\nAAC-02 Isolated serialised runs: not satisfied by a part (out of scope: Acceptance tooling: the sysml-acceptance skill runs the cases; it is a process outside the shipped product.).\nAAC-03 Three layer scoring: not satisfied by a part (out of scope: Acceptance tooling: the grader agent and its scoring; process outside the shipped product.).\nAAC-04 Summary statistics: not satisfied by a part (out of scope: Acceptance tooling: summary statistics live in test/acceptance, which is test code.).\nAAC-05 Publication and human review: not satisfied by a part (out of scope: Process requirement: publication and human review of an acceptance run.).\nAAC-06 Runs require VS code: not satisfied by a part (out of scope: Process requirement: acceptance runs need VS Code; no code implements this.)."
+ },
+ "requirements/accessibility/keys-of-the-canvas.sysmld": {
+  "title": "Accessibility: keys of the canvas",
+  "kind": "req",
+  "legend": "What is required about keys of the canvas (accessibility), and which parts do it?\nACC: The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast."
+ },
+ "requirements/accessibility/menu-selection-and-focus.sysmld": {
+  "title": "Accessibility: menu, selection and focus",
+  "kind": "req",
+  "legend": "What is required about menu, selection and focus (accessibility), and which parts do it?\nACC: The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast."
+ },
+ "requirements/accessibility/placing-connecting-and-reshaping-by-keyboard.sysmld": {
+  "title": "Accessibility: placing, connecting and reshaping by keyboard",
+  "kind": "req",
+  "legend": "What is required about placing, connecting and reshaping by keyboard (accessibility), and which parts do it?\nACC: The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast."
+ },
+ "requirements/accessibility/lines-outline-and-selection.sysmld": {
+  "title": "Accessibility: lines, outline and selection",
+  "kind": "req",
+  "legend": "What is required about lines, outline and selection (accessibility), and which parts do it?\nACC: The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast."
+ },
+ "requirements/accessibility/announcements-and-instructions.sysmld": {
+  "title": "Accessibility: announcements and instructions",
+  "kind": "req",
+  "legend": "What is required about announcements and instructions (accessibility), and which parts do it?\nACC: The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast."
+ },
+ "requirements/accessibility/colour-size-motion-and-panels.sysmld": {
+  "title": "Accessibility: colour, size, motion and panels",
+  "kind": "req",
+  "legend": "What is required about colour, size, motion and panels (accessibility), and which parts do it?\nACC: The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.\nLeft out because they only share the work: Diagram webview, Renderer, Diagram commands"
+ },
+ "requirements/accessibility/other-outputs-and-tests.sysmld": {
+  "title": "Accessibility: other outputs and tests",
+  "kind": "req",
+  "legend": "What is required about other outputs and tests (accessibility), and which parts do it?\nACC: The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.\nACC-43 Automated accessibility checks: not satisfied by a part (out of scope: Test requirement: the accessibility checker runs in the integration suite, which is outside this model.).\nACC-44 Names and announcements are tested directly: not satisfied by a part (out of scope: Test requirement: names and announcements have their own tests; tests are outside this model.).\nACC-45 Keyboard only scenario: not satisfied by a part (out of scope: Test requirement: a keyboard-only scenario in the integration suite; tests are outside this model.).\nACC-46 Screen reader record: not satisfied by a part (out of scope: Process requirement: docs/accessibility.md records screen reader sessions; it is a document, not shipped code.)."
+ },
+ "requirements/agent-integration/index.sysmld": {
+  "title": "Agent integration: the themes",
+  "kind": "req",
+  "legend": "Which themes does agent integration have?\nEach box stands for the theme named on its outline; open it to see the theme. The same list by number:\nAGI-01: Server and tool contract\nAGI-03: Reading the model\nAGI-06: Reading and generating diagrams\nAGI-09: Editing diagrams\nAGI-12: What the user is looking at\nAGI-14: Editing elements\nAGI-16: Requirements, behaviour and use cases\nAGI-22: The gate and the allowed commands\nAGI-24: Actions in the pages and the tree\nAGI-30: Tutor",
+  "groups": [
+   {
+    "title": "Server and tool contract",
+    "members": [
+     "ReqAgentIntegration::AgentIntegrationCapability::ExtensionHostedMCPServer"
+    ]
+   },
+   {
+    "title": "Reading the model",
+    "members": [
+     "ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure"
+    ]
+   },
+   {
+    "title": "Editing elements",
+    "members": [
+     "ReqAgentIntegration::AgentIntegrationCapability::EditTheModel"
+    ]
+   },
+   {
+    "title": "Requirements, behaviour and use cases",
+    "members": [
+     "ReqAgentIntegration::AgentIntegrationCapability::EditRequirements"
+    ]
+   },
+   {
+    "title": "Reading and generating diagrams",
+    "members": [
+     "ReqAgentIntegration::AgentIntegrationCapability::ListDiagrams"
+    ]
+   },
+   {
+    "title": "Editing diagrams",
+    "members": [
+     "ReqAgentIntegration::AgentIntegrationCapability::EditDiagramContents"
+    ]
+   },
+   {
+    "title": "What the user is looking at",
+    "members": [
+     "ReqAgentIntegration::AgentIntegrationCapability::ReadWhatTheUserIsLookingAt"
+    ]
+   },
+   {
+    "title": "The gate and the allowed commands",
+    "members": [
+     "ReqAgentIntegration::AgentIntegrationCapability::UIControlGate"
+    ]
+   },
+   {
+    "title": "Actions in the pages and the tree",
+    "members": [
+     "ReqAgentIntegration::AgentIntegrationCapability::DiagramWebviewActions"
+    ]
+   },
+   {
+    "title": "Tutor",
+    "members": [
+     "ReqAgentIntegration::AgentIntegrationCapability::TutorGate"
+    ]
+   }
+  ]
+ },
+ "requirements/agent-integration/server-and-tool-contract.sysmld": {
+  "title": "Agent integration: server and tool contract",
+  "kind": "req",
+  "legend": "What is required about server and tool contract (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI."
+ },
+ "requirements/agent-integration/reading-the-model.sysmld": {
+  "title": "Agent integration: reading the model",
+  "kind": "req",
+  "legend": "What is required about reading the model (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI."
+ },
+ "requirements/agent-integration/editing-elements.sysmld": {
+  "title": "Agent integration: editing elements",
+  "kind": "req",
+  "legend": "What is required about editing elements (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI."
+ },
+ "requirements/agent-integration/requirements-behaviour-and-use-cases.sysmld": {
+  "title": "Agent integration: requirements, behaviour and use cases",
+  "kind": "req",
+  "legend": "What is required about requirements, behaviour and use cases (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI."
+ },
+ "requirements/agent-integration/reading-and-generating-diagrams.sysmld": {
+  "title": "Agent integration: reading and generating diagrams",
+  "kind": "req",
+  "legend": "What is required about reading and generating diagrams (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI."
+ },
+ "requirements/agent-integration/editing-diagrams.sysmld": {
+  "title": "Agent integration: editing diagrams",
+  "kind": "req",
+  "legend": "What is required about editing diagrams (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI."
+ },
+ "requirements/agent-integration/what-the-user-is-looking-at.sysmld": {
+  "title": "Agent integration: what the user is looking at",
+  "kind": "req",
+  "legend": "What is required about what the user is looking at (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI."
+ },
+ "requirements/agent-integration/the-gate-and-the-allowed-commands.sysmld": {
+  "title": "Agent integration: the gate and the allowed commands",
+  "kind": "req",
+  "legend": "What is required about the gate and the allowed commands (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI."
+ },
+ "requirements/agent-integration/actions-in-the-pages-and-the-tree.sysmld": {
+  "title": "Agent integration: actions in the pages and the tree",
+  "kind": "req",
+  "legend": "What is required about actions in the pages and the tree (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI."
+ },
+ "requirements/agent-integration/tutor.sysmld": {
+  "title": "Agent integration: tutor",
+  "kind": "req",
+  "legend": "What is required about tutor (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI."
+ },
+ "requirements/architecture-constraints/toolchain-and-build.sysmld": {
+  "title": "Architecture constraints: toolchain and build",
+  "kind": "req",
+  "legend": "What is required about toolchain and build (architecture constraints), and which parts do it?\nARC: The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor."
+ },
+ "requirements/architecture-constraints/architecture-rules.sysmld": {
+  "title": "Architecture constraints: architecture rules",
+  "kind": "req",
+  "legend": "What is required about architecture rules (architecture constraints), and which parts do it?\nARC: The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.\nARC-14 Fixtures are read only: not satisfied by a part (out of scope: Test data rule: fixtures/ is read-only test data and ships nowhere.).\nLeft out because they only share the work: Parser gate, Auto layout, Page entry, Diagram view model, Edit requests, Edit support, Extension host, Model reader"
+ },
+ "requirements/architecture-constraints/model-and-agent-rules.sysmld": {
+  "title": "Architecture constraints: model and agent rules",
+  "kind": "req",
+  "legend": "What is required about model and agent rules (architecture constraints), and which parts do it?\nARC: The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.\nARC-15 Planning in openspec: not satisfied by a part (out of scope: Process rule: where planning documents live; no shipped code.).\nARC-22 Cheapest agents: not satisfied by a part (out of scope: Process rule: how agents and models are chosen; no shipped code.).\nARC-23 Order of changes: not satisfied by a part (out of scope: Process rule: the order in which planned changes are started; no shipped code.)."
+ },
+ "requirements/cli.sysmld": {
+  "title": "CLI",
+  "kind": "req",
+  "legend": "What is required about cli, and which parts do it?\nCLI: The `sysml` command line: parse, validate, edit, query and tool commands that work with or without a running server.\nLeft out because they only share the work: Check and format, CLI, Server commands, Skills install, Batch apply, Facade, Tool dispatch"
+ },
+ "requirements/dodaf-document.sysmld": {
+  "title": "DoDAF document",
+  "kind": "req",
+  "legend": "What is required about dodaf document, and which parts do it?\nDDC: Generation of the DoDAF 2.02 architecture description document from the model."
+ },
+ "requirements/diagram-editor/index.sysmld": {
+  "title": "Diagram editor: the themes",
+  "kind": "req",
+  "legend": "Which themes does diagram editor have?\nEach box stands for the theme named on its outline; open it to see the theme. The same list by number:\nDED-01: Opening a diagram and the kinds of view\nDED-03: Adding and removing elements\nDED-06: Keys, zoom and navigation\nDED-07: Nesting, aligning and selecting\nDED-08: Dragging and routing lines\nDED-09: Labels and line highlight\nDED-12: Editing in place and properties\nDED-14: What requirements, actors and interfaces look like\nDED-19: Behaviour diagrams: editing\nDED-36: Connecting elements\nDED-46: Showing related elements, copying and duplicating\nDED-50: Legend and display options\nDED-89: Open Inside\nDED-99: Go Up, markers and path\nDED-109: Drill-down in properties and for agents\nDED-120: Action Flow views: steps, flows, labels and types\nDED-126: Drawing: transitions, outlines and lines",
+  "groups": [
+   {
+    "title": "Opening a diagram and the kinds of view",
+    "members": [
+     "ReqDiagramEditor::DiagramEditorCapability::DiagramEditorOpensDiagramFiles"
+    ]
+   },
+   {
+    "title": "What requirements, actors and interfaces look like",
+    "members": [
+     "ReqDiagramEditor::DiagramEditorCapability::RequirementRelationshipsOnDiagrams"
+    ]
+   },
+   {
+    "title": "Behaviour diagrams: editing",
+    "members": [
+     "ReqDiagramEditor::DiagramEditorCapability::EditActionsFromTheActionFlowView"
+    ]
+   },
+   {
+    "title": "Dragging and routing lines",
+    "members": [
+     "ReqDiagramEditor::DiagramEditorCapability::DraggingLines"
+    ]
+   },
+   {
+    "title": "Labels and line highlight",
+    "members": [
+     "ReqDiagramEditor::DiagramEditorCapability::AdjustableLabels"
+    ]
+   },
+   {
+    "title": "Legend and display options",
+    "members": [
+     "ReqDiagramEditor::DiagramEditorCapability::CompartmentVisibility"
+    ]
+   },
+   {
+    "title": "Connecting elements",
+    "members": [
+     "ReqDiagramEditor::DiagramEditorCapability::GhostLineForConnectionTools"
+    ]
+   },
+   {
+    "title": "Adding and removing elements",
+    "members": [
+     "ReqDiagramEditor::DiagramEditorCapability::LayoutEditing"
+    ]
+   },
+   {
+    "title": "Showing related elements, copying and duplicating",
+    "members": [
+     "ReqDiagramEditor::DiagramEditorCapability::ShowAndHidePartsAndPorts"
+    ]
+   },
+   {
+    "title": "Editing in place and properties",
+    "members": [
+     "ReqDiagramEditor::DiagramEditorCapability::InlineAndPropertyEditing"
+    ]
+   },
+   {
+    "title": "Nesting, aligning and selecting",
+    "members": [
+     "ReqDiagramEditor::DiagramEditorCapability::AutoLayoutOfTheSelection"
+    ]
+   },
+   {
+    "title": "Keys, zoom and navigation",
+    "members": [
+     "ReqDiagramEditor::DiagramEditorCapability::ThemeAndAccessibility"
+    ]
+   },
+   {
+    "title": "Open Inside",
+    "members": [
+     "ReqDiagramEditor::DiagramEditorCapability::OpenInside"
+    ]
+   },
+   {
+    "title": "Go Up, markers and path",
+    "members": [
+     "ReqDiagramEditor::DiagramEditorCapability::GoUp"
+    ]
+   },
+   {
+    "title": "Drill-down in properties and for agents",
+    "members": [
+     "ReqDiagramEditor::DiagramEditorCapability::ConnectedToAndFlowsInProperties"
+    ]
+   },
+   {
+    "title": "Action Flow views: steps, flows, labels and types",
+    "members": [
+     "ReqDiagramEditor::DiagramEditorCapability::StepsPerformedByPartsOfTheAction"
+    ]
+   },
+   {
+    "title": "Drawing: transitions, outlines and lines",
+    "members": [
+     "ReqDiagramEditor::DiagramEditorCapability::ATransitionThatIsDrawnIsNotListed"
+    ]
+   }
+  ]
+ },
+ "requirements/diagram-editor/opening-a-diagram-and-the-kinds-of-view.sysmld": {
+  "title": "Diagram editor: opening a diagram and the kinds of view",
+  "kind": "req",
+  "legend": "What is required about opening a diagram and the kinds of view (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model."
+ },
+ "requirements/diagram-editor/what-requirements-actors-and-interfaces-look-like.sysmld": {
+  "title": "Diagram editor: what requirements, actors and interfaces look like",
+  "kind": "req",
+  "legend": "What is required about what requirements, actors and interfaces look like (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model."
+ },
+ "requirements/diagram-editor/behaviour-diagrams-editing.sysmld": {
+  "title": "Diagram editor: behaviour diagrams: editing",
+  "kind": "req",
+  "legend": "What is required about behaviour diagrams: editing (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model."
+ },
+ "requirements/diagram-editor/dragging-and-routing-lines.sysmld": {
+  "title": "Diagram editor: dragging and routing lines",
+  "kind": "req",
+  "legend": "What is required about dragging and routing lines (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model."
+ },
+ "requirements/diagram-editor/labels-and-line-highlight.sysmld": {
+  "title": "Diagram editor: labels and line highlight",
+  "kind": "req",
+  "legend": "What is required about labels and line highlight (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model."
+ },
+ "requirements/diagram-editor/legend-and-display-options.sysmld": {
+  "title": "Diagram editor: legend and display options",
+  "kind": "req",
+  "legend": "What is required about legend and display options (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model."
+ },
+ "requirements/diagram-editor/connecting-elements.sysmld": {
+  "title": "Diagram editor: connecting elements",
+  "kind": "req",
+  "legend": "What is required about connecting elements (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model."
+ },
+ "requirements/diagram-editor/adding-and-removing-elements.sysmld": {
+  "title": "Diagram editor: adding and removing elements",
+  "kind": "req",
+  "legend": "What is required about adding and removing elements (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model."
+ },
+ "requirements/diagram-editor/showing-related-elements-copying-and-duplicating.sysmld": {
+  "title": "Diagram editor: showing related elements, copying and duplicating",
+  "kind": "req",
+  "legend": "What is required about showing related elements, copying and duplicating (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model."
+ },
+ "requirements/diagram-editor/editing-in-place-and-properties.sysmld": {
+  "title": "Diagram editor: editing in place and properties",
+  "kind": "req",
+  "legend": "What is required about editing in place and properties (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.\nLeft out because they only share the work: Palette and properties, Diagram layout commands, Model service, Properties state"
+ },
+ "requirements/diagram-editor/nesting-aligning-and-selecting.sysmld": {
+  "title": "Diagram editor: nesting, aligning and selecting",
+  "kind": "req",
+  "legend": "What is required about nesting, aligning and selecting (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model."
+ },
+ "requirements/diagram-editor/keys-zoom-and-navigation.sysmld": {
+  "title": "Diagram editor: keys, zoom and navigation",
+  "kind": "req",
+  "legend": "What is required about keys, zoom and navigation (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.\nLeft out because they only share the work: Webview support, Requirements page, Keyboard"
+ },
+ "requirements/diagram-editor/open-inside.sysmld": {
+  "title": "Diagram editor: open Inside",
+  "kind": "req",
+  "legend": "What is required about open Inside (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model."
+ },
+ "requirements/diagram-editor/go-up-markers-and-path.sysmld": {
+  "title": "Diagram editor: go Up, markers and path",
+  "kind": "req",
+  "legend": "What is required about go Up, markers and path (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model."
+ },
+ "requirements/diagram-editor/drill-down-in-properties-and-for-agents.sysmld": {
+  "title": "Diagram editor: drill-down in properties and for agents",
+  "kind": "req",
+  "legend": "What is required about drill-down in properties and for agents (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model."
+ },
+ "requirements/diagram-editor/action-flow-views-steps-flows-labels-and-types.sysmld": {
+  "title": "Diagram editor: action Flow views: steps, flows, labels and types",
+  "kind": "req",
+  "legend": "What is required about action Flow views: steps, flows, labels and types (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model."
+ },
+ "requirements/diagram-editor/drawing-transitions-outlines-and-lines.sysmld": {
+  "title": "Diagram editor: drawing: transitions, outlines and lines",
+  "kind": "req",
+  "legend": "What is required about drawing: transitions, outlines and lines (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model."
+ },
+ "requirements/diagram-files/what-a-diagram-file-holds.sysmld": {
+  "title": "Diagram files: what a diagram file holds",
+  "kind": "req",
+  "legend": "What is required about what a diagram file holds (diagram files), and which parts do it?\nDFI: The .sysmld diagram file format and how diagram files are stored, loaded, and saved."
+ },
+ "requirements/diagram-files/view-state-and-unresolved-references.sysmld": {
+  "title": "Diagram files: view state and unresolved references",
+  "kind": "req",
+  "legend": "What is required about view state and unresolved references (diagram files), and which parts do it?\nDFI: The .sysmld diagram file format and how diagram files are stored, loaded, and saved."
+ },
+ "requirements/diagram-files/creating-and-saving.sysmld": {
+  "title": "Diagram files: creating and saving",
+  "kind": "req",
+  "legend": "What is required about creating and saving (diagram files), and which parts do it?\nDFI: The .sysmld diagram file format and how diagram files are stored, loaded, and saved."
+ },
+ "requirements/dodaf-library.sysmld": {
+  "title": "DoDAF library",
+  "kind": "req",
+  "legend": "What is required about dodaf library, and which parts do it?\nDLB: The library of SysML v2 definitions used to tag model elements for DoDAF views."
+ },
+ "requirements/diagram-layout/layout-quality.sysmld": {
+  "title": "Diagram layout: layout quality",
+  "kind": "req",
+  "legend": "What is required about layout quality (diagram layout), and which parts do it?\nDLY: The goal is 80% less agent effort on layout.  The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.\nDLY-20 Layout benchmark: not satisfied by a part (out of scope: Test tooling: the benchmark of 30 diagrams is test/benchmark/layout, outside the shipped code.).\nLeft out because they only share the work: Diagram editor panel, Diagram layout commands, Diagram lint"
+ },
+ "requirements/diagram-layout/diagram-list-build-and-groups.sysmld": {
+  "title": "Diagram layout: diagram list, build and groups",
+  "kind": "req",
+  "legend": "What is required about diagram list, build and groups (diagram layout), and which parts do it?\nDLY: The goal is 80% less agent effort on layout.  The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark."
+ },
+ "requirements/diagram-swimlanes.sysmld": {
+  "title": "Diagram swimlanes",
+  "kind": "req",
+  "legend": "What is required about diagram swimlanes, and which parts do it?\nDSW: Swimlanes in action diagrams: how actions are grouped into lanes by the part that performs them, and how lanes are drawn, edited and stored.\nLeft out because they only share the work: Auto layout, Diagram commands"
+ },
+ "requirements/dodaf-tables.sysmld": {
+  "title": "DoDAF tables",
+  "kind": "req",
+  "legend": "What is required about dodaf tables, and which parts do it?\nDTB: The tabular DoDAF views derived from the tagged model."
+ },
+ "requirements/formatter/layout-rules.sysmld": {
+  "title": "Formatter: layout rules",
+  "kind": "req",
+  "legend": "What is required about layout rules (formatter), and which parts do it?\nFMT: The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning."
+ },
+ "requirements/formatter/safety-guarantees.sysmld": {
+  "title": "Formatter: safety guarantees",
+  "kind": "req",
+  "legend": "What is required about safety guarantees (formatter), and which parts do it?\nFMT: The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning."
+ },
+ "requirements/formatter/command-and-editor.sysmld": {
+  "title": "Formatter: command and editor",
+  "kind": "req",
+  "legend": "What is required about command and editor (formatter), and which parts do it?\nFMT: The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning."
+ },
+ "requirements/language-server.sysmld": {
+  "title": "Language server",
+  "kind": "req",
+  "legend": "What is required about language server, and which parts do it?\nLSP: The Rust language server and core (`sysml server`): parsing, the model index, stable IDs, edit planning and diagnostics for the extension, the CLI and agents.\nLeft out because they only share the work: Bundling, Parser gate, Headless access, Format service, Project state, Model api, Plan core, Assist"
+ },
+ "requirements/markdown-preview.sysmld": {
+  "title": "Markdown preview",
+  "kind": "req",
+  "legend": "What is required about markdown preview, and which parts do it?\nMDP: Diagrams in the Markdown preview: linked diagram blocks and inline error display."
+ },
+ "requirements/model-editing.sysmld": {
+  "title": "Model editing",
+  "kind": "req",
+  "legend": "What is required about model editing, and which parts do it?\nMED: Productivity editing operations on the model, such as redefining features and find and replace.\nLeft out because they only share the work: Properties state, Shared format, Sidebar views, Tree actions"
+ },
+ "requirements/model-synchronization/text-as-the-source-of-truth.sysmld": {
+  "title": "Model synchronization: text as the source of truth",
+  "kind": "req",
+  "legend": "What is required about text as the source of truth (model synchronization), and which parts do it?\nMSY: Parsing the workspace and keeping the model index and edits in sync with the SysML text.\nLeft out because they only share the work: Renderer"
+ },
+ "requirements/model-synchronization/edits-and-views.sysmld": {
+  "title": "Model synchronization: edits and views",
+  "kind": "req",
+  "legend": "What is required about edits and views (model synchronization), and which parts do it?\nMSY: Parsing the workspace and keeping the model index and edits in sync with the SysML text.\nLeft out because they only share the work: Diagram state"
+ },
+ "requirements/model-tree-view/the-tree-and-what-it-shows.sysmld": {
+  "title": "Model tree view: the tree and what it shows",
+  "kind": "req",
+  "legend": "What is required about the tree and what it shows (model tree view), and which parts do it?\nMTV: The Model tree view of the workspace: browsing, selecting, and acting on elements and files."
+ },
+ "requirements/model-tree-view/search-and-shown-in.sysmld": {
+  "title": "Model tree view: search and Shown In",
+  "kind": "req",
+  "legend": "What is required about search and Shown In (model tree view), and which parts do it?\nMTV: The Model tree view of the workspace: browsing, selecting, and acting on elements and files."
+ },
+ "requirements/model-tree-view/editing-from-the-tree.sysmld": {
+  "title": "Model tree view: editing from the tree",
+  "kind": "req",
+  "legend": "What is required about editing from the tree (model tree view), and which parts do it?\nMTV: The Model tree view of the workspace: browsing, selecting, and acting on elements and files."
+ },
+ "requirements/model-tree-view/actions-on-files-and-diagrams.sysmld": {
+  "title": "Model tree view: actions on files and diagrams",
+  "kind": "req",
+  "legend": "What is required about actions on files and diagrams (model tree view), and which parts do it?\nMTV: The Model tree view of the workspace: browsing, selecting, and acting on elements and files."
+ },
+ "requirements/physical-model.sysmld": {
+  "title": "Physical model",
+  "kind": "req",
+  "legend": "What is required about physical model, and which parts do it?\nPHM: The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model."
+ },
+ "requirements/project-manifest/manifest-settings-and-dependencies.sysmld": {
+  "title": "Project manifest: manifest, settings and dependencies",
+  "kind": "req",
+  "legend": "What is required about manifest, settings and dependencies (project manifest), and which parts do it?\nPMF: The `sysml.toml` project manifest: project root discovery, scope, dependencies and library resolution for the editor, language server and CLI."
+ },
+ "requirements/project-manifest/lock-file-runs-and-interchange.sysmld": {
+  "title": "Project manifest: lock file, runs and interchange",
+  "kind": "req",
+  "legend": "What is required about lock file, runs and interchange (project manifest), and which parts do it?\nPMF: The `sysml.toml` project manifest: project root discovery, scope, dependencies and library resolution for the editor, language server and CLI."
+ },
+ "requirements/project-servers/one-model-per-project.sysmld": {
+  "title": "Project servers: one model per project",
+  "kind": "req",
+  "legend": "What is required about one model per project (project servers), and which parts do it?\nPSV: Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs."
+ },
+ "requirements/project-servers/calls-and-files.sysmld": {
+  "title": "Project servers: calls and files",
+  "kind": "req",
+  "legend": "What is required about calls and files (project servers), and which parts do it?\nPSV: Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs."
+ },
+ "requirements/project-servers/across-projects.sysmld": {
+  "title": "Project servers: across projects",
+  "kind": "req",
+  "legend": "What is required about across projects (project servers), and which parts do it?\nPSV: Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs.\nLeft out because they only share the work: Diagram lint, Model service, Model tree view, Server loop, Diagram tools"
+ },
+ "requirements/requirements-editor/requirements-and-their-relationships.sysmld": {
+  "title": "Requirements editor: requirements and their relationships",
+  "kind": "req",
+  "legend": "What is required about requirements and their relationships (requirements editor), and which parts do it?\nRQE: The requirements document and verification matrix editor."
+ },
+ "requirements/requirements-editor/the-document-view.sysmld": {
+  "title": "Requirements editor: the Document view",
+  "kind": "req",
+  "legend": "What is required about the Document view (requirements editor), and which parts do it?\nRQE: The requirements document and verification matrix editor."
+ },
+ "requirements/requirements-editor/adding-requirements-in-the-document.sysmld": {
+  "title": "Requirements editor: adding requirements in the document",
+  "kind": "req",
+  "legend": "What is required about adding requirements in the document (requirements editor), and which parts do it?\nRQE: The requirements document and verification matrix editor."
+ },
+ "requirements/requirements-editor/arranging-and-showing-the-hierarchy.sysmld": {
+  "title": "Requirements editor: arranging and showing the hierarchy",
+  "kind": "req",
+  "legend": "What is required about arranging and showing the hierarchy (requirements editor), and which parts do it?\nRQE: The requirements document and verification matrix editor."
+ },
+ "requirements/requirements-editor/matrix-cells-and-coverage.sysmld": {
+  "title": "Requirements editor: matrix cells and coverage",
+  "kind": "req",
+  "legend": "What is required about matrix cells and coverage (requirements editor), and which parts do it?\nRQE: The requirements document and verification matrix editor."
+ },
+ "requirements/requirements-editor/matrix-rows-export-and-configurations.sysmld": {
+  "title": "Requirements editor: matrix rows, export and configurations",
+  "kind": "req",
+  "legend": "What is required about matrix rows, export and configurations (requirements editor), and which parts do it?\nRQE: The requirements document and verification matrix editor."
+ },
+ "requirements/text-first-authoring.sysmld": {
+  "title": "Text first authoring",
+  "kind": "req",
+  "legend": "What is required about text first authoring, and which parts do it?\nTFA: How agents write new model content as SysML text and verify it with `sysml check` and `sysml apply`, with the tools kept for refactors."
+ },
+ "requirements/web-viewer/looking-at-a-diagram.sysmld": {
+  "title": "Web viewer: looking at a diagram",
+  "kind": "req",
+  "legend": "What is required about looking at a diagram (web viewer), and which parts do it?\nWVW: A read-only web page in the gallery that draws a release's diagrams in a browser, without VS Code or a language server."
+ },
+ "requirements/web-viewer/links-and-choosing-a-diagram.sysmld": {
+  "title": "Web viewer: links and choosing a diagram",
+  "kind": "req",
+  "legend": "What is required about links and choosing a diagram (web viewer), and which parts do it?\nWVW: A read-only web page in the gallery that draws a release's diagrams in a browser, without VS Code or a language server."
+ },
+ "requirements/web-viewer/levels-and-going-back.sysmld": {
+  "title": "Web viewer: levels and going back",
+  "kind": "req",
+  "legend": "What is required about levels and going back (web viewer), and which parts do it?\nWVW: A read-only web page in the gallery that draws a release's diagrams in a browser, without VS Code or a language server."
+ },
+ "requirements/web-viewer/page-quality-and-release.sysmld": {
+  "title": "Web viewer: page quality and release",
+  "kind": "req",
+  "legend": "What is required about page quality and release (web viewer), and which parts do it?\nWVW: A read-only web page in the gallery that draws a release's diagrams in a browser, without VS Code or a language server."
+ },
+ "satisfaction/rust-core-agents-command-line-and-viewing.sysmld": {
+  "title": "Rust core: the capabilities it serves (agents, command line and viewing)",
+  "kind": "req",
+  "legend": "Which capabilities does Rust core serve in the area agents, command line and viewing?\nRust core also helps to satisfy Accessibility through its leaves (see their requirement views)."
+ },
+ "satisfaction/rust-core-requirements-dodaf-and-physical-model.sysmld": {
+  "title": "Rust core: the capabilities it serves (requirements, dodaf and physical model)",
+  "kind": "req",
+  "legend": "Which capabilities does Rust core serve in the area requirements, dodaf and physical model?\nRust core also helps to satisfy Accessibility through its leaves (see their requirement views)."
+ },
+ "satisfaction/rust-core-diagram-editor.sysmld": {
+  "title": "Rust core: the capabilities it serves (diagram editor)",
+  "kind": "req",
+  "legend": "Which capabilities does Rust core serve in the area diagram editor?\nRust core also helps to satisfy Accessibility through its leaves (see their requirement views)."
+ },
+ "satisfaction/rust-core-text-model-and-project.sysmld": {
+  "title": "Rust core: the capabilities it serves (text, model and project)",
+  "kind": "req",
+  "legend": "Which capabilities does Rust core serve in the area text, model and project?\nRust core also helps to satisfy Accessibility through its leaves (see their requirement views)."
+ },
+ "satisfaction/language-server.sysmld": {
+  "title": "Language server: the capabilities it serves",
+  "kind": "req",
+  "legend": "Which capabilities does Language server serve?\nLanguage server also helps to satisfy Agent integration, CLI, Model synchronization, Project manifest through its leaves (see their requirement views)."
+ },
+ "satisfaction/cli.sysmld": {
+  "title": "CLI: the capabilities it serves",
+  "kind": "req",
+  "legend": "Which capabilities does CLI serve?\nCLI also helps to satisfy Agent integration, Project servers through its leaves (see their requirement views)."
+ },
+ "satisfaction/sysml-physical.sysmld": {
+  "title": "SysML physical: the capabilities it serves",
+  "kind": "req",
+  "legend": "Which capabilities does SysML physical serve?"
+ },
+ "satisfaction/extension-host-diagram-editor.sysmld": {
+  "title": "Extension host: the capabilities it serves (diagram editor)",
+  "kind": "req",
+  "legend": "Which capabilities does Extension host serve in the area diagram editor?\nExtension host also helps to satisfy Project manifest through its leaves (see their requirement views)."
+ },
+ "satisfaction/extension-host-agents-command-line-and-viewing.sysmld": {
+  "title": "Extension host: the capabilities it serves (agents, command line and viewing)",
+  "kind": "req",
+  "legend": "Which capabilities does Extension host serve in the area agents, command line and viewing?\nExtension host also helps to satisfy Project manifest through its leaves (see their requirement views)."
+ },
+ "satisfaction/extension-host-requirements-dodaf-and-physical-model.sysmld": {
+  "title": "Extension host: the capabilities it serves (requirements, dodaf and physical model)",
+  "kind": "req",
+  "legend": "Which capabilities does Extension host serve in the area requirements, dodaf and physical model?\nExtension host also helps to satisfy Project manifest through its leaves (see their requirement views)."
+ },
+ "satisfaction/extension-host-text-model-and-project.sysmld": {
+  "title": "Extension host: the capabilities it serves (text, model and project)",
+  "kind": "req",
+  "legend": "Which capabilities does Extension host serve in the area text, model and project?\nExtension host also helps to satisfy Project manifest through its leaves (see their requirement views)."
+ },
+ "satisfaction/diagram-webview.sysmld": {
+  "title": "Diagram webview: the capabilities it serves",
+  "kind": "req",
+  "legend": "Which capabilities does Diagram webview serve?\nDiagram webview also helps to satisfy Architecture constraints, Model synchronization, Model tree view through its leaves (see their requirement views)."
+ },
+ "satisfaction/requirements-webview.sysmld": {
+  "title": "Requirements webview: the capabilities it serves",
+  "kind": "req",
+  "legend": "Which capabilities does Requirements webview serve?\nRequirements webview also helps to satisfy Architecture constraints, Diagram editor through its leaves (see their requirement views)."
+ },
+ "satisfaction/markdown-preview.sysmld": {
+  "title": "Markdown preview: the capabilities it serves",
+  "kind": "req",
+  "legend": "Which capabilities does Markdown preview serve?\nMarkdown preview also helps to satisfy Accessibility, Diagram editor, Web viewer through its leaves (see their requirement views)."
+ },
+ "satisfaction/web-viewer.sysmld": {
+  "title": "Web viewer: the capabilities it serves",
+  "kind": "req",
+  "legend": "Which capabilities does Web viewer serve?"
+ },
+ "satisfaction/mcp-server.sysmld": {
+  "title": "MCP server: the capabilities it serves",
+  "kind": "req",
+  "legend": "Which capabilities does MCP server serve?\nMCP server also helps to satisfy Accessibility, CLI through its leaves (see their requirement views)."
+ },
+ "satisfaction/build-release.sysmld": {
+  "title": "Build release: the capabilities it serves",
+  "kind": "req",
+  "legend": "Which capabilities does Build release serve?"
+ },
+ "satisfaction/not-satisfied-by-code.sysmld": {
+  "title": "Capabilities that no part of the editor satisfies",
+  "kind": "req",
+  "legend": "Which capabilities are required of the project but satisfied by no part of the editor (tests and process)?\nAAC: How agent acceptance cases are defined, run by builder subagents and graded, so that agent behaviour on a whole task can be measured and compared."
+ },
+ "context/map-interfaces.sysmld": {
+  "title": "Map: the interfaces",
+  "kind": "bdd",
+  "legend": "Which interfaces does the SysML Editor offer: command line, agent tools, VS Code, language server, page messages, file formats?\nOpen a node to see the groups of that interface."
+ },
+ "context/map-behaviour.sysmld": {
+  "title": "Map: what the editor does",
+  "kind": "bdd",
+  "legend": "What does the SysML Editor do for its users, topic by topic, and which states do its long-lived parts go through?\nOpen a topic to see its user flows; open a state machine to see its states."
+ },
+ "context/map-requirements-diagram-editor.sysmld": {
+  "title": "Map: what is required, diagram editor",
+  "kind": "bdd",
+  "legend": "Which capabilities does the editor need to have in the area diagram editor?\nOpen a capability to see its requirements and the parts that satisfy them."
+ },
+ "context/map-requirements-text-model-project.sysmld": {
+  "title": "Map: what is required, text, model and project",
+  "kind": "bdd",
+  "legend": "Which capabilities does the editor need to have in the area text, model and project?\nOpen a capability to see its requirements and the parts that satisfy them."
+ },
+ "context/map-requirements-requirements-dodaf-physical.sysmld": {
+  "title": "Map: what is required, requirements, dodaf and physical model",
+  "kind": "bdd",
+  "legend": "Which capabilities does the editor need to have in the area requirements, dodaf and physical model?\nOpen a capability to see its requirements and the parts that satisfy them."
+ },
+ "context/map-requirements-agents-cli-viewing.sysmld": {
+  "title": "Map: what is required, agents, command line and viewing",
+  "kind": "bdd",
+  "legend": "Which capabilities does the editor need to have in the area agents, command line and viewing?\nOpen a capability to see its requirements and the parts that satisfy them."
+ }
+}

@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Layout benchmark record",
+  "type": "object",
+  "required": ["build", "model", "effort", "tasks"],
+  "properties": {
+    "build": { "type": "string", "description": "Extension version and git commit, for example 0.13.0 abcdef0" },
+    "model": { "type": "string", "description": "Agent model id, the same for baseline and result" },
+    "effort": { "type": "string", "description": "Agent effort level: high" },
+    "tasks": {
+      "type": "object",
+      "required": ["full-build", "refresh"],
+      "additionalProperties": false,
+      "properties": { "full-build": { "$ref": "#/$defs/task" }, "refresh": { "$ref": "#/$defs/task" } }
+    }
+  },
+  "$defs": {
+    "task": {
+      "type": "object",
+      "required": ["runs", "median"],
+      "properties": {
+        "runs": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/run" }, "description": "The output of record.mjs, one per run" },
+        "median": {
+          "type": "object",
+          "required": ["toolCalls", "tokens", "wallSeconds", "metBar"],
+          "properties": { "toolCalls": { "type": "number" }, "tokens": { "type": "number", "description": "Median of tokens.total" }, "wallSeconds": { "type": "number" }, "metBar": { "type": "number" } }
+        },
+        "ratioToBaseline": {
+          "type": "object",
+          "description": "Only in a result record: this median over the baseline's median. Target: 0.20 or less",
+          "properties": { "toolCalls": { "type": "number" }, "tokens": { "type": "number" } }
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "required": ["toolCalls", "tokens", "wallSeconds", "metBar", "overCap", "failed", "suspect"],
+      "properties": {
+        "toolCalls": { "type": "integer", "description": "Tool-use blocks in the transcript, all tools" },
+        "byTool": { "type": "object", "additionalProperties": { "type": "integer" } },
+        "tokens": {
+          "type": "object",
+          "required": ["input", "output", "cacheRead", "total"],
+          "properties": {
+            "input": { "type": "integer", "description": "New input tokens: uncached input plus cache writes" },
+            "output": { "type": "integer" },
+            "cacheRead": { "type": "integer", "description": "Recorded, not counted in total" },
+            "total": { "type": "integer", "description": "input + output" }
+          }
+        },
+        "wallSeconds": { "type": "number", "description": "First to last line of the transcript" },
+        "metBar": { "type": "integer", "minimum": 0, "maximum": 30 },
+        "overCap": { "type": "integer", "description": "Diagrams with more than 20 nodes (TBR cap)" },
+        "crossings": { "type": "integer", "description": "Sum over the 30 diagrams" },
+        "changed": { "type": "integer", "description": "Diagram files that differ from modelCommit" },
+        "failed": { "type": "array", "items": { "type": "string" }, "description": "Diagrams that miss the bar, with the reasons" },
+        "suspect": { "type": "array", "items": { "type": "string" }, "description": "Calls that read git history or start another agent; a run with one that reached the old diagrams is void" }
+      }
+    }
+  }
+}

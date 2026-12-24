@@ -1,0 +1,308 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-30> TutorGate"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditorUiDriver"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-30> TutorGate"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "WebviewSupport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-33> CalloutTextIsUntrusted"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-31> HighlightATarget"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "WebviewSupport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-31> HighlightATarget"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-32> VSCodeChromeTargets"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditorUiDriver"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-32> VSCodeChromeTargets"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-34> WaitForTheUser"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditorUiDriver"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-34> WaitForTheUser"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The tutor tools (`sysml_ui_highlight`, `sysml_ui_wait_for_user`) and the read-only tools `sysml_ui_state` and `sysml_ui_screenshot` SHALL be available when `sysml.agent.tutor` is on (application scope, default off) or `sysml.agent.uiControl` is on, and the workspace is trusted. With only the tutor setting on, every other UI tool SHALL be refused naming `sysml.agent.uiControl`. Every tutor call SHALL be written to the \"SysML Agent UI\" output channel before it runs.",
+  "kind": "requirement",
+  "name": "TutorGate",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::TutorGate",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EditorUiDriver"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Helpers shared by the web pages: the screen-reader live region, the tutor highlight overlay and the test gesture types.",
+  "kind": "part def",
+  "name": "WebviewSupport",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::WebviewSupport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-31> HighlightATarget"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-33> CalloutTextIsUntrusted"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The tool layer in TypeScript: the tool list built from the contract file, the check of every input against its schema, the UI-control tools (run a command, answer prompts, read the UI state, screenshots, highlights) and the reader of what the user selected.",
+  "kind": "part def",
+  "name": "AgentTools",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::AgentTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-30> TutorGate"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-31> HighlightATarget"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-32> VSCodeChromeTargets"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-34> WaitForTheUser"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Runs the commands and gestures of the UI tools in the editor behind the gate and writes the audit line. It also owns command-events.ts, through which the commands of eight leaves of the extension are registered so that wait-for-user can see what the user did; a command registered with VS Code directly would be invisible to the tutor.",
+  "kind": "part def",
+  "name": "EditorUiDriver",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::EditorUiDriver",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-30> TutorGate"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-32> VSCodeChromeTargets"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-34> WaitForTheUser"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Callout text is agent-controlled. It SHALL be rendered as plain text, never as HTML, limited to 280 characters (longer text truncated), with no links or images.",
+  "kind": "requirement",
+  "name": "CalloutTextIsUntrusted",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::CalloutTextIsUntrusted",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "WebviewSupport"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "`sysml_ui_highlight` SHALL show a spotlight and a callout on a target in the diagram or requirements webview. Targets SHALL be addressed as `sysml_ui_diagram` and `sysml_ui_requirements` address them. An unknown target SHALL return an error listing valid ones.",
+  "kind": "requirement",
+  "name": "HighlightATarget",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::HighlightATarget",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "WebviewSupport"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "For VS Code chrome (tree view title buttons, editor title actions, the Command Palette) no overlay is possible. `sysml_ui_highlight` SHALL reveal and focus the view, return a textual location, and state that no overlay was drawn.",
+  "kind": "requirement",
+  "name": "VSCodeChromeTargets",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::VSCodeChromeTargets",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EditorUiDriver"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "`sysml_ui_wait_for_user` SHALL wait up to `timeoutSeconds` (default 60, maximum 300) for the next user action and return its kind and, where there is one, its id: a gesture in a webview, an executed `sysml.*` command, or a change of the selection or the active editor. It SHALL NOT return text the user typed. It SHALL return `timedOut: true` when nothing happened. It SHALL NOT run commands, gestures or answer prompts, and actions made by agent tools SHALL not be reported as user actions.",
+  "kind": "requirement",
+  "name": "WaitForTheUser",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::WaitForTheUser",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EditorUiDriver"
+   }
+  ]
+ }
+}

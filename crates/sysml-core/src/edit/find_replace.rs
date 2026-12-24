@@ -9,7 +9,7 @@ use super::refscan::scan_references;
 use super::rename::{check_resolution_preserved, collides_with, location};
 use super::text::is_block_comment;
 use super::{refuse, Plan, PlanResult, Project, SidecarChange, TextEdit};
-use crate::model::names::{quote_name, split_qualified, unquote_name};
+use crate::model::names::{quote_name, unquote_name};
 use crate::workspace::Eid;
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
@@ -705,24 +705,31 @@ pub(super) fn plan_find_replace(
         unjudged,
         ..Plan::default()
     };
+    // The names are renames: the open projects that depend on this one follow them in one step, so a
+    // reference that holds several of them (`Lib::Motor::motorShaft`) is followed whole.
+    let renamed: Vec<super::RenamedName> = names
+        .iter()
+        .flat_map(|m| m.decls.iter().map(move |&d| (d, m)))
+        .filter_map(|(d, m)| {
+            let el = p.el(d);
+            el.qualified_name.as_ref()?;
+            Some(super::RenamedName {
+                uri: p.ws.uri(d.doc).to_string(),
+                start: el.name_span?.start,
+                new_name: m.new_name.clone(),
+            })
+        })
+        .collect();
+    if !renamed.is_empty() {
+        plan.follows.push(super::Followable::Rename {
+            names: renamed,
+            edits: plan.edits.clone(),
+        });
+    }
     if let Some((rename, ends)) = &diagram_map {
-        let map = |s: &str| -> Option<String> {
-            let segs = split_qualified(s);
-            let mut changed = false;
-            let out: Vec<String> = segs
-                .iter()
-                .enumerate()
-                .map(|(i, seg)| match rename.get(&segs[..=i].join("\0")) {
-                    Some(n) => {
-                        changed = true;
-                        n.clone()
-                    }
-                    None => seg.clone(),
-                })
-                .collect();
-            changed.then(|| diagrams::join_qn(&out))
-        };
+        let map = |s: &str| diagrams::map_names(rename, s);
         diagrams::attach(&mut plan, p, Some((&map, ends)));
+        diagrams::attach_list(&mut plan, p, &map);
     }
     Ok(plan)
 }

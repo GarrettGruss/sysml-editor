@@ -1,0 +1,284 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 235
+    },
+    {
+     "x": 156,
+     "y": 235
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "runScript : AcceptanceRun",
+   "points": [
+    {
+     "x": 398,
+     "y": 235
+    },
+    {
+     "x": 518,
+     "y": 235
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "scriptReport : GalleryAddReport",
+   "points": [
+    {
+     "x": 518,
+     "y": 276
+    },
+    {
+     "x": 420,
+     "y": 276
+    },
+    {
+     "x": 420,
+     "y": 356
+    },
+    {
+     "x": 397,
+     "y": 356
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 157,
+     "y": 380
+    },
+    {
+     "x": 66,
+     "y": 380
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The maintainer builds the viewer page of a version once; the gallery then keeps it and never rebuilds it.",
+  "title": "Flow: Build viewer page for version"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Without the viewer page of its version a case cannot be published: the site build stops with an error that tells the maintainer to run this script.",
+   "geometry": {
+    "h": 446,
+    "w": 833,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "BuildViewerPageForVersionFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Without the viewer page of its version a case cannot be published: the site build stops with an error that tells the maintainer to run this script.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "BuildViewerPageForVersionFlow",
+    "qualifiedName": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The maintainer runs gallery-viewer for the version.",
+   "geometry": {
+    "h": 84,
+    "w": 242,
+    "x": 136,
+    "y": 173
+   },
+   "id": "n2",
+   "keyword": "«perform»",
+   "label": "runViewerBuild",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow::maintainer",
+    "path": "maintainer",
+    "type": "Maintainer"
+   },
+   "props": {
+    "documentation": "The maintainer runs gallery-viewer for the version.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "runViewerBuild",
+    "qualifiedName": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow::maintainer::runViewerBuild"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The maintainer sees which files the script wrote.",
+   "geometry": {
+    "h": 84,
+    "w": 240,
+    "x": 137,
+    "y": 318
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "readReport",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow::maintainer",
+    "path": "maintainer",
+    "type": "Maintainer"
+   },
+   "props": {
+    "documentation": "The maintainer sees which files the script wrote.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readReport",
+    "qualifiedName": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow::maintainer::readReport"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The bundler turns the viewer page and the diagram page's style into one script and one style sheet in the folder of the version.",
+   "geometry": {
+    "h": 126,
+    "w": 255,
+    "x": 498,
+    "y": 152
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "bundleViewerPage : BundleViewerPage",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow::buildRelease",
+    "path": "buildRelease",
+    "type": "BuildRelease"
+   },
+   "props": {
+    "documentation": "The bundler turns the viewer page and the diagram page's style into one script and one style sheet in the folder of the version.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "bundleViewerPage",
+    "qualifiedName": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow::buildRelease::bundleViewerPage",
+    "type": "FnBuildRelease::Packaging::BundleViewerPage"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 205
+   },
+   "id": "n5",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 347
+   },
+   "id": "n6",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "attachedTo": "n4",
+   "id": "pin:n4:webBundle",
+   "inherited": {
+    "from": "FnBuildRelease::Packaging::BundleViewerPage"
+   },
+   "label": "webBundle",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnBuildRelease::Packaging::BundleViewerPage::webBundle",
+    "type": "WebBundle"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "webBundle",
+    "qualifiedName": "FnBuildRelease::Packaging::BundleViewerPage::webBundle",
+    "type": "WebBundle"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out webBundle : WebBundle (inherited from BundleViewerPage)"
+  }
+ ],
+ "root": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow",
+ "swimlanes": true
+}

@@ -81,7 +81,10 @@ fn decls_of(p: &Project, e: Eid) -> Vec<(String, usize)> {
         .qualified_name
         .as_ref()
         .map(|qn| p.ws.with_qualified_name(qn))
-        .unwrap_or_default();
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|&d| d == e || p.doc_of(d).is_some())
+        .collect::<Vec<_>>();
     let list = if all.is_empty() { vec![e] } else { all };
     list.into_iter()
         .map(|d| {
@@ -351,6 +354,9 @@ pub(super) fn plan_nest(p: &Project, element: Eid, owner: Eid) -> PlanResult {
     if !p.diagrams.is_empty() {
         let owner_qn = p.el(owner).qualified_name.clone().unwrap_or_default();
         diagrams::attach_nest(&mut plan, p, &old_qn, &new_qn, &owner_qn, &ends_changes);
+        let (o, n) = (split_qualified(&old_qn), split_qualified(&new_qn));
+        let map = |s: &str| diagrams::map_prefix(&o, &n, s);
+        diagrams::attach_list(&mut plan, p, &map);
     }
     plan.nest = Some(NestInfo {
         old_qn,

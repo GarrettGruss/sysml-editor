@@ -1,0 +1,371 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDiagramEditor::DiagramEditorCapability::RequirementRelationshipsOnDiagrams",
+  "sources": [
+    "logical/requirements/diagram-editor.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::RequirementRelationshipsOnDiagrams",
+      "x": 472,
+      "y": 563,
+      "w": 304,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::RequirementContainmentEdges",
+      "x": 472,
+      "y": 391,
+      "w": 263,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "DiagramWebviewStructure::AutoLayout",
+      "x": 51,
+      "y": 160,
+      "w": 229,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 30,
+      "y": 20,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ExtensionHostDiagramStructure::DiagramState",
+      "x": 20,
+      "y": 300,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ExtensionHostDiagramStructure::DiagramViewModel",
+      "x": 24,
+      "y": 440,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "RustCoreEditStructure::DiagramTools",
+      "x": 21,
+      "y": 720,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "RustCoreEditStructure::RequirementEdits",
+      "x": 21,
+      "y": 580,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::ActorDefinitionAssociation",
+      "x": 472,
+      "y": 703,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::InterfaceEdges",
+      "x": 472,
+      "y": 160,
+      "w": 259,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::RequirementRelationshipsOnDiagrams",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n5",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 494
+        },
+        {
+          "x": 296,
+          "y": 494
+        },
+        {
+          "x": 296,
+          "y": 489
+        },
+        {
+          "x": 426,
+          "y": 489
+        },
+        {
+          "x": 426,
+          "y": 597
+        },
+        {
+          "x": 472,
+          "y": 597
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::RequirementRelationshipsOnDiagrams",
+          "RustCoreEditStructure::RequirementEdits"
+        ]
+      },
+      "source": "n7",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 630
+        },
+        {
+          "x": 472,
+          "y": 630
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::ActorDefinitionAssociation",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n5",
+      "target": "n8",
+      "points": [
+        {
+          "x": 280,
+          "y": 514
+        },
+        {
+          "x": 418,
+          "y": 514
+        },
+        {
+          "x": 418,
+          "y": 737
+        },
+        {
+          "x": 472,
+          "y": 737
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::ActorDefinitionAssociation",
+          "RustCoreEditStructure::DiagramTools"
+        ]
+      },
+      "source": "n6",
+      "target": "n8",
+      "points": [
+        {
+          "x": 280,
+          "y": 770
+        },
+        {
+          "x": 472,
+          "y": 770
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::InterfaceEdges",
+          "DiagramWebviewStructure::AutoLayout"
+        ]
+      },
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 210
+        },
+        {
+          "x": 472,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::InterfaceEdges",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n5",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 454
+        },
+        {
+          "x": 296,
+          "y": 454
+        },
+        {
+          "x": 296,
+          "y": 427
+        },
+        {
+          "x": 412,
+          "y": 427
+        },
+        {
+          "x": 412,
+          "y": 235
+        },
+        {
+          "x": 472,
+          "y": 235
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::InterfaceEdges",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n3",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 70
+        },
+        {
+          "x": 412,
+          "y": 70
+        },
+        {
+          "x": 412,
+          "y": 185
+        },
+        {
+          "x": 472,
+          "y": 185
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::RequirementContainmentEdges",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n5",
+      "target": "n10",
+      "points": [
+        {
+          "x": 280,
+          "y": 474
+        },
+        {
+          "x": 306,
+          "y": 474
+        },
+        {
+          "x": 306,
+          "y": 458
+        },
+        {
+          "x": 472,
+          "y": 458
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::RequirementContainmentEdges",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n4",
+      "target": "n10",
+      "points": [
+        {
+          "x": 280,
+          "y": 350
+        },
+        {
+          "x": 422,
+          "y": 350
+        },
+        {
+          "x": 422,
+          "y": 425
+        },
+        {
+          "x": 472,
+          "y": 425
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about what requirements, actors and interfaces look like (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+    "title": "Diagram editor: what requirements, actors and interfaces look like"
+  }
+}

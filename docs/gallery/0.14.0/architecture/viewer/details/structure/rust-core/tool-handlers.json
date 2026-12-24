@@ -1,0 +1,210 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "diagramToolRouting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "toolDispatch : ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramTools : DiagramTools"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "modelEditToolRouting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "toolDispatch : ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "modelEditTools : ModelEditTools"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "requirementsToolRouting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "toolDispatch : ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "requirementsTools : RequirementsTools"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "interface",
+  "name": "dodafToolServiceUse",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "dodafTools : DodafTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "toolDispatch : ToolDispatch"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "interface",
+  "name": "requirementsToolServiceUse",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "requirementsTools : RequirementsTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "modelEditTools : ModelEditTools"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "interface",
+  "name": "dodafDiagramBuilding",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "dodafTools : DodafTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramTools : DiagramTools"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Runs the named agent tools of the tool contract on a model snapshot and returns JSON results and edit plans.",
+  "kind": "part def",
+  "name": "ToolHandlers",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::ToolHandlers"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "toolDispatch",
+  "owner": "RustCoreEditStructure::ToolHandlers",
+  "qualifiedName": "RustCoreEditStructure::ToolHandlers::toolDispatch",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramTools : DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "dodafTools : DodafTools"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "modelEditTools : ModelEditTools"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "requirementsTools : RequirementsTools"
+   }
+  ],
+  "type": "ToolDispatch"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "diagramTools",
+  "owner": "RustCoreEditStructure::ToolHandlers",
+  "qualifiedName": "RustCoreEditStructure::ToolHandlers::diagramTools",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "dodafTools : DodafTools"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "toolDispatch : ToolDispatch"
+   }
+  ],
+  "type": "DiagramTools"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "modelEditTools",
+  "owner": "RustCoreEditStructure::ToolHandlers",
+  "qualifiedName": "RustCoreEditStructure::ToolHandlers::modelEditTools",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "requirementsTools : RequirementsTools"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "toolDispatch : ToolDispatch"
+   }
+  ],
+  "type": "ModelEditTools"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "requirementsTools",
+  "owner": "RustCoreEditStructure::ToolHandlers",
+  "qualifiedName": "RustCoreEditStructure::ToolHandlers::requirementsTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "modelEditTools : ModelEditTools"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "toolDispatch : ToolDispatch"
+   }
+  ],
+  "type": "RequirementsTools"
+ },
+ "n6": {
+  "kind": "part",
+  "name": "dodafTools",
+  "owner": "RustCoreEditStructure::ToolHandlers",
+  "qualifiedName": "RustCoreEditStructure::ToolHandlers::dodafTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramTools : DiagramTools"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "toolDispatch : ToolDispatch"
+   }
+  ],
+  "type": "DodafTools"
+ }
+}

@@ -97,6 +97,22 @@ fn glob_draws_a_line_to_each_matching_part_drawn() {
 }
 
 #[test]
+fn glob_with_braces_and_exclusions_draws_a_line_to_each_match() {
+    let e = derived(
+        &|i| {
+            rec(
+                &i("L::Fn"),
+                "targetGlob = \"src/a/{x,y}.rs;lib/{z}.rs;!src/a/y.rs\";",
+            )
+        },
+        &["L::Fn", "Ph::m1", "Ph::m2", "Ph::m3"],
+    );
+    let mut t: Vec<&str> = e.iter().map(|x| x["target"].as_str().unwrap()).collect();
+    t.sort();
+    assert_eq!(t, ["n1", "n3"], "{e:?}");
+}
+
+#[test]
 fn only_one_end_drawn_gives_no_line() {
     let e = derived(
         &|i| rec(&i("L::Fn"), &format!("target = \"{}\";", i("Ph::m1"))),

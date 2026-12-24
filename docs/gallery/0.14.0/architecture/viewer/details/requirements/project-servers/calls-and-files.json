@@ -1,0 +1,387 @@
+{
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-07> CallsThatList"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "HeadlessAccess"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-08> CommandLineInAnOpenWorkspace"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ElementIds"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-09> IDFilePerProject"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-09> IDFilePerProject"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ElementIds"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-10> MigrationOfASharedIDFile"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-10> MigrationOfASharedIDFile"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ElementIds"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-11> MigrationLosesNoEntry"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-06> ProjectOfACall"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ServerLink"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-06> ProjectOfACall"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-23> ProjectNamedWithOneModel"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ServerLink"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-23> ProjectNamedWithOneModel"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "Finds and starts the sysml server binary, runs the language client over it, supervises it with a restart policy, passes the project settings, answers the server's requests for the editor and decides which project a tool call acts on.",
+  "kind": "part def",
+  "name": "ServerLink",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ServerLink",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-06> ProjectOfACall"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-23> ProjectNamedWithOneModel"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "The state of one project: its engine, element IDs and bookkeeping, and the mapping of files to projects when a workspace holds several. It also decides which project answers a request and runs listing tools across all projects.",
+  "kind": "part def",
+  "name": "ProjectState",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::ProjectState",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-06> ProjectOfACall"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-07> CallsThatList"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-09> IDFilePerProject"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-10> MigrationOfASharedIDFile"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-23> ProjectNamedWithOneModel"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "Gives every element an ID that survives renames and moves and keeps the IDs in the project's ids file.",
+  "kind": "part def",
+  "name": "ElementIds",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::ElementIds",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-09> IDFilePerProject"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-10> MigrationOfASharedIDFile"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-11> MigrationLosesNoEntry"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "A model request or agent tool call SHALL run in the project given by its `project` argument, else in the one project to which every file, diagram and element it names belongs, else in the only project. Any other call SHALL be refused with `project-ambiguous`, the names and roots of the projects, and no change.",
+  "kind": "requirement",
+  "name": "ProjectOfACall",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::ProjectOfACall",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ServerLink"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "While all folders share one model, a write call that names a `project` SHALL be refused with no change when it would change a file of another project or when no single open project has that name.",
+  "kind": "requirement",
+  "name": "ProjectNamedWithOneModel",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::ProjectNamedWithOneModel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ServerLink"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "A tool call that lists files, diagrams, elements or problems and names no project SHALL answer for every project, each result with its project.",
+  "kind": "requirement",
+  "name": "CallsThatList",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::CallsThatList",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ProjectState"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "A CLI command that reaches a running server SHALL act on the project of the folder it was started in.",
+  "kind": "requirement",
+  "name": "CommandLineInAnOpenWorkspace",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::CommandLineInAnOpenWorkspace",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "HeadlessAccess"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Each project SHALL keep its element IDs in `.sysml/ids.json` at its own root, for its own files only, with paths relative to that root.",
+  "kind": "requirement",
+  "name": "IDFilePerProject",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::IDFilePerProject",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ElementIds"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ProjectState"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "An ID file that holds entries of other open projects SHALL be divided when it is loaded, after a backup copy is made. Each entry SHALL be moved to the ID file of the project its file belongs to, with its ID unchanged. Where that ID file already has entries for the same file, those SHALL be kept instead.",
+  "kind": "requirement",
+  "name": "MigrationOfASharedIDFile",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::MigrationOfASharedIDFile",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ElementIds"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ProjectState"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "An entry SHALL be removed from the old ID file only after it was written to its new one, and an entry whose file belongs to no open project SHALL stay in the old file.",
+  "kind": "requirement",
+  "name": "MigrationLosesNoEntry",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::MigrationLosesNoEntry",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ElementIds"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Loads the workspace from disk, plans with the core, applies a plan to the files atomically, keeps the ID file in step, and reads the discovery records of the language servers that are running for a workspace.",
+  "kind": "part def",
+  "name": "HeadlessAccess",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::HeadlessAccess",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-08> CommandLineInAnOpenWorkspace"
+   }
+  ]
+ }
+}

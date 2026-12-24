@@ -1,0 +1,138 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which capabilities does the editor need to have in the area requirements, dodaf and physical model?\nOpen a capability to see its requirements and the parts that satisfy them.",
+  "title": "Map: what is required, requirements, dodaf and physical model"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Generation of the DoDAF 2.02 architecture description document from the model.",
+   "geometry": {
+    "h": 84,
+    "w": 249,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<DDC> DodafDocumentCapability",
+   "props": {
+    "documentation": "Generation of the DoDAF 2.02 architecture description document from the model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DodafDocumentCapability",
+    "qualifiedName": "ReqDodafDocument::DodafDocumentCapability",
+    "shortName": "DDC"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The library of SysML v2 definitions used to tag model elements for DoDAF views.",
+   "geometry": {
+    "h": 84,
+    "w": 247,
+    "x": 309,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<DLB> DodafLibraryCapability",
+   "props": {
+    "documentation": "The library of SysML v2 definitions used to tag model elements for DoDAF views.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DodafLibraryCapability",
+    "qualifiedName": "ReqDodafLibrary::DodafLibraryCapability",
+    "shortName": "DLB"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tabular DoDAF views derived from the tagged model.",
+   "geometry": {
+    "h": 84,
+    "w": 247,
+    "x": 20,
+    "y": 144
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<DTB> DodafTablesCapability",
+   "props": {
+    "documentation": "The tabular DoDAF views derived from the tagged model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DodafTablesCapability",
+    "qualifiedName": "ReqDodafTables::DodafTablesCapability",
+    "shortName": "DTB"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 307,
+    "y": 144
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<PHM> PhysicalModelCapability",
+   "props": {
+    "documentation": "The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "PhysicalModelCapability",
+    "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability",
+    "shortName": "PHM"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The requirements document and verification matrix editor.",
+   "geometry": {
+    "h": 84,
+    "w": 255,
+    "x": 20,
+    "y": 284
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<RQE> RequirementsEditorCapability",
+   "props": {
+    "documentation": "The requirements document and verification matrix editor.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RequirementsEditorCapability",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability",
+    "shortName": "RQE"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "Context::EditorContext"
+}

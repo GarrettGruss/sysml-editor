@@ -13,7 +13,7 @@ pub fn serve_stdio(ws: &Path) -> i32 {
     let ws = crate::headless::canon(ws).unwrap_or_else(|_| ws.to_path_buf());
     let on_listen: sysml_ls::OnListen = Box::new(move |roots, socket| {
         let roots: Vec<PathBuf> = if roots.is_empty() {
-            vec![ws]
+            vec![ws.clone()]
         } else {
             roots
                 .iter()

@@ -1,0 +1,484 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "dragSuccession"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "lanes : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "drawLanes : DrawSwimlanes"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeLanes"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeLanes"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "drag : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "dragSuccession"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "connectActions : ConnectNodes"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "successionIntent : DiagramIntent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "connectActions : ConnectNodes"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "makeSuccession : EditBehaviour"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession flow",
+  "name": "editIntent : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "makeSuccession : EditBehaviour"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takeIntent : PlanEditIntent"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession flow",
+  "name": "operation : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takeIntent : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planSuccession : PlanSuccession"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession flow",
+  "name": "plan : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planSuccession : PlanSuccession"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendPlan : PlanEditIntent"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession flow",
+  "name": "planAnswer : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendPlan : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "saveText : SaveEditAndFollowDetail"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "saveText : SaveEditAndFollowDetail"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planLanes : PlanSwimlanes"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "viewModel : DiagramToDraw",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planLanes : PlanSwimlanes"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "drawLanes : DrawSwimlanes"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The page connects the actions, the core writes the succession, the extension saves it as for any model edit, and decides each action's lane from the performers before the page draws one lane for each.",
+  "kind": "action def",
+  "name": "EditActionFlowWithSwimlanesFlow",
+  "owner": "FlowRequirementsAndBehaviour",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow"
+ },
+ "n10": {
+  "documentation": "The server answers with the plan.",
+  "kind": "perform",
+  "name": "sendPlan",
+  "owner": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::server",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::server::sendPlan",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "planSuccession : PlanSuccession"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "saveText : SaveEditAndFollowDetail"
+   }
+  ],
+  "type": "FnLanguageServer::Planning::PlanEditIntent"
+ },
+ "n11": {
+  "documentation": "The core writes the succession, with the start or done node when an end is one.",
+  "kind": "perform",
+  "name": "planSuccession",
+  "owner": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::core",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::core::planSuccession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendPlan : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takeIntent : PlanEditIntent"
+   }
+  ],
+  "type": "FnRustCoreEdit::Behaviour::PlanSuccession"
+ },
+ "n12": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "dragSuccession"
+   }
+  ]
+ },
+ "n13": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeLanes"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The modeler drags a line from one action to the next.",
+  "kind": "perform",
+  "name": "dragSuccession",
+  "owner": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::modeler",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::modeler::dragSuccession",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "connectActions : ConnectNodes"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler sees the actions in the lane of their performer, in flow order.",
+  "kind": "perform",
+  "name": "seeLanes",
+  "owner": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::modeler",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::modeler::seeLanes",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "drawLanes : DrawSwimlanes"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The page draws the ghost line and says which nodes the tool may connect.",
+  "kind": "perform",
+  "name": "connectActions",
+  "owner": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::page",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::page::connectActions",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "dragSuccession"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "makeSuccession : EditBehaviour"
+   }
+  ],
+  "type": "FnDiagramWebview::PointerGestures::ConnectNodes"
+ },
+ "n5": {
+  "documentation": "The page places the actions in one lane for each performer, in flow order, with a dashed frame that lines may cross.",
+  "kind": "perform",
+  "name": "drawLanes",
+  "owner": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::page",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::page::drawLanes",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "planLanes : PlanSwimlanes"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeLanes"
+   }
+  ],
+  "type": "FnDiagramWebview::Drawing::DrawSwimlanes"
+ },
+ "n6": {
+  "documentation": "The extension turns the gesture into the edit of a succession between the two actions, and asks the server for the plan.",
+  "kind": "perform",
+  "name": "makeSuccession",
+  "owner": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::host::makeSuccession",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "connectActions : ConnectNodes"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takeIntent : PlanEditIntent"
+   }
+  ],
+  "type": "FnExtensionHost::Editing::EditBehaviour"
+ },
+ "n7": {
+  "documentation": "The extension saves the text, brings the diagram along and records one undo step.",
+  "kind": "perform",
+  "name": "saveText",
+  "owner": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::host::saveText",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "planLanes : PlanSwimlanes"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendPlan : PlanEditIntent"
+   }
+  ],
+  "type": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail"
+ },
+ "n8": {
+  "documentation": "The extension decides the lane of each action from the part that performs it, and the order of lanes and nodes.",
+  "kind": "perform",
+  "name": "planLanes",
+  "owner": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::host::planLanes",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "saveText : SaveEditAndFollowDetail"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "drawLanes : DrawSwimlanes"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::ViewModel::PlanSwimlanes"
+ },
+ "n9": {
+  "documentation": "The server takes the edit intent.",
+  "kind": "perform",
+  "name": "takeIntent",
+  "owner": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::server",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::server::takeIntent",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "makeSuccession : EditBehaviour"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "planSuccession : PlanSuccession"
+   }
+  ],
+  "type": "FnLanguageServer::Planning::PlanEditIntent"
+ },
+ "pin:n10:serverPlan": {
+  "kind": "item",
+  "name": "serverPlan",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+  "type": "ServerPlanAnswer"
+ },
+ "pin:n10:serverPlanRequest": {
+  "kind": "item",
+  "name": "serverPlanRequest",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+  "type": "ServerPlanRequest"
+ },
+ "pin:n11:operation": {
+  "kind": "item",
+  "name": "operation",
+  "owner": "FnRustCoreEdit::Behaviour::PlanSuccession",
+  "qualifiedName": "FnRustCoreEdit::Behaviour::PlanSuccession::operation",
+  "type": "EditOperation"
+ },
+ "pin:n11:plan": {
+  "kind": "item",
+  "name": "plan",
+  "owner": "FnRustCoreEdit::Behaviour::PlanSuccession",
+  "qualifiedName": "FnRustCoreEdit::Behaviour::PlanSuccession::plan",
+  "type": "EditPlan"
+ },
+ "pin:n4:gesturePlan": {
+  "kind": "item",
+  "name": "gesturePlan",
+  "owner": "FnDiagramWebview::PointerGestures::ConnectNodes",
+  "qualifiedName": "FnDiagramWebview::PointerGestures::ConnectNodes::gesturePlan",
+  "type": "GesturePlan"
+ },
+ "pin:n4:pointerInput": {
+  "kind": "item",
+  "name": "pointerInput",
+  "owner": "FnDiagramWebview::PointerGestures::ConnectNodes",
+  "qualifiedName": "FnDiagramWebview::PointerGestures::ConnectNodes::pointerInput",
+  "type": "PointerInput"
+ },
+ "pin:n5:renderRequest": {
+  "kind": "item",
+  "name": "renderRequest",
+  "owner": "FnDiagramWebview::Drawing::DrawSwimlanes",
+  "qualifiedName": "FnDiagramWebview::Drawing::DrawSwimlanes::renderRequest",
+  "type": "RenderRequest"
+ },
+ "pin:n6:editOutcome": {
+  "kind": "item",
+  "name": "editOutcome",
+  "owner": "FnExtensionHost::Editing::EditBehaviour",
+  "qualifiedName": "FnExtensionHost::Editing::EditBehaviour::editOutcome",
+  "type": "EditOutcome"
+ },
+ "pin:n6:modelEditRequest": {
+  "kind": "item",
+  "name": "modelEditRequest",
+  "owner": "FnExtensionHost::Editing::EditBehaviour",
+  "qualifiedName": "FnExtensionHost::Editing::EditBehaviour::modelEditRequest",
+  "type": "ModelEditRequest"
+ },
+ "pin:n8:viewModelRequest": {
+  "kind": "item",
+  "name": "viewModelRequest",
+  "owner": "FnExtensionHostDiagram::ViewModel::PlanSwimlanes",
+  "qualifiedName": "FnExtensionHostDiagram::ViewModel::PlanSwimlanes::viewModelRequest",
+  "type": "ViewModelRequest"
+ },
+ "pin:n9:serverPlan": {
+  "kind": "item",
+  "name": "serverPlan",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+  "type": "ServerPlanAnswer"
+ },
+ "pin:n9:serverPlanRequest": {
+  "kind": "item",
+  "name": "serverPlanRequest",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+  "type": "ServerPlanRequest"
+ }
+}

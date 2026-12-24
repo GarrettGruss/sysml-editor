@@ -1,0 +1,217 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "hostedServerLink",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "nodeBridge : NodeBridge"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "httpServer : HttpServer"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "mcpServerHosting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "integration : Integration"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "httpServer : HttpServer"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "mcpToolCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "httpServer : HttpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "agentTools : AgentTools"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "interface",
+  "name": "mcpToolRouting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "integration : Integration"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "agentTools : AgentTools"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "interface",
+  "name": "mcpUiDriving",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "agentTools : AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "integration : Integration"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "interface",
+  "name": "mcpGuideReading",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "httpServer : HttpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "agentGuides : AgentGuides"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Gives AI agents and other clients the model tools: the MCP server hosted in the extension, the Node bridge and the sysml mcp command an agent starts, the TypeScript tool layer for the editor's UI, the guides agents read and the integration with VS Code's agent features.",
+  "kind": "part def",
+  "name": "McpServer",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::McpServer"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "httpServer",
+  "owner": "McpServerStructure::McpServer",
+  "qualifiedName": "McpServerStructure::McpServer::httpServer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "agentGuides : AgentGuides"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "agentTools : AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "integration : Integration"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "nodeBridge : NodeBridge"
+   }
+  ],
+  "type": "HttpServer"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "nodeBridge",
+  "owner": "McpServerStructure::McpServer",
+  "qualifiedName": "McpServerStructure::McpServer::nodeBridge",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "httpServer : HttpServer"
+   }
+  ],
+  "type": "NodeBridge"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "sysmlMcpCommand",
+  "owner": "McpServerStructure::McpServer",
+  "qualifiedName": "McpServerStructure::McpServer::sysmlMcpCommand",
+  "type": "SysmlMcpCommand"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "agentTools",
+  "owner": "McpServerStructure::McpServer",
+  "qualifiedName": "McpServerStructure::McpServer::agentTools",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "httpServer : HttpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "integration : Integration"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "integration : Integration"
+   }
+  ],
+  "type": "AgentTools"
+ },
+ "n6": {
+  "kind": "part",
+  "name": "agentGuides",
+  "owner": "McpServerStructure::McpServer",
+  "qualifiedName": "McpServerStructure::McpServer::agentGuides",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "httpServer : HttpServer"
+   }
+  ],
+  "type": "AgentGuides"
+ },
+ "n7": {
+  "kind": "part",
+  "name": "integration",
+  "owner": "McpServerStructure::McpServer",
+  "qualifiedName": "McpServerStructure::McpServer::integration",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "agentTools : AgentTools"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "agentTools : AgentTools"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "httpServer : HttpServer"
+   }
+  ],
+  "type": "Integration"
+ }
+}

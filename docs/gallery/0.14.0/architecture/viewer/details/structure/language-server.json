@@ -1,0 +1,53 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "serverSocketHandling",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "requestServer : RequestServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "clients : Clients"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The language server (sysml server --stdio): one process per workspace that answers the editor over the language server protocol, keeps the model of every open project in step with the editor's unsaved text, plans edits, and serves local clients such as the MCP bridge on a socket.",
+  "kind": "part def",
+  "name": "LanguageServer",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::LanguageServer"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "requestServer",
+  "owner": "LanguageServerStructure::LanguageServer",
+  "qualifiedName": "LanguageServerStructure::LanguageServer::requestServer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "clients : Clients"
+   }
+  ],
+  "type": "RequestServer"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "clients",
+  "owner": "LanguageServerStructure::LanguageServer",
+  "qualifiedName": "LanguageServerStructure::LanguageServer::clients",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "requestServer : RequestServer"
+   }
+  ],
+  "type": "Clients"
+ }
+}

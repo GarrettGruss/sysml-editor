@@ -27,8 +27,59 @@ export interface ToolContext {
   diagramMaxElements?(): number;
   /** `sysml.diagram.lint.crossings` and `crossingsMin`; absent: warning and 1. */
   diagramCrossingLint?(): { severity: "off" | "info" | "warning"; min: number };
+  /** The diagram build: its file steps run in the Rust server, its layout steps in the editor; implemented by the VS Code layer. Absent when not available. */
+  diagramBuild?: DiagramBuildHost;
   /** The workspace files the DoDAF generator writes; implemented by the VS Code layer. Absent when not available. */
   dodaf?: DodafFiles;
+}
+
+/** Layout options of the diagram build (D218). */
+export interface LayoutOptions {
+  /** The crossing limit of the bar; default 10. */
+  maxCrossings?: number;
+  /** Keep the layout there is, with new nodes placed beside the others, when it meets the bar as drawn. */
+  keepGood?: boolean;
+  /** The stored direction was asked for: the layout does not run another way. */
+  keepDirection?: boolean;
+  /** Action Flow views: turn swimlanes on or off before the layout (stored in the style), as `sysml_layout_diagram` `swimlanes` (add-action-swimlanes D226). */
+  swimlanes?: boolean;
+}
+
+/** What `sysml_build_diagrams` needs from the layer that owns the editor (D218). */
+export interface DiagramBuildHost {
+  /** The file steps (create, add and remove nodes and lines, leave an unchanged diagram alone): the files to write and the diagrams that need a layout. */
+  plan(input: { paths?: string[]; force?: boolean; removeSurplus?: boolean; unsaved: string[]; /** The root of the project to build, when several are open. */ project?: string }): Promise<BuildPlan>;
+  /** Runs `run` with a progress display that the user can cancel (`cancelled()`), and `report` for each diagram done. */
+  withProgress<T>(run: (report: (done: number, total: number, path: string) => void, cancelled: () => boolean) => Promise<T>): Promise<T>;
+}
+
+/** One diagram of a build, as the Rust list code reports it (`DiagramReport::json`). */
+export interface BuildReport {
+  ok: boolean;
+  path: string;
+  nodes: number;
+  crossings: number;
+  /** `crossings` was counted on the lines as drawn, not on the saved routes. */
+  drawn?: boolean;
+  done: string;
+  problems: { code: string; message: string }[];
+  warnings: { code: string; message: string }[];
+  /** The limits of the entry in the list. */
+  maxCrossings?: number;
+  maxElements?: number;
+  /** A line is drawn on a route that is not in the file: only the drawing tells whether the diagram meets the bar. */
+  unmeasured?: boolean;
+  /** The entry changed the direction: the old layout is not worth keeping. */
+  turned?: boolean;
+  /** The entry gives the direction, so the layout keeps it. */
+  directed?: boolean;
+}
+
+export interface BuildPlan {
+  reports: BuildReport[];
+  needsLayout: string[];
+  /** `source`: length and hash of the text the plan was made from, for a file that exists. */
+  files: { path: string; text: string; created: boolean; source?: { length: number; hash: string } }[];
 }
 
 /** Workspace file access for the DoDAF generator. Paths are workspace-relative with forward slashes; implementations refuse any path that resolves outside the workspace. */
@@ -58,6 +109,8 @@ export interface EditContext {
 export interface DiagramFileInfo {
   /** Workspace-relative path. */
   path: string;
+  /** URI of the file: tells the project of the diagram. */
+  uri?: string;
   /** The diagram is open in an editor (its in-memory content is shown). */
   open: boolean;
   /** Open with changes not saved yet. */
@@ -91,12 +144,23 @@ export interface DiagramWriteResult {
   sourceOf: SourceMapper;
   path: string;
   /** A layout: the line crossings before and after, and `kept: true` when the previous layout was kept (the new one was worse, #769). */
-  layout?: { crossingsBefore?: number; crossingsAfter?: number; kept: boolean; note: string };
+  layout?: {
+    crossingsBefore?: number; crossingsAfter?: number; kept: boolean; note: string;
+    /** The bar of the drawing (D217): present when the layout was drawn. `problems` are `{ code, count, items, message }`, at most 10 items each. */
+    meetsBar?: boolean; problems?: { code: string; count: number; items: string[]; message: string }[]; line?: string;
+    /** The elements against the limit, and the containers that could become a detail diagram (D219). */
+    size?: { elements: number; max: number; over: boolean; split: string[] };
+    /** Nodes kept where the user placed them by hand (D217). */
+    placedKept?: number;
+    /** The arrangement that was kept (`layered` is the layout without a strategy) and every one that was tried (D216, D217). Told, not stored. */
+    strategy?: string;
+    candidates?: { strategy: string; crossings: number; problems: number; width: number; height: number }[];
+  };
 }
 
 /** What the user is looking at, as the diagram editors report it. Ids are diagram node and edge ids. */
 export interface EditorState {
-  active?: { path: string; /** The diagram is in the active tab; false when it is only the last active, still visible, diagram (the user is elsewhere, e.g. in the chat). */ focused: boolean; hover?: string; selection: string[] };
+  active?: { path: string; /** The diagram is in the active tab; false when it is only the last active, still visible, diagram (the user is elsewhere, e.g. in the chat). */ focused: boolean; hover?: string; selection: string[]; /** The selection is a row of a compartment (its element) or the description of the node (#1034). */ row?: { row?: string; doc?: true } };
   /** Workspace-relative paths of the other open diagrams. */
   open: string[];
 }
@@ -120,8 +184,18 @@ export interface DiagramService {
   editorState(): EditorState;
   /** The selections made in the Model tree, the requirements editor and a text editor, and the surface used last (#403). */
   surfaces?(): SurfaceSnapshot;
-  /** Open diagram: the Auto-layout command (undoable, unsaved); the previous layout is kept when the new one has more line crossings, unless `force`. Closed: stored positions are cleared in the file (the layout runs only in the editor). */
-  layout(path: string, direction?: "down" | "right" | "left" | "up", force?: boolean): Promise<DiagramWriteResult>;
+  /** Open diagram: the Auto-layout command (undoable, unsaved); the previous layout is kept when it is the better one, unless `force`. Closed: laid out in a temporary panel by the same rules, and the file is written. */
+  layout(path: string, direction?: "down" | "right" | "left" | "up", force?: boolean, replacePlaced?: boolean, maxElements?: number, opts?: LayoutOptions): Promise<DiagramWriteResult>;
+  /** Workspace-relative paths of the open diagrams that have changes the user has not saved (D218): a build leaves them alone. */
+  unsavedPaths?(): string[];
+  /**
+   * The build's file step (D218): `text` is the whole new file. A diagram that is not open is written (`created`: a new file, never
+   * overwriting); one that is open without unsaved changes takes it as an edit and is saved. Throws for one with unsaved changes,
+   * and for a file that no longer is the `source` the text was made from.
+   */
+  writeText?(path: string, text: string, created: boolean, source?: { length: number; hash: string }): Promise<void>;
+  /** Saves an open diagram that has unsaved changes (the layout of a build); nothing when it is not open or not changed. */
+  saveOpen?(path: string): Promise<void>;
   /** Open diagram without unsaved changes: reloads its editor from the file on disk (used after the file was recreated). False when not open, dirty or not reloaded. */
   reload?(path: string): Promise<boolean>;
 }

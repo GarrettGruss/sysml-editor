@@ -13,6 +13,9 @@ import { pointerTests } from "./pointer-tests.js";
 import { interactionTests } from "./diagram-interaction.js";
 import { architectureTests } from "./architecture-tools.js";
 import { foldersTests } from "./folders.js";
+import { drillDownTests } from "./drill-down.js";
+import { viewOptionTests } from "./view-options.js";
+import { outlineTests } from "./outline.js";
 import { projectManifestTests } from "./project-manifest.js";
 import { dodafTests } from "./dodaf.js";
 import { editingTests } from "./editing.js";
@@ -22,8 +25,10 @@ import { requirementPartTests } from "./requirement-parts.js";
 import { occurrencesTests } from "./occurrences.js";
 import { useCaseTests } from "./use-case.js";
 import { markdownPreviewTests } from "./markdown-preview.js";
+import { accessibilityTests } from "./accessibility.js";
 import { elementRoots } from "./tree-util.js";
-import type { DiagramGesture as Gesture, RequirementsGesture as ReqGesture } from "../../src/ui-gestures.js";
+import type { RequirementsGesture as ReqGesture } from "../../src/ui-gestures.js";
+import type { TestGesture as Gesture } from "../../src/diagram/protocol.js";
 export type { Gesture, ReqGesture };
 
 // Structural copies of the extension's test API (importing src/ would pull the whole bundle into this compile).
@@ -80,6 +85,15 @@ export interface TestApi {
     mcpEndpoint(): { url: string; port: number; token: string } | undefined;
     testCallToolOverMcp(name: string, input: object): Promise<{ text: string; isError: boolean; images: { mimeType: string; base64: string }[] }>;
   };
+  outline: {
+    rows(): { key: string; id: string; kind: "node" | "line"; label: string; resolved: boolean; children: unknown[] }[];
+    selected(): string[];
+    message(): string | undefined;
+    choose(id: string): Promise<void>;
+    activate(id: string): Promise<void>;
+    menu(command: string, id: string): Promise<void>;
+    visible(): boolean;
+  };
   diagram: {
     open(uri: vscode.Uri): Promise<void>;
     openTiming(uri: vscode.Uri): { ready: Record<string, number>; rendered?: { layout_ms: number; render_ms: number; total_ms: number } } | undefined;
@@ -97,8 +111,10 @@ export interface TestApi {
     selectionKey(): number;
     activeUri(): string | undefined;
     hoverOf(uri: vscode.Uri): string | undefined;
+    /** The drill-down state the page of this diagram last got (path, Go Up, markers, unsaved). */
+    inside(uri: vscode.Uri): { markers: string[]; path: { label: string; button: boolean }[]; canGoUp: boolean; unsaved: boolean } | undefined;
   };
-  dnd: { handleDrag(source: readonly ModelNode[], data: vscode.DataTransfer): void; handleDrop(target: ModelNode | undefined, data: vscode.DataTransfer): Promise<void> };
+  dnd: { handleDrag(source: readonly ModelNode[], data: vscode.DataTransfer): void; draggedRows(handles: readonly string[]): readonly unknown[]; handleDrop(target: ModelNode | undefined, data: vscode.DataTransfer): Promise<void> };
   requirements: {
     open(scope: ReqScope, view?: "table" | "matrix" | "document" | "configurations"): Promise<void>;
     close(scope: ReqScope): Promise<void>;
@@ -136,6 +152,8 @@ export interface DiagramDoc {
 }
 export interface MNode { id: string; x: number; y: number; w: number; h: number; parent?: string; attachedTo?: string; shape?: string; text?: string; inherited?: boolean; tooltip?: string }
 export interface Metrics {
+  freeCanvas: { left: number; right: number };
+  viewOptions?: { zoomDetail: boolean; lowDetail: boolean; bigNames: number; detailHidden: number; focus: boolean; kept: number; dimmed: number };
   highlight?: string;
   nodes: MNode[]; edges: { id: string; source: string; target: string; points: { x: number; y: number }[]; style?: string; label?: string; order?: number; unordered?: boolean; labelBox?: { x: number; y: number; w: number; h: number }; labelLines?: string[]; labelLaidOut?: boolean }[];
   overlaps: number; overflows: number; outsideParent: number; nodesOverCompartments: number; diagonalSegments: number; edgesThroughEndNodes: number; labelsOverEndNodes: number; labelsOnOwnEdge: number; portsOffBorder: number; labelsOverNodes: number; labelsOverLabels: number; edgeOverlaps: number; userLabelsOverNodes: number; userLabelsOffCanvas: number;
@@ -143,7 +161,7 @@ export interface Metrics {
   view: { x: number; y: number; k: number }; canvas: { w: number; h: number }; highlights: number; culled: number; staleDraws: number; focusOutline: boolean; nodeFills: Record<string, string>;
   ghost?: { target?: string; invalid?: string; points: number }; quickBar: string[]; quickAnchor?: { bar: { x: number; y: number }; ghostEnd: { x: number; y: number } }; connectHandles: number; reconnectHandles: number;
   inheritedNodes: number; palette: string[]; paletteSearch: string; snap: boolean; helperLines: boolean; guides: number; dropFeedback?: { valid: string[]; invalid: string[]; hover?: "valid" | "invalid" }; tool?: string; inlineEditor: boolean; inline?: { value: string; error?: string; purpose: string }; paletteGhost?: { kind: string; name: string; placed: boolean }; descriptions: boolean; legend?: string[]; theme: string;
-  properties: { visible: boolean; id?: string; kind?: string; qualifiedName?: string; fields: Record<string, { value: string; disabled: boolean }>; note?: string };
+  properties: { visible: boolean; id?: string; kind?: string; qualifiedName?: string; fields: Record<string, { value: string; disabled: boolean }>; note?: string; relations?: { title: string; rows: string[] }[] };
 }
 
 type Test = [name: string, fn: () => Promise<void>];
@@ -207,7 +225,7 @@ export async function run(): Promise<void> {
     assert.strictEqual(m.overflows, 0, `${file}: text overflows its box`);
     assert.strictEqual(m.outsideParent, 0, `${file}: no child is drawn outside its parent`);
     assert.strictEqual(m.nodesOverCompartments, 0, `${file}: no child covers its parent's header or compartments`);
-    assert.strictEqual(m.labelsOnOwnEdge, 0, `${file}: no edge label sits on its own edge`);
+    // A label may stand on its own line, which its ground interrupts (#1014).
     assert.strictEqual(m.labelsOverNodes, 0, `${file}: no edge label touches a node`);
     assert.strictEqual(m.labelsOverLabels, 0, `${file}: no edge labels overlap`);
     assert.strictEqual(m.edgeOverlaps, 0, `${file}: no edge runs on top of another`);
@@ -755,6 +773,9 @@ export async function run(): Promise<void> {
     ...openBudgetTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...diagramTests(),
     ...interactionTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
+    ...drillDownTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
+    ...viewOptionTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
+    ...outlineTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...architectureTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...agentTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...editingTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
@@ -767,6 +788,7 @@ export async function run(): Promise<void> {
     ...behaviorTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...pointerSmokeTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...pointerTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
+    ...accessibilityTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...foldersTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...projectManifestTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...dodafTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),

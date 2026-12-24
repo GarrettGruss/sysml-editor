@@ -1,6 +1,7 @@
 /** The Properties panel webview: renders the host's state and posts edits and clicks. It never reads the model itself. */
 import type { FieldName, PropertiesState, PropertiesToHost } from "../../model-service/properties.js";
 import { renderProperties } from "./render.js";
+import { announcer } from "../shared/announce.js";
 
 interface VsCodeApi {
   postMessage(message: unknown): void;
@@ -11,15 +12,20 @@ const vscode = acquireVsCodeApi();
 const root = document.getElementById("root") as HTMLElement;
 let state: PropertiesState = { kind: "none" };
 const post = (m: PropertiesToHost): void => vscode.postMessage(m);
+// The one live region of the page (D195). The view says which element it shows only when the user is working in it: a selection that the
+// host makes elsewhere is already said by the tree or the diagram.
+const live = announcer();
 
 function draw(next: PropertiesState): void {
   // Keep what the user is typing: a refresh (the text changed elsewhere) must not eat a draft.
   const active = document.activeElement as HTMLInputElement | HTMLTextAreaElement | null;
   const field = active?.dataset?.field ?? (active?.dataset?.expression !== undefined ? "@expression" : undefined);
   const draft = field && root.contains(active) ? { field, value: active!.value, start: active!.selectionStart, end: active!.selectionEnd } : undefined;
+  const worked = root.contains(active);
   const sameElement = state.kind === "element" && next.kind === "element" && state.ref.id === next.ref.id;
   state = next;
   root.innerHTML = renderProperties(next);
+  if (next.kind === "element" && !sameElement && worked) live.say(`Properties of ${next.fields.name.value}`);
   if (draft && sameElement) {
     const el = root.querySelector<HTMLInputElement | HTMLTextAreaElement>(draft.field === "@expression" ? "[data-expression]" : `[data-field="${draft.field}"]`);
     if (el && !el.disabled) {
@@ -71,8 +77,9 @@ root.addEventListener("click", (e) => {
   const nav = t.closest<HTMLElement>("[data-nav]");
   if (nav) {
     e.preventDefault();
-    const r = state.relationships[Number(nav.dataset.nav)]?.target;
-    if (r) post({ type: "navigate", ref: r });
+    const r = state.relationships[Number(nav.dataset.nav)];
+    if (r?.place !== undefined) post({ type: "openShown", ref: state.ref, place: r.place });
+    else if (r?.target) post({ type: "navigate", ref: r.target });
     return;
   }
   if (t.closest("[data-update-expression]")) return applyExpression();

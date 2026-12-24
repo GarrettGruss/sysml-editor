@@ -1,0 +1,1081 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 266,
+     "y": 804
+    },
+    {
+     "x": 412,
+     "y": 804
+    },
+    {
+     "x": 412,
+     "y": 876
+    },
+    {
+     "x": 434,
+     "y": 876
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 252,
+     "y": 580
+    },
+    {
+     "x": 252,
+     "y": 564
+    },
+    {
+     "x": 404,
+     "y": 564
+    },
+    {
+     "x": 404,
+     "y": 420
+    },
+    {
+     "x": 708,
+     "y": 420
+    },
+    {
+     "x": 708,
+     "y": 244
+    },
+    {
+     "x": 684,
+     "y": 244
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 460
+    },
+    {
+     "x": 324,
+     "y": 460
+    },
+    {
+     "x": 324,
+     "y": 324
+    },
+    {
+     "x": 412,
+     "y": 324
+    },
+    {
+     "x": 412,
+     "y": 244
+    },
+    {
+     "x": 441,
+     "y": 244
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 266,
+     "y": 756
+    },
+    {
+     "x": 428,
+     "y": 756
+    },
+    {
+     "x": 428,
+     "y": 700
+    },
+    {
+     "x": 708,
+     "y": 700
+    },
+    {
+     "x": 708,
+     "y": 524
+    },
+    {
+     "x": 682,
+     "y": 524
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 596
+    },
+    {
+     "x": 420,
+     "y": 596
+    },
+    {
+     "x": 420,
+     "y": 524
+    },
+    {
+     "x": 442,
+     "y": 524
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 266,
+     "y": 776
+    },
+    {
+     "x": 439,
+     "y": 776
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 940
+    },
+    {
+     "x": 332,
+     "y": 940
+    },
+    {
+     "x": 332,
+     "y": 1124
+    },
+    {
+     "x": 708,
+     "y": 1124
+    },
+    {
+     "x": 708,
+     "y": 1300
+    },
+    {
+     "x": 687,
+     "y": 1300
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 263,
+     "y": 1084
+    },
+    {
+     "x": 316,
+     "y": 1084
+    },
+    {
+     "x": 316,
+     "y": 1204
+    },
+    {
+     "x": 420,
+     "y": 1204
+    },
+    {
+     "x": 420,
+     "y": 1252
+    },
+    {
+     "x": 428,
+     "y": 1252
+    },
+    {
+     "x": 428,
+     "y": 1404
+    },
+    {
+     "x": 452,
+     "y": 1404
+    },
+    {
+     "x": 452,
+     "y": 1420
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e17",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 1220
+    },
+    {
+     "x": 404,
+     "y": 1220
+    },
+    {
+     "x": 404,
+     "y": 1436
+    },
+    {
+     "x": 430,
+     "y": 1436
+    }
+   ],
+   "resolved": true,
+   "source": "n19",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 266,
+     "y": 788
+    },
+    {
+     "x": 428,
+     "y": 788
+    },
+    {
+     "x": 428,
+     "y": 836
+    },
+    {
+     "x": 716,
+     "y": 836
+    },
+    {
+     "x": 716,
+     "y": 700
+    },
+    {
+     "x": 724,
+     "y": 700
+    },
+    {
+     "x": 724,
+     "y": 524
+    },
+    {
+     "x": 716,
+     "y": 524
+    },
+    {
+     "x": 716,
+     "y": 420
+    },
+    {
+     "x": 724,
+     "y": 420
+    },
+    {
+     "x": 724,
+     "y": 228
+    },
+    {
+     "x": 700,
+     "y": 228
+    },
+    {
+     "x": 700,
+     "y": 120
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 316
+    },
+    {
+     "x": 324,
+     "y": 316
+    },
+    {
+     "x": 324,
+     "y": 100
+    },
+    {
+     "x": 402,
+     "y": 100
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 250,
+     "y": 820
+    },
+    {
+     "x": 250,
+     "y": 836
+    },
+    {
+     "x": 396,
+     "y": 836
+    },
+    {
+     "x": 396,
+     "y": 1020
+    },
+    {
+     "x": 441,
+     "y": 1020
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 20,
+     "y": 876
+    },
+    {
+     "x": 4,
+     "y": 876
+    },
+    {
+     "x": 4,
+     "y": 692
+    },
+    {
+     "x": 20,
+     "y": 692
+    },
+    {
+     "x": 20,
+     "y": 556
+    },
+    {
+     "x": 244,
+     "y": 556
+    },
+    {
+     "x": 244,
+     "y": 548
+    },
+    {
+     "x": 348,
+     "y": 548
+    },
+    {
+     "x": 348,
+     "y": 380
+    },
+    {
+     "x": 432,
+     "y": 380
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 350
+    },
+    {
+     "x": 432,
+     "y": 350
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 36,
+     "y": 860
+    },
+    {
+     "x": 36,
+     "y": 836
+    },
+    {
+     "x": 20,
+     "y": 836
+    },
+    {
+     "x": 20,
+     "y": 700
+    },
+    {
+     "x": 420,
+     "y": 700
+    },
+    {
+     "x": 420,
+     "y": 660
+    },
+    {
+     "x": 436,
+     "y": 660
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 630
+    },
+    {
+     "x": 436,
+     "y": 630
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 218,
+     "y": 820
+    },
+    {
+     "x": 218,
+     "y": 852
+    },
+    {
+     "x": 292,
+     "y": 852
+    },
+    {
+     "x": 292,
+     "y": 860
+    },
+    {
+     "x": 380,
+     "y": 860
+    },
+    {
+     "x": 380,
+     "y": 1156
+    },
+    {
+     "x": 434,
+     "y": 1156
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n7"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about model editing, and which parts do it?\nMED: Productivity editing operations on the model, such as redefining features and find and replace.\nLeft out because they only share the work: Properties state, Shared format, Sidebar views, Tree actions",
+  "title": "Model editing"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor SHALL create and edit expressions, apply them with Ctrl+Enter or Update, and refuse invalid text with a message.",
+   "geometry": {
+    "h": 100,
+    "w": 246,
+    "x": 439,
+    "y": 720
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<MED-09> EditExpressions",
+   "props": {
+    "documentation": "The editor SHALL create and edit expressions, apply them with Ctrl+Enter or Update, and refuse invalid text with a message.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "EditExpressions",
+    "qualifiedName": "ReqModelEditing::ModelEditingCapability::EditExpressions",
+    "shortName": "MED-09"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor SHALL move or copy a package to its own file with references valid, and create a file from a template.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 437,
+    "y": 1280
+   },
+   "id": "n11",
+   "keyword": "«requirement»",
+   "label": "<MED-10> ExportAPackage",
+   "props": {
+    "documentation": "The editor SHALL move or copy a package to its own file with references valid, and create a file from a template.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ExportAPackage",
+    "qualifiedName": "ReqModelEditing::ModelEditingCapability::ExportAPackage",
+    "shortName": "MED-10"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor SHALL create `variation` and `variant` members, `require constraint` and `assume constraint`, `stakeholder` and `frame concern` members, each saved at once.",
+   "geometry": {
+    "h": 100,
+    "w": 265,
+    "x": 430,
+    "y": 1420
+   },
+   "id": "n12",
+   "keyword": "«requirement»",
+   "label": "<MED-11> VariabilityAndRequirementParts",
+   "props": {
+    "documentation": "The editor SHALL create `variation` and `variant` members, `require constraint` and `assume constraint`, `stakeholder` and `frame concern` members, each saved at once.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "VariabilityAndRequirementParts",
+    "qualifiedName": "ReqModelEditing::ModelEditingCapability::VariabilityAndRequirementParts",
+    "shortName": "MED-11"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 22,
+    "y": 300
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "ModelEditHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelEditHost",
+    "qualifiedName": "ExtensionHostStructure::ModelEditHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 28,
+    "y": 580
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "ModelService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelService",
+    "qualifiedName": "ExtensionHostStructure::ModelService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans and reading for behaviour: successions, transitions, state actions, messages, use cases and variability.",
+   "geometry": {
+    "h": 100,
+    "w": 225,
+    "x": 38,
+    "y": 1000
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "BehaviourEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans and reading for behaviour: successions, transitions, state actions, messages, use cases and variability.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "BehaviourEdits",
+    "qualifiedName": "RustCoreEditStructure::BehaviourEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans that change one property of one element: its short name, multiplicity, visibility, type or direction.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 22,
+    "y": 440
+   },
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "PropertyEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans that change one property of one element: its short name, multiplicity, visibility, type or direction.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PropertyEdits",
+    "qualifiedName": "RustCoreEditStructure::PropertyEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+   "geometry": {
+    "h": 100,
+    "w": 232,
+    "x": 34,
+    "y": 720
+   },
+   "id": "n17",
+   "keyword": "«part def»",
+   "label": "RelationEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RelationEdits",
+    "qualifiedName": "RustCoreEditStructure::RelationEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 860
+   },
+   "id": "n18",
+   "keyword": "«part def»",
+   "label": "RenameMove",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RenameMove",
+    "qualifiedName": "RustCoreEditStructure::RenameMove"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans for the requirements editor: verify and derivation links, sections and paragraphs of a requirements document, and the parts of a requirement.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 21,
+    "y": 1140
+   },
+   "id": "n19",
+   "keyword": "«part def»",
+   "label": "RequirementEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans for the requirements editor: verify and derivation links, sections and paragraphs of a requirements document, and the parts of a requirement.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementEdits",
+    "qualifiedName": "RustCoreEditStructure::RequirementEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The edit layer SHALL return, for a source and target element, only the relationship kinds that are valid for the pair, and a reason for each refused kind. Invalid pairs SHALL be rejected with a message naming the kinds, the elements and the reason. The module SHALL NOT import `vscode`.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 434,
+    "y": 860
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<MED-01> ValidRelationshipKindsOnly",
+   "props": {
+    "documentation": "The edit layer SHALL return, for a source and target element, only the relationship kinds that are valid for the pair, and a reason for each refused kind. Invalid pairs SHALL be rejected with a message naming the kinds, the elements and the reason. The module SHALL NOT import `vscode`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ValidRelationshipKindsOnly",
+    "qualifiedName": "ReqModelEditing::ModelEditingCapability::ValidRelationshipKindsOnly",
+    "shortName": "MED-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Creating a relationship SHALL write it to the SysML text, save the file at once, and be undone as one step that restores the text. Diagram layout SHALL stay in memory until the diagram is saved.",
+   "geometry": {
+    "h": 100,
+    "w": 320,
+    "x": 402,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<MED-02> RelationshipIsSavedAtOnceAndUndoable",
+   "props": {
+    "documentation": "Creating a relationship SHALL write it to the SysML text, save the file at once, and be undone as one step that restores the text. Diagram layout SHALL stay in memory until the diagram is saved.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RelationshipIsSavedAtOnceAndUndoable",
+    "qualifiedName": "ReqModelEditing::ModelEditingCapability::RelationshipIsSavedAtOnceAndUndoable",
+    "shortName": "MED-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "For a usage and a feature it inherits, the planner SHALL insert a redefinition (`:>>`) into the usage's body and SHALL NOT modify the inherited feature or its file. The result SHALL parse and the redefinition SHALL resolve to the inherited feature. The edit is saved at once.",
+   "geometry": {
+    "h": 100,
+    "w": 243,
+    "x": 441,
+    "y": 1000
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<MED-03> RedefineAnInheritedFeature",
+   "props": {
+    "documentation": "For a usage and a feature it inherits, the planner SHALL insert a redefinition (`:>>`) into the usage's body and SHALL NOT modify the inherited feature or its file. The result SHALL parse and the redefinition SHALL resolve to the inherited feature. The edit is saved at once.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RedefineAnInheritedFeature",
+    "qualifiedName": "ReqModelEditing::ModelEditingCapability::RedefineAnInheritedFeature",
+    "shortName": "MED-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Find and replace over names and documentation SHALL first list every planned edit. Name replacement SHALL reuse the rename planner and update references. Documentation replacement SHALL edit only documentation text. All edits SHALL be applied as one edit, saved at once and undone in one step. A replace that would create a name clash SHALL be refused.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 432,
+    "y": 300
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<MED-04> FindAndReplaceWithPreview",
+   "props": {
+    "documentation": "Find and replace over names and documentation SHALL first list every planned edit. Name replacement SHALL reuse the rename planner and update references. Documentation replacement SHALL edit only documentation text. All edits SHALL be applied as one edit, saved at once and undone in one step. A replace that would create a name clash SHALL be refused.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FindAndReplaceWithPreview",
+    "qualifiedName": "ReqModelEditing::ModelEditingCapability::FindAndReplaceWithPreview",
+    "shortName": "MED-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor SHALL duplicate an element into a chosen owner with a unique name, copying owned members and keeping its own outgoing references (type, redefinitions, targets) but not connections to outside elements, and SHALL refuse a duplicate that breaks a rule. Duplicating SHALL NOT copy connections to elements outside the copy.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 436,
+    "y": 580
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<MED-05> DuplicateAnElement",
+   "props": {
+    "documentation": "The editor SHALL duplicate an element into a chosen owner with a unique name, copying owned members and keeping its own outgoing references (type, redefinitions, targets) but not connections to outside elements, and SHALL refuse a duplicate that breaks a rule. Duplicating SHALL NOT copy connections to elements outside the copy.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DuplicateAnElement",
+    "qualifiedName": "ReqModelEditing::ModelEditingCapability::DuplicateAnElement",
+    "shortName": "MED-05"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A label SHALL accept shorthand for name, short name, type, multiplicity, subsetting and redefinition, and report the invalid part without applying anything.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 434,
+    "y": 1140
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<MED-06> LabelShorthand",
+   "props": {
+    "documentation": "A label SHALL accept shorthand for name, short name, type, multiplicity, subsetting and redefinition, and report the invalid part without applying anything.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LabelShorthand",
+    "qualifiedName": "ReqModelEditing::ModelEditingCapability::LabelShorthand",
+    "shortName": "MED-06"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Properties SHALL edit visibility as public, private or protected, and a model browser SHALL pick referenced elements.",
+   "geometry": {
+    "h": 100,
+    "w": 243,
+    "x": 441,
+    "y": 160
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<MED-07> VisibilityAndModelBrowser",
+   "props": {
+    "documentation": "Properties SHALL edit visibility as public, private or protected, and a model browser SHALL pick referenced elements.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "VisibilityAndModelBrowser",
+    "qualifiedName": "ReqModelEditing::ModelEditingCapability::VisibilityAndModelBrowser",
+    "shortName": "MED-07"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Redefinition SHALL accept a nested path such as `engine.power` from a usage or diagram node, without changing the definition.",
+   "geometry": {
+    "h": 100,
+    "w": 240,
+    "x": 442,
+    "y": 440
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<MED-08> NestedRedefinition",
+   "props": {
+    "documentation": "Redefinition SHALL accept a nested path such as `engine.power` from a usage or diagram node, without changing the definition.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "NestedRedefinition",
+    "qualifiedName": "ReqModelEditing::ModelEditingCapability::NestedRedefinition",
+    "shortName": "MED-08"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqModelEditing::ModelEditingCapability"
+}

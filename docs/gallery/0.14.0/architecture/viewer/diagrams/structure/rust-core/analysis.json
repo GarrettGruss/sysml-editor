@@ -1,0 +1,182 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "assistNavigationCalls",
+   "points": [
+    {
+     "x": 190,
+     "y": 149
+    },
+    {
+     "x": 419,
+     "y": 149
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "checkReportValidatorCalls",
+   "points": [
+    {
+     "x": 229,
+     "y": 255
+    },
+    {
+     "x": 430,
+     "y": 255
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n2"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the parts of Analysis work together?\nThe code of the leaves is in: Code ownership: Analysis.",
+  "title": "Analysis: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Answers questions about the model: problems, definitions, references, hover text and completions.",
+   "geometry": {
+    "h": 268,
+    "w": 582,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "Analysis",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Answers questions about the model: problems, definitions, references, hover text and completions.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Analysis",
+    "qualifiedName": "RustCoreStructure::Analysis"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 132,
+    "x": 410,
+    "y": 212
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "validator : Validator",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "validator",
+    "qualifiedName": "RustCoreStructure::Analysis::validator",
+    "type": "Validator"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 179,
+    "x": 30,
+    "y": 212
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "checkReport : CheckReport",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "checkReport",
+    "qualifiedName": "RustCoreStructure::Analysis::checkReport",
+    "type": "CheckReport"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 153,
+    "x": 399,
+    "y": 106
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "navigation : Navigation",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "navigation",
+    "qualifiedName": "RustCoreStructure::Analysis::navigation",
+    "type": "Navigation"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 101,
+    "x": 69,
+    "y": 106
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "assist : Assist",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "assist",
+    "qualifiedName": "RustCoreStructure::Analysis::assist",
+    "type": "Assist"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "RustCoreStructure::Analysis"
+}

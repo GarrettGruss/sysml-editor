@@ -1,0 +1,363 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "typeTag"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "tagStart : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "typeTag"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askServer : ForwardEditorRequests"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "request : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askServer : ForwardEditorRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "routeQuery : AnswerLanguageQuery"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession flow",
+  "name": "completionRequest : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "routeQuery : AnswerLanguageQuery"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "listNames : ProvideCompletion"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession flow",
+  "name": "candidates : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "listNames : ProvideCompletion"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "answerCompletion : AnswerCompletion"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession flow",
+  "name": "completionAnswer : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "answerCompletion : AnswerCompletion"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "bringBack : ForwardEditorRequests"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession flow",
+  "name": "names : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "bringBack : ForwardEditorRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "pickName"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "pickName"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The completion list is built by the core from the library files; the tag is then text like any other, checked while typing; the plan of the views is a separate step (Plan Dodaf Views).",
+  "kind": "action def",
+  "name": "TagElementForDodafFlow",
+  "owner": "FlowDodafAndPreview",
+  "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow"
+ },
+ "n10": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "pickName"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The modeler types # or @ before a declaration to tag it.",
+  "kind": "perform",
+  "name": "typeTag",
+  "owner": "FlowDodafAndPreview::TagElementForDodafFlow::modeler",
+  "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::modeler::typeTag",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "askServer : ForwardEditorRequests"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler picks a name, or types it in full.",
+  "kind": "perform",
+  "name": "pickName",
+  "owner": "FlowDodafAndPreview::TagElementForDodafFlow::modeler",
+  "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::modeler::pickName",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "bringBack : ForwardEditorRequests"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The language client sends the completion request with the position.",
+  "kind": "perform",
+  "name": "askServer",
+  "owner": "FlowDodafAndPreview::TagElementForDodafFlow::host",
+  "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::host::askServer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "routeQuery : AnswerLanguageQuery"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "typeTag"
+   }
+  ],
+  "type": "FnExtensionHost::Server::ForwardEditorRequests"
+ },
+ "n5": {
+  "documentation": "The language client hands the answer to VS Code.",
+  "kind": "perform",
+  "name": "bringBack",
+  "owner": "FlowDodafAndPreview::TagElementForDodafFlow::host",
+  "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::host::bringBack",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "answerCompletion : AnswerCompletion"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "pickName"
+   }
+  ],
+  "type": "FnExtensionHost::Server::ForwardEditorRequests"
+ },
+ "n6": {
+  "documentation": "The server finds the project and turns the position into a position in the text.",
+  "kind": "perform",
+  "name": "routeQuery",
+  "owner": "FlowDodafAndPreview::TagElementForDodafFlow::server",
+  "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::server::routeQuery",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askServer : ForwardEditorRequests"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "listNames : ProvideCompletion"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::AnswerLanguageQuery"
+ },
+ "n7": {
+  "documentation": "The server turns the offered names into completion items and answers.",
+  "kind": "perform",
+  "name": "answerCompletion",
+  "owner": "FlowDodafAndPreview::TagElementForDodafFlow::server",
+  "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::server::answerCompletion",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "bringBack : ForwardEditorRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "listNames : ProvideCompletion"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::AnswerCompletion"
+ },
+ "n8": {
+  "documentation": "The core offers the stereotype and annotation names that fit, among them those of the DoDAF library files.",
+  "kind": "perform",
+  "name": "listNames",
+  "owner": "FlowDodafAndPreview::TagElementForDodafFlow::core",
+  "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::core::listNames",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "answerCompletion : AnswerCompletion"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "routeQuery : AnswerLanguageQuery"
+   }
+  ],
+  "type": "FnRustCore::Assistance::ProvideCompletion"
+ },
+ "n9": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "typeTag"
+   }
+  ]
+ },
+ "pin:n4:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n4:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n5:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n5:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n6:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::AnswerLanguageQuery",
+  "qualifiedName": "FnLanguageServer::Serving::AnswerLanguageQuery::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n6:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::AnswerLanguageQuery",
+  "qualifiedName": "FnLanguageServer::Serving::AnswerLanguageQuery::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n7:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::AnswerCompletion",
+  "qualifiedName": "FnLanguageServer::Serving::AnswerCompletion::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n7:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::AnswerCompletion",
+  "qualifiedName": "FnLanguageServer::Serving::AnswerCompletion::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n8:completionList": {
+  "kind": "item",
+  "name": "completionList",
+  "owner": "FnRustCore::Assistance::ProvideCompletion",
+  "qualifiedName": "FnRustCore::Assistance::ProvideCompletion::completionList",
+  "type": "CompletionList"
+ },
+ "pin:n8:textPosition": {
+  "kind": "item",
+  "name": "textPosition",
+  "owner": "FnRustCore::Assistance::ProvideCompletion",
+  "qualifiedName": "FnRustCore::Assistance::ProvideCompletion::textPosition",
+  "type": "TextPosition"
+ }
+}

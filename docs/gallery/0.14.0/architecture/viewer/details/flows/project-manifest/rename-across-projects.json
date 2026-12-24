@@ -1,0 +1,656 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "pressF2"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "name": "[not dependentsCanFollow]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "dependentsCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "refuseRename : RenameSymbol"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "workspaceEdit : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "answerWithOneEdit : RenameSymbol"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "saveChangedFiles : SaveRenamedFiles"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession flow",
+  "name": "refusalNamesProject : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "refuseRename : RenameSymbol"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "showRefusal : ForwardEditorRequests"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession flow",
+  "name": "renamedEverywhere : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "saveChangedFiles : SaveRenamedFiles"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "succession flow",
+  "name": "messageShown : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "showRefusal : ForwardEditorRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeResult"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "typedName : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "pressF2"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendRename : ForwardEditorRequests"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "askRename : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendRename : ForwardEditorRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "renameSymbol : RenameSymbol"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "renameSymbol : RenameSymbol"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "chooseDeclaringProject : RouteFileToProject"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession flow",
+  "name": "askPlan : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "chooseDeclaringProject : RouteFileToProject"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planRename : PlanRename"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planRename : PlanRename"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "followIntoDependents : FollowIntoDependents"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession flow",
+  "name": "askFollow : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "followIntoDependents : FollowIntoDependents"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planInDependents : PlanFollowDependents"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planInDependents : PlanFollowDependents"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "dependentsCheck"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "name": "[dependentsCanFollow]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "dependentsCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "answerWithOneEdit : RenameSymbol"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The rename is planned in the project that declares the element and then followed into each open project that depends on it; if one of them cannot follow, nothing changes and the error names that project, which VS Code shows to the modeler.",
+  "kind": "action def",
+  "name": "RenameAcrossProjectsFlow",
+  "owner": "FlowProjectManifest",
+  "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow"
+ },
+ "n10": {
+  "documentation": "The server finds the open projects that depend on the declaring one and hands in their texts, open buffers included.",
+  "kind": "perform",
+  "name": "followIntoDependents",
+  "owner": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer",
+  "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer::followIntoDependents",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "planRename : PlanRename"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "planInDependents : PlanFollowDependents"
+   }
+  ],
+  "type": "FnLanguageServer::Following::FollowIntoDependents"
+ },
+ "n11": {
+  "documentation": "The server answers one workspace edit for the files of all the projects.",
+  "kind": "perform",
+  "name": "answerWithOneEdit",
+  "owner": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer",
+  "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer::answerWithOneEdit",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "dependentsCheck"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "saveChangedFiles : SaveRenamedFiles"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::RenameSymbol"
+ },
+ "n12": {
+  "documentation": "The server answers an error that names the project that cannot follow.",
+  "kind": "perform",
+  "name": "refuseRename",
+  "owner": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer",
+  "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer::refuseRename",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "dependentsCheck"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "showRefusal : ForwardEditorRequests"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::RenameSymbol"
+ },
+ "n13": {
+  "documentation": "The core plans the rename in the declaring project and refuses when a name would then resolve to something else.",
+  "kind": "perform",
+  "name": "planRename",
+  "owner": "FlowProjectManifest::RenameAcrossProjectsFlow::rustCore",
+  "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::rustCore::planRename",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "followIntoDependents : FollowIntoDependents"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "chooseDeclaringProject : RouteFileToProject"
+   }
+  ],
+  "type": "FnRustCoreEdit::Refactoring::PlanRename"
+ },
+ "n14": {
+  "documentation": "The core plans the same rename in each dependent project, in order of dependency, and refuses the whole change naming the project that cannot follow.",
+  "kind": "perform",
+  "name": "planInDependents",
+  "owner": "FlowProjectManifest::RenameAcrossProjectsFlow::rustCore",
+  "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::rustCore::planInDependents",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "dependentsCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "followIntoDependents : FollowIntoDependents"
+   }
+  ],
+  "type": "FnRustCoreEdit::Refactoring::PlanFollowDependents"
+ },
+ "n15": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "pressF2"
+   }
+  ]
+ },
+ "n16": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "dependentsCheck",
+  "owner": "FlowProjectManifest::RenameAcrossProjectsFlow",
+  "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::dependentsCheck",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "answerWithOneEdit : RenameSymbol"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "planInDependents : PlanFollowDependents"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "refuseRename : RenameSymbol"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler presses F2 on a name in a text editor and types the new name.",
+  "kind": "perform",
+  "name": "pressF2",
+  "owner": "FlowProjectManifest::RenameAcrossProjectsFlow::modeler",
+  "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::modeler::pressF2",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendRename : ForwardEditorRequests"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler sees the new name in all files, or the message that names the project that cannot follow.",
+  "kind": "perform",
+  "name": "seeResult",
+  "owner": "FlowProjectManifest::RenameAcrossProjectsFlow::modeler",
+  "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::modeler::seeResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "saveChangedFiles : SaveRenamedFiles"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "showRefusal : ForwardEditorRequests"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The language client sends the rename request that VS Code made for the name under the cursor.",
+  "kind": "perform",
+  "name": "sendRename",
+  "owner": "FlowProjectManifest::RenameAcrossProjectsFlow::extensionHost",
+  "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::extensionHost::sendRename",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "pressF2"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "renameSymbol : RenameSymbol"
+   }
+  ],
+  "type": "FnExtensionHost::Server::ForwardEditorRequests"
+ },
+ "n6": {
+  "documentation": "VS Code applies the one workspace edit to all files of all projects, so that one undo reverses all of it, and the extension saves the files that were clean before, so that the rename is saved like every other model edit.",
+  "kind": "perform",
+  "name": "saveChangedFiles",
+  "owner": "FlowProjectManifest::RenameAcrossProjectsFlow::extensionHost",
+  "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::extensionHost::saveChangedFiles",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "answerWithOneEdit : RenameSymbol"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeResult"
+   }
+  ],
+  "type": "FnExtensionHost::Requests::SaveRenamedFiles"
+ },
+ "n7": {
+  "documentation": "The language client hands the error to VS Code, which shows the message to the modeler; no file is changed.",
+  "kind": "perform",
+  "name": "showRefusal",
+  "owner": "FlowProjectManifest::RenameAcrossProjectsFlow::extensionHost",
+  "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::extensionHost::showRefusal",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "refuseRename : RenameSymbol"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeResult"
+   }
+  ],
+  "type": "FnExtensionHost::Server::ForwardEditorRequests"
+ },
+ "n8": {
+  "documentation": "The server receives the rename and asks where the name is declared.",
+  "kind": "perform",
+  "name": "renameSymbol",
+  "owner": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer",
+  "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer::renameSymbol",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "chooseDeclaringProject : RouteFileToProject"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendRename : ForwardEditorRequests"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::RenameSymbol"
+ },
+ "n9": {
+  "documentation": "The server decides which project declares the element, also when the cursor is on a reference in a dependent project.",
+  "kind": "perform",
+  "name": "chooseDeclaringProject",
+  "owner": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer",
+  "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer::chooseDeclaringProject",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "renameSymbol : RenameSymbol"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "planRename : PlanRename"
+   }
+  ],
+  "type": "FnLanguageServer::Projects::RouteFileToProject"
+ },
+ "pin:n10:serverFollowPlan": {
+  "kind": "item",
+  "name": "serverFollowPlan",
+  "owner": "FnLanguageServer::Following::FollowIntoDependents",
+  "qualifiedName": "FnLanguageServer::Following::FollowIntoDependents::serverFollowPlan",
+  "type": "ServerFollowPlan"
+ },
+ "pin:n10:serverFollowRequest": {
+  "kind": "item",
+  "name": "serverFollowRequest",
+  "owner": "FnLanguageServer::Following::FollowIntoDependents",
+  "qualifiedName": "FnLanguageServer::Following::FollowIntoDependents::serverFollowRequest",
+  "type": "ServerFollowRequest"
+ },
+ "pin:n11:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::RenameSymbol",
+  "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n11:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::RenameSymbol",
+  "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n12:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::RenameSymbol",
+  "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n12:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::RenameSymbol",
+  "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n13:operation": {
+  "kind": "item",
+  "name": "operation",
+  "owner": "FnRustCoreEdit::Refactoring::PlanRename",
+  "qualifiedName": "FnRustCoreEdit::Refactoring::PlanRename::operation",
+  "type": "EditOperation"
+ },
+ "pin:n13:plan": {
+  "kind": "item",
+  "name": "plan",
+  "owner": "FnRustCoreEdit::Refactoring::PlanRename",
+  "qualifiedName": "FnRustCoreEdit::Refactoring::PlanRename::plan",
+  "type": "EditPlan"
+ },
+ "pin:n14:editFragment": {
+  "kind": "item",
+  "name": "editFragment",
+  "owner": "FnRustCoreEdit::Refactoring::PlanFollowDependents",
+  "qualifiedName": "FnRustCoreEdit::Refactoring::PlanFollowDependents::editFragment",
+  "type": "EditFragment"
+ },
+ "pin:n14:plan": {
+  "kind": "item",
+  "name": "plan",
+  "owner": "FnRustCoreEdit::Refactoring::PlanFollowDependents",
+  "qualifiedName": "FnRustCoreEdit::Refactoring::PlanFollowDependents::plan",
+  "type": "EditPlan"
+ },
+ "pin:n5:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n5:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n7:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n7:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n8:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::RenameSymbol",
+  "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n8:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::RenameSymbol",
+  "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n9:serverProjectChoice": {
+  "kind": "item",
+  "name": "serverProjectChoice",
+  "owner": "FnLanguageServer::Projects::RouteFileToProject",
+  "qualifiedName": "FnLanguageServer::Projects::RouteFileToProject::serverProjectChoice",
+  "type": "ServerProjectChoice"
+ },
+ "pin:n9:serverProjectQuery": {
+  "kind": "item",
+  "name": "serverProjectQuery",
+  "owner": "FnLanguageServer::Projects::RouteFileToProject",
+  "qualifiedName": "FnLanguageServer::Projects::RouteFileToProject::serverProjectQuery",
+  "type": "ServerProjectQuery"
+ }
+}

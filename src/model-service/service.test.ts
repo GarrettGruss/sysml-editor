@@ -509,6 +509,20 @@ describe("diagram follow-up problems", () => {
   });
 });
 
+describe("diagrams.toml follows the model", () => {
+  test("a rename and a delete write the list in the same edit and keep its comments", async () => {
+    const host = new FakeHost();
+    await host.addDocument(URI, MODEL);
+    const list = '# my list\n[[diagram]]\npath = "d.sysmld" # keep\nkind = "general"\nroot = "Model"\nelements = ["Model::Vehicle::engine", "Model::Vehicle"]\n';
+    host.addDiagram("file:///w/diagrams.toml", list);
+    const svc = new ModelService(host);
+    const r = ok(await svc.rename({ element: host.index.findByQualifiedName("Model::Vehicle::engine")[0]! }, "motor"));
+    expect(r.diagramFiles).toEqual(["file:///w/diagrams.toml"]);
+    expect(host.diagramDisk.get("file:///w/diagrams.toml")).toBe(list.replace("Vehicle::engine", "Vehicle::motor"));
+    expect(r.closedWrites?.[0]?.before).toBe(list);
+  });
+});
+
 describe("closed diagrams are read inside the plan and checked before writing", () => {
   test("a closed diagram that changed after planning is not overwritten; the user is warned", async () => {
     const host = new FakeHost();
@@ -516,7 +530,6 @@ describe("closed diagrams are read inside the plan and checked before writing", 
     const diag = DIAGRAM(`[{"id":"n1","ref":"Model::Vehicle::engine"}]`);
     host.addDiagram("file:///w/c.sysmld", diag);
     const svc = new ModelService(host);
-    const orig = host.writeDiagramFiles.bind(host);
     // the file changes on disk between applying the text and writing the diagram
     const origApply = host.applyAndSave.bind(host);
     const changed = diag.replace('"n1"', '"n7"');
@@ -525,7 +538,6 @@ describe("closed diagrams are read inside the plan and checked before writing", 
       host.diagramDisk.set("file:///w/c.sysmld", changed);
       return r;
     };
-    host.writeDiagramFiles = orig;
     const r = ok(await svc.rename({ element: host.index.findByQualifiedName("Model::Vehicle::engine")[0]! }, "motor"));
     expect(host.diagramDisk.get("file:///w/c.sysmld")).toBe(changed);
     expect(r.diagramsChangedMeanwhile).toEqual(["file:///w/c.sysmld"]);

@@ -1,0 +1,478 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "CliStructure::Cli",
+  "sources": [
+    "logical/requirements/architecture-constraints.sysml",
+    "logical/requirements/cli.sysml",
+    "logical/requirements/diagram-layout.sysml",
+    "logical/requirements/dodaf-document.sysml",
+    "logical/requirements/formatter.sysml",
+    "logical/requirements/language-server.sysml",
+    "logical/requirements/physical-model.sysml",
+    "logical/requirements/project-manifest.sysml",
+    "logical/requirements/text-first-authoring.sysml",
+    "logical/structure/cli.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "CliStructure::Cli",
+      "x": 20,
+      "y": 580,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "ReqTextFirstAuthoring::TextFirstAuthoringCapability",
+      "x": 468,
+      "y": 440,
+      "w": 247,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+      "x": 468,
+      "y": 20,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqCli::CliCapability",
+      "x": 468,
+      "y": 580,
+      "w": 249,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability",
+      "x": 468,
+      "y": 720,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqDodafDocument::DodafDocumentCapability",
+      "x": 468,
+      "y": 860,
+      "w": 249,
+      "h": 84
+    },
+    {
+      "id": "n6",
+      "ref": "ReqFormatter::FormatterCapability",
+      "x": 468,
+      "y": 984,
+      "w": 241,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqLanguageServer::LanguageServerCapability",
+      "x": 468,
+      "y": 1124,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqPhysicalModel::PhysicalModelCapability",
+      "x": 468,
+      "y": 160,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqProjectManifest::ProjectManifestCapability",
+      "x": 468,
+      "y": 300,
+      "w": 247,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::RustCoreServerAndCLI",
+          "CliStructure::Cli"
+        ]
+      },
+      "source": "n1",
+      "target": "n2",
+      "points": [
+        {
+          "x": 276,
+          "y": 582
+        },
+        {
+          "x": 292,
+          "y": 582
+        },
+        {
+          "x": 292,
+          "y": 54
+        },
+        {
+          "x": 468,
+          "y": 54
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability",
+          "CliStructure::Cli"
+        ]
+      },
+      "source": "n1",
+      "target": "n8",
+      "points": [
+        {
+          "x": 276,
+          "y": 603.33
+        },
+        {
+          "x": 316,
+          "y": 603.33
+        },
+        {
+          "x": 316,
+          "y": 210
+        },
+        {
+          "x": 468,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability",
+          "CliStructure::Cli"
+        ]
+      },
+      "source": "n1",
+      "target": "n9",
+      "points": [
+        {
+          "x": 276,
+          "y": 614
+        },
+        {
+          "x": 324,
+          "y": 614
+        },
+        {
+          "x": 324,
+          "y": 350
+        },
+        {
+          "x": 468,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqTextFirstAuthoring",
+        "kind": "satisfy",
+        "ends": [
+          "TextFirstAuthoringCapability",
+          "CliStructure::Cli"
+        ]
+      },
+      "source": "n1",
+      "target": "n10",
+      "points": [
+        {
+          "x": 276,
+          "y": 624.67
+        },
+        {
+          "x": 332,
+          "y": 624.67
+        },
+        {
+          "x": 332,
+          "y": 490
+        },
+        {
+          "x": 468,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::ExtensionIsTheOnlyInterface",
+          "CliStructure::Cli"
+        ]
+      },
+      "source": "n1",
+      "target": "n2",
+      "points": [
+        {
+          "x": 276,
+          "y": 582
+        },
+        {
+          "x": 300,
+          "y": 582
+        },
+        {
+          "x": 300,
+          "y": 79
+        },
+        {
+          "x": 468,
+          "y": 79
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability",
+          "CliStructure::Cli"
+        ]
+      },
+      "source": "n1",
+      "target": "n2",
+      "points": [
+        {
+          "x": 276,
+          "y": 592.67
+        },
+        {
+          "x": 308,
+          "y": 592.67
+        },
+        {
+          "x": 308,
+          "y": 104
+        },
+        {
+          "x": 468,
+          "y": 104
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqCli",
+        "kind": "satisfy",
+        "ends": [
+          "CliCapability::CLICommands",
+          "CliStructure::Cli"
+        ]
+      },
+      "source": "n1",
+      "target": "n3",
+      "points": [
+        {
+          "x": 276,
+          "y": 634.36
+        },
+        {
+          "x": 378,
+          "y": 634.36
+        },
+        {
+          "x": 378,
+          "y": 632
+        },
+        {
+          "x": 468,
+          "y": 632
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqCli",
+        "kind": "satisfy",
+        "ends": [
+          "CliCapability",
+          "CliStructure::Cli"
+        ]
+      },
+      "source": "n1",
+      "target": "n3",
+      "points": [
+        {
+          "x": 276,
+          "y": 643.09
+        },
+        {
+          "x": 378,
+          "y": 643.09
+        },
+        {
+          "x": 378,
+          "y": 664
+        },
+        {
+          "x": 468,
+          "y": 664
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability",
+          "CliStructure::Cli"
+        ]
+      },
+      "source": "n1",
+      "target": "n4",
+      "points": [
+        {
+          "x": 276,
+          "y": 651.82
+        },
+        {
+          "x": 322,
+          "y": 651.82
+        },
+        {
+          "x": 322,
+          "y": 770
+        },
+        {
+          "x": 468,
+          "y": 770
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqDodafDocument",
+        "kind": "satisfy",
+        "ends": [
+          "DodafDocumentCapability",
+          "CliStructure::Cli"
+        ]
+      },
+      "source": "n1",
+      "target": "n5",
+      "points": [
+        {
+          "x": 276,
+          "y": 660.55
+        },
+        {
+          "x": 312,
+          "y": 660.55
+        },
+        {
+          "x": 312,
+          "y": 881
+        },
+        {
+          "x": 468,
+          "y": 881
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability",
+          "CliStructure::Cli"
+        ]
+      },
+      "source": "n1",
+      "target": "n6",
+      "points": [
+        {
+          "x": 276,
+          "y": 669.27
+        },
+        {
+          "x": 302,
+          "y": 669.27
+        },
+        {
+          "x": 302,
+          "y": 1034
+        },
+        {
+          "x": 468,
+          "y": 1034
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqLanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "LanguageServerCapability",
+          "CliStructure::Cli"
+        ]
+      },
+      "source": "n1",
+      "target": "n7",
+      "points": [
+        {
+          "x": 276,
+          "y": 678
+        },
+        {
+          "x": 292,
+          "y": 678
+        },
+        {
+          "x": 292,
+          "y": 1174
+        },
+        {
+          "x": 468,
+          "y": 1174
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "Which capabilities does CLI serve?\nCLI also helps to satisfy Agent integration, Project servers through its leaves (see their requirement views).",
+    "title": "CLI: the capabilities it serves"
+  }
+}

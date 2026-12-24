@@ -8,7 +8,12 @@
       "readOnly": true,
       "inputSchema": {
         "type": "object",
-        "properties": {},
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
+          }
+        },
         "additionalProperties": false
       },
       "outputSchema": {
@@ -42,11 +47,41 @@
           },
           "note": {
             "type": "string"
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "root": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "result": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "project",
+                "result"
+              ]
+            },
+            "description": "Instead of the other fields when several projects are open and the call names none: the result for each."
           }
-        },
-        "required": [
-          "files"
-        ]
+        }
       }
     },
     "sysml_get_element_tree": {
@@ -65,6 +100,10 @@
             "maximum": 10,
             "default": 2,
             "description": "Levels to return, root level = 1."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "additionalProperties": false
@@ -80,15 +119,45 @@
           },
           "note": {
             "type": "string"
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "root": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "result": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "project",
+                "result"
+              ]
+            },
+            "description": "Instead of the other fields when several projects are open and the call names none: the result for each."
           }
-        },
-        "required": [
-          "nodes"
-        ]
+        }
       }
     },
     "sysml_get_element": {
-      "description": "Get the details of one SysML v2 element by qualified name (for example VehicleModel::Vehicle): kind, name, short name, types, specializes/subsets/redefines, multiplicity, direction (in, out, inout), `ref: true` for a reference usage (`ref item x : T`), documentation, `expression` (the text of an attribute value, a constraint body or a guard, when it has one), visibility, owner, owned members (name, kind, direction, type), for a usage the `inheritedFeatures` it inherits from its definition (read-only there; sysml_redefine_feature redefines one in the usage), relationship statements it owns (connect, bind, satisfy, ... with their ends), the file (workspace-relative) and 1-based line range of its declaration, and whether it is read-only standard library content. Use sysml_get_element_tree first to discover qualified names. A package declared in several files returns one entry per declaration. Returns JSON: { elements: [...] }. If nothing matches, an error names the closest existing prefix.",
+      "description": "Get the details of one SysML v2 element by qualified name (for example VehicleModel::Vehicle): kind, name, short name, types, specializes/subsets/redefines, multiplicity, direction (in, out, inout), `ref: true` for a reference usage (`ref item x : T`), documentation, `expression` (the text of an attribute value, a constraint body or a guard, when it has one), visibility, owner, owned members (name, kind, direction, type), for a usage the `inheritedFeatures` it inherits from its definition (read-only there; sysml_redefine_feature redefines one in the usage), relationship statements it owns (connect, bind, satisfy, ... with their ends, and the `expression` of a guarded succession or transition), `variation: true` on a variation and `variant: true` on a variant (also in the member lists), the file (workspace-relative) and 1-based line range of its declaration, and whether it is read-only standard library content. Use sysml_get_element_tree first to discover qualified names. A package declared in several files returns one entry per declaration. Returns JSON: { elements: [...] }. If nothing matches, an error names the closest existing prefix.",
       "readOnly": true,
       "inputSchema": {
         "type": "object",
@@ -96,6 +165,10 @@
           "qualifiedName": {
             "type": "string",
             "description": "Qualified name, segments separated by ::, quotes kept for names like 'My Part'."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -226,6 +299,10 @@
           "file": {
             "type": "string",
             "description": "Workspace-relative path of one file. Default: whole workspace."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "additionalProperties": false
@@ -269,11 +346,41 @@
           },
           "note": {
             "type": "string"
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "root": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "result": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "project",
+                "result"
+              ]
+            },
+            "description": "Instead of the other fields when several projects are open and the call names none: the result for each."
           }
-        },
-        "required": [
-          "problems"
-        ]
+        }
       }
     },
     "sysml_guide": {
@@ -314,7 +421,12 @@
       "readOnly": true,
       "inputSchema": {
         "type": "object",
-        "properties": {},
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
+          }
+        },
         "additionalProperties": false
       },
       "outputSchema": {
@@ -361,15 +473,45 @@
           },
           "note": {
             "type": "string"
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "root": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "result": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "project",
+                "result"
+              ]
+            },
+            "description": "Instead of the other fields when several projects are open and the call names none: the result for each."
           }
-        },
-        "required": [
-          "diagrams"
-        ]
+        }
       }
     },
     "sysml_read_diagram": {
-      "description": "Read one diagram: its kind, root element, and every node and edge with the element it shows (name, qualified name, kind, types, relationship ends), containment (`parent`), stored positions (x, y, w, h, relative to the parent node, when known), edge routes (`points`; `routeStale: true` when the route no longer joins its end boxes, so the renderer does not draw it as stored) and unresolved references (items whose element no longer exists). If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved, crossings } where `crossings` ({ count, lines: [{ a, b, aId, bId }], measuredWhileOpen }) lists the places where drawn lines cross, as the open diagram view last measured them (for a diagram the editor has not measured, the crossings of its saved routes, `measuredWhileOpen: false`; always present, 0 without routes); fix them by moving nodes or running sysml_layout_diagram. `nodes` also lists the parameter pins an Action Flow view draws from the model (`pin: true`, `derived: true` when the diagram does not store them, `attachedTo` the action, and an `element` with kind, name, qualifiedName, direction and type). `edges` also lists the lines the view derives from the model (specialization, composition, typing; not stored in the file) with `derived: true`, a `relationship` and the source and target node ids. With `includeImage: true` the result also carries a PNG of the diagram (light theme, at most 1600 px wide) rendered by the diagram view as a second content item; with `format: \"svg\"` it carries the SVG text instead, in the JSON as `image.svg`. If the diagram is not open, it is rendered in a short-lived editor tab beside the current one that is closed again at once (focus and the active editor stay as they are); if rendering fails or times out, the JSON is returned with an `image` note saying the image is unavailable and why. Large diagrams are truncated with a note.",
+      "description": "Read one diagram: its kind, root element, and every node and edge with the element it shows (name, qualified name, kind, types, relationship ends), containment (`parent`), stored positions (x, y, w, h, relative to the parent node, when known), edge routes (`points`; `routeStale: true` when the route no longer joins its end boxes, so the renderer does not draw it as stored) and unresolved references (items whose element no longer exists). If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved, crossings } where `crossings` ({ count, lines: [{ a, b, aId, bId }], measuredWhileOpen }) lists the places where drawn lines cross, as the open diagram view last measured them (for a diagram the editor has not measured, the crossings of its saved routes, `measuredWhileOpen: false`; when it has lines but stores no route for them `count` is null with `measured: false` and a \"not measured\" note; when only some have one, the count covers those and `note` says how many); fix them by moving nodes or running sysml_layout_diagram. `nodes` also lists the parameter pins an Action Flow view draws from the model (`pin: true`, `derived: true` when the diagram does not store them, `attachedTo` the action, and an `element` with kind, name, qualifiedName, direction and type). `edges` also lists the lines the view derives from the model (specialization, composition, typing; not stored in the file) with `derived: true`, a `relationship` and the source and target node ids. With `includeImage: true` the result also carries a PNG of the diagram (light theme, at most 1600 px wide) rendered by the diagram view as a second content item; with `format: \"svg\"` it carries the SVG text instead, in the JSON as `image.svg`. If the diagram is not open, it is rendered in a short-lived editor tab beside the current one that is closed again at once (focus and the active editor stay as they are); if rendering fails or times out, the JSON is returned with an `image` note saying the image is unavailable and why. Large diagrams are truncated with a note.",
       "readOnly": true,
       "inputSchema": {
         "type": "object",
@@ -392,6 +534,10 @@
             ],
             "default": "png",
             "description": "Image format with includeImage: png (default, a second content item) or svg (the SVG text in the JSON)."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -459,7 +605,7 @@
       }
     },
     "sysml_diagram_check": {
-      "description": "Check diagram files (.sysmld) against the model, as `sysml diagram check` does. Errors: diagram-unreadable (not valid JSON or an unsupported version), unknown-element (a node or edge refers to an element that no longer exists), edge-missing-end. Warnings: stale-route (a saved route no longer joins its end boxes), edge-crossings and node-overlap (measured from the saved positions and routes, so they can differ slightly from the editor's drawing), unresolved-pin, unresolved-derived-edge. `paths` are workspace-relative .sysmld files (default: every diagram). Returns JSON: files, summary { errors, warnings }, ok (false on errors, or on warnings with `strict`) and diagnostics [{ file, range, severity, code, message }]. Read-only.",
+      "description": "Check diagram files (.sysmld) against the model, as `sysml diagram check` does. Errors: diagram-unreadable (not valid JSON, an unsupported version, or a version 2 file written by `sysml diagram migrate`, which the editor cannot open yet: the message says how to get back to version 1), unknown-element (a node or edge refers to an element that no longer exists), edge-missing-end. Warnings: stale-route (a saved route no longer joins its end boxes), edge-crossings (for a diagram listed in `diagrams.toml` only above its `max-crossings`) and node-overlap (measured from the saved positions and routes, so they can differ slightly from the editor's drawing), unresolved-pin, unresolved-derived-edge. `paths` are workspace-relative .sysmld files (default: every diagram). A diagram that has lines but stores no route for them has no edge-crossings check: it is listed under `crossings.notMeasured`, with `crossings.measured: false`. Returns JSON: files, summary { errors, warnings }, ok (false on errors, or on warnings with `strict`), diagnostics [{ file, range, severity, code, message }] and, only when a diagram is not measured, crossings { measured, notMeasured, note }. Read-only.",
       "readOnly": true,
       "inputSchema": {
         "type": "object",
@@ -476,6 +622,10 @@
           "strict": {
             "type": "boolean",
             "description": "Set ok to false on warnings too (as `--strict`)."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "additionalProperties": false
@@ -509,18 +659,49 @@
             "items": {
               "type": "object"
             }
+          },
+          "crossings": {
+            "type": "object",
+            "description": "Only when a checked diagram has lines but stores no route for them: its crossings are not measured."
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "root": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "result": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "project",
+                "result"
+              ]
+            },
+            "description": "Instead of the other fields when several projects are open and the call names none: the result for each."
           }
-        },
-        "required": [
-          "files",
-          "summary",
-          "ok",
-          "diagnostics"
-        ]
+        }
       }
     },
     "sysml_create_diagram": {
-      "description": "Create a new diagram file for a model element and return its path and description. `root` is the qualified name of the element shown as the diagram's root (for example Vehicle::Car); the diagram is pre-populated with the root and its direct members (for a requirements view, the requirements and what the relationships tie them to). `kind` is general (definitions and usages with specialization, composition and typing; use cases with their actors and includes), interconnection (parts nested in a part, with ports and connections), requirements, actionFlow (root: an action, an action def, or a part or part def that performs actions; its actions, start/done, fork/join/decide/merge nodes, successions with guards and flows), stateTransition (root: a state or state def; its states, entry/do/exit actions and transitions with trigger, guard and effect) or sequence (root: an occurrence, part or interaction that owns `message` usages; lifelines and the messages between them in time order). A root that does not fit the kind is refused with the reason. `elements` optionally restricts the members shown to those qualified names. `path` is workspace-relative and must end in .sysmld; by default the file is created beside the root's source file under the element's name, and an existing file is never overwritten (a numbered name is used, or an explicit existing path is rejected). The new diagram has no stored positions; the editor lays it out when it is opened. Changes the diagram file only, never the model. Not available in an untrusted workspace.",
+      "description": "Create a new diagram file for a model element and return its path and description. For more than two diagrams use sysml_build_diagrams. `root` is the qualified name of the element shown as the diagram's root (for example Vehicle::Car); the diagram is pre-populated with the root and its direct members (for a requirements view, the requirements and what the relationships tie them to). `kind` is general (definitions and usages with specialization, composition and typing; use cases with their actors and includes), interconnection (parts nested in a part, with ports and connections), requirements, actionFlow (root: an action, an action def, or a part or part def that performs actions; its actions, start/done, fork/join/decide/merge nodes, successions with guards and flows), stateTransition (root: a state or state def; its states, entry/do/exit actions and transitions with trigger, guard and effect) or sequence (root: an occurrence, part or interaction that owns `message` usages; lifelines and the messages between them in time order). A root that does not fit the kind is refused with the reason. `elements` optionally restricts the members shown to those qualified names. `path` is workspace-relative and must end in .sysmld; by default the file is created beside the root's source file under the element's name, and an existing file is never overwritten (a numbered name is used, or an explicit existing path is rejected). The new diagram has no stored positions; the editor lays it out when it is opened. Changes the diagram file only, never the model. When everything is on it, one call of sysml_layout_diagram without options places the nodes, measures the result and tells whether it is done. Not available in an untrusted workspace. The answer names in `notPlaced` each given element it could not place, with the reason, and in `linesNotDrawn` a line it did not draw because its end is a chain (`host1.open`) to an element that another part has too (once per definition).",
       "readOnly": false,
       "inputSchema": {
         "type": "object",
@@ -557,6 +738,10 @@
           "path": {
             "type": "string",
             "description": "Workspace-relative path of the new .sysmld file. Default: beside the root's source file."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -640,6 +825,45 @@
             "items": {
               "type": "string"
             }
+          },
+          "notPlaced": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "element": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "element",
+                "reason"
+              ]
+            }
+          },
+          "linesNotDrawn": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "string"
+                },
+                "end": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "line",
+                "reason"
+              ]
+            }
           }
         },
         "required": [
@@ -650,7 +874,7 @@
       }
     },
     "sysml_add_to_diagram": {
-      "description": "Add model elements to an existing diagram as nodes (relationship statements such as satisfy or connect become edges when both ends are on the diagram). `elements` are qualified names. Elements already on the diagram are left alone. Changes the diagram only, never the model, as one edit: if the diagram is open in an editor the change is applied to the open document as an undoable, unsaved edit (the tab shows it as modified); if it is not open the file is written. Returns JSON with `applied` (editor, file or none), what was added and the diagram as it is now. Not available in an untrusted workspace.",
+      "description": "Add model elements to an existing diagram as nodes (relationship statements such as satisfy or connect become edges when both ends are on the diagram). `elements` are qualified names. Elements already on the diagram are left alone. Adding a node draws the lines between that node and the nodes shown, of a kind the diagram shows already or draws as its main lines (Action Flow View: succession and flow; State Transition View: transition; Sequence View: message; Requirements View: satisfy, verify, derivation; Interconnection View: connection, interface, binding, flow; General View: allocation, connection, interface, binding, flow, succession, transition, message, satisfy, verify, derivation), and never a line between two nodes that were both on the diagram before; `lines` names more kinds (for example dependency) to draw among all shown nodes, also when the elements are on the diagram already. The answer lists the lines drawn in `linesDrawn` and, in `linesLeftOut`, how many it did not draw by kind and how to add them. Changes the diagram only, never the model, as one edit: if the diagram is open in an editor the change is applied to the open document as an undoable, unsaved edit (the tab shows it as modified); if it is not open the file is written. Returns JSON with `applied` (editor, file or none), what was added and the diagram as it is now. When everything is on it, one call of sysml_layout_diagram without options places the nodes, measures the result and tells whether it is done. Not available in an untrusted workspace. `notPlaced` and `linesNotDrawn` name what it could not place or draw, with the reason.",
       "readOnly": false,
       "inputSchema": {
         "type": "object",
@@ -672,6 +896,23 @@
               "minLength": 1
             },
             "description": "Qualified names of the elements to add (at most 200)."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Kinds of line to draw as well, among all the nodes shown (default: only the lines around the added nodes, of the kinds the diagram shows or draws as its main lines)."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
+          },
+          "group": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Id of a layout group of the diagram that the new nodes join (refused when there is no such group). Default: the group that holds all the line partners of a new node, if there is one; else none."
           }
         },
         "required": [
@@ -758,6 +999,45 @@
           },
           "alreadyShownOrNotPlaceable": {
             "type": "boolean"
+          },
+          "notPlaced": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "element": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "element",
+                "reason"
+              ]
+            }
+          },
+          "linesNotDrawn": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "string"
+                },
+                "end": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "line",
+                "reason"
+              ]
+            }
           }
         },
         "required": [
@@ -794,6 +1074,10 @@
           "keepMembers": {
             "type": "boolean",
             "description": "Remove only the named nodes and keep the nodes drawn inside them (default false: they are removed too)."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -887,7 +1171,7 @@
       }
     },
     "sysml_layout_diagram": {
-      "description": "Arrange all nodes and edges of a diagram again (automatic layout), discarding manual positions. If the diagram is open in an editor this runs the editor's Auto-layout command: the new layout is shown at once as an undoable, unsaved edit. If it is not open, no editor is opened: the stored positions and routes are cleared in the file (pinned nodes keep theirs) so that the layout is computed the next time the diagram is opened or rendered (the returned description then has no positions). Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is no layout engine and the call is refused, changing nothing. Returns JSON with `applied` (editor, file or none), the diagram as it is now and `layout` { crossingsBefore, crossingsAfter, kept, note }: for an open diagram, when the new layout has more line crossings than the current one it is not applied (`kept: true`, the previous layout stays and nothing is left unsaved) unless `force` is true; a new `direction` always takes the new layout. Only the diagram changes. Not available in an untrusted workspace.",
+      "description": "Arrange the nodes and edges of a diagram again (automatic layout). For more than two diagrams use sysml_build_diagrams. Without options it chooses the arrangement and, when nothing else meets the bar, the direction itself; one call is enough when `line` is `ok`. `strategy` and `groups` are only for a diagram that still misses the bar. Pinned nodes and nodes the user placed by hand keep their position and size unless `replacePlaced` is true. If the diagram is open in an editor this runs the editor's Auto-layout command: the new layout is shown at once as an undoable, unsaved edit. If it is not open, no editor tab is opened: a temporary panel lays it out by the same rules and the file is saved with the positions, sizes and routes; the editor cannot undo that write, so commit the file first if you may want it back. Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is no layout engine and the call is refused, changing nothing. Returns JSON with `applied` (editor, file or none), the diagram as it is now and `layout` { crossingsBefore, crossingsAfter, kept, note, meetsBar, problems, line, size, placedKept, strategy, candidates }: `line` is `ok` or exactly what is wrong with the elements concerned (codes crossings, line-through-node, node-overlap, label-over-node, outside, unresolved), counted on the lines as drawn; `problems` lists them with the items concerned; `size` is { elements, max, over, split }; `strategy` names the arrangement that was kept (`layered` is the layout without one; it is told, not stored, unless you passed `strategy`) and `candidates` every arrangement that was tried with its crossings, other problems and size. When the new layout is worse than the current one (fewest problems other than crossings, then fewest crossings, then smallest area) it is not applied (`kept: true`) unless `force` is true; a new `direction` always takes the new layout. Only the diagram changes. Not available in an untrusted workspace.",
       "readOnly": false,
       "inputSchema": {
         "type": "object",
@@ -909,11 +1193,98 @@
               "left",
               "up"
             ],
-            "description": "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom), right (left to right), left (right to left) or up (bottom to top). Omit to keep the current direction."
+            "description": "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom), right (left to right), left (right to left) or up (bottom to top). Omit to keep the current direction, unless only the other one meets the bar (the note says so)."
           },
           "force": {
             "type": "boolean",
-            "description": "Apply the new layout even when it has more line crossings than the current one (default false: the previous layout is kept then)."
+            "description": "Apply the new layout even when it is worse than the current one (default false: the previous layout is kept then)."
+          },
+          "replacePlaced": {
+            "type": "boolean",
+            "description": "Also lay out the nodes the user placed by hand (default false: they keep their position and size, as pinned nodes do; the answer's `placedKept` counts them)."
+          },
+          "swimlanes": {
+            "type": "boolean",
+            "description": "Action Flow views: draw the flow with one lane for each performer (true) or without lanes (false), stored in the diagram's style, and lay it out that way. Omit to keep the setting. The answer lists `swimlanes.lanes`; above 6 performers a new view has no lanes and the answer suggests splitting the flow."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
+          },
+          "strategy": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Rarely needed. The arrangement to use and store: `tree`, `two-sided` (two facing columns), `hub` (one node with its partners around it), `layered`, `row`, `column`, `columns`, `radial`, `stress` or `grid`; its layout is always taken. `auto` clears a stored one: the layout then tries those that fit and keeps the best, as it does by default. Refused when the diagram has groups."
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "title": {
+                  "type": "string"
+                },
+                "members": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "layout": {
+                  "type": "object",
+                  "properties": {
+                    "algorithm": {
+                      "type": "string",
+                      "enum": [
+                        "layered",
+                        "row",
+                        "column",
+                        "columns",
+                        "tree",
+                        "radial",
+                        "stress",
+                        "grid"
+                      ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "down",
+                        "right",
+                        "left",
+                        "up"
+                      ]
+                    },
+                    "order": {
+                      "type": "string",
+                      "enum": [
+                        "given",
+                        "auto"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "hull": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "dashed"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "members"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Replaces the layout groups of the diagram (stored in the file; `[]` removes them) and always takes the new layout: each `{ id, members, title?, layout?: { algorithm?, direction?, order? }, hull?: \"none\" | \"dashed\" }`. `members` are node ids (from sysml_read_diagram) and group ids (nesting); a node is in at most one group. A group is laid out as its own level; `order: given` keeps the members in the listed order, `hull: dashed` draws a dashed border with the title."
           }
         },
         "required": [
@@ -999,6 +1370,82 @@
         ]
       }
     },
+    "sysml_build_diagrams": {
+      "description": "Create, update, lay out, check and save many diagrams in one call. Use it instead of sysml_create_diagram, sysml_add_to_diagram and sysml_layout_diagram for more than two diagrams, and after model edits to bring the diagrams up to date. It works from the list `diagrams.toml` in the project folder, one entry for each diagram: `[[diagram]]`, `path = \"diagrams/a.sysmld\"`, `kind = \"general\"`, `root = \"Pkg\"`, and optional `elements = [\"Pkg::A\", \"Pkg::*Tool\"]`, `exclude`, `lines = [\"satisfy\", \"dependency Pkg::A -> Pkg::B\"]` (kinds or single lines; default: every line), `exclude-lines`, `direction`, `max-elements`, `max-crossings`. `sysml diagrams init` writes the list from the existing diagrams; `sysml diagrams init --from FILE` takes it from a JSON list with the same fields, so FILE need not be read or converted by hand. Each diagram that needs it is laid out and saved; one whose file and layout are fine stays byte for byte as it is; one open with unsaved changes is skipped and named. A failure in one does not stop the others. Returns JSON { ok, summary, lines, needsLayout? }. `lines` has one line for each diagram that is not ok (`FAIL path nodes=N crossings=N what-was-done - exactly what is wrong`) or from which something was kept or removed, then `summary` (`30 diagrams: 28 ok (2 created, 6 laid out, 20 unchanged), 2 FAIL`). ok means measured on the lines as drawn: all elements and lines of the entry, every node placed, at most `max-crossings` (default 10) crossings, no line through a node, no overlap, no label over a node, nothing outside. A diagram that is ok needs no other call: do not open, read or check it. Without VS Code only the files are written and `needsLayout` names the diagrams that still need a layout. Not available in an untrusted workspace.",
+      "readOnly": false,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Only the diagrams of the list whose path matches one of these (`*` within a folder, `**` across folders). Default: every diagram of the list."
+          },
+          "force": {
+            "type": "boolean",
+            "description": "Lay out every selected diagram again, not only those that miss the bar."
+          },
+          "replacePlaced": {
+            "type": "boolean",
+            "description": "Also lay out the nodes the user placed by hand (default false: they keep their position and size, as pinned nodes do)."
+          },
+          "removeSurplus": {
+            "type": "boolean",
+            "description": "Remove the nodes and lines that the list does not name (default false: they are kept and named as kept-node and kept-line). Use it when the diagrams must show exactly the list."
+          },
+          "all": {
+            "type": "boolean",
+            "description": "Answer with a line for every diagram (nodes, crossings, what was done), not only for those that need attention. Use it when you must report on each diagram."
+          },
+          "unsaved": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Set by the editor: the diagrams it holds with unsaved changes, which are left alone. Leave out."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "description": "True when every selected diagram is ok."
+          },
+          "summary": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "needsLayout": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Paths of the diagrams that still need a layout (a build without VS Code)."
+          }
+        },
+        "required": [
+          "ok",
+          "summary",
+          "lines"
+        ]
+      }
+    },
     "sysml_apply_diagram_aspect": {
       "description": "Apply a saved aspect of a diagram (a named subset of its nodes: only those nodes and the lines among them are drawn), or clear the applied aspect so every node is drawn again. `action` is apply (with `name`) or clear. Aspects are listed by sysml_read_diagram in the diagram's style and are saved by the user in the editor. A layout edit: only the diagram changes, never the model; applied as an undoable, unsaved edit when the diagram is open in an editor, written to the file otherwise. Returns JSON with `applied`, `edit: \"layout\"`, the aspects and the diagram as it is now. Not available in an untrusted workspace.",
       "readOnly": false,
@@ -1027,6 +1474,10 @@
             "minLength": 1,
             "maxLength": 200,
             "description": "apply: the name of the aspect."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -1166,6 +1617,10 @@
               "maxLength": 200
             },
             "description": "Names of parts and ports to remove from the diagram."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -1433,6 +1888,14 @@
               "nodes"
             ],
             "additionalProperties": false
+          },
+          "swimlanes": {
+            "type": "boolean",
+            "description": "Action Flow views: draw (true) or do not draw (false) one lane for each part that performs an action. The lanes come from the model; only this setting is stored. Run sysml_layout_diagram afterwards to place the nodes in lanes (or pass `swimlanes` to it). The answer lists `swimlanes.lanes` ({ performer, actions })."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -1748,6 +2211,10 @@
           "diagram": {
             "type": "string",
             "description": "Optional workspace-relative path of a .sysmld diagram to place the new element on (as a node, or an edge for a relationship). The diagram file is updated on top of its last saved state; pending layout in an open diagram stays unsaved."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -1879,6 +2346,10 @@
               "ends"
             ],
             "additionalProperties": false
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "additionalProperties": false
@@ -1969,6 +2440,10 @@
             "type": "string",
             "minLength": 1,
             "description": "Alias for newName; if both are given they must be equal."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -2115,6 +2590,10 @@
               "minLength": 1
             },
             "description": "Names of metadata usages to remove (#Tag or @Annotation, written with or without the symbol)."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -2301,6 +2780,10 @@
           "diagram": {
             "type": "string",
             "description": "Optional workspace-relative path of a .sysmld diagram to place the new element on (as a node, or an edge for a relationship). The diagram file is updated on top of its last saved state; pending layout in an open diagram stays unsaved."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -2428,6 +2911,10 @@
           "effect": {
             "type": "string",
             "description": "Effect text (after do); empty removes it."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "additionalProperties": false
@@ -2554,6 +3041,10 @@
           "with": {
             "type": "string",
             "description": "replace: qualified name of the element to reference instead."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -2639,6 +3130,10 @@
           "value": {
             "type": "string",
             "description": "Optional value expression."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -2747,6 +3242,10 @@
           "apply": {
             "type": "boolean",
             "description": "Apply the replace. Default false: return the preview only."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -2857,6 +3356,10 @@
             "type": "string",
             "minLength": 1,
             "description": "Name of the copy, for a single element. Default `<name>_copy`."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "additionalProperties": false
@@ -2944,6 +3447,10 @@
               "copy"
             ],
             "description": "move (default) or copy."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -3041,6 +3548,10 @@
           "action": {
             "type": "string",
             "description": "The action, a name or `action name`; not for remove."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -3138,6 +3649,10 @@
             "type": "string",
             "minLength": 1,
             "description": "Definition that types it, e.g. Driver or Model::Vehicle."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -3297,6 +3812,10 @@
           "asVariant": {
             "type": "boolean",
             "description": "Change: true marks `element`, a member of a variation, as a variant."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "additionalProperties": false
@@ -3390,7 +3909,7 @@
       }
     },
     "sysml_set_variant": {
-      "description": "Choose the variant of a variation point in a usage (a configuration): `part :>> engine = engine::four;` is written in `usage`, or the value of the redefinition already there is replaced. `point` is the name of the variation point the usage inherits (or a qualified name), `variant` the name of one of its variants; without `variant` the choice is cleared. The definition that declares the variation point is never edited. Saved at once, one undo step. Refused for a definition (choose in a usage), a variant that is not one of the point's, library or read-only files, files with syntax errors and an untrusted workspace.",
+      "description": "Choose the variant of a variation point in a usage (a configuration): `part :>> engine = engine::four;` is written in `usage`, or the value of the redefinition already there is replaced. `point` is the name of the variation point the usage inherits (or a qualified name), `variant` the name of one of its variants; without `variant` the choice is cleared. The definition that declares the variation point is never edited. Saved at once, one undo step. Refused for a definition (choose in a usage), a usage typed directly by a variation definition (there is no feature to redefine; the refusal suggests `part x : UnitKind = UnitKind::amb;`), a variant that is not one of the point's, library or read-only files, files with syntax errors and an untrusted workspace.",
       "readOnly": false,
       "inputSchema": {
         "type": "object",
@@ -3409,6 +3928,10 @@
             "type": "string",
             "minLength": 1,
             "description": "Name of the variant to choose; omit to clear the choice."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -3528,6 +4051,10 @@
             "type": "string",
             "minLength": 1,
             "description": "remove: qualified name of the part."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -3613,6 +4140,10 @@
             "type": "string",
             "minLength": 1,
             "description": "Qualified name of the element."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -3715,6 +4246,10 @@
               "none"
             ],
             "description": "The visibility keyword; `none` removes it."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -3785,6 +4320,10 @@
             "minLength": 1,
             "maxLength": 4096,
             "description": "Qualified name of the element."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -3829,6 +4368,10 @@
             "minLength": 1,
             "maxLength": 4096,
             "description": "Qualified name of the element."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -3910,6 +4453,10 @@
           "text": {
             "type": "string",
             "description": "The expression text, for example `mass > 10` (no `;` and no braces)."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -3983,6 +4530,10 @@
           "export": {
             "type": "boolean",
             "description": "Return the whole document, never truncated, under a line naming the package and the generation time (what the Export Document command and `sysml export requirements` write). Default false."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -4034,6 +4585,10 @@
           "definition": {
             "type": "boolean",
             "description": "Create a requirement def instead of a requirement usage."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -4143,6 +4698,10 @@
               "maxLength": 256
             },
             "description": "Attribute columns to show after the seven fixed ones, in order; default all the requirements' definitions declare."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -4342,6 +4901,10 @@
           "plan": {
             "type": "boolean",
             "description": "Only report what would be produced and the gaps; write nothing."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "additionalProperties": false
@@ -4741,6 +5304,10 @@
             "type": "string",
             "minLength": 1,
             "description": "Qualified name of the element it ends at."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project root or name, if several are open."
           }
         },
         "required": [
@@ -4804,7 +5371,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200,
-            "description": "The command id, e.g. sysml.createDiagram or undo."
+            "description": "The command id, e.g. sysml.newDiagram or undo."
           },
           "args": {
             "type": "array",
@@ -4924,7 +5491,7 @@
       }
     },
     "sysml_ui_state": {
-      "description": "Observe the editor window: whether UI control is enabled, the active editor and its dirty flag, the selection in open diagrams, open context menus and their items, the undo and redo labels of each diagram, the messages shown to the user (information, warning, error) since the last read (each is reported once), open prompts, navigation history, and what the clipboard holds (none, text, image or elements; never its content). When UI control is off or the workspace is untrusted it answers `enabled: false` with the reason instead of failing. Read-only; every call is logged.",
+      "description": "Observe the editor window: whether UI control is enabled, the active editor and its dirty flag, the selection in open diagrams, open context menus and their items, the undo and redo labels of each diagram, the messages shown to the user (information, warning, error) since the last read (each is reported once), open prompts, navigation history of the requirements editor, `diagrams` (for each open diagram its path, `breadcrumb`, `canGoUp` and `unsaved`), and what the clipboard holds (none, text, image or elements; never its content), and `announcements` (the last text the live region of each open diagram and requirements editor said, which is what a screen reader user last heard). When UI control is off or the workspace is untrusted it answers `enabled: false` with the reason instead of failing. Read-only; every call is logged.",
       "readOnly": true,
       "inputSchema": {
         "type": "object",
@@ -4978,7 +5545,7 @@
       }
     },
     "sysml_ui_diagram": {
-      "description": "Act in an open diagram as a user does, and observe what it shows once the gesture has settled (the diagram is opened when it is not open). `path` is the .sysmld file. `gesture` has a `kind` and its fields: select {id, shift?}, drag {id, dx, dy, steps?, hold?}, resize {id, handle, dx, dy}, key {key, shift?, ctrl?, meta?, alt?} (Ctrl+C and Ctrl+V copy and paste elements, Delete removes, Alt+Delete shows the deletion impact first), rubber {x0, y0, x1, y1}, lasso {points (flat x, y pairs), alt?, shift?, hold?} (a freehand loop that selects what it touches), lassoMode {on}, contextmenu {id} (opens the context menu; the result's `menu` lists its item labels), menuItem {label} (clicks an item of the open menu by label, e.g. \"Align Left\"), toolbar {label} (clicks a toolbar button, e.g. \"View\", which opens a menu), menu {id, action}, drop {names, x?, y?}, palette {item, id?, x?, y?, name?, hold?}, inline {text?, end?}, dblclick {id, area?}, descriptions {show}, legend {show} (toggles), paletteSearch {text} (filters the palette tools by name; empty clears), snap {on} and helperLines {on} (the toolbar toggles; the result's state is in sysml_ui_state metrics), dragHold {id, dx, dy} then dragEnd {release?} (drag with the button down so the drop feedback of valid and invalid containers can be observed), connect {source, target, relation?}, connectDrag, handleClick {source, side} (clicks a quick-connect handle), reconnectDrag, selectEdge {id}, dragSegment, dragBend, dblclickEdge, labelDrag, labelResize, labelMenu, edgeMenu {id, label} (right-clicks a line and picks a menu item such as \"Reset Position\"), inlineRename {id, text, commit}, hover {id?}, hoverNode {id}, wheel {deltaY, ctrl?}, quickBar {item?}, and flush (no change, only observe). The result: the selected ids, for a drag `drag` ({requested {dx, dy}, applied {dx, dy}, snapped (rounded to the 8 px grid), clamped (held inside the parent); a drag under 3 px moves nothing; a port may flip to the other side; releasing a node over another container nests it, which re-parents it), the open menu's labels, node boxes (id, x, y, w, h), legend labels, the inline editor, and what the clipboard holds. Questions the gesture opens (a picker, a name box) are listed by sysml_ui_state and answered with sysml_ui_answer. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
+      "description": "Act in an open diagram as a user does, and observe what it shows once the gesture has settled (the diagram is opened when it is not open). `path` is the .sysmld file. `gesture` has a `kind` and its fields: select {id, shift?}, drag {id, dx, dy, steps?, hold?}, resize {id, handle, dx, dy}, key {key, shift?, ctrl?, meta?, alt?} (Ctrl+C and Ctrl+V copy and paste elements, Delete removes, Alt+Delete shows the deletion impact first), rubber {x0, y0, x1, y1}, lasso {points (flat x, y pairs), alt?, shift?, hold?} (a freehand loop that selects what it touches), lassoMode {on}, contextmenu {id} (opens the context menu; the result's `menu` lists its item labels), menuItem {label} (clicks an item of the open menu by label, e.g. \"Align Left\"), toolbar {label} (clicks a toolbar button, e.g. \"View\", which opens a menu), menu {id, action}, drop {names, x?, y?}, palette {item, id?, x?, y?, name?, hold?}, inline {text?, end?}, dblclick {id, area?}, descriptions {show}, legend {show} (toggles), paletteSearch {text} (filters the palette tools by name; empty clears), snap {on} and helperLines {on} (the toolbar toggles; the result's state is in sysml_ui_state metrics), dragHold {id, dx, dy} then dragEnd {release?} (drag with the button down so the drop feedback of valid and invalid containers can be observed), connect {source, target, relation?}, connectDrag, handleClick {source, side} (clicks a quick-connect handle), reconnectDrag, selectEdge {id}, dragSegment, dragBend, dblclickEdge, labelDrag, labelResize, labelMenu, edgeMenu {id, label} (right-clicks a line and picks a menu item such as \"Reset Position\"), inlineRename {id, text, commit}, hover {id?}, hoverNode {id}, wheel {deltaY, ctrl?}, quickBar {item?}, openInside {id}, goUp, breadcrumb {label} (a button level of the path above the canvas) and marker {id} (drill down and up; Enter and Shift+Enter work with `key`), and flush (no change, only observe). The result: the selected ids, for a drag `drag` ({requested {dx, dy}, applied {dx, dy}, snapped (rounded to the 8 px grid), clamped (held inside the parent); a drag under 3 px moves nothing; a port may flip to the other side; releasing a node over another container nests it, which re-parents it), the open menu's labels, node boxes (id, x, y, w, h), legend labels, the inline editor, and what the clipboard holds. After a drill-down step the result is that of the diagram open afterwards: `opened` (path), `unsaved`, `breadcrumb` (label, button, current), `markers` (nodes with a diagram inside) and `prompts` (a chooser to answer). Questions the gesture opens (a picker, a name box) are listed by sysml_ui_state and answered with sysml_ui_answer. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
       "readOnly": false,
       "inputSchema": {
         "type": "object",
@@ -5057,6 +5624,12 @@
             "minLength": 1,
             "maxLength": 500,
             "description": "Qualified name of the package scope."
+          },
+          "project": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "With several projects open: the root folder, or the name when only one has it, of the project that holds the package. Needed when more than one declares it (project-ambiguous)."
           },
           "file": {
             "type": "string",

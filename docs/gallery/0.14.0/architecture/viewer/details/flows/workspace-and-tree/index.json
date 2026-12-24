@@ -1,0 +1,37 @@
+{
+ "n2": {
+  "documentation": "The extension starts the server and, without waiting for it, asks for the documents until the server answers; the server answers when the core has indexed the files, and the extension builds the tree from its copy.",
+  "kind": "action def",
+  "name": "BrowseModelTreeFlow",
+  "owner": "FlowWorkspaceAndTree",
+  "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow"
+ },
+ "n3": {
+  "documentation": "The messages of opening a workspace, in order: the extension starts the server and asks for the documents; the server indexes the files through the core and answers when it has them.",
+  "kind": "part def",
+  "name": "BrowseModelTreeSequence",
+  "owner": "FlowWorkspaceAndTree",
+  "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeSequence"
+ },
+ "n4": {
+  "documentation": "The extension asks the server what a delete would remove or break, shows it and asks; only after the modeler agrees it asks for the plan, and the text is saved at once and the diagrams that show the element follow.",
+  "kind": "action def",
+  "name": "DeleteElementWithImpactFlow",
+  "owner": "FlowWorkspaceAndTree",
+  "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow"
+ },
+ "n5": {
+  "documentation": "The panel posts the edit, the extension checks it is for the element still shown and lets the model service change it; a refusal is told, otherwise the server and the core plan the text edit, which is saved at once with the diagrams that show the element.",
+  "kind": "action def",
+  "name": "ChangeElementInPropertiesPanelFlow",
+  "owner": "FlowWorkspaceAndTree",
+  "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow"
+ },
+ "n6": {
+  "documentation": "The extension asks the server what would change, shows the list and asks; after the answer the server plans the change through the rename planner of the core, follows it into the dependent projects, and the extension saves all files at once; a name clash refuses the whole replace.",
+  "kind": "action def",
+  "name": "FindAndReplaceInModelFlow",
+  "owner": "FlowWorkspaceAndTree",
+  "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow"
+ }
+}

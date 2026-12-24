@@ -4,6 +4,7 @@ import { promisify } from "node:util";
 import { readFileSync, readlinkSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
+import { formatTests } from "./format.js";
 
 interface Rc {
   ready(): Promise<void>;
@@ -170,7 +171,7 @@ async function editsThroughTheServer(api: EditApi, folder: string, rc: Rc): Prom
   console.log("ok - rust core: a refusal changes nothing");
 }
 
-/** Runs with `sysml.core: rust` in the user settings (see runTest.ts): the Rust server must publish the diagnostics and survive crashes (D127). */
+/** Runs with the Rust core (see runTest.ts): the Rust server must publish the diagnostics and survive crashes (D127). */
 /** An edit, a relationship and a delete impact check go through the server (#617). */
 async function editServiceBuildsNoIndex(api: { serverIndex: { findByQualifiedName(qn: string): unknown[] }; edit: GroupApi["edit"]; agent: { call(name: string, input: object): Promise<{ text: string; isError?: boolean }> } }): Promise<void> {
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -320,6 +321,8 @@ export async function run(): Promise<void> {
   const seqUri = vscode.Uri.file(path.join(folder, "seq.sysmld"));
   await until("the diagram problem in Problems", () => vscode.languages.getDiagnostics(seqUri).some((d) => d.source === "sysml" && d.code === "lifeline-without-messages"));
   console.log("ok - rust core: a diagram problem reaches Problems");
+
+  await formatTests(folder);
 
   // One crash: the server restarts, the open buffer is re-sent, diagnostics come back.
   kill();

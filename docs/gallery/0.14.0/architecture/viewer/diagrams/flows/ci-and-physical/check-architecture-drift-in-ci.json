@@ -1,0 +1,1262 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 246
+    },
+    {
+     "x": 164,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "succession",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e10",
+   "label": "[not modelIsClean]",
+   "points": [
+    {
+     "x": 1591,
+     "y": 732
+    },
+    {
+     "x": 1612,
+     "y": 732
+    },
+    {
+     "x": 1612,
+     "y": 996
+    },
+    {
+     "x": 468,
+     "y": 996
+    },
+    {
+     "x": 468,
+     "y": 1220
+    },
+    {
+     "x": 431,
+     "y": 1220
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e11",
+   "label": "[modelIsClean]",
+   "points": [
+    {
+     "x": 1551,
+     "y": 732
+    },
+    {
+     "x": 439,
+     "y": 732
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e13",
+   "points": [
+    {
+     "x": 303.5,
+     "y": 782
+    },
+    {
+     "x": 303.5,
+     "y": 876
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e14",
+   "label": "[not checkChangedNoFile]",
+   "points": [
+    {
+     "x": 284,
+     "y": 896
+    },
+    {
+     "x": 268,
+     "y": 896
+    },
+    {
+     "x": 268,
+     "y": 1198
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e15",
+   "label": "[checkChangedNoFile]",
+   "points": [
+    {
+     "x": 324,
+     "y": 896
+    },
+    {
+     "x": 628,
+     "y": 896
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e17",
+   "label": "askDriftCheck : PhysicalRequest",
+   "points": [
+    {
+     "x": 874,
+     "y": 896
+    },
+    {
+     "x": 1082,
+     "y": 896
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession-flow",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e18",
+   "points": [
+    {
+     "x": 1207,
+     "y": 946
+    },
+    {
+     "x": 1207,
+     "y": 1064
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "succession",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e19",
+   "label": "[not noDriftFound]",
+   "points": [
+    {
+     "x": 1227,
+     "y": 1084
+    },
+    {
+     "x": 1244,
+     "y": 1084
+    },
+    {
+     "x": 1244,
+     "y": 1292
+    },
+    {
+     "x": 420,
+     "y": 1292
+    },
+    {
+     "x": 420,
+     "y": 1316
+    },
+    {
+     "x": 412,
+     "y": 1316
+    },
+    {
+     "x": 412,
+     "y": 1282
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "runExtractCheck : CommandArguments",
+   "points": [
+    {
+     "x": 443,
+     "y": 246
+    },
+    {
+     "x": 610,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e20",
+   "label": "[noDriftFound]",
+   "points": [
+    {
+     "x": 1187,
+     "y": 1084
+    },
+    {
+     "x": 893,
+     "y": 1084
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e22",
+   "points": [
+    {
+     "x": 751,
+     "y": 1158
+    },
+    {
+     "x": 751,
+     "y": 1220
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e23",
+   "label": "[not diagramsAreFine]",
+   "points": [
+    {
+     "x": 771,
+     "y": 1240
+    },
+    {
+     "x": 788,
+     "y": 1240
+    },
+    {
+     "x": 788,
+     "y": 1276
+    },
+    {
+     "x": 452,
+     "y": 1276
+    },
+    {
+     "x": 452,
+     "y": 1260
+    },
+    {
+     "x": 431,
+     "y": 1260
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e24",
+   "label": "[diagramsAreFine]",
+   "points": [
+    {
+     "x": 731,
+     "y": 1240
+    },
+    {
+     "x": 452,
+     "y": 1240
+    },
+    {
+     "x": 452,
+     "y": 1180
+    },
+    {
+     "x": 53,
+     "y": 1180
+    },
+    {
+     "x": 53,
+     "y": 1227
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n18"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e26",
+   "points": [
+    {
+     "x": 176,
+     "y": 1240
+    },
+    {
+     "x": 66,
+     "y": 1240
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession",
+   "target": "n18"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "askRegeneration : PhysicalRequest",
+   "points": [
+    {
+     "x": 893,
+     "y": 246
+    },
+    {
+     "x": 1051,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 1207,
+     "y": 312
+    },
+    {
+     "x": 1207,
+     "y": 406
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "label": "[not structureIsCurrent]",
+   "points": [
+    {
+     "x": 1227,
+     "y": 426
+    },
+    {
+     "x": 1244,
+     "y": 426
+    },
+    {
+     "x": 1244,
+     "y": 668
+    },
+    {
+     "x": 148,
+     "y": 668
+    },
+    {
+     "x": 148,
+     "y": 1220
+    },
+    {
+     "x": 176,
+     "y": 1220
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "label": "[structureIsCurrent]",
+   "points": [
+    {
+     "x": 1187,
+     "y": 426
+    },
+    {
+     "x": 881,
+     "y": 426
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e8",
+   "label": "askLogicalProblems : CoreRequest",
+   "points": [
+    {
+     "x": 881,
+     "y": 444
+    },
+    {
+     "x": 1172,
+     "y": 444
+    },
+    {
+     "x": 1172,
+     "y": 548
+    },
+    {
+     "x": 1453,
+     "y": 548
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e9",
+   "points": [
+    {
+     "x": 1570.5,
+     "y": 642
+    },
+    {
+     "x": 1570.5,
+     "y": 712
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "succession",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The build pipeline of this repository fails a change when the architecture model no longer matches the code: a changed structure, a model with problems, a function or code without allocation, or a code dependency without an interface.",
+  "title": "Flow: Check architecture drift in CI"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "One job runs five commands in a row and each of them can fail the change by itself: the structural comparison with the committed physical model, the strict check of the logical model, the test that this check changed no file, the physical drift check, and the check of the listed diagrams.",
+   "geometry": {
+    "h": 1306,
+    "w": 1718,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "CheckArchitectureDriftInCiFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "One job runs five commands in a row and each of them can fail the change by itself: the structural comparison with the committed physical model, the strict check of the logical model, the test that this check changed no file, the physical drift check, and the check of the listed diagrams.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "CheckArchitectureDriftInCiFlow",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "sysml physical extract --check regenerates the physical model in memory and compares it with the committed one.",
+   "geometry": {
+    "h": 148,
+    "w": 283,
+    "x": 590,
+    "y": 152
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "compareStructure : ExtractPhysicalCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "sysml physical extract --check regenerates the physical model in memory and compares it with the committed one.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "compareStructure",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli::compareStructure",
+    "type": "FnCli::Physical::ExtractPhysicalCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "sysml check --strict reads the model files of the architecture project.",
+   "geometry": {
+    "h": 132,
+    "w": 260,
+    "x": 601,
+    "y": 340
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "checkLogicalModel : RunCheckCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "sysml check --strict reads the model files of the architecture project.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkLogicalModel",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli::checkLogicalModel",
+    "type": "FnCli::Checking::RunCheckCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "sysml physical check compares the logical model, the allocations and the physical model.",
+   "geometry": {
+    "h": 148,
+    "w": 246,
+    "x": 608,
+    "y": 802
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "checkDrift : CheckPhysicalCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "sysml physical check compares the logical model, the allocations and the physical model.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkDrift",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli::checkDrift",
+    "type": "FnCli::Physical::CheckPhysicalCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "sysml diagrams check tests the listed diagrams against the model and the layout bar, and its exit code is the last verdict of the job.",
+   "geometry": {
+    "h": 148,
+    "w": 284,
+    "x": 589,
+    "y": 990
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "checkDiagrams : CheckDiagramListCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "sysml diagrams check tests the listed diagrams against the model and the layout bar, and its exit code is the last verdict of the job.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkDiagrams",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli::checkDiagrams",
+    "type": "FnCli::Diagrams::CheckDiagramListCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tool extracts the code again and reports only structural differences; it writes nothing.",
+   "geometry": {
+    "h": 132,
+    "w": 312,
+    "x": 1031,
+    "y": 160
+   },
+   "id": "n14",
+   "keyword": "«perform»",
+   "label": "regenerateInMemory : ExtractPhysicalModelToDisk",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::sysmlPhysical",
+    "path": "sysmlPhysical",
+    "type": "SysmlPhysical"
+   },
+   "props": {
+    "documentation": "The tool extracts the code again and reports only structural differences; it writes nothing.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "regenerateInMemory",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::sysmlPhysical::regenerateInMemory",
+    "type": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tool reads the files of the project folder, lists functions without allocation, code that traces to no function and allocations to symbols that are gone, and lists code dependencies that no interface covers and interfaces that no dependency realises.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 1062,
+    "y": 826
+   },
+   "id": "n15",
+   "keyword": "«perform»",
+   "label": "findDrift : CheckDriftDetail",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::sysmlPhysical",
+    "path": "sysmlPhysical",
+    "type": "SysmlPhysical"
+   },
+   "props": {
+    "documentation": "The tool reads the files of the project folder, lists functions without allocation, code that traces to no function and allocations to symbols that are gone, and lists code dependencies that no interface covers and interfaces that no dependency realises.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "findDrift",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::sysmlPhysical::findDrift",
+    "type": "FnCompositeCiAndPhysical::CheckDriftDetail"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core lists the problems of the logical model.",
+   "geometry": {
+    "h": 110,
+    "w": 235,
+    "x": 1433,
+    "y": 512
+   },
+   "id": "n16",
+   "keyword": "«perform»",
+   "label": "listLogicalProblems : CheckProject",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core lists the problems of the logical model.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "listLogicalProblems",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::rustCore::listLogicalProblems",
+    "type": "FnRustCore::Problems::CheckProject"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 216
+   },
+   "id": "n17",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 1207
+   },
+   "id": "n18",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1167,
+    "y": 386
+   },
+   "id": "n2",
+   "label": "structureVerdict",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "structureVerdict",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::structureVerdict"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1531,
+    "y": 692
+   },
+   "id": "n3",
+   "label": "modelVerdict",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "modelVerdict",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::modelVerdict"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 264,
+    "y": 856
+   },
+   "id": "n4",
+   "label": "fileVerdict",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "fileVerdict",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::fileVerdict"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1167,
+    "y": 1044
+   },
+   "id": "n5",
+   "label": "driftVerdict",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "driftVerdict",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::driftVerdict"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 711,
+    "y": 1200
+   },
+   "id": "n6",
+   "label": "diagramVerdict",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "diagramVerdict",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::diagramVerdict"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The job of the continuous integration workflow starts after the build of the command line program.",
+   "geometry": {
+    "h": 100,
+    "w": 279,
+    "x": 144,
+    "y": 176
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "startArchitectureJob : CheckArchitectureInCi",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::buildRelease",
+    "path": "buildRelease",
+    "type": "BuildRelease"
+   },
+   "props": {
+    "documentation": "The job of the continuous integration workflow starts after the build of the command line program.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "startArchitectureJob",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::buildRelease::startArchitectureJob",
+    "type": "FnBuildRelease::Pipelines::CheckArchitectureInCi"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The job asks git whether the check changed a file of the model, which happens when an element was added without running sysml check.",
+   "geometry": {
+    "h": 100,
+    "w": 270,
+    "x": 149,
+    "y": 662
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "testNoFileChanged : CheckArchitectureInCi",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::buildRelease",
+    "path": "buildRelease",
+    "type": "BuildRelease"
+   },
+   "props": {
+    "documentation": "The job asks git whether the check changed a file of the model, which happens when an element was added without running sysml check.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "testNoFileChanged",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::buildRelease::testNoFileChanged",
+    "type": "FnBuildRelease::Pipelines::CheckArchitectureInCi"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The job stops, prints what to run to bring the model in step, and fails the change.",
+   "geometry": {
+    "h": 84,
+    "w": 255,
+    "x": 156,
+    "y": 1178
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "failTheChange : CheckArchitectureInCi",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::buildRelease",
+    "path": "buildRelease",
+    "type": "BuildRelease"
+   },
+   "props": {
+    "documentation": "The job stops, prints what to run to bring the model in step, and fails the change.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "failTheChange",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::buildRelease::failTheChange",
+    "type": "FnBuildRelease::Pipelines::CheckArchitectureInCi"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:commandArguments",
+   "inherited": {
+    "from": "FnCli::Physical::ExtractPhysicalCommand"
+   },
+   "label": "commandArguments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Physical::ExtractPhysicalCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "commandArguments",
+    "qualifiedName": "FnCli::Physical::ExtractPhysicalCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in commandArguments : CommandArguments (inherited from ExtractPhysicalCommand)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Physical::ExtractPhysicalCommand"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Physical::ExtractPhysicalCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Physical::ExtractPhysicalCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out cliCommandOutcome : CliCommandOutcome (inherited from ExtractPhysicalCommand)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:commandArguments",
+   "inherited": {
+    "from": "FnCli::Checking::RunCheckCommand"
+   },
+   "label": "commandArguments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Checking::RunCheckCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "commandArguments",
+    "qualifiedName": "FnCli::Checking::RunCheckCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in commandArguments : CommandArguments (inherited from RunCheckCommand)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:cliProblemList",
+   "inherited": {
+    "from": "FnCli::Checking::RunCheckCommand"
+   },
+   "label": "cliProblemList",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Checking::RunCheckCommand::cliProblemList",
+    "type": "CliProblemList"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliProblemList",
+    "qualifiedName": "FnCli::Checking::RunCheckCommand::cliProblemList",
+    "type": "CliProblemList"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out cliProblemList : CliProblemList (inherited from RunCheckCommand)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:commandArguments",
+   "inherited": {
+    "from": "FnCli::Physical::CheckPhysicalCommand"
+   },
+   "label": "commandArguments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Physical::CheckPhysicalCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "commandArguments",
+    "qualifiedName": "FnCli::Physical::CheckPhysicalCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in commandArguments : CommandArguments (inherited from CheckPhysicalCommand)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Physical::CheckPhysicalCommand"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Physical::CheckPhysicalCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Physical::CheckPhysicalCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out cliCommandOutcome : CliCommandOutcome (inherited from CheckPhysicalCommand)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:commandArguments",
+   "inherited": {
+    "from": "FnCli::Diagrams::CheckDiagramListCommand"
+   },
+   "label": "commandArguments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Diagrams::CheckDiagramListCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "commandArguments",
+    "qualifiedName": "FnCli::Diagrams::CheckDiagramListCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in commandArguments : CommandArguments (inherited from CheckDiagramListCommand)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Diagrams::CheckDiagramListCommand"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Diagrams::CheckDiagramListCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Diagrams::CheckDiagramListCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out cliCommandOutcome : CliCommandOutcome (inherited from CheckDiagramListCommand)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:physicalExtractOptions",
+   "inherited": {
+    "from": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk"
+   },
+   "label": "physicalExtractOptions",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk::physicalExtractOptions",
+    "type": "PhysicalExtractOptions"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "physicalExtractOptions",
+    "qualifiedName": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk::physicalExtractOptions",
+    "type": "PhysicalExtractOptions"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in physicalExtractOptions : PhysicalExtractOptions (inherited from ExtractPhysicalModelToDisk)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:physicalReport",
+   "inherited": {
+    "from": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk"
+   },
+   "label": "physicalReport",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk::physicalReport",
+    "type": "PhysicalReport"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "physicalReport",
+    "qualifiedName": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk::physicalReport",
+    "type": "PhysicalReport"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out physicalReport : PhysicalReport (inherited from ExtractPhysicalModelToDisk)"
+  },
+  {
+   "attachedTo": "n16",
+   "id": "pin:n16:problemList",
+   "inherited": {
+    "from": "FnRustCore::Problems::CheckProject"
+   },
+   "label": "problemList",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Problems::CheckProject::problemList",
+    "type": "ProblemList"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "problemList",
+    "qualifiedName": "FnRustCore::Problems::CheckProject::problemList",
+    "type": "ProblemList"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out problemList : ProblemList (inherited from CheckProject)"
+  }
+ ],
+ "root": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow",
+ "swimlanes": true
+}

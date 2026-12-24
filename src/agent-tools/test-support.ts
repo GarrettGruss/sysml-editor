@@ -68,12 +68,17 @@ export class FakeDiagrams implements DiagramService {
   }
   layoutDirections: Array<"down" | "right" | "left" | "up" | undefined> = [];
   layoutForce: boolean[] = [];
-  async layout(path: string, direction?: "down" | "right" | "left" | "up", force?: boolean): Promise<DiagramWriteResult> {
+  async layout(path: string, direction?: "down" | "right" | "left" | "up", force?: boolean, _replacePlaced?: boolean, _max?: number): Promise<DiagramWriteResult> {
     this.layoutDirections.push(direction);
     this.layoutForce.push(force === true);
     const cur = this.get(path);
     this.laidOut.push(path);
     return { applied: this.open.has(path) ? "editor" : "file", doc: cur, sourceOf, path };
   }
+  unsavedPaths(): string[] {
+    return [];
+  }
+  async writeText(): Promise<void> {}
+  async saveOpen(): Promise<void> {}
 }
 

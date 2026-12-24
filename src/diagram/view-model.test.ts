@@ -1,5 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { buildOutline } from "./outline.js";
+import { edgeName } from "./spoken.js";
 import { modelOf } from "../../test/support/model.js";
 import type { ServerIndex } from "../client/server-index.js";
 import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
@@ -46,14 +48,27 @@ describe("view model: general view", async () => {
   it("compartments list members that are not shown as nodes", () => {
     expect(node("n4").compartments).toEqual([
       { title: "parts", lines: ["motor : Motor"], rows: { 0: expect.objectContaining({ qualifiedName: expect.stringContaining("motor") }) } },
-      { title: "ports", lines: ["supply : Power"] },
+      { title: "ports", lines: ["supply : Power"], rows: { 0: expect.objectContaining({ qualifiedName: expect.stringContaining("supply") }) } },
     ]);
-    expect(node("n2").compartments).toEqual([{ title: "ports", lines: ["output : Power"] }]);
+    expect(node("n2").compartments).toEqual([{ title: "ports", lines: ["output : Power"], rows: { 0: expect.objectContaining({ qualifiedName: expect.stringContaining("output") }) } }]);
   });
   it("derives composition and typing edges that are not stored", () => {
     const keys = vm.edges.map((e) => `${e.style} ${e.source}->${e.target}`).sort();
     expect(keys).toEqual(["composition n4->n3", "composition n4->n5", "typing n5->n2"]);
     expect(vm.edges.every((e) => e.derived)).toBe(true);
+  });
+});
+
+describe("view model: directed ports", () => {
+  it("lists a directed port under ports and a directed attribute under parameters (#889)", async () => {
+    const ix = await modelOf({ "file:///ws/d.sysml": "package D { port def P; part def U { in port feed : P; out port drain : P; in attribute level : Real; } }" });
+    const doc = { version: 1, kind: "general", root: "D", sources: ["d.sysml"], nodes: [{ id: "n1", ref: "D::U", x: 0, y: 0 }], edges: [] } as unknown as DiagramDocument;
+    const vm = buildViewModel(doc, resolveDiagram(doc, ix), ix);
+    const titles = vm.nodes[0]!.compartments!.map((c) => c.title);
+    expect(titles).toContain("ports");
+    expect(titles).toContain("parameters");
+    expect(vm.nodes[0]!.compartments!.find((c) => c.title === "ports")!.lines).toEqual(["in feed : P", "out drain : P"]);
+    expect(vm.nodes[0]!.compartments!.find((c) => c.title === "parameters")!.lines).toEqual(["in level : Real"]);
   });
 });
 
@@ -192,6 +207,19 @@ describe("session", () => {
     expect(s.dirty).toBe(false);
     expect(s.doc!.nodes.find((n) => n.id === "n1")).toMatchObject({ x: 5, y: 6 });
     expect(s.disk).toBe(read("ports-general-auto.sysmld"));
+  });
+  it("the drawn routes of a first layout fill only lines without one: a user's route stays, nothing is dirty and undo still works (issue 873)", () => {
+    const hand = [{ x: 1.25, y: 2 }, { x: 1.25, y: 40.5 }], drawn = [{ x: 9, y: 9 }, { x: 9, y: 30 }];
+    const doc = { version: 1, kind: "general", root: "P", sources: ["m.sysml"], nodes: [{ id: "n1", ref: "P::A" }, { id: "n2", ref: "P::B" }], edges: [{ id: "e1", ref: "P::x", source: "n1", target: "n2", points: hand }, { id: "e2", ref: "P::y", source: "n1", target: "n2" }] };
+    const text = JSON.stringify(doc, null, 2) + "\n", s = new DiagramState(text);
+    expect(s.mergeLayout([], [{ id: "e1", points: drawn }, { id: "e2", points: drawn }])).toBe(true);
+    expect(s.doc!.edges.map((e) => e.points)).toEqual([hand, drawn]);
+    expect(s.dirty).toBe(false);
+    expect(s.disk).toBe(text);
+    const edit = s.apply({ ...s.doc!, edges: s.doc!.edges.map(({ points: _p, ...e }) => e) });
+    expect(edit.undo()).toBe(true);
+    expect(s.doc!.edges.map((e) => e.points)).toEqual([hand, drawn]);
+    expect(s.dirty).toBe(false);
   });
   it("rename follow writes only the reference change to disk; memory keeps pending layout; dirty is unchanged", async () => {
     let ix = await fixtureIndex();
@@ -474,5 +502,16 @@ describe("idResolverFromSidecar (#731)", () => {
     const sc = JSON.stringify({ elements: { e_a: { path: ["A"] }, e_b: { path: ["e_a", "B"] }, e_c: { path: ["e_b", "C"] } } });
     expect(idResolverFromSidecar(sc, ix)("e_c")?.name).toBe("C");
     expect(idResolverFromSidecar(sc, ix)("e_x")).toBeUndefined();
+  });
+});
+
+describe("names of lines (4.1.2)", () => {
+  it("a named connection is said with its name, which the drawing leaves out", async () => {
+    const ix = await modelOf({ "file:///ws/r.sysml": "package R { part def Net { part centre; part units; connection radioLink connect centre to units; } }" });
+    const doc = { version: 1, kind: "interconnection", root: "R::Net", sources: ["r.sysml"], nodes: [{ id: "n1", ref: "R::Net::centre" }, { id: "n2", ref: "R::Net::units" }], edges: [{ id: "e1", ref: "R::Net::radioLink", source: "n1", target: "n2" }] } as unknown as Parameters<typeof buildViewModel>[0];
+    const vm = buildViewModel(doc, resolveDiagram(doc, ix), ix);
+    expect(vm.edges[0]!.label).toBeUndefined();
+    expect(edgeName(vm.edges[0]!, vm.nodes)).toBe("connection radioLink from centre to units");
+    expect(buildOutline(vm)[0]!.children[0]!.label).toBe("connection radioLink to units");
   });
 });

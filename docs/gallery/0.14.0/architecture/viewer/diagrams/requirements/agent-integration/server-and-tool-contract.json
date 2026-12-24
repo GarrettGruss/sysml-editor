@@ -1,0 +1,985 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 964,
+     "y": 432
+    },
+    {
+     "x": 964,
+     "y": 412
+    },
+    {
+     "x": 980,
+     "y": 412
+    },
+    {
+     "x": 980,
+     "y": 284
+    },
+    {
+     "x": 644,
+     "y": 284
+    },
+    {
+     "x": 644,
+     "y": 148
+    },
+    {
+     "x": 612,
+     "y": 148
+    },
+    {
+     "x": 612,
+     "y": 120
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 532
+    },
+    {
+     "x": 356,
+     "y": 532
+    },
+    {
+     "x": 356,
+     "y": 524
+    },
+    {
+     "x": 372,
+     "y": 524
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "satisfy",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 668
+    },
+    {
+     "x": 356,
+     "y": 668
+    },
+    {
+     "x": 356,
+     "y": 660
+    },
+    {
+     "x": 373,
+     "y": 660
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 452
+    },
+    {
+     "x": 348,
+     "y": 452
+    },
+    {
+     "x": 348,
+     "y": 596
+    },
+    {
+     "x": 373,
+     "y": 596
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 725,
+     "y": 770
+    },
+    {
+     "x": 631,
+     "y": 770
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n17"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 748,
+     "y": 532
+    },
+    {
+     "x": 748,
+     "y": 556
+    },
+    {
+     "x": 644,
+     "y": 556
+    },
+    {
+     "x": 644,
+     "y": 700
+    },
+    {
+     "x": 612,
+     "y": 700
+    },
+    {
+     "x": 612,
+     "y": 720
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n17"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 724,
+     "y": 652
+    },
+    {
+     "x": 660,
+     "y": 652
+    },
+    {
+     "x": 660,
+     "y": 740
+    },
+    {
+     "x": 631,
+     "y": 740
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n17"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 868
+    },
+    {
+     "x": 340,
+     "y": 868
+    },
+    {
+     "x": 340,
+     "y": 876
+    },
+    {
+     "x": 356,
+     "y": 876
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n18"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e17",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 732
+    },
+    {
+     "x": 356,
+     "y": 732
+    },
+    {
+     "x": 356,
+     "y": 844
+    },
+    {
+     "x": 372,
+     "y": 844
+    },
+    {
+     "x": 372,
+     "y": 860
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n18"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 108
+    },
+    {
+     "x": 356,
+     "y": 108
+    },
+    {
+     "x": 356,
+     "y": 100
+    },
+    {
+     "x": 372,
+     "y": 100
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 727,
+     "y": 188
+    },
+    {
+     "x": 660,
+     "y": 188
+    },
+    {
+     "x": 660,
+     "y": 100
+    },
+    {
+     "x": 632,
+     "y": 100
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 260,
+     "y": 370
+    },
+    {
+     "x": 260,
+     "y": 350
+    },
+    {
+     "x": 356,
+     "y": 350
+    },
+    {
+     "x": 356,
+     "y": 276
+    },
+    {
+     "x": 396,
+     "y": 276
+    },
+    {
+     "x": 396,
+     "y": 260
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 252
+    },
+    {
+     "x": 356,
+     "y": 252
+    },
+    {
+     "x": 356,
+     "y": 244
+    },
+    {
+     "x": 375,
+     "y": 244
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 737,
+     "y": 329
+    },
+    {
+     "x": 632,
+     "y": 329
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 388
+    },
+    {
+     "x": 356,
+     "y": 388
+    },
+    {
+     "x": 356,
+     "y": 380
+    },
+    {
+     "x": 373,
+     "y": 380
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 724,
+     "y": 588
+    },
+    {
+     "x": 660,
+     "y": 588
+    },
+    {
+     "x": 660,
+     "y": 380
+    },
+    {
+     "x": 632,
+     "y": 380
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 727,
+     "y": 500
+    },
+    {
+     "x": 632,
+     "y": 500
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n15"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about server and tool contract (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+  "title": "Agent integration: server and tool contract"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The MCP server SHALL be served by `sysml mcp` through the workspace language server, exposing the published tool contract to any MCP-compliant agent on the same machine. Model tools SHALL work while VS Code is closed through a headless server; tools that need the editor UI SHALL require VS Code open on the workspace. The extension SHALL also host an MCP server of its own with the same tools, unless `sysml.agent.channels` is `lmTools`.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 372,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«requirement»",
+   "label": "<AGI-01> ExtensionHostedMCPServer",
+   "props": {
+    "documentation": "The MCP server SHALL be served by `sysml mcp` through the workspace language server, exposing the published tool contract to any MCP-compliant agent on the same machine. Model tools SHALL work while VS Code is closed through a headless server; tools that need the editor UI SHALL require VS Code open on the workspace. The extension SHALL also host an MCP server of its own with the same tools, unless `sysml.agent.channels` is `lmTools`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ExtensionHostedMCPServer",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ExtensionHostedMCPServer",
+    "shortName": "AGI-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The sysml mcp command, written in Rust: it answers an agent on standard input as an MCP server, sends tool calls to the live language server over its socket or runs them on the files, writes the entry for itself into the agent configuration and shows whether a server is live. The command line verbs use its socket calls to reach a running server.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 727,
+    "y": 432
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "SysmlMcpCommand",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The sysml mcp command, written in Rust: it answers an agent on standard input as an MCP server, sends tool calls to the live language server over its socket or runs them on the files, writes the entry for itself into the agent configuration and shows whether a server is live. The command line verbs use its socket calls to reach a running server.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SysmlMcpCommand",
+    "qualifiedName": "McpServerStructure::SysmlMcpCommand"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Decides for each tool call whether the Rust server or a TypeScript handler of the extension answers it, applies a write plan through the editor, and maps the paths agents see to workspace files.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 25,
+    "y": 230
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "ToolCallRouter",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Decides for each tool call whether the Rust server or a TypeScript handler of the extension answers it, applies a write plan through the editor, and maps the paths agents see to workspace files.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ToolCallRouter",
+    "qualifiedName": "McpServerStructure::ToolCallRouter"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 22,
+    "y": 370
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "ToolDispatch",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ToolDispatch",
+    "qualifiedName": "RustCoreEditStructure::ToolDispatch"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Model-changing agent tools, on either channel, SHALL follow the same model-synchronization rules as GUI edits: minimal format-preserving text edits, valid generated SysML v2 text, refusal on files with parse errors, and diagram reference maintenance on rename.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 375,
+    "y": 160
+   },
+   "id": "n13",
+   "keyword": "«requirement»",
+   "label": "<AGI-13> BehaviorParityWithTheGUI",
+   "props": {
+    "documentation": "Model-changing agent tools, on either channel, SHALL follow the same model-synchronization rules as GUI edits: minimal format-preserving text edits, valid generated SysML v2 text, refusal on files with parse errors, and diagram reference maintenance on rename.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "BehaviorParityWithTheGUI",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::BehaviorParityWithTheGUI",
+    "shortName": "AGI-13"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Skills and `sysml_guide` topics SHALL teach agents to write new content as SysML text, to read, check and refactor the model through `sysml` CLI subcommands, and to use MCP tools for UI and live-session work (`sysml_ui_*`, screenshots, editor context, live-webview tools). `sysml mcp` SHALL keep serving the full tool contract.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 373,
+    "y": 300
+   },
+   "id": "n14",
+   "keyword": "«requirement»",
+   "label": "<AGI-45> CLIFirstForModelWork",
+   "props": {
+    "documentation": "Skills and `sysml_guide` topics SHALL teach agents to write new content as SysML text, to read, check and refactor the model through `sysml` CLI subcommands, and to use MCP tools for UI and live-session work (`sysml_ui_*`, screenshots, editor context, live-webview tools). `sysml mcp` SHALL keep serving the full tool contract.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CLIFirstForModelWork",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::CLIFirstForModelWork",
+    "shortName": "AGI-45"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml mcp` SHALL NOT silently choose between several live servers for a workspace; it SHALL report the clash and fail unless `--pid`, `--prefer-dev` or `SYSML_SERVER_PID` selects one.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 372,
+    "y": 440
+   },
+   "id": "n15",
+   "keyword": "«requirement»",
+   "label": "<AGI-46> DiscoveryNeverGuesses",
+   "props": {
+    "documentation": "`sysml mcp` SHALL NOT silently choose between several live servers for a workspace; it SHALL report the clash and fail unless `--pid`, `--prefer-dev` or `SYSML_SERVER_PID` selects one.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiscoveryNeverGuesses",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::DiscoveryNeverGuesses",
+    "shortName": "AGI-46"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Every agent tool SHALL declare an `outputSchema` (JSON Schema, object type, per MCP 2025-06-18) next to its input schema, and a successful call SHALL return `structuredContent` matching it, together with the same result as text for clients that ignore structured content. The input and output schema of every tool SHALL be published as [`schemas/mcp-tools.schema.json`](../../../schemas/mcp-tools.schema.json), generated from the tool definitions by `npm run generate:manifest`.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 373,
+    "y": 580
+   },
+   "id": "n16",
+   "keyword": "«requirement»",
+   "label": "<AGI-05> PublishedToolContract",
+   "props": {
+    "documentation": "Every agent tool SHALL declare an `outputSchema` (JSON Schema, object type, per MCP 2025-06-18) next to its input schema, and a successful call SHALL return `structuredContent` matching it, together with the same result as text for clients that ignore structured content. The input and output schema of every tool SHALL be published as [`schemas/mcp-tools.schema.json`](../../../schemas/mcp-tools.schema.json), generated from the tool definitions by `npm run generate:manifest`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "PublishedToolContract",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::PublishedToolContract",
+    "shortName": "AGI-05"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The MCP server instructions SHALL say to write new content as SysML text and run `sysml check`, and SHALL NOT say to edit only through the tools.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 374,
+    "y": 720
+   },
+   "id": "n17",
+   "keyword": "«requirement»",
+   "label": "<AGI-47> TextFirstServerInstructions",
+   "props": {
+    "documentation": "The MCP server instructions SHALL say to write new content as SysML text and run `sysml check`, and SHALL NOT say to edit only through the tools.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TextFirstServerInstructions",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::TextFirstServerInstructions",
+    "shortName": "AGI-47"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Unless `sysml.agent.channels` is `mcp`, the extension SHALL register the same agent tool set as VS Code Language Model Tools, so in-editor agents can call them without an MCP client. Each tool SHALL have the same name, input schema, result content, and behavior on both channels.",
+   "geometry": {
+    "h": 100,
+    "w": 292,
+    "x": 356,
+    "y": 860
+   },
+   "id": "n18",
+   "keyword": "«requirement»",
+   "label": "<AGI-02> VSCodeLanguageModelToolsChannel",
+   "props": {
+    "documentation": "Unless `sysml.agent.channels` is `mcp`, the extension SHALL register the same agent tool set as VS Code Language Model Tools, so in-editor agents can call them without an MCP client. Each tool SHALL have the same name, input schema, result content, and behavior on both channels.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "VSCodeLanguageModelToolsChannel",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::VSCodeLanguageModelToolsChannel",
+    "shortName": "AGI-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Loads the workspace from disk, plans with the core, applies a plan to the files atomically, keeps the ID file in step, and reads the discovery records of the language servers that are running for a workspace.",
+   "geometry": {
+    "h": 100,
+    "w": 246,
+    "x": 27,
+    "y": 510
+   },
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "HeadlessAccess",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Loads the workspace from disk, plans with the core, applies a plan to the files atomically, keeps the ID file in step, and reads the discovery records of the language servers that are running for a workspace.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "HeadlessAccess",
+    "qualifiedName": "CliStructure::HeadlessAccess"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Installs the agent skills embedded in the binary.",
+   "geometry": {
+    "h": 84,
+    "w": 233,
+    "x": 737,
+    "y": 308
+   },
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "SkillsInstall",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Installs the agent skills embedded in the binary.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SkillsInstall",
+    "qualifiedName": "CliStructure::SkillsInstall"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The local socket (Unix socket or Windows named pipe) on which the MCP bridge and other local tools work on the same model as the editor, unsaved text included.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 25,
+    "y": 90
+   },
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "SocketHub",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The local socket (Unix socket or Windows named pipe) on which the MCP bridge and other local tools work on the same model as the editor, unsaved text included.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SocketHub",
+    "qualifiedName": "LanguageServerStructure::SocketHub"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Registers the language model tools and the hosted MCP server with VS Code, and switches them on or off by the sysml.agent.channels setting. It also builds the tool context from the workspace and the editor services and runs the tools that the extension answers itself (the diagram tools, DoDAF generation and the UI tools).",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 24,
+    "y": 790
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "AgentChannelHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Registers the language model tools and the hosted MCP server with VS Code, and switches them on or off by the sysml.agent.channels setting. It also builds the tool context from the workspace and the editor services and runs the tools that the extension answers itself (the diagram tools, DoDAF generation and the UI tools).",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AgentChannelHost",
+    "qualifiedName": "McpServerStructure::AgentChannelHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 724,
+    "y": 572
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "AgentGuides",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AgentGuides",
+    "qualifiedName": "McpServerStructure::AgentGuides"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tool layer in TypeScript: the tool list built from the contract file, the check of every input against its schema, the UI-control tools (run a command, answer prompts, read the UI state, screenshots, highlights) and the reader of what the user selected.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 650
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "AgentTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The tool layer in TypeScript: the tool list built from the contract file, the check of every input against its schema, the UI-control tools (run a command, answer prompts, read the UI state, screenshots, highlights) and the reader of what the user selected.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AgentTools",
+    "qualifiedName": "McpServerStructure::AgentTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The MCP server the extension hosts: it serves the agent tools over streamable HTTP on loopback with a per-session token, offers the bundled skills as prompts, loads the published tool contract and writes the discovery record that lets clients find the server.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 725,
+    "y": 712
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "HttpServer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The MCP server the extension hosts: it serves the agent tools over streamable HTTP on loopback with a per-session token, offers the bundled skills as prompts, loads the published tool contract and writes the discovery record that lets clients find the server.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "HttpServer",
+    "qualifiedName": "McpServerStructure::HttpServer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Node program an agent starts (dist/mcp-bridge.js): it forwards the MCP messages on standard input to the server hosted by the extension over HTTP, finds that server from its discovery record and keeps running when the server goes away.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 727,
+    "y": 168
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "NodeBridge",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Node program an agent starts (dist/mcp-bridge.js): it forwards the MCP messages on standard input to the server hosted by the extension over HTTP, finds that server from its discovery record and keeps running when the server goes away.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "NodeBridge",
+    "qualifiedName": "McpServerStructure::NodeBridge"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqAgentIntegration::AgentIntegrationCapability::ExtensionHostedMCPServer"
+}

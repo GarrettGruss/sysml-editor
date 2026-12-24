@@ -51,6 +51,17 @@ export type AnswerOutcome =
 export type MessageLevel = "information" | "warning" | "error";
 export interface UiMessage { level: MessageLevel; text: string }
 
+/** One level of the path above a diagram: `button` levels open their diagram, the `current` one is the open diagram. */
+export interface BreadcrumbLevel { label: string; button: boolean; current: boolean }
+
+/** What an open diagram says about where it is in the model (D189). */
+export interface DiagramDrill {
+  path: string;
+  breadcrumb: BreadcrumbLevel[];
+  canGoUp: boolean;
+  unsaved: boolean;
+}
+
 export interface UiState {
   /** The active editor tab, when there is one. */
   activeEditor?: { kind: string; path?: string; dirty: boolean };
@@ -63,9 +74,14 @@ export interface UiState {
   /** Messages shown to the user since the last read; reading drains them (D58). */
   messages: UiMessage[];
   prompts: UiPrompt[];
+  /** Navigation history of the requirements editor. */
   navigation: string[];
+  /** Per open diagram where it is in the model: path, whether Go Up has a parent, whether it is unsaved (D189). */
+  diagrams: DiagramDrill[];
   /** What the clipboard holds, never its content. */
   clipboard: "none" | "text" | "image" | "elements";
+  /** The last text the live region of each open diagram and requirements editor said (D195): what a screen reader user last heard. */
+  announcements?: { editor: "diagram" | "requirements"; name: string; text: string }[];
 }
 
 export type CommandOutcome =
@@ -76,6 +92,16 @@ export type CommandOutcome =
 /** What a diagram shows after a gesture settled: the metrics the integration tests read, bounded for an agent. */
 export interface DiagramObservation {
   path: string;
+  /** The diagram that is open afterwards: after Open Inside, Go Up or a path level it is not `path` (D189). */
+  opened: string;
+  /** The open diagram has never been saved. */
+  unsaved: boolean;
+  /** The path above the canvas of the open diagram, when its page has reported it. */
+  breadcrumb?: BreadcrumbLevel[];
+  /** Ids of the nodes that have a marker (a diagram inside). */
+  markers?: string[];
+  /** Questions that are open (a chooser of Open Inside), answered with sysml_ui_answer. */
+  prompts: UiPrompt[];
   selected: string[];
   /** Labels of the context menu that is open (empty when none). */
   menu: string[];
@@ -102,7 +128,7 @@ export interface DiagramObservation {
   clipboard: UiState["clipboard"];
 }
 
-export type RequirementsScopeArg = { kind: "package"; qualifiedName: string } | { kind: "file"; path: string };
+export type RequirementsScopeArg = { kind: "package"; qualifiedName: string; project?: string } | { kind: "file"; path: string };
 export type RequirementsView = "table" | "matrix" | "document" | "configurations";
 
 /** What the requirements editor shows, as the integration tests read it. */
@@ -162,6 +188,10 @@ export interface UiDriver {
   gate(): UiGate;
   /** Absolute paths of the workspace folders. */
   workspaceRoots(): string[];
+  /** Whether a file is there, or open and not saved yet; absent when the driver cannot tell. A diagram that is not there is refused at once. */
+  fileExists?(absolutePath: string): boolean;
+  /** The projects that declare a package of this qualified name (several: the name does not say which one). Absent when the driver cannot tell. */
+  packageProjects?(qualifiedName: string): { name?: string; root: string }[];
   /** Command ids this extension contributes (`contributes.commands`). */
   ownCommands(): string[];
   /** Write one line to the "SysML Agent UI" output channel. */

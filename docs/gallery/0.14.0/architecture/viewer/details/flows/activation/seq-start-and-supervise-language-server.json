@@ -1,0 +1,140 @@
+{
+ "e1": {
+  "kind": "message",
+  "name": "spawnServer : CommandArguments",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "extensionHost : ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "cli : Cli"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "message",
+  "name": "runServer : ServerStartRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "languageServer : LanguageServer"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "message",
+  "name": "serverReady : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "extensionHost : ExtensionHost"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "message",
+  "name": "socketListens : ServerListening",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "cli : Cli"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The order of the messages from the start of the extension to a server that answers: initialize is answered before the files are loaded; the socket opens after the load.",
+  "kind": "part def",
+  "name": "StartAndSuperviseLanguageServerSequence",
+  "owner": "FlowActivation",
+  "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerSequence"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "extensionHost",
+  "owner": "FlowActivation::StartAndSuperviseLanguageServerSequence",
+  "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerSequence::extensionHost",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "languageServer : LanguageServer"
+   }
+  ],
+  "type": "ExtensionHost"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "cli",
+  "owner": "FlowActivation::StartAndSuperviseLanguageServerSequence",
+  "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerSequence::cli",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "extensionHost : ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "languageServer : LanguageServer"
+   }
+  ],
+  "type": "Cli"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "languageServer",
+  "owner": "FlowActivation::StartAndSuperviseLanguageServerSequence",
+  "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerSequence::languageServer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "extensionHost : ExtensionHost"
+   }
+  ],
+  "type": "LanguageServer"
+ }
+}

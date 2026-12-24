@@ -1,0 +1,1661 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "What does the VS Code interface offer (commands)?\nEach box is a group of entries; the entries are in the documents.",
+  "title": "VS Code: commands"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.initProject : VsCodeCommand",
+      "sysml.formatProject : VsCodeCommand",
+      "sysml.listUnformattedFiles : VsCodeCommand"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "Initialise Project…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.initProject",
+        "qualifiedName": "SurfaceVscode::VsCodeProjectCommands::'sysml.initProject'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeProjectCommands::'sysml.initProject'"
+      },
+      "1": {
+       "props": {
+        "documentation": "Format Project: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.formatProject",
+        "qualifiedName": "SurfaceVscode::VsCodeProjectCommands::'sysml.formatProject'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeProjectCommands::'sysml.formatProject'"
+      },
+      "2": {
+       "props": {
+        "documentation": "List Files to Format: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.listUnformattedFiles",
+        "qualifiedName": "SurfaceVscode::VsCodeProjectCommands::'sysml.listUnformattedFiles'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeProjectCommands::'sysml.listUnformattedFiles'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "Commands that set up a project and format it.",
+   "geometry": {
+    "h": 138,
+    "w": 269,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n10",
+   "keyword": "«item def»",
+   "label": "VsCodeProjectCommands",
+   "props": {
+    "documentation": "Commands that set up a project and format it.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeProjectCommands",
+    "qualifiedName": "SurfaceVscode::VsCodeProjectCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.openRequirementsEditor : VsCodeCommand",
+      "sysml.openConfigurationsTable : VsCodeCommand",
+      "sysml.copyDocumentAnnotations : VsCodeCommand",
+      "sysml.dodaf.generate : VsCodeCommand",
+      "sysml.dodaf.addLibrary : VsCodeCommand",
+      "sysml.nasaSe.addLibrary : VsCodeCommand"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "Open Requirements Editor: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.openRequirementsEditor",
+        "qualifiedName": "SurfaceVscode::VsCodeRequirementsAndDodafCommands::'sysml.openRequirementsEditor'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeRequirementsAndDodafCommands::'sysml.openRequirementsEditor'"
+      },
+      "1": {
+       "props": {
+        "documentation": "Open Configurations Table: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.openConfigurationsTable",
+        "qualifiedName": "SurfaceVscode::VsCodeRequirementsAndDodafCommands::'sysml.openConfigurationsTable'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeRequirementsAndDodafCommands::'sysml.openConfigurationsTable'"
+      },
+      "2": {
+       "props": {
+        "documentation": "Copy Document Annotations Library to Workspace: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.copyDocumentAnnotations",
+        "qualifiedName": "SurfaceVscode::VsCodeRequirementsAndDodafCommands::'sysml.copyDocumentAnnotations'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeRequirementsAndDodafCommands::'sysml.copyDocumentAnnotations'"
+      },
+      "3": {
+       "props": {
+        "documentation": "Generate DoDAF Document: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.dodaf.generate",
+        "qualifiedName": "SurfaceVscode::VsCodeRequirementsAndDodafCommands::'sysml.dodaf.generate'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeRequirementsAndDodafCommands::'sysml.dodaf.generate'"
+      },
+      "4": {
+       "props": {
+        "documentation": "Add DoDAF Library: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.dodaf.addLibrary",
+        "qualifiedName": "SurfaceVscode::VsCodeRequirementsAndDodafCommands::'sysml.dodaf.addLibrary'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeRequirementsAndDodafCommands::'sysml.dodaf.addLibrary'"
+      },
+      "5": {
+       "props": {
+        "documentation": "Add NASA SE Library: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.nasaSe.addLibrary",
+        "qualifiedName": "SurfaceVscode::VsCodeRequirementsAndDodafCommands::'sysml.nasaSe.addLibrary'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeRequirementsAndDodafCommands::'sysml.nasaSe.addLibrary'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "Commands that open the requirements editor and its tables and that add libraries and generate the DoDAF document.",
+   "geometry": {
+    "h": 218,
+    "w": 306,
+    "x": 329,
+    "y": 20
+   },
+   "id": "n11",
+   "keyword": "«item def»",
+   "label": "VsCodeRequirementsAndDodafCommands",
+   "props": {
+    "documentation": "Commands that open the requirements editor and its tables and that add libraries and generate the DoDAF document.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeRequirementsAndDodafCommands",
+    "qualifiedName": "SurfaceVscode::VsCodeRequirementsAndDodafCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.tree.addChild : VsCodeCommand",
+      "sysml.tree.rename : VsCodeCommand",
+      "sysml.findReplace : VsCodeCommand",
+      "sysml.tree.convert : VsCodeCommand",
+      "sysml.tree.redefine : VsCodeCommand",
+      "sysml.tree.replaceReference : VsCodeCommand",
+      "sysml.tree.setType : VsCodeCommand",
+      "sysml.tree.reverse : VsCodeCommand",
+      "sysml.tree.createRelationship : VsCodeCommand",
+      "sysml.tree.editExpression : VsCodeCommand",
+      "sysml.tree.duplicate : VsCodeCommand",
+      "sysml.tree.delete : VsCodeCommand",
+      "sysml.tree.exportPackage : VsCodeCommand",
+      "sysml.tree.importPackage : VsCodeCommand"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "Add Child…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.addChild",
+        "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.addChild'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.addChild'"
+      },
+      "1": {
+       "props": {
+        "documentation": "Rename…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.rename",
+        "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.rename'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.rename'"
+      },
+      "2": {
+       "props": {
+        "documentation": "Find and Replace in Model…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.findReplace",
+        "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.findReplace'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.findReplace'"
+      },
+      "3": {
+       "props": {
+        "documentation": "Convert Kind…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.convert",
+        "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.convert'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.convert'"
+      },
+      "4": {
+       "props": {
+        "documentation": "Redefine Inherited Feature…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.redefine",
+        "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.redefine'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.redefine'"
+      },
+      "5": {
+       "props": {
+        "documentation": "Replace Reference…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.replaceReference",
+        "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.replaceReference'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.replaceReference'"
+      },
+      "6": {
+       "props": {
+        "documentation": "Set Type…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.setType",
+        "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.setType'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.setType'"
+      },
+      "7": {
+       "props": {
+        "documentation": "Reverse Relationship: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.reverse",
+        "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.reverse'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.reverse'"
+      },
+      "8": {
+       "props": {
+        "documentation": "Create Relationship…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.createRelationship",
+        "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.createRelationship'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.createRelationship'"
+      },
+      "9": {
+       "props": {
+        "documentation": "Edit Expression…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.editExpression",
+        "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.editExpression'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.editExpression'"
+      },
+      "10": {
+       "props": {
+        "documentation": "Duplicate…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.duplicate",
+        "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.duplicate'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.duplicate'"
+      },
+      "11": {
+       "props": {
+        "documentation": "Delete…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.delete",
+        "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.delete'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.delete'"
+      },
+      "12": {
+       "props": {
+        "documentation": "Export Package to File…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.exportPackage",
+        "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.exportPackage'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.exportPackage'"
+      },
+      "13": {
+       "props": {
+        "documentation": "Import Package…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.importPackage",
+        "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.importPackage'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands::'sysml.tree.importPackage'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "Commands that change the model from the Model tree or the command palette.",
+   "geometry": {
+    "h": 330,
+    "w": 286,
+    "x": 675,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«item def»",
+   "label": "VsCodeModelEditCommands",
+   "props": {
+    "documentation": "Commands that change the model from the Model tree or the command palette.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeModelEditCommands",
+    "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.tree.newFile : VsCodeCommand",
+      "sysml.tree.newFolder : VsCodeCommand",
+      "sysml.tree.newFromTemplate : VsCodeCommand",
+      "sysml.tree.deleteFile : VsCodeCommand",
+      "sysml.libraries.addFolder : VsCodeCommand",
+      "sysml.tree.refresh : VsCodeCommand",
+      "sysml.tree.changeView : VsCodeCommand",
+      "sysml.goToDefinition : VsCodeCommand",
+      "sysml.tree.openRelated : VsCodeCommand",
+      "sysml.searchUnder : VsCodeCommand",
+      "sysml.search.next : VsCodeCommand",
+      "sysml.search.previous : VsCodeCommand",
+      "sysml.tree.clearSearch : VsCodeCommand"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "New File: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.newFile",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.tree.newFile'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.tree.newFile'"
+      },
+      "1": {
+       "props": {
+        "documentation": "New Folder: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.newFolder",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.tree.newFolder'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.tree.newFolder'"
+      },
+      "2": {
+       "props": {
+        "documentation": "New File from Template…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.newFromTemplate",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.tree.newFromTemplate'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.tree.newFromTemplate'"
+      },
+      "3": {
+       "props": {
+        "documentation": "Delete File: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.deleteFile",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.tree.deleteFile'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.tree.deleteFile'"
+      },
+      "4": {
+       "props": {
+        "documentation": "Add Library Folder…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.libraries.addFolder",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.libraries.addFolder'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.libraries.addFolder'"
+      },
+      "5": {
+       "props": {
+        "documentation": "Refresh: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.refresh",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.tree.refresh'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.tree.refresh'"
+      },
+      "6": {
+       "props": {
+        "documentation": "Change View: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.changeView",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.tree.changeView'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.tree.changeView'"
+      },
+      "7": {
+       "props": {
+        "documentation": "Go to Definition: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.goToDefinition",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.goToDefinition'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.goToDefinition'"
+      },
+      "8": {
+       "props": {
+        "documentation": "Go to Source: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.openRelated",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.tree.openRelated'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.tree.openRelated'"
+      },
+      "9": {
+       "props": {
+        "documentation": "Search Within: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.searchUnder",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.searchUnder'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.searchUnder'"
+      },
+      "10": {
+       "props": {
+        "documentation": "Next Search Result: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.search.next",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.search.next'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.search.next'"
+      },
+      "11": {
+       "props": {
+        "documentation": "Previous Search Result: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.search.previous",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.search.previous'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.search.previous'"
+      },
+      "12": {
+       "props": {
+        "documentation": "Clear Search: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.clearSearch",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.tree.clearSearch'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeCommands::'sysml.tree.clearSearch'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "Commands of the Model tree and its search: files, folders, libraries, navigation and search.",
+   "geometry": {
+    "h": 314,
+    "w": 285,
+    "x": 1001,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«item def»",
+   "label": "VsCodeTreeCommands",
+   "props": {
+    "documentation": "Commands of the Model tree and its search: files, folders, libraries, navigation and search.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeTreeCommands",
+    "qualifiedName": "SurfaceVscode::VsCodeTreeCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.newDiagram : VsCodeCommand",
+      "sysml.showInDiagram : VsCodeCommand",
+      "sysml.shownIn : VsCodeCommand",
+      "sysml.addToActiveDiagram : VsCodeCommand",
+      "sysml.diagrams.build : VsCodeCommand",
+      "sysml.diagram.openInside : VsCodeCommand",
+      "sysml.diagram.goUp : VsCodeCommand",
+      "sysml.diagram.back : VsCodeCommand",
+      "sysml.diagram.forward : VsCodeCommand",
+      "sysml.diagram.autoLayout : VsCodeCommand",
+      "sysml.diagram.saveImage : VsCodeCommand",
+      "sysml.diagram.copyImage : VsCodeCommand",
+      "sysml.diagram.duplicate : VsCodeCommand",
+      "sysml.diagram.deleteImpact : VsCodeCommand",
+      "sysml.diagram.deleteFromModel : VsCodeCommand"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "New Diagram…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.newDiagram",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.newDiagram'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.newDiagram'"
+      },
+      "1": {
+       "props": {
+        "documentation": "Show in Diagram: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.showInDiagram",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.showInDiagram'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.showInDiagram'"
+      },
+      "2": {
+       "props": {
+        "documentation": "Shown In...: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.shownIn",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.shownIn'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.shownIn'"
+      },
+      "3": {
+       "props": {
+        "documentation": "Add to Diagram: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.addToActiveDiagram",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.addToActiveDiagram'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.addToActiveDiagram'"
+      },
+      "4": {
+       "props": {
+        "documentation": "Build Diagrams: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagrams.build",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagrams.build'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagrams.build'"
+      },
+      "5": {
+       "props": {
+        "documentation": "Open Inside: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.openInside",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagram.openInside'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagram.openInside'"
+      },
+      "6": {
+       "props": {
+        "documentation": "Go Up: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.goUp",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagram.goUp'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagram.goUp'"
+      },
+      "7": {
+       "props": {
+        "documentation": "Diagram: Go Back: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.back",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagram.back'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagram.back'"
+      },
+      "8": {
+       "props": {
+        "documentation": "Diagram: Go Forward: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.forward",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagram.forward'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagram.forward'"
+      },
+      "9": {
+       "props": {
+        "documentation": "Auto-layout Diagram: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.autoLayout",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagram.autoLayout'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagram.autoLayout'"
+      },
+      "10": {
+       "props": {
+        "documentation": "Save Diagram as Image…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.saveImage",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagram.saveImage'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagram.saveImage'"
+      },
+      "11": {
+       "props": {
+        "documentation": "Copy Diagram as Image: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.copyImage",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagram.copyImage'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagram.copyImage'"
+      },
+      "12": {
+       "props": {
+        "documentation": "Duplicate: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.duplicate",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagram.duplicate'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagram.duplicate'"
+      },
+      "13": {
+       "props": {
+        "documentation": "Show Deletion Impact and Delete…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.deleteImpact",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagram.deleteImpact'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagram.deleteImpact'"
+      },
+      "14": {
+       "props": {
+        "documentation": "Delete from Model…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.deleteFromModel",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagram.deleteFromModel'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands::'sysml.diagram.deleteFromModel'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "Commands that create, open, navigate, save and build diagrams, and that act on the model from the open diagram.",
+   "geometry": {
+    "h": 362,
+    "w": 303,
+    "x": 1326,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«item def»",
+   "label": "VsCodeDiagramFileCommands",
+   "props": {
+    "documentation": "Commands that create, open, navigate, save and build diagrams, and that act on the model from the open diagram.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeDiagramFileCommands",
+    "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.diagram.toggleSnap : VsCodeCommand",
+      "sysml.diagram.toggleHelperLines : VsCodeCommand",
+      "sysml.diagram.toggleFocus : VsCodeCommand",
+      "sysml.diagram.toggleZoomDetail : VsCodeCommand",
+      "sysml.diagram.togglePalette : VsCodeCommand",
+      "sysml.diagram.toggleProperties : VsCodeCommand",
+      "sysml.diagram.showShortcuts : VsCodeCommand",
+      "sysml.diagram.toggleLegend : VsCodeCommand",
+      "sysml.diagram.toggleSwimlanes : VsCodeCommand"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "Toggle Snap to Grid: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.toggleSnap",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramViewCommands::'sysml.diagram.toggleSnap'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramViewCommands::'sysml.diagram.toggleSnap'"
+      },
+      "1": {
+       "props": {
+        "documentation": "Toggle Helper Lines: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.toggleHelperLines",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramViewCommands::'sysml.diagram.toggleHelperLines'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramViewCommands::'sysml.diagram.toggleHelperLines'"
+      },
+      "2": {
+       "props": {
+        "documentation": "Diagram: Toggle Focus on Selected Element: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.toggleFocus",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramViewCommands::'sysml.diagram.toggleFocus'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramViewCommands::'sysml.diagram.toggleFocus'"
+      },
+      "3": {
+       "props": {
+        "documentation": "Diagram: Toggle Less Detail When Zoomed Out: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.toggleZoomDetail",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramViewCommands::'sysml.diagram.toggleZoomDetail'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramViewCommands::'sysml.diagram.toggleZoomDetail'"
+      },
+      "4": {
+       "props": {
+        "documentation": "Diagram: Toggle Palette: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.togglePalette",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramViewCommands::'sysml.diagram.togglePalette'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramViewCommands::'sysml.diagram.togglePalette'"
+      },
+      "5": {
+       "props": {
+        "documentation": "Diagram: Toggle Properties: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.toggleProperties",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramViewCommands::'sysml.diagram.toggleProperties'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramViewCommands::'sysml.diagram.toggleProperties'"
+      },
+      "6": {
+       "props": {
+        "documentation": "Diagram: Keyboard Shortcuts: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.showShortcuts",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramViewCommands::'sysml.diagram.showShortcuts'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramViewCommands::'sysml.diagram.showShortcuts'"
+      },
+      "7": {
+       "props": {
+        "documentation": "Toggle Legend: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.toggleLegend",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramViewCommands::'sysml.diagram.toggleLegend'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramViewCommands::'sysml.diagram.toggleLegend'"
+      },
+      "8": {
+       "props": {
+        "documentation": "Toggle Swimlanes: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.toggleSwimlanes",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramViewCommands::'sysml.diagram.toggleSwimlanes'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramViewCommands::'sysml.diagram.toggleSwimlanes'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "Commands that switch parts of the diagram view on and off.",
+   "geometry": {
+    "h": 250,
+    "w": 306,
+    "x": 20,
+    "y": 422
+   },
+   "id": "n5",
+   "keyword": "«item def»",
+   "label": "VsCodeDiagramViewCommands",
+   "props": {
+    "documentation": "Commands that switch parts of the diagram view on and off.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeDiagramViewCommands",
+    "qualifiedName": "SurfaceVscode::VsCodeDiagramViewCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.diagram.showHideParts : VsCodeCommand",
+      "sysml.diagram.displayRelated : VsCodeCommand",
+      "sysml.diagram.styleNodes : VsCodeCommand",
+      "sysml.diagram.setFrame : VsCodeCommand",
+      "sysml.diagram.setLegend : VsCodeCommand",
+      "sysml.diagram.setBanner : VsCodeCommand",
+      "sysml.diagram.hideNodes : VsCodeCommand",
+      "sysml.diagram.fadeNodes : VsCodeCommand",
+      "sysml.diagram.unfadeNodes : VsCodeCommand",
+      "sysml.diagram.pinNodes : VsCodeCommand",
+      "sysml.diagram.unpinNodes : VsCodeCommand",
+      "sysml.diagram.showHiddenNodes : VsCodeCommand",
+      "sysml.diagram.hideContent : VsCodeCommand",
+      "sysml.diagram.showValuedContent : VsCodeCommand",
+      "sysml.diagram.resetContent : VsCodeCommand",
+      "sysml.diagram.filterNodes : VsCodeCommand",
+      "sysml.diagram.exposePackage : VsCodeCommand",
+      "sysml.diagram.displayPaths : VsCodeCommand",
+      "sysml.diagram.toggleIcons : VsCodeCommand",
+      "sysml.diagram.toggleInherited : VsCodeCommand"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "Show/Hide Parts and Ports…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.showHideParts",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.showHideParts'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.showHideParts'"
+      },
+      "1": {
+       "props": {
+        "documentation": "Display Related Elements…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.displayRelated",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.displayRelated'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.displayRelated'"
+      },
+      "2": {
+       "props": {
+        "documentation": "Style Selected Nodes…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.styleNodes",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.styleNodes'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.styleNodes'"
+      },
+      "3": {
+       "props": {
+        "documentation": "Set Diagram Frame…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.setFrame",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.setFrame'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.setFrame'"
+      },
+      "4": {
+       "props": {
+        "documentation": "Set Diagram Legend…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.setLegend",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.setLegend'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.setLegend'"
+      },
+      "5": {
+       "props": {
+        "documentation": "Set Diagram Banner…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.setBanner",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.setBanner'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.setBanner'"
+      },
+      "6": {
+       "props": {
+        "documentation": "Hide Nodes: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.hideNodes",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.hideNodes'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.hideNodes'"
+      },
+      "7": {
+       "props": {
+        "documentation": "Fade Nodes: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.fadeNodes",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.fadeNodes'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.fadeNodes'"
+      },
+      "8": {
+       "props": {
+        "documentation": "Unfade Nodes: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.unfadeNodes",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.unfadeNodes'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.unfadeNodes'"
+      },
+      "9": {
+       "props": {
+        "documentation": "Pin Nodes: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.pinNodes",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.pinNodes'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.pinNodes'"
+      },
+      "10": {
+       "props": {
+        "documentation": "Unpin Nodes: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.unpinNodes",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.unpinNodes'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.unpinNodes'"
+      },
+      "11": {
+       "props": {
+        "documentation": "Show Hidden Nodes: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.showHiddenNodes",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.showHiddenNodes'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.showHiddenNodes'"
+      },
+      "12": {
+       "props": {
+        "documentation": "Hide All Content: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.hideContent",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.hideContent'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.hideContent'"
+      },
+      "13": {
+       "props": {
+        "documentation": "Show Valued Content: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.showValuedContent",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.showValuedContent'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.showValuedContent'"
+      },
+      "14": {
+       "props": {
+        "documentation": "Reset Content: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.resetContent",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.resetContent'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.resetContent'"
+      },
+      "15": {
+       "props": {
+        "documentation": "Filter Nodes…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.filterNodes",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.filterNodes'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.filterNodes'"
+      },
+      "16": {
+       "props": {
+        "documentation": "Expose Package…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.exposePackage",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.exposePackage'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.exposePackage'"
+      },
+      "17": {
+       "props": {
+        "documentation": "Display Paths Between Selected Nodes: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.displayPaths",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.displayPaths'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.displayPaths'"
+      },
+      "18": {
+       "props": {
+        "documentation": "Toggle Node Icons: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.toggleIcons",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.toggleIcons'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.toggleIcons'"
+      },
+      "19": {
+       "props": {
+        "documentation": "Toggle Inherited Members: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.toggleInherited",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.toggleInherited'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands::'sysml.diagram.toggleInherited'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "Commands that style nodes and decide which nodes and members the diagram shows.",
+   "geometry": {
+    "h": 426,
+    "w": 316,
+    "x": 366,
+    "y": 422
+   },
+   "id": "n6",
+   "keyword": "«item def»",
+   "label": "VsCodeDiagramVisibilityCommands",
+   "props": {
+    "documentation": "Commands that style nodes and decide which nodes and members the diagram shows.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeDiagramVisibilityCommands",
+    "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.diagram.groupForLayout : VsCodeCommand",
+      "sysml.diagram.addToGroup : VsCodeCommand",
+      "sysml.diagram.removeFromGroup : VsCodeCommand",
+      "sysml.diagram.ungroup : VsCodeCommand",
+      "sysml.diagram.renameGroup : VsCodeCommand",
+      "sysml.diagram.setGroupLayout : VsCodeCommand",
+      "sysml.diagram.setLayoutStrategy : VsCodeCommand",
+      "sysml.diagram.selectSameKind : VsCodeCommand",
+      "sysml.diagram.selectSameOwner : VsCodeCommand",
+      "sysml.diagram.copyNodes : VsCodeCommand",
+      "sysml.diagram.pasteNodes : VsCodeCommand"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "Group for Layout: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.groupForLayout",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.groupForLayout'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.groupForLayout'"
+      },
+      "1": {
+       "props": {
+        "documentation": "Add to Group: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.addToGroup",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.addToGroup'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.addToGroup'"
+      },
+      "2": {
+       "props": {
+        "documentation": "Remove from Group: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.removeFromGroup",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.removeFromGroup'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.removeFromGroup'"
+      },
+      "3": {
+       "props": {
+        "documentation": "Ungroup: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.ungroup",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.ungroup'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.ungroup'"
+      },
+      "4": {
+       "props": {
+        "documentation": "Rename Group: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.renameGroup",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.renameGroup'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.renameGroup'"
+      },
+      "5": {
+       "props": {
+        "documentation": "Set Group Layout: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.setGroupLayout",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.setGroupLayout'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.setGroupLayout'"
+      },
+      "6": {
+       "props": {
+        "documentation": "Set Layout Strategy: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.setLayoutStrategy",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.setLayoutStrategy'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.setLayoutStrategy'"
+      },
+      "7": {
+       "props": {
+        "documentation": "Select Nodes of the Same Kind: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.selectSameKind",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.selectSameKind'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.selectSameKind'"
+      },
+      "8": {
+       "props": {
+        "documentation": "Select Nodes of the Same Owner: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.selectSameOwner",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.selectSameOwner'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.selectSameOwner'"
+      },
+      "9": {
+       "props": {
+        "documentation": "Copy Nodes: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.copyNodes",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.copyNodes'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.copyNodes'"
+      },
+      "10": {
+       "props": {
+        "documentation": "Paste Nodes: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.pasteNodes",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.pasteNodes'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands::'sysml.diagram.pasteNodes'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "Commands that group nodes for layout, select alike nodes and copy and paste nodes.",
+   "geometry": {
+    "h": 282,
+    "w": 311,
+    "x": 722,
+    "y": 422
+   },
+   "id": "n7",
+   "keyword": "«item def»",
+   "label": "VsCodeDiagramGroupCommands",
+   "props": {
+    "documentation": "Commands that group nodes for layout, select alike nodes and copy and paste nodes.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeDiagramGroupCommands",
+    "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.diagram.alignLeft : VsCodeCommand",
+      "sysml.diagram.alignRight : VsCodeCommand",
+      "sysml.diagram.alignTop : VsCodeCommand",
+      "sysml.diagram.alignBottom : VsCodeCommand",
+      "sysml.diagram.alignCenter : VsCodeCommand",
+      "sysml.diagram.alignMiddle : VsCodeCommand",
+      "sysml.diagram.distributeHorizontally : VsCodeCommand",
+      "sysml.diagram.distributeVertically : VsCodeCommand",
+      "sysml.diagram.arrangeRow : VsCodeCommand",
+      "sysml.diagram.arrangeColumn : VsCodeCommand",
+      "sysml.diagram.arrangeGrid : VsCodeCommand",
+      "sysml.diagram.sameWidth : VsCodeCommand",
+      "sysml.diagram.sameHeight : VsCodeCommand",
+      "sysml.diagram.sameSize : VsCodeCommand"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "Align Left: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.alignLeft",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.alignLeft'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.alignLeft'"
+      },
+      "1": {
+       "props": {
+        "documentation": "Align Right: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.alignRight",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.alignRight'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.alignRight'"
+      },
+      "2": {
+       "props": {
+        "documentation": "Align Top: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.alignTop",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.alignTop'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.alignTop'"
+      },
+      "3": {
+       "props": {
+        "documentation": "Align Bottom: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.alignBottom",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.alignBottom'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.alignBottom'"
+      },
+      "4": {
+       "props": {
+        "documentation": "Align Center: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.alignCenter",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.alignCenter'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.alignCenter'"
+      },
+      "5": {
+       "props": {
+        "documentation": "Align Middle: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.alignMiddle",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.alignMiddle'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.alignMiddle'"
+      },
+      "6": {
+       "props": {
+        "documentation": "Distribute Horizontally: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.distributeHorizontally",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.distributeHorizontally'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.distributeHorizontally'"
+      },
+      "7": {
+       "props": {
+        "documentation": "Distribute Vertically: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.distributeVertically",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.distributeVertically'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.distributeVertically'"
+      },
+      "8": {
+       "props": {
+        "documentation": "Arrange in Row: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.arrangeRow",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.arrangeRow'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.arrangeRow'"
+      },
+      "9": {
+       "props": {
+        "documentation": "Arrange in Column: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.arrangeColumn",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.arrangeColumn'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.arrangeColumn'"
+      },
+      "10": {
+       "props": {
+        "documentation": "Arrange in Grid: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.arrangeGrid",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.arrangeGrid'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.arrangeGrid'"
+      },
+      "11": {
+       "props": {
+        "documentation": "Same Width: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.sameWidth",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.sameWidth'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.sameWidth'"
+      },
+      "12": {
+       "props": {
+        "documentation": "Same Height: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.sameHeight",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.sameHeight'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.sameHeight'"
+      },
+      "13": {
+       "props": {
+        "documentation": "Same Size: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.sameSize",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.sameSize'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands::'sysml.diagram.sameSize'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "Commands that align, distribute, arrange and resize the selected nodes.",
+   "geometry": {
+    "h": 330,
+    "w": 321,
+    "x": 1073,
+    "y": 422
+   },
+   "id": "n8",
+   "keyword": "«item def»",
+   "label": "VsCodeDiagramAlignCommands",
+   "props": {
+    "documentation": "Commands that align, distribute, arrange and resize the selected nodes.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeDiagramAlignCommands",
+    "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.diagram.saveAspect : VsCodeCommand",
+      "sysml.diagram.applyAspect : VsCodeCommand",
+      "sysml.diagram.clearAspect : VsCodeCommand",
+      "sysml.diagram.deleteAspect : VsCodeCommand"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "Save Aspect…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.saveAspect",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramAspectCommands::'sysml.diagram.saveAspect'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramAspectCommands::'sysml.diagram.saveAspect'"
+      },
+      "1": {
+       "props": {
+        "documentation": "Apply Aspect…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.applyAspect",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramAspectCommands::'sysml.diagram.applyAspect'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramAspectCommands::'sysml.diagram.applyAspect'"
+      },
+      "2": {
+       "props": {
+        "documentation": "Clear Aspect: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.clearAspect",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramAspectCommands::'sysml.diagram.clearAspect'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramAspectCommands::'sysml.diagram.clearAspect'"
+      },
+      "3": {
+       "props": {
+        "documentation": "Delete Aspect…: command of the SysML category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.deleteAspect",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramAspectCommands::'sysml.diagram.deleteAspect'",
+        "type": "VsCodeCommand"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramAspectCommands::'sysml.diagram.deleteAspect'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "Commands that save, apply, clear and delete a named view of a diagram.",
+   "geometry": {
+    "h": 170,
+    "w": 279,
+    "x": 1434,
+    "y": 422
+   },
+   "id": "n9",
+   "keyword": "«item def»",
+   "label": "VsCodeDiagramAspectCommands",
+   "props": {
+    "documentation": "Commands that save, apply, clear and delete a named view of a diagram.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeDiagramAspectCommands",
+    "qualifiedName": "SurfaceVscode::VsCodeDiagramAspectCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "SurfaceVscode"
+}

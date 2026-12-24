@@ -23,7 +23,7 @@ export function buildScene(vm: ViewModel, rel: ReadonlyMap<string, Box>, mins: R
       ...(parent !== undefined ? { parent } : {}), ...(owner !== undefined ? { owner } : {}),
       ...(n.nest ? { nest: n.nest.family, movable: n.nest.movable && n.inherited === undefined } : {}),
       min: mins.get(n.id) ?? { w: 20, h: 20 },
-      headerH: n.shape === "port" ? 0 : describeBox(n, measure).headerH,
+      headerH: n.shape === "port" ? 0 : describeBox(n, measure, a.w).headerH,
     });
   }
   const isPort = new Set(items.filter((i) => i.owner !== undefined).map((i) => i.id));

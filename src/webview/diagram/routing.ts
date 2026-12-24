@@ -613,6 +613,8 @@ export interface LabelContext {
   pad?: number;
   /** How far from its line a label may sit (default LABEL_REACH). */
   reach?: number;
+  /** The bounds of each of `routes`, when the caller has them: the same lines are asked for many labels. */
+  bounds?: (r: readonly Pt[]) => Box;
 }
 
 /** Half-size of the zone around a route end that a label keeps off (the arrowhead). */
@@ -663,11 +665,20 @@ function segMeetsBox(p: Pt, q: Pt, b: Box): boolean {
 
 /** Distance from a box to a segment (0 when they touch). */
 function boxSegDist(b: Box, p: Pt, q: Pt): number {
+  // A level or upright segment is a box without width: no corner has to be tried.
+  if (p.x === q.x || p.y === q.y) {
+    const dx = Math.max(b.x - Math.max(p.x, q.x), 0, Math.min(p.x, q.x) - b.x - b.w), dy = Math.max(b.y - Math.max(p.y, q.y), 0, Math.min(p.y, q.y) - b.y - b.h);
+    return dx === 0 ? dy : dy === 0 ? dx : Math.hypot(dx, dy);
+  }
   if (segMeetsBox(p, q, b)) return 0;
   const corners = [{ x: b.x, y: b.y }, { x: b.x + b.w, y: b.y }, { x: b.x, y: b.y + b.h }, { x: b.x + b.w, y: b.y + b.h }];
   return Math.min(ptBoxDist(p, b), ptBoxDist(q, b), ...corners.map((c) => ptSegDist(c, p, q)));
 }
-export const boxRouteDist = (b: Box, pts: readonly Pt[]): number => Math.min(Infinity, ...pts.slice(1).map((q, i) => boxSegDist(b, pts[i]!, q)));
+export function boxRouteDist(b: Box, pts: readonly Pt[]): number {
+  let d = Infinity;
+  for (let i = 1; i < pts.length && d > 0; i++) d = Math.min(d, boxSegDist(b, pts[i - 1]!, pts[i]!));
+  return d;
+}
 
 /**
  * As `placeLabel`, but only a spot within LABEL_REACH of the line and nearer to it than to any other line (issue 248);
@@ -677,7 +688,14 @@ export function placeLabelNear(pts: readonly Pt[], w: number, h: number, avoid: 
   return placeLabelImpl(pts, w, h, avoid, ctx, true);
 }
 
-function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonly Box[], ctx: LabelContext, strict: boolean): Rect | undefined {
+function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonly Box[], ctx0: LabelContext, strict: boolean): Rect | undefined {
+  const boundsAt = ctx0.bounds ?? boundsOfPts;
+  let ctx = ctx0;
+  if (strict) {
+    // The label ends up within `reach` of its line, and what is further from it than the line is no matter: only what is near the line is looked at.
+    const zone = grow(boundsOfPts(pts), 2 * (ctx0.reach ?? LABEL_REACH) + w + h + 20), inZone = (b: Box): boolean => b.x <= zone.x + zone.w && b.x + b.w >= zone.x && b.y <= zone.y + zone.h && b.y + b.h >= zone.y;
+    ctx = { ...ctx0, nodes: ctx0.nodes?.filter(inZone), containers: ctx0.containers?.filter(inZone), labels: ctx0.labels?.filter(inZone), routes: ctx0.routes?.filter((r) => inZone(boundsAt(r))) } as LabelContext;
+  }
   const segs = pts.slice(1).map((q, i) => ({ p: pts[i]!, q, len: Math.abs(q.x - pts[i]!.x) + Math.abs(q.y - pts[i]!.y) })).sort((s, t) => t.len - s.len);
   const cands: Rect[] = [];
   // The middle of the longest stretch of a segment between the borders of the boxes it crosses, as a fraction of the
@@ -779,7 +797,7 @@ function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonl
   };
   // The first choice also keeps a few px from other labels, so two labels of close lines do not nearly touch (issue 281).
   // A route whose bounds miss the grown spot cannot cross it.
-  const routeBounds = (ctx.routes ?? []).map((r) => ({ r, b: boundsOfPts(r) }));
+  const routeBounds = (ctx.routes ?? []).map((r) => ({ r, b: boundsAt(r) }));
   const othersFreeMemo = new Map<Rect, boolean>();
   const othersFree = (c: Rect): boolean => {
     let v = othersFreeMemo.get(c);
@@ -801,7 +819,7 @@ function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonl
     list[0];
   // A spot near its own line first: within reach, and nearer to it than to any other line (issue 248).
   // Other routes by their bounds: one whose bounds are further than the label's own line cannot be nearer.
-  const others = (ctx.routes ?? []).map((r) => ({ r, b: boundsOfPts(r) }));
+  const others = routeBounds;
   const nearMemo = new Map<Rect, boolean>();
   const near = (c: Rect): boolean => {
     let v = nearMemo.get(c);
@@ -943,11 +961,85 @@ export function separateHeads(items: TreeItem[], parent: Box, keepOff: readonly 
   return true;
 }
 
+/** The side of `b` that the first segment from the end `p` to `next` runs along, instead of leaving it square; none for a proper end. */
+function alongSide(p: Pt, next: Pt, b: Box): Side | undefined {
+  if (!onBorder(p, b, 1.5)) return undefined;
+  const near = (u: number, v: number) => Math.abs(u - v) < 1.5;
+  if (eq(p.x, next.x)) {
+    // A vertical leg from the top or bottom, away from the box, is square even at a corner.
+    if ((near(p.y, b.y) && next.y < p.y) || (near(p.y, b.y + b.h) && next.y > p.y)) return undefined;
+    return near(p.x, b.x) ? "L" : near(p.x, b.x + b.w) ? "R" : undefined;
+  }
+  if ((near(p.x, b.x) && next.x < p.x) || (near(p.x, b.x + b.w) && next.x > p.x)) return undefined;
+  return near(p.y, b.y) ? "U" : near(p.y, b.y + b.h) ? "D" : undefined;
+}
+
+/** Whether an end of the route runs along the side of the box it ends on (issue 873). */
+export const endsAlongSide = (pts: readonly Pt[], src: Box, tgt: Box): boolean =>
+  pts.length >= 2 && (alongSide(pts[0]!, pts[1]!, src) !== undefined || alongSide(pts[pts.length - 1]!, pts[pts.length - 2]!, tgt) !== undefined);
+
+/** A line whose last leg runs along the side of the box it ends on gets that leg moved off the side, and a stub that meets it square (issue 873). */
+export function squareEnds(items: readonly { pts: Pt[]; src: Box; tgt: Box; ok: (pts: Pt[]) => boolean }[]): void {
+  for (const it of items) for (const atStart of [true, false]) {
+    const r = clean((atStart ? it.pts : [...it.pts].reverse()).map((p) => ({ ...p })));
+    if (r.length < 3) continue;
+    const side = alongSide(r[0]!, r[1]!, atStart ? it.src : it.tgt);
+    if (!side) continue;
+    // The leg keeps off the other lines where one of the distances allows it.
+    const onOther = (pts: readonly Pt[]) => items.some((o) => o !== it && o.pts.some((q, j) => j > 0 && pts.some((p, i) => i > 0 && collinearOverlap(pts[i - 1]!, p, o.pts[j - 1]!, q) > OVERLAP_MIN)));
+    const fits = [STUB, STUB + 10, STUB + 20, STUB - 6].map((off) => {
+      const st = step(r[0]!, side, off), nb = horiz(side) ? { x: st.x, y: r[1]!.y } : { x: r[1]!.x, y: st.y };
+      const next = clean([r[0]!, st, nb, ...r.slice(2)]);
+      return atStart ? next : next.reverse();
+    }).filter((next) => it.ok(next));
+    const next = fits.find((n) => !onOther(n)) ?? fits[0];
+    if (next) it.pts.splice(0, it.pts.length, ...next);
+  }
+}
+
+/**
+ * Two lines whose first or last legs run on top of each other, as when two rows that face each other start lines at the same height: the
+ * bend of one moves back before the other's leg begins, where that adds no crossing (issue 873). Ends stay where they are.
+ */
+export function separateEndLegs(items: readonly { pts: Pt[]; /** Kept as it is; the others still keep off it. */ locked?: boolean; ok: (pts: Pt[]) => boolean }[], gap = 16): void {
+  const shared = (pts: readonly Pt[], self: Pt[]): number => {
+    let t = 0;
+    for (const o of items) if (o.pts !== self) for (let i = 1; i < pts.length; i++) for (let j = 1; j < o.pts.length; j++) { const v = collinearOverlap(pts[i - 1]!, pts[i]!, o.pts[j - 1]!, o.pts[j]!); if (v > OVERLAP_MIN) t += v; }
+    return t;
+  };
+  const crossed = (pts: Pt[], self: Pt[]): number => crossCount(pts, items.filter((o) => o.pts !== self).map((o) => o.pts));
+  for (const it of items) for (const atStart of [true, false]) {
+    if (it.locked || it.pts.length < 4) continue;
+    const r = atStart ? it.pts : [...it.pts].reverse();
+    const [a, b, c] = r as [Pt, Pt, Pt];
+    const h = eq(a.y, b.y);
+    if (h ? !eq(b.x, c.x) : !eq(b.y, c.y)) continue;
+    const k = h ? "x" : "y", dir = Math.sign(b[k] - a[k]);
+    const over = items.flatMap((o) => (o.pts === it.pts ? [] : o.pts.slice(1).flatMap((q, j) => (collinearOverlap(a, b, o.pts[j]!, q) > OVERLAP_MIN ? [Math.min(dir * o.pts[j]![k], dir * q[k])] : []))));
+    if (!over.length) continue;
+    const at = dir * (Math.min(...over) - gap);
+    // Room for a diamond before the bend.
+    if (dir * (at - a[k]) < 24) continue;
+    const next = r.map((p, i) => (i === 1 || i === 2 ? { ...p, [k]: at } : { ...p }));
+    const pts = clean(atStart ? next : next.reverse());
+    if (!it.ok(pts) || shared(pts, it.pts) >= shared(it.pts, it.pts) || crossed(pts, it.pts) > crossed(it.pts, it.pts)) continue;
+    it.pts.splice(0, it.pts.length, ...pts);
+  }
+}
+
 export interface SpreadItem { pts: Pt[]; src: Box; tgt: Box; /** An end at a port keeps its place. */ locked?: boolean; /** The changed route must pass this check, else it is put back. */ ok?: (pts: Pt[]) => boolean }
 
 /** Which side of `b` the point lies on, if any. */
-function sideOf(p: Pt, b: Box): Side | undefined {
+function sideOf(p: Pt, b: Box, next?: Pt): Side | undefined {
   if (!onBorder(p, b, 1.5)) return undefined;
+  // At a corner the side is the one the line meets: a vertical last segment ends on the top or bottom, a horizontal one on a left or right side (issue 873).
+  if (next && Math.abs(p.x - next.x) < 0.01 && Math.abs(p.y - next.y) >= 0.01) {
+    if (Math.abs(p.y - b.y) < 1.5) return "U";
+    if (Math.abs(p.y - b.y - b.h) < 1.5) return "D";
+  } else if (next && Math.abs(p.y - next.y) < 0.01 && Math.abs(p.x - next.x) >= 0.01) {
+    if (Math.abs(p.x - b.x) < 1.5) return "L";
+    if (Math.abs(p.x - b.x - b.w) < 1.5) return "R";
+  }
   if (Math.abs(p.x - b.x) < 1.5) return "L";
   if (Math.abs(p.x - b.x - b.w) < 1.5) return "R";
   if (Math.abs(p.y - b.y) < 1.5) return "U";
@@ -967,7 +1059,7 @@ export function spreadEnds(items: SpreadItem[], margin = CORNER_CLEAR): void {
     if (it.locked || it.pts.length < 2) continue;
     for (const atStart of [true, false]) {
       const box = atStart ? it.src : it.tgt, at = it.pts[atStart ? 0 : it.pts.length - 1]!;
-      const side = sideOf(at, box);
+      const side = sideOf(at, box, it.pts[atStart ? 1 : it.pts.length - 2]);
       if (side) ends.push({ it, atStart, box, side, at: { ...at } });
     }
   }
@@ -1059,14 +1151,14 @@ export function spreadEnds(items: SpreadItem[], margin = CORNER_CLEAR): void {
       const pts = g.it.pts;
       if (pts.length < 3) continue;
       const end = pts[g.atStart ? 0 : pts.length - 1]!, other = pts[g.atStart ? pts.length - 1 : 0]!, ob = g.atStart ? g.it.tgt : g.it.src;
-      const os = sideOf(other, ob);
+      const os = sideOf(other, ob, pts[g.atStart ? pts.length - 2 : 1]);
       if (!os || horiz(os) !== h || (h ? (other.x - end.x) * (e.side === "R" ? 1 : -1) <= 0 : (other.y - end.y) * (e.side === "D" ? 1 : -1) <= 0)) continue;
       const v = h ? end.y : end.x;
       const cc = cornerClear(h ? ob.h : ob.w);
       if (h ? v < ob.y + cc || v > ob.y + ob.h - cc : v < ob.x + cc || v > ob.x + ob.w - cc) continue;
       const moved = h ? { x: other.x, y: v } : { x: v, y: other.y };
       // Not onto another line's end on that side of the other box.
-      const crowded = all.some((o) => o !== g.it && [o.pts[0]!, o.pts[o.pts.length - 1]!].some((q, k) => (k ? o.tgt : o.src) === ob && sideOf(q, ob) === os && Math.abs(h ? q.y - v : q.x - v) < MIN_END_GAP));
+      const crowded = all.some((o) => o !== g.it && [o.pts[0]!, o.pts[o.pts.length - 1]!].some((q, k) => (k ? o.tgt : o.src) === ob && sideOf(q, ob, o.pts[k ? o.pts.length - 2 : 1]) === os && Math.abs(h ? q.y - v : q.x - v) < MIN_END_GAP));
       const straight = g.atStart ? [{ ...end }, moved] : [moved, { ...end }];
       if (crowded || !g.it.ok || !g.it.ok(straight)) continue;
       pts.splice(0, pts.length, ...straight);
@@ -1091,7 +1183,7 @@ function uncross(items: SpreadItem[]): void {
   for (const it of items) {
     if (it.locked || !it.ok || it.pts.length < 2) continue;
     for (const atStart of [true, false]) {
-      const box = atStart ? it.src : it.tgt, side = sideOf(it.pts[atStart ? 0 : it.pts.length - 1]!, box);
+      const box = atStart ? it.src : it.tgt, side = sideOf(it.pts[atStart ? 0 : it.pts.length - 1]!, box, it.pts[atStart ? 1 : it.pts.length - 2]);
       if (side) list.push({ it, atStart, box, side });
     }
   }
@@ -1194,7 +1286,7 @@ export function lengthenStubs(items: StubItem[]): void {
     for (const start of [true, false]) {
       const [e, b, box, min] = start ? [it.pts[0]!, it.pts[1]!, it.src, it.minStart] : [it.pts[n - 1]!, it.pts[n - 2]!, it.tgt, it.minEnd];
       if (!eq(e.x, b.x) && !eq(e.y, b.y)) continue;
-      const side = sideOf(e, box);
+      const side = sideOf(e, box, b);
       if (!side) continue;
       const k = `${keyOf(box)}:${side}`;
       groups.set(k, [...(groups.get(k) ?? []), { it, start, len: Math.abs(e.x - b.x) + Math.abs(e.y - b.y), min }]);

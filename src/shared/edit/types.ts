@@ -53,9 +53,33 @@ export interface RemainingReferences {
   unjudged?: number;
 }
 
+/** What a rename or delete changed in an open project that depends on the edited one (D247), as the server reports it. */
+export interface FollowedProject {
+  name: string;
+  root: string;
+  /** Rename: references updated there. */
+  references: number;
+  /** Delete: uses left behind unresolved there. */
+  uses: number;
+  /** Delete: imports of the element removed there. */
+  imports: number;
+  /** Mentions that could not be judged there. */
+  unjudged: number;
+  /** Delete: diagram files there that show the element; their nodes stay, unresolved. */
+  diagrams?: string[];
+  /** Files with syntax errors that hold the name: not examined, not changed. */
+  filesNotExamined?: string[];
+  /** Diagram files that could not be read and were not updated. */
+  skippedDiagrams?: string[];
+}
+
 export interface PlanOk {
   ok: true;
   edits: TextEdit[];
+  /** The open dependent projects the plan also changes (one plan, one undo). */
+  followed?: FollowedProject[];
+  /** Projects inside the workspace folders that depend on the edited one and are not loaded, so were not changed. */
+  notUpdated?: string[];
   diagramUpdates?: DiagramUpdate[];
   /** Unnamed control nodes the plan names (`fork;` to `fork fork1;`): their diagram entries must follow in the same change. */
   namedNodes?: { oldKey: string | undefined; ref: string }[];
@@ -65,6 +89,8 @@ export interface PlanOk {
   remainingReferences?: RemainingReferences;
   /** Rename: diagram files that could not be parsed and were therefore not updated. */
   skippedDiagrams?: string[];
+  /** `diagrams.toml` names a plan could not follow (a pattern that stops matching, a deleted root): the user changes them by hand. */
+  diagramListNotes?: string[];
   /** Server plans: the nodes and lines of a loaded diagram that show an element the plan deletes (the open ones are dropped in memory). */
   diagramItems?: { uri: string; nodes: string[]; edges: string[] }[];
   /**

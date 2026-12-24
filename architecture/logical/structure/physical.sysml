@@ -1,115 +1,157 @@
-/* Structure of the PhysicalModeler: level 3 subcomponents, ports and their code. */
-package StructurePhysical {
-    private import SysMLEditorMetadata::*;
-    private import SysMLEditorData::*;
-    private import SysMLEditorFunctions::*;
+package SysmlPhysicalStructure {
+    private import Arch::*;
     private import DoDAF::*;
+    private import InterfacesL1::*;
+    private import ContextInterfaces::*;
+    private import InnerPhysical::*;
+    private import FnSysmlPhysical::*;
+    doc /* The parts of SysmlPhysical: its components and, below them, the leaf components that own the code. */
 
-    doc /* Level 3 part defs of PhysicalModeler and their ports. Each is nested as a part usage in its level 2 part def in structure/system.sysml. The Code line of each names the source files it covers: every source file is covered by exactly one leaf component. */
-
-    /* ---- PhysicalExtractor ---- */
-    #System part def ExtractorFramework {
-        doc /* The extractor framework: one extractor per language behind tree-sitter, import resolution across files and the per-file facts they return.
-            Code: crates/sysml-physical/src/extract/mod.rs. */
-        perform action extract : ExtractPhysical;
-        port files : FilePort;
-        port fromPhysicalModelBuilder : ~CallPort;
-        port fromRunner : ~CallPort;
-        port toPythonExtractor : CallPort;
-        port toRustExtractor : CallPort;
-        port toTypeScriptExtractor : CallPort;
-    }
-    #System part def RustExtractor {
-        doc /* Extracts modules, public functions, types and call edges from Rust source.
-            Code: crates/sysml-physical/src/extract/rust.rs. */
-        perform action extractRust : ExtractRustFacts;
-        port fromExtractorFramework : ~CallPort;
-    }
-    #System part def TypeScriptExtractor {
-        doc /* Extracts modules, exports and call edges from TypeScript source.
-            Code: crates/sysml-physical/src/extract/typescript.rs. */
-        perform action extractTs : ExtractTypeScriptFacts;
-        port fromExtractorFramework : ~CallPort;
-    }
-    #System part def PythonExtractor {
-        doc /* Extracts modules, functions and classes from Python source.
-            Code: crates/sysml-physical/src/extract/python.rs. */
-        perform action extractPython : ExtractPythonFacts;
-        port fromExtractorFramework : ~CallPort;
-    }
-    #System part def PhysicalModelBuilder {
-        doc /* Builds the physical model from the extracted facts and renders it as deterministic SysML text with CodeRef anchors; embeds the CodeRef and Infrastructure metadata library.
-            Code: crates/sysml-physical/src/{model,library}.rs. */
-        perform action build : BuildPhysicalModel;
-        port fromPhysicalIdAssigner : ~CallPort;
-        port fromRunner : ~CallPort;
-        port toCore : ModelPort;
-        port toExtractorFramework : CallPort;
-    }
-    #System part def PhysicalIdAssigner {
-        doc /* Assigns stable e_ IDs to the generated model, matching old and new elements by hash so a move keeps the ID.
-            Code: crates/sysml-physical/src/ids.rs. */
-        perform action assignIds : AssignPhysicalIds;
-        port fromRunner : ~CallPort;
-        port toCore : ModelPort;
-        port toPhysicalModelBuilder : CallPort;
+    #System #Subsystem part def SysmlPhysical {
+        doc /* The logical-physical mapping tool: it extracts modules and public entry points from source code into a generated SysML model with stable IDs, keeps allocations from logical elements to code, and reports drift. */
+        part extraction : Extraction;
+        part mapping : Mapping;
+        part operations : Operations;
+        port cliPhysicalCalls : ~CliPhysicalCallsPort;
+        port serverPhysicalCalls : ~ServerPhysicalCallsPort;
+        port physicalCoreCalls : PhysicalCoreCallsPort;
+        port bridgePhysicalCalls : ~BridgePhysicalCallsPort;
+        port fileAccessSysmlPhysical : WorkspaceFileAccessPort;
+        bind fileAccessSysmlPhysical = operations.fileAccessSysmlPhysical;
+        bind cliPhysicalCalls = operations.cliPhysicalCalls;
+        bind serverPhysicalCalls = operations.serverPhysicalCalls;
+        bind physicalCoreCalls = mapping.physicalCoreCalls;
+        bind bridgePhysicalCalls = operations.bridgePhysicalCalls;
+        bind cliPhysicalCalls = mapping.cliPhysicalCalls;
+        bind physicalCoreCalls = extraction.physicalCoreCalls;
+        bind physicalCoreCalls = operations.physicalCoreCalls;
+        interface physicalExtractionCalls : PhysicalExtractionCalls connect operations.physicalExtractionCalls to extraction.physicalExtractionCalls;
+        interface physicalMappingCalls : PhysicalMappingCalls connect operations.physicalMappingCalls to mapping.physicalMappingCalls;
     }
 
-    /* ---- AllocationManager ---- */
-    #System part def AllocationFileCodec {
-        doc /* Parses and writes allocations.sysml: allocation elements carrying the Allocation metadata with source and target IDs or a target glob, sorted and deterministic.
-            Code: crates/sysml-physical/src/alloc.rs. */
-        perform action codec : ReadWriteAllocations;
-        port files : FilePort;
-        port fromAllocationEditor : ~CallPort;
-        port fromDriftChecker : ~CallPort;
-        port fromRunner : ~CallPort;
-        port toCore : ModelPort;
-    }
-    #System part def AllocationEditor {
-        doc /* Adds or removes allocations from a logical element to a physical element or a folder glob, for sysml physical allocate and sysml_physical_allocate.
-            Code: crates/sysml-physical/src/allocate.rs. */
-        perform action allocateTo : AllocateLogical;
-        port fromRunner : ~CallPort;
-        port toAllocationFileCodec : CallPort;
-        port toCore : ModelPort;
-    }
-    #System part def GlobMatcher {
-        doc /* Glob matching for the include, exclude and infrastructure patterns of [physical] and for target globs. The code moved to sysml-core (the diagram tool handlers also use it to draw allocation lines in the diagram view model) and sysml-physical re-exports it as sysml_physical::glob; the module is owned by this leaf alone.
-            Code: crates/sysml-core/src/glob.rs. */
-        perform action matchGlob : MatchGlobs;
-        port fromDriftChecker : ~CallPort;
-        port fromRunner : ~CallPort;
+    #Component part def Extraction {
+        doc /* Reads source code and writes the generated physical model. */
+        part sourceExtraction : SourceExtraction;
+        part physicalIds : PhysicalIds;
+        port physicalExtractionCalls : ~PhysicalExtractionCallsPort;
+        port physicalCoreCalls : PhysicalCoreCallsPort;
+        bind physicalExtractionCalls = sourceExtraction.physicalExtractionCalls;
+        bind physicalCoreCalls = sourceExtraction.physicalCoreCalls;
+        bind physicalExtractionCalls = physicalIds.physicalExtractionCalls;
+        bind physicalCoreCalls = physicalIds.physicalCoreCalls;
+        interface physicalIdSource : PhysicalIdSource connect physicalIds.physicalIdSource to sourceExtraction.physicalIdSource;
     }
 
-    /* ---- PhysicalRunner ---- */
-    #System part def PhysicalConfigReader {
-        doc /* Reads the [physical] table of sysml.toml: source, languages, roots, include, exclude, infrastructure, depth, call-edge-limit, untraced and architecture-check.
-            Code: crates/sysml-physical/src/config.rs. */
-        perform action config : ReadPhysicalConfig;
-        port fromPhysicalVerbRunner : ~CallPort;
-        port toCore : ModelPort;
-    }
-    #System part def PhysicalVerbRunner {
-        doc /* The operations behind sysml physical extract, check and allocate: reads config, runs the extractor, the checker or the allocation editor and builds the report.
-            Code: crates/sysml-physical/src/{lib,run}.rs. */
-        perform action run : RunPhysicalVerb;
-        port fromPhysicalToolHandlers : ~CallPort;
-        port toAllocations : CallPort;
-        port toCore : ModelPort;
-        port toDriftChecker : CallPort;
-        port toExtractor : CallPort;
-        port toPhysicalConfigReader : CallPort;
-    }
-    #System part def PhysicalToolHandlers {
-        doc /* The agent tool handlers sysml_physical_extract, sysml_physical_allocate and sysml_physical_check; they call the same functions as the CLI.
-            Code: crates/sysml-physical/src/tools.rs. */
-        perform action serve : ServePhysicalTools;
-        perform action physicalExtract : SysMLEditorMcp::sysml_physical_extract;
-        perform action physicalAllocate : SysMLEditorMcp::sysml_physical_allocate;
-        perform action physicalCheck : SysMLEditorMcp::sysml_physical_check;
-        port toAllocations : CallPort;
-        port toPhysicalVerbRunner : CallPort;
+    #Leaf part def SourceExtraction {
+        doc /* Reads Rust, TypeScript and Python files with tree-sitter into modules, entry points and dependency edges, and renders them as SysML text. */
+        @Owns { glob = "crates/sysml-physical/src/extract/**"; }
+        @Owns { glob = "crates/sysml-physical/src/model.rs"; }
+        port physicalExtractionCalls : ~PhysicalExtractionCallsPort;
+        port physicalIdSource : ~PhysicalIdSourcePort;
+        port physicalCoreCalls : PhysicalCoreCallsPort;
+        perform action extractSourceFacts : Extracting::ExtractSourceFacts;
+        perform action renderPhysicalModel : Extracting::RenderPhysicalModel;
     }
 
+    #Leaf part def PhysicalIds {
+        doc /* Gives generated elements stable IDs across moves and renames by matching the code reference, then the symbol hash. */
+        @Owns { glob = "crates/sysml-physical/src/ids.rs"; }
+        port physicalIdSource : PhysicalIdSourcePort;
+        port physicalExtractionCalls : ~PhysicalExtractionCallsPort;
+        port physicalCoreCalls : PhysicalCoreCallsPort;
+        perform action matchPhysicalIds : Identity::MatchPhysicalIds;
+    }
+
+    #Component part def Mapping {
+        doc /* The links between logical elements and code, and the check of those links. */
+        part allocationRecords : AllocationRecords;
+        part driftCheck : DriftCheck;
+        port physicalCoreCalls : PhysicalCoreCallsPort;
+        port physicalMappingCalls : ~PhysicalMappingCallsPort;
+        port cliPhysicalCalls : ~CliPhysicalCallsPort;
+        bind physicalCoreCalls = driftCheck.physicalCoreCalls;
+        bind physicalMappingCalls = driftCheck.physicalMappingCalls;
+        bind cliPhysicalCalls = driftCheck.cliPhysicalCalls;
+        bind cliPhysicalCalls = allocationRecords.cliPhysicalCalls;
+        bind physicalMappingCalls = allocationRecords.physicalMappingCalls;
+        bind physicalCoreCalls = allocationRecords.physicalCoreCalls;
+        interface physicalDriftReads : PhysicalDriftReads connect allocationRecords.physicalDriftReads to driftCheck.physicalDriftReads;
+    }
+
+    #Leaf part def AllocationRecords {
+        doc /* The allocation file: add and remove allocations of logical elements to modules, entry points or globs, by ID. */
+        @Owns { glob = "crates/sysml-physical/src/{alloc,allocate}.rs"; }
+        port physicalDriftReads : PhysicalDriftReadsPort;
+        port cliPhysicalCalls : ~CliPhysicalCallsPort;
+        port physicalMappingCalls : ~PhysicalMappingCallsPort;
+        port physicalCoreCalls : PhysicalCoreCallsPort;
+        perform action allocateLogicalElement : Allocation::AllocateLogicalElement;
+        perform action readAllocations : Allocation::ReadAllocations;
+        perform action writeAllocations : Allocation::WriteAllocations;
+    }
+
+    #Leaf part def DriftCheck {
+        doc /* Reports logical functions without allocation, code that traces to no logical element, allocations to removed symbols and, optionally, code dependencies between components that have no interface. */
+        @Owns { glob = "crates/sysml-physical/src/check.rs"; }
+        port physicalCoreCalls : PhysicalCoreCallsPort;
+        port physicalMappingCalls : ~PhysicalMappingCallsPort;
+        port physicalDriftReads : ~PhysicalDriftReadsPort;
+        port cliPhysicalCalls : ~CliPhysicalCallsPort;
+        perform action checkPhysicalDrift : Drift::CheckPhysicalDrift;
+        perform action checkArchitectureInterfaces : Drift::CheckArchitectureInterfaces;
+    }
+
+    #Component part def Operations {
+        doc /* Settings and the entry points that the command line, server and agent tools call. */
+        part physicalConfig : PhysicalConfig;
+        part physicalRun : PhysicalRun;
+        port cliPhysicalCalls : ~CliPhysicalCallsPort;
+        port serverPhysicalCalls : ~ServerPhysicalCallsPort;
+        port bridgePhysicalCalls : ~BridgePhysicalCallsPort;
+        port physicalExtractionCalls : PhysicalExtractionCallsPort;
+        port physicalMappingCalls : PhysicalMappingCallsPort;
+        port fileAccessSysmlPhysical : WorkspaceFileAccessPort;
+        port physicalCoreCalls : PhysicalCoreCallsPort;
+        bind fileAccessSysmlPhysical = physicalRun.fileAccessSysmlPhysical;
+        bind cliPhysicalCalls = physicalRun.cliPhysicalCalls;
+        bind serverPhysicalCalls = physicalRun.serverPhysicalCalls;
+        bind bridgePhysicalCalls = physicalRun.bridgePhysicalCalls;
+        bind physicalExtractionCalls = physicalRun.physicalExtractionCalls;
+        bind physicalMappingCalls = physicalRun.physicalMappingCalls;
+        bind cliPhysicalCalls = physicalConfig.cliPhysicalCalls;
+        bind physicalExtractionCalls = physicalConfig.physicalExtractionCalls;
+        bind physicalMappingCalls = physicalConfig.physicalMappingCalls;
+        bind physicalCoreCalls = physicalConfig.physicalCoreCalls;
+        bind physicalCoreCalls = physicalRun.physicalCoreCalls;
+        interface physicalSettingsReads : PhysicalSettingsReads connect physicalRun.physicalSettingsReads to physicalConfig.physicalSettingsReads;
+    }
+
+    #Leaf part def PhysicalConfig {
+        doc /* The [physical] table of sysml.toml, the embedded metadata library and the crate's module list. */
+        @Owns { glob = "crates/sysml-physical/src/{config,library,lib}.rs"; }
+        @Owns { glob = "crates/sysml-physical/Cargo.toml"; }
+        port physicalSettingsReads : ~PhysicalSettingsReadsPort;
+        port cliPhysicalCalls : ~CliPhysicalCallsPort;
+        port physicalExtractionCalls : PhysicalExtractionCallsPort;
+        port physicalMappingCalls : PhysicalMappingCallsPort;
+        port physicalCoreCalls : PhysicalCoreCallsPort;
+        perform action readPhysicalSettings : Settings::ReadPhysicalSettings;
+        perform action providePhysicalLibrary : Settings::ProvidePhysicalLibrary;
+    }
+
+    #Leaf part def PhysicalRun {
+        doc /* The operations behind extract, allocate and check and the matching agent tools. */
+        @Owns { glob = "crates/sysml-physical/src/{run,tools}.rs"; }
+        port cliPhysicalCalls : ~CliPhysicalCallsPort;
+        port serverPhysicalCalls : ~ServerPhysicalCallsPort;
+        port bridgePhysicalCalls : ~BridgePhysicalCallsPort;
+        port physicalExtractionCalls : PhysicalExtractionCallsPort;
+        port physicalMappingCalls : PhysicalMappingCallsPort;
+        port physicalSettingsReads : PhysicalSettingsReadsPort;
+        port fileAccessSysmlPhysical : WorkspaceFileAccessPort;
+        port physicalCoreCalls : PhysicalCoreCallsPort;
+        perform action extractPhysicalModelToDisk : Running::ExtractPhysicalModelToDisk;
+        perform action checkPhysicalProject : Running::CheckPhysicalProject;
+        perform action answerPhysicalTool : Running::AnswerPhysicalTool;
+    }
 }

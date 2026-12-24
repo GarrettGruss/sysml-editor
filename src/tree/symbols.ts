@@ -13,6 +13,8 @@ export interface SymbolEntry {
   uri: string;
   line: number;
   column: number;
+  /** Name of the project of the file; set only with several projects. */
+  project?: string;
 }
 
 /** The `vscode.SymbolKind` member name for an element kind. */
@@ -26,7 +28,7 @@ export function symbolKindOf(kind: string): string {
 }
 
 /** Named elements whose name, short name or qualified name contains `query` (case-insensitive; empty matches all), up to `limit`. */
-export function workspaceSymbols(index: ModelReader, query: string, limit = 200): SymbolEntry[] {
+export function workspaceSymbols(index: ModelReader, query: string, limit = 200, projectName?: (uri: string) => string | undefined): SymbolEntry[] {
   const q = query.trim().toLowerCase();
   const out: SymbolEntry[] = [];
   const visit = (e: Element): void => {
@@ -35,7 +37,7 @@ export function workspaceSymbols(index: ModelReader, query: string, limit = 200)
       const hay = `${e.name} ${e.shortName ?? ""} ${e.qualifiedName ?? ""}`.toLowerCase();
       if (!q || hay.includes(q)) {
         const r = e.nameRange ?? e.range;
-        out.push({ name: e.name, kind: e.kind, symbolKind: symbolKindOf(e.kind), container: e.owner?.qualifiedName ?? "", uri: e.uri, line: r.start.line, column: r.start.column });
+        out.push({ name: e.name, kind: e.kind, symbolKind: symbolKindOf(e.kind), container: e.owner?.qualifiedName ?? "", uri: e.uri, line: r.start.line, column: r.start.column, ...(projectName?.(e.uri) ? { project: projectName(e.uri)! } : {}) });
       }
     }
     for (const m of e.members) visit(m);

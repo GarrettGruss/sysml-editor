@@ -6,6 +6,8 @@ import { adjustRoute } from "../webview/diagram/route-edit.js";
 import type { Box } from "../webview/diagram/geometry.js";
 import { MAX_COORD, validBox } from "./session.js";
 import { addElement } from "./create.js";
+import { setNodeFlag } from "./visibility.js";
+import { groupsWithout } from "../shared/diagram-groups.js";
 import type { ModelReader } from "../shared/model/reader.js";
 import type { SourceMapper } from "./resolve.js";
 
@@ -42,10 +44,13 @@ export function removeItems(doc: DiagramDocument, ids: readonly string[], vm?: V
   const goneEdges = new Set(wanted.filter((i) => doc.edges.some((e) => e.id === i)));
   // Edges the view model draws between removed nodes also go (their stored ends may differ from the drawn ones).
   for (const e of vm?.edges ?? []) if (gone.has(e.source) || gone.has(e.target)) goneEdges.add(e.id);
-  const { derivedEdges, ...rest } = doc;
+  const { derivedEdges, groups, ...rest } = doc;
   const keptDerived = Object.entries(derivedEdges ?? {}).filter(([id]) => !goneEdges.has(id));
+  // A removed node leaves its group; a group left empty is removed (D211).
+  const keptGroups = groupsWithout(groups, gone);
   return {
     ...rest,
+    ...(keptGroups ? { groups: keptGroups } : {}),
     nodes: (keepMembers ? doc.nodes.map((n) => lifted(doc, n, gone)) : doc.nodes).filter((n) => !gone.has(n.id)),
     edges: doc.edges.filter((e) => !goneEdges.has(e.id) && !gone.has(e.source) && !gone.has(e.target)),
     ...(keptDerived.length ? { derivedEdges: Object.fromEntries(keptDerived) } : {}),
@@ -140,11 +145,16 @@ export function applyBoxPatches(doc: DiagramDocument, patches: readonly BoxPatch
   return { ...base, nodes, edges, ...(derivedEdges && Object.keys(derivedEdges).length ? { derivedEdges } : {}) };
 }
 
-/** Auto-layout: every node gets a new box and every listed edge a new route; routes of other edges are dropped. */
-export function applyAutoLayout(doc: DiagramDocument, boxes: readonly NodeBox[], routes: readonly EdgePoints[]): DiagramDocument | undefined {
+/** Auto-layout: every node gets a new box and every listed edge a new route; routes of other edges are dropped. The nodes in `replaced` lose the mark of a node placed by hand (D217). */
+export function applyAutoLayout(doc: DiagramDocument, boxes: readonly NodeBox[], routes: readonly EdgePoints[], replaced: readonly string[] = [], direction?: "down" | "right" | "left" | "up"): DiagramDocument | undefined {
+  // The direction the layout runs in is stored with it, so that the toolbar and the next layout start from what is drawn (D216).
+  const turned = direction ? applyDiagramStyle(doc, { layoutDirection: direction }) : undefined;
+  if (turned) doc = turned;
+  const unmarked = setNodeFlag(doc, replaced, "placed", false);
+  if (unmarked) doc = unmarked;
   const byId = new Map(boxes.filter(validBox).map((b) => [b.id, b] as const));
   const pts = new Map(routes.filter((r) => Array.isArray(r.points) && r.points.length >= 2 && r.points.every((p) => finite(p?.x) && finite(p?.y))).map((r) => [r.id, r.points] as const));
-  let changed = false;
+  let changed = unmarked !== undefined || turned !== undefined;
   const nodes = doc.nodes.map((n) => {
     const b = byId.get(n.id);
     if (!b) return n;
@@ -181,6 +191,16 @@ export function applyAutoLayout(doc: DiagramDocument, boxes: readonly NodeBox[],
         const { points: _p, ...rest } = l;
         if (Object.keys(rest).length) derivedEdges[id] = rest;
       } else derivedEdges[id] = l;
+    }
+  }
+  // Every drawn line is saved (D214): a derived line that the file does not list yet (an allocation, a typing) gets its drawn route, so the saved file can be checked without the editor.
+  if (doc.kind !== "sequence") {
+    const stored = new Set(doc.edges.map((e) => e.id));
+    for (const [id, p] of pts) {
+      if (stored.has(id) || derivedEdges?.[id]) continue;
+      derivedEdges ??= {};
+      derivedEdges[id] = { points: p.map((q) => ({ x: q.x, y: q.y })) };
+      changed = true;
     }
   }
   if (!changed) return undefined;
@@ -272,7 +292,8 @@ export function materializePins(doc: DiagramDocument, patches: readonly BoxPatch
     const pin = vm?.nodes.find((n) => n.id === p.id);
     const qn = pin?.pin?.qualifiedName;
     const el = qn !== undefined ? index.findByQualifiedName(qn)[0] : undefined;
-    if (!pin || !el || pin.attachedTo === undefined || !cur.nodes.some((n) => n.id === pin.attachedTo)) continue;
+    // The file names a feature by its qualified name, which finds the first of an `in` and an `out` of one name: the other cannot be stored, and moving it must not move the first (#956).
+    if (!pin || !el || el.direction !== pin.pin?.direction || pin.attachedTo === undefined || !cur.nodes.some((n) => n.id === pin.attachedTo)) continue;
     const r = addElement(cur, index, el, pin.attachedTo, sourceOf ? { sourceOf } : {});
     if (!r.id) continue;
     cur = r.doc;
@@ -286,7 +307,7 @@ export function materializePins(doc: DiagramDocument, patches: readonly BoxPatch
  * showing removes the key); `legend` turns the legend on (`style.legend: true`). An empty `style` is removed. Layout only.
  * Undefined when nothing changes.
  */
-export function applyDiagramStyle(doc: DiagramDocument, patch: { descriptions?: boolean; legend?: boolean; containment?: boolean; layoutDirection?: "down" | "right" | "left" | "up"; quickHandles?: boolean; sequenceContext?: boolean }): DiagramDocument | undefined {
+export function applyDiagramStyle(doc: DiagramDocument, patch: { descriptions?: boolean; legend?: boolean; containment?: boolean; layoutDirection?: "down" | "right" | "left" | "up"; quickHandles?: boolean; sequenceContext?: boolean; swimlanes?: boolean }): DiagramDocument | undefined {
   const d = typeof patch?.descriptions === "boolean" ? patch.descriptions : undefined;
   const l = typeof patch?.legend === "boolean" ? patch.legend : undefined;
   const c = typeof patch?.containment === "boolean" ? patch.containment : undefined;
@@ -304,6 +325,8 @@ export function applyDiagramStyle(doc: DiagramDocument, patch: { descriptions?: 
     if (c) style.containment = true;
     else delete style.containment;
   }
+  // On and off are both stored: no key means that nobody decided, so only then a new view's default applies (add-action-swimlanes D226).
+  if (typeof patch?.swimlanes === "boolean" && doc.kind === "actionFlow") style.swimlanes = patch.swimlanes;
   // Both default to on; only the off state is stored, so old files and new files without the key read the same.
   for (const k of ["quickHandles", "sequenceContext"] as const) {
     const v = patch?.[k];

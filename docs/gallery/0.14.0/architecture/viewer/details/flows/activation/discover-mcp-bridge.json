@@ -1,0 +1,573 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "startHostedServer : RegisterHostedMcpServer"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "name": "[not recordIsLive]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "recordCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sayNoEditorIsOpen : FindLiveServer"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "openConnection : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "forwardMessages : BridgeMcpOverStdio"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "acceptConnection : ServeMcpTools"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "acceptConnection : ServeMcpTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendGuides : ServeAgentGuides"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendGuides : ServeAgentGuides"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sayNoEditorIsOpen : FindLiveServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "hostOptions : McpHostOptions",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "startHostedServer : RegisterHostedMcpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "orderStartAndStop : SequenceServerStartStop"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "orderStartAndStop : SequenceServerStartStop"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "listenOnLoopback : ServeMcpTools"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "listenOnLoopback : ServeMcpTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "writeRecord : PublishServerDiscovery"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "writeRecord : PublishServerDiscovery"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "startBridge"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession flow",
+  "name": "startedByAgent : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "startBridge"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "lookForServer : FindLiveServer"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession flow",
+  "name": "discoveryRecord : McpDiscoveryRecord",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "writeRecord : PublishServerDiscovery"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "lookForServer : FindLiveServer"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "lookForServer : FindLiveServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "recordCheck"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "name": "[recordIsLive]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "recordCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "forwardMessages : BridgeMcpOverStdio"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The editor starts a loopback server with a secret token and writes a record that names its port. The bridge reads the records of the workspace itself, drops the ones whose process is gone, and connects to the live server; with no live server it says that VS Code must be open, and with several editor windows (not folders: one window with several folders counts once) it asks for --workspace.",
+  "kind": "action def",
+  "name": "DiscoverMcpBridgeFlow",
+  "owner": "FlowActivation",
+  "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow"
+ },
+ "n10": {
+  "documentation": "With a live server found, the bridge reads the agent's messages on standard input and forwards each to the server over HTTP.",
+  "kind": "perform",
+  "name": "forwardMessages",
+  "owner": "FlowActivation::DiscoverMcpBridgeFlow::nodeBridge",
+  "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::nodeBridge::forwardMessages",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "recordCheck"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "acceptConnection : ServeMcpTools"
+   }
+  ],
+  "type": "FnMcpServer::Bridging::BridgeMcpOverStdio"
+ },
+ "n11": {
+  "documentation": "The bridge looks for the server first: it reads the records, deletes those of dead processes, and picks the one of the workspace, before it reads a single message.",
+  "kind": "perform",
+  "name": "lookForServer",
+  "owner": "FlowActivation::DiscoverMcpBridgeFlow::nodeBridge",
+  "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::nodeBridge::lookForServer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "recordCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "startBridge"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "writeRecord : PublishServerDiscovery"
+   }
+  ],
+  "type": "FnMcpServer::Bridging::FindLiveServer"
+ },
+ "n12": {
+  "documentation": "No live record: the bridge prints that VS Code must be open on the workspace, or that several editors are open and --workspace must name one, and exits before it reads a message.",
+  "kind": "perform",
+  "name": "sayNoEditorIsOpen",
+  "owner": "FlowActivation::DiscoverMcpBridgeFlow::nodeBridge",
+  "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::nodeBridge::sayNoEditorIsOpen",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "recordCheck"
+   }
+  ],
+  "type": "FnMcpServer::Bridging::FindLiveServer"
+ },
+ "n13": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "startHostedServer : RegisterHostedMcpServer"
+   }
+  ]
+ },
+ "n14": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "sayNoEditorIsOpen : FindLiveServer"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "sendGuides : ServeAgentGuides"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "recordCheck",
+  "owner": "FlowActivation::DiscoverMcpBridgeFlow",
+  "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::recordCheck",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "forwardMessages : BridgeMcpOverStdio"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "lookForServer : FindLiveServer"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "sayNoEditorIsOpen : FindLiveServer"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The agent starts the bridge program that its configuration names.",
+  "kind": "perform",
+  "name": "startBridge",
+  "owner": "FlowActivation::DiscoverMcpBridgeFlow::aiAgent",
+  "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::aiAgent::startBridge",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "writeRecord : PublishServerDiscovery"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "lookForServer : FindLiveServer"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The extension starts the hosted server for the workspace folders when the agent channels setting allows it, and stops it with the window.",
+  "kind": "perform",
+  "name": "startHostedServer",
+  "owner": "FlowActivation::DiscoverMcpBridgeFlow::integration",
+  "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::integration::startHostedServer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "orderStartAndStop : SequenceServerStartStop"
+   }
+  ],
+  "type": "FnMcpServer::AgentHosting::RegisterHostedMcpServer"
+ },
+ "n5": {
+  "documentation": "The server orders its start and stop, so that a stop that comes in during a slow start leaves no server and no record behind.",
+  "kind": "perform",
+  "name": "orderStartAndStop",
+  "owner": "FlowActivation::DiscoverMcpBridgeFlow::httpServer",
+  "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::httpServer::orderStartAndStop",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "listenOnLoopback : ServeMcpTools"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "startHostedServer : RegisterHostedMcpServer"
+   }
+  ],
+  "type": "FnMcpServer::Hosting::SequenceServerStartStop"
+ },
+ "n6": {
+  "documentation": "The server listens on the loopback address with a secret token.",
+  "kind": "perform",
+  "name": "listenOnLoopback",
+  "owner": "FlowActivation::DiscoverMcpBridgeFlow::httpServer",
+  "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::httpServer::listenOnLoopback",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "orderStartAndStop : SequenceServerStartStop"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "writeRecord : PublishServerDiscovery"
+   }
+  ],
+  "type": "FnMcpServer::Hosting::ServeMcpTools"
+ },
+ "n7": {
+  "documentation": "The server writes the record with port, token and process for the workspace folder, readable by its owner only.",
+  "kind": "perform",
+  "name": "writeRecord",
+  "owner": "FlowActivation::DiscoverMcpBridgeFlow::httpServer",
+  "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::httpServer::writeRecord",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "listenOnLoopback : ServeMcpTools"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "startBridge"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "lookForServer : FindLiveServer"
+   }
+  ],
+  "type": "FnMcpServer::Hosting::PublishServerDiscovery"
+ },
+ "n8": {
+  "documentation": "The server accepts the call only from the loopback address, with the right host name and the token, and not from a browser.",
+  "kind": "perform",
+  "name": "acceptConnection",
+  "owner": "FlowActivation::DiscoverMcpBridgeFlow::httpServer",
+  "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::httpServer::acceptConnection",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "sendGuides : ServeAgentGuides"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "forwardMessages : BridgeMcpOverStdio"
+   }
+  ],
+  "type": "FnMcpServer::Hosting::ServeMcpTools"
+ },
+ "n9": {
+  "documentation": "On initialize and on the list of prompts the server gives its instructions and the bundled skills.",
+  "kind": "perform",
+  "name": "sendGuides",
+  "owner": "FlowActivation::DiscoverMcpBridgeFlow::httpServer",
+  "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::httpServer::sendGuides",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "acceptConnection : ServeMcpTools"
+   }
+  ],
+  "type": "FnMcpServer::Hosting::ServeAgentGuides"
+ },
+ "pin:n10:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::Bridging::BridgeMcpOverStdio",
+  "qualifiedName": "FnMcpServer::Bridging::BridgeMcpOverStdio::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n10:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::Bridging::BridgeMcpOverStdio",
+  "qualifiedName": "FnMcpServer::Bridging::BridgeMcpOverStdio::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n11:mcpDiscoveryRecord": {
+  "kind": "item",
+  "name": "mcpDiscoveryRecord",
+  "owner": "FnMcpServer::Bridging::FindLiveServer",
+  "qualifiedName": "FnMcpServer::Bridging::FindLiveServer::mcpDiscoveryRecord",
+  "type": "McpDiscoveryRecord"
+ },
+ "pin:n12:mcpDiscoveryRecord": {
+  "kind": "item",
+  "name": "mcpDiscoveryRecord",
+  "owner": "FnMcpServer::Bridging::FindLiveServer",
+  "qualifiedName": "FnMcpServer::Bridging::FindLiveServer::mcpDiscoveryRecord",
+  "type": "McpDiscoveryRecord"
+ },
+ "pin:n4:mcpHostOptions": {
+  "kind": "item",
+  "name": "mcpHostOptions",
+  "owner": "FnMcpServer::AgentHosting::RegisterHostedMcpServer",
+  "qualifiedName": "FnMcpServer::AgentHosting::RegisterHostedMcpServer::mcpHostOptions",
+  "type": "McpHostOptions"
+ },
+ "pin:n4:mcpRunningServer": {
+  "kind": "item",
+  "name": "mcpRunningServer",
+  "owner": "FnMcpServer::AgentHosting::RegisterHostedMcpServer",
+  "qualifiedName": "FnMcpServer::AgentHosting::RegisterHostedMcpServer::mcpRunningServer",
+  "type": "McpRunningServer"
+ },
+ "pin:n5:mcpHostOptions": {
+  "kind": "item",
+  "name": "mcpHostOptions",
+  "owner": "FnMcpServer::Hosting::SequenceServerStartStop",
+  "qualifiedName": "FnMcpServer::Hosting::SequenceServerStartStop::mcpHostOptions",
+  "type": "McpHostOptions"
+ },
+ "pin:n5:mcpRunningServer": {
+  "kind": "item",
+  "name": "mcpRunningServer",
+  "owner": "FnMcpServer::Hosting::SequenceServerStartStop",
+  "qualifiedName": "FnMcpServer::Hosting::SequenceServerStartStop::mcpRunningServer",
+  "type": "McpRunningServer"
+ },
+ "pin:n6:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::Hosting::ServeMcpTools",
+  "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n6:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::Hosting::ServeMcpTools",
+  "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n7:mcpDiscoveryRecord": {
+  "kind": "item",
+  "name": "mcpDiscoveryRecord",
+  "owner": "FnMcpServer::Hosting::PublishServerDiscovery",
+  "qualifiedName": "FnMcpServer::Hosting::PublishServerDiscovery::mcpDiscoveryRecord",
+  "type": "McpDiscoveryRecord"
+ },
+ "pin:n8:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::Hosting::ServeMcpTools",
+  "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n8:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::Hosting::ServeMcpTools",
+  "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolResult",
+  "type": "ToolResult"
+ }
+}

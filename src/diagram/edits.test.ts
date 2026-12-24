@@ -6,6 +6,7 @@ import { addElements, createDiagram } from "./create.js";
 import { applyAutoLayout, applyBoxPatches, applyDiagramStyle, applyEdgeLayout, removeItems, withDescendants } from "./edits.js";
 import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { relink } from "./reconcile.js";
+import { savedCrossings } from "./agent/diagram-tools.js";
 import { relationOf } from "./relations.js";
 import { makeSourceMapper, resolveDiagram } from "./resolve.js";
 import { DiagramState, applyLayout, refresh } from "./session.js";
@@ -107,6 +108,8 @@ describe("layout edits", () => {
     const boxes = doc.nodes.map((n, i) => ({ id: n.id, x: i * 10, y: 5, w: 100, h: 50 }));
     const next = applyAutoLayout(doc, boxes, [])!;
     expect(next.nodes.every((n, i) => n.x === i * 10 && n.w === 100)).toBe(true);
+    // The direction the layout runs in is stored with it, in the same edit (D216).
+    expect(applyAutoLayout(next, boxes, [], [], "right")!.style).toEqual({ ...next.style, layoutDirection: "right" });
     expect(applyAutoLayout(next, boxes, [])).toBeUndefined();
   });
   it("layout merging fills in only routes of edges that have none, and never moves stored positions", () => {
@@ -393,5 +396,28 @@ describe("applyDiagramStyle layoutDirection", () => {
     expect(applyDiagramStyle(d, { layoutDirection: "down" })).toBeUndefined();
     expect(applyDiagramStyle(base, { layoutDirection: "sideways" as never })).toBeUndefined();
     expect(applyDiagramStyle(base, { layoutDirection: "left" })!.style).toEqual({ layoutDirection: "left" });
+  });
+});
+
+describe("the layout edit saves every drawn route (D214)", () => {
+  it("a routed allocation line is stored in derivedEdges and savedCrossings counts it", () => {
+    const base = { version: 1, kind: "general", root: "P", sources: [], nodes: [{ id: "a", x: 0, y: 0, w: 10, h: 10 }, { id: "b", x: 0, y: 0, w: 10, h: 10 }], edges: [{ id: "e1", source: "a", target: "b" }] } as unknown as DiagramDocument;
+    const alloc = "d:allocation:a:b";
+    const out = applyAutoLayout(base, [], [{ id: "e1", points: [{ x: 0, y: 5 }, { x: 40, y: 5 }] }, { id: alloc, points: [{ x: 20, y: 0 }, { x: 20, y: 40 }] }])!;
+    expect(out.derivedEdges).toEqual({ [alloc]: { points: [{ x: 20, y: 0 }, { x: 20, y: 40 }] } });
+    expect(savedCrossings(out).count).toBe(1);
+  });
+});
+
+describe("nodes placed by hand (D217)", () => {
+  const box = { x: 0, y: 0, w: 10, h: 10 };
+  const doc = { version: 1, kind: "general", root: "P", sources: [], nodes: [{ id: "a", ...box, style: { placed: true } }, { id: "b", ...box, style: { placed: true, pinned: true } }, { id: "c", ...box }], edges: [] } as unknown as DiagramDocument;
+  it("a layout that placed a node anew removes its mark, also when the node lands where it was; it never adds one", () => {
+    const out = applyAutoLayout(doc, [{ id: "a", ...box }, { id: "c", ...box, x: 50 }], [], ["a"])!;
+    expect(out.nodes.map((n) => n.style)).toEqual([undefined, { placed: true, pinned: true }, undefined]);
+  });
+  it("a layout that keeps the placed nodes keeps their marks", () => {
+    expect(applyAutoLayout(doc, [{ id: "a", ...box }, { id: "c", ...box, x: 50 }], [])!.nodes[0]!.style).toEqual({ placed: true });
+    expect(applyAutoLayout(doc, [{ id: "a", ...box }], [])).toBeUndefined();
   });
 });

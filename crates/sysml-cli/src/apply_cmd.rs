@@ -72,13 +72,8 @@ fn success(
         ));
     }
     let data = json!({"written": true, "operations": operations, "filesWritten": written});
-    let (exit, data, diagnostics, list_text) = check_cmd::render(
-        after.project.docs.len(),
-        problems,
-        ids,
-        !after.project.docs.iter().all(|d| d.errors == 0),
-        data,
-    );
+    let (exit, data, diagnostics, list_text) =
+        check_cmd::render(after.project.docs.len(), problems, ids, &after.broken, data);
     Outcome {
         exit,
         data,
@@ -110,12 +105,12 @@ pub fn run(ws: &Path, ops: &str, sel: &ServerSel) -> Outcome {
         Err(o) => return o,
     };
     match server {
-        Some((rec, root)) => via_server(&rec, &root, &raw),
+        Some((rec, root)) => via_server(&rec, &root, ws, &raw),
         None => headless_run(ws, &list),
     }
 }
 
-fn via_server(rec: &crate::discovery::Record, root: &Path, raw: &str) -> Outcome {
+fn via_server(rec: &crate::discovery::Record, root: &Path, ws: &Path, raw: &str) -> Outcome {
     let h = match headless::load(root, false, false) {
         Ok(h) => h,
         Err(e) => return io_error(e),
@@ -125,7 +120,7 @@ fn via_server(rec: &crate::discovery::Record, root: &Path, raw: &str) -> Outcome
         Err(e) => return io_error(e),
     };
     let ops: Value = serde_json::from_str(raw).unwrap_or(Value::Null);
-    let r = match mcp::apply_ops_once(rec, root, ops) {
+    let r = match mcp::apply_ops_once(rec, root, ws, ops) {
         Ok(r) => r,
         Err(CallError::Unreachable(m) | CallError::OutcomeUnknown(m)) => {
             return Outcome {
@@ -184,6 +179,11 @@ fn refused(reason: String) -> Outcome {
 }
 
 fn headless_run(ws: &Path, list: &[sysml_core::apply::Op]) -> Outcome {
+    for op in list {
+        if let Err(e) = headless::check_project(ws, &op.args) {
+            return verbs::refused(e);
+        }
+    }
     let h = match headless::load(ws, false, false) {
         Ok(h) => h,
         Err(e) => return io_error(e),
@@ -245,7 +245,7 @@ fn headless_run(ws: &Path, list: &[sysml_core::apply::Op]) -> Outcome {
         Err(e) => return after_write(e, true, &written),
     };
     let (problems, ids) = check_cmd::analyse(&after, &prev, None, false, false);
-    if let Err(e) = check_cmd::save_sidecar_if_clean(&after) {
+    if let Err(e) = headless::save_sidecar(&after.root, &after.sidecar, &after.broken) {
         return after_write(e, true, &written);
     }
     success(

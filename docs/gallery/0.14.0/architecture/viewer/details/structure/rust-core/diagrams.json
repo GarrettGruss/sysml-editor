@@ -1,0 +1,30 @@
+{
+ "n1": {
+  "documentation": "Reads, checks and migrates diagram files and the committed diagram list.",
+  "kind": "part def",
+  "name": "Diagrams",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Diagrams"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "diagramFile",
+  "owner": "RustCoreStructure::Diagrams",
+  "qualifiedName": "RustCoreStructure::Diagrams::diagramFile",
+  "type": "DiagramFile"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "diagramCheck",
+  "owner": "RustCoreStructure::Diagrams",
+  "qualifiedName": "RustCoreStructure::Diagrams::diagramCheck",
+  "type": "DiagramCheck"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "diagramList",
+  "owner": "RustCoreStructure::Diagrams",
+  "qualifiedName": "RustCoreStructure::Diagrams::diagramList",
+  "type": "DiagramList"
+ }
+}

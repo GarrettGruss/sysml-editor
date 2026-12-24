@@ -57,7 +57,7 @@ fn usage_kind(kind: &str) -> &str {
     kind.strip_suffix(" def").unwrap_or(kind)
 }
 
-const PREFIX_WORDS: [&str; 13] = [
+const PREFIX_WORDS: [&str; 15] = [
     "public",
     "private",
     "protected",
@@ -69,6 +69,8 @@ const PREFIX_WORDS: [&str; 13] = [
     "derived",
     "end",
     "individual",
+    "timeslice",
+    "snapshot",
     "in",
     "out",
 ];
@@ -109,7 +111,10 @@ pub(super) fn leading_words(p: &Project, e: Eid) -> Vec<String> {
             .rfind(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
             .map_or(0, |i| i + 1);
         let word = &trimmed[w_start..];
-        if !matches!(word, "variant" | "variation" | "abstract") {
+        if !matches!(
+            word,
+            "variant" | "variation" | "abstract" | "individual" | "timeslice" | "snapshot"
+        ) {
             break;
         }
         // `\b` before the word: start of the window or a non-word character is there.
@@ -164,8 +169,19 @@ pub(crate) fn variant_name(p: &Project, e: Eid) -> Option<String> {
     })
 }
 
-pub(super) fn is_variant(p: &Project, e: Eid) -> bool {
+pub(crate) fn is_variant(p: &Project, e: Eid) -> bool {
     p.el(e).kind == "variant" || leading_words(p, e).iter().any(|w| w == "variant")
+}
+
+/// A time slice or snapshot of an occurrence: `timeslice t;` has that kind, `timeslice part t;` the
+/// kind `part`.
+pub(crate) fn is_portion(p: &Project, e: Eid) -> bool {
+    let el = p.el(e);
+    matches!(el.kind.as_str(), "timeslice" | "snapshot")
+        || (el.is_usage
+            && leading_words(p, e)
+                .iter()
+                .any(|w| w == "timeslice" || w == "snapshot"))
 }
 
 /// The variants a variation point offers: its own `variant` members, or those of the variation

@@ -1,0 +1,882 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 1047
+    },
+    {
+     "x": 472,
+     "y": 1047
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 783
+    },
+    {
+     "x": 418,
+     "y": 783
+    },
+    {
+     "x": 418,
+     "y": 867
+    },
+    {
+     "x": 472,
+     "y": 867
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 907
+    },
+    {
+     "x": 296,
+     "y": 907
+    },
+    {
+     "x": 296,
+     "y": 901
+    },
+    {
+     "x": 472,
+     "y": 901
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e24",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 882
+    },
+    {
+     "x": 306,
+     "y": 882
+    },
+    {
+     "x": 306,
+     "y": 752
+    },
+    {
+     "x": 472,
+     "y": 752
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e25",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 627
+    },
+    {
+     "x": 412,
+     "y": 627
+    },
+    {
+     "x": 412,
+     "y": 719
+    },
+    {
+     "x": 472,
+     "y": 719
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e26",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 503
+    },
+    {
+     "x": 418,
+     "y": 503
+    },
+    {
+     "x": 418,
+     "y": 562
+    },
+    {
+     "x": 472,
+     "y": 562
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e27",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 750
+    },
+    {
+     "x": 296,
+     "y": 750
+    },
+    {
+     "x": 296,
+     "y": 596
+    },
+    {
+     "x": 472,
+     "y": 596
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e28",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 470
+    },
+    {
+     "x": 296,
+     "y": 470
+    },
+    {
+     "x": 296,
+     "y": 456
+    },
+    {
+     "x": 472,
+     "y": 456
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e29",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 347
+    },
+    {
+     "x": 412,
+     "y": 347
+    },
+    {
+     "x": 412,
+     "y": 422
+    },
+    {
+     "x": 472,
+     "y": 422
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e30",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 210
+    },
+    {
+     "x": 412,
+     "y": 210
+    },
+    {
+     "x": 412,
+     "y": 103
+    },
+    {
+     "x": 472,
+     "y": 103
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e31",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 70
+    },
+    {
+     "x": 472,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e37",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 995,
+     "y": 193
+    },
+    {
+     "x": 1127,
+     "y": 193
+    },
+    {
+     "x": 1127,
+     "y": 98
+    },
+    {
+     "x": 1187,
+     "y": 98
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e38",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 995,
+     "y": 70
+    },
+    {
+     "x": 1187,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n19",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e39",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 995,
+     "y": 227
+    },
+    {
+     "x": 1187,
+     "y": 227
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 932
+    },
+    {
+     "x": 418,
+     "y": 932
+    },
+    {
+     "x": 418,
+     "y": 1013
+    },
+    {
+     "x": 472,
+     "y": 1013
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n2"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about lines, outline and selection (accessibility), and which parts do it?\nACC: The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.",
+  "title": "Accessibility: lines, outline and selection"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 26,
+    "y": 997
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "Gestures",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Gestures",
+    "qualifiedName": "DiagramWebviewStructure::Gestures"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The palette of element kinds, the Properties panel with the rows of what is inside, connected and shown elsewhere, the strip with the path, Go Up and Open Inside, and the sizes and hiding of the panels.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 23,
+    "y": 160
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "PaletteAndProperties",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The palette of element kinds, the Properties panel with the rows of what is inside, connected and shown elsewhere, the strip with the path, Go Up and Open Inside, and the sizes and hiding of the panels.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PaletteAndProperties",
+    "qualifiedName": "DiagramWebviewStructure::PaletteAndProperties"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 30,
+    "y": 857
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "Renderer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Renderer",
+    "qualifiedName": "DiagramWebviewStructure::Renderer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, backup and revert, and sends the page its view model. Most of its code is one class in diagram-editor.ts that cannot be cut by file; the other leaves hold what has a file of its own.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 297
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "DiagramEditorPanel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, backup and revert, and sends the page its view model. Most of its code is one class in diagram-editor.ts that cannot be cut by file; the other leaves hold what has a file of its own.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramEditorPanel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditorPanel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Where the user goes between diagrams: the back and forward history, the origin of each drill-down tab, the index of the diagram files of the workspace and the following of selections between the tree and the open diagrams.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 22,
+    "y": 577
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "DiagramNavigation",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Where the user goes between diagrams: the back and forward history, the origin of each drill-down tab, the index of the diagram files of the workspace and the following of selections between the tree and the open diagrams.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramNavigation",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramNavigation"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "DiagramState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramState",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 24,
+    "y": 717
+   },
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "DiagramViewModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramViewModel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Diagram Outline view, the Properties view and the search box above the tree, with their small web pages.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 22,
+    "y": 437
+   },
+   "id": "n17",
+   "keyword": "«part def»",
+   "label": "SidebarViews",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Diagram Outline view, the Properties view and the search box above the tree, with their small web pages.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SidebarViews",
+    "qualifiedName": "ExtensionHostStructure::SidebarViews"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 743,
+    "y": 160
+   },
+   "id": "n18",
+   "keyword": "«part def»",
+   "label": "RequirementsPage",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsPage",
+    "qualifiedName": "RequirementsWebviewStructure::RequirementsPage"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 735,
+    "y": 20
+   },
+   "id": "n19",
+   "keyword": "«part def»",
+   "label": "RenameMove",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RenameMove",
+    "qualifiedName": "RustCoreEditStructure::RenameMove"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Each line SHALL be in the Tab order after its source node. Home SHALL select the first item in the Tab order and End the last.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 472,
+    "y": 980
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<ACC-07> LinesInTheTabOrder",
+   "props": {
+    "documentation": "Each line SHALL be in the Tab order after its source node. Home SHALL select the first item in the Tab order and End the last.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LinesInTheTabOrder",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::LinesInTheTabOrder",
+    "shortName": "ACC-07"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Each line SHALL have an accessible name that states its kind, its source, its target and its label (4.1.2).",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 472,
+    "y": 834
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<ACC-08> NamesOfLines",
+   "props": {
+    "documentation": "Each line SHALL have an accessible name that states its kind, its source, its target and its label (4.1.2).",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "NamesOfLines",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::NamesOfLines",
+    "shortName": "ACC-08"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "When an item is selected from the keyboard, the model tree, the outline or Find, the diagram SHALL bring it into the part of the canvas that no panel covers (2.4.11), without marking the diagram changed.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 472,
+    "y": 686
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<ACC-22> SelectionStaysInView",
+   "props": {
+    "documentation": "When an item is selected from the keyboard, the model tree, the outline or Find, the diagram SHALL bring it into the part of the canvas that no panel covers (2.4.11), without marking the diagram changed.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SelectionStaysInView",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::SelectionStaysInView",
+    "shortName": "ACC-22"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor SHALL offer a \"Diagram Outline\" view that lists the nodes of the shown diagram nested as drawn and, under each node, its lines with their other end. The shown diagram is the active one, or else the last active one that is still visible beside another editor.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 472,
+    "y": 529
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<ACC-23> DiagramOutline",
+   "props": {
+    "documentation": "The editor SHALL offer a \"Diagram Outline\" view that lists the nodes of the shown diagram nested as drawn and, under each node, its lines with their other end. The shown diagram is the active one, or else the last active one that is still visible beside another editor.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramOutline",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::DiagramOutline",
+    "shortName": "ACC-23"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Activating a row of the outline SHALL select that node or line in the diagram and bring it into view.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 472,
+    "y": 389
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<ACC-24> SelectFromTheOutline",
+   "props": {
+    "documentation": "Activating a row of the outline SHALL select that node or line in the diagram and bring it into view.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SelectFromTheOutline",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::SelectFromTheOutline",
+    "shortName": "ACC-24"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Below its fields, the diagram editor's Properties panel SHALL group the relationships of the selected element as Connected to, Flows, Typed by, Satisfies and Shown in, in this order.",
+   "geometry": {
+    "h": 100,
+    "w": 243,
+    "x": 472,
+    "y": 37
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<ACC-25> RelationshipsInProperties",
+   "props": {
+    "documentation": "Below its fields, the diagram editor's Properties panel SHALL group the relationships of the selected element as Connected to, Flows, Typed by, Satisfies and Shown in, in this order.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RelationshipsInProperties",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::RelationshipsInProperties",
+    "shortName": "ACC-25"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Document view SHALL offer Nest and Un-nest for a requirement in its menu and by key.",
+   "geometry": {
+    "h": 84,
+    "w": 284,
+    "x": 1187,
+    "y": 42
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<ACC-29> NestRequirementsWithoutDragging",
+   "props": {
+    "documentation": "The Document view SHALL offer Nest and Un-nest for a requirement in its menu and by key.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "NestRequirementsWithoutDragging",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::NestRequirementsWithoutDragging",
+    "shortName": "ACC-29"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The drag handle of a requirement SHALL be reachable by Tab, and Enter or Space on it SHALL open the requirement's menu.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 1187,
+    "y": 177
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<ACC-30> FocusableDragHandle",
+   "props": {
+    "documentation": "The drag handle of a requirement SHALL be reachable by Tab, and Enter or Space on it SHALL open the requirement's menu.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FocusableDragHandle",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::FocusableDragHandle",
+    "shortName": "ACC-30"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqAccessibility::AccessibilityCapability"
+}

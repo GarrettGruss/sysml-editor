@@ -1,0 +1,366 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n4",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 276,
+     "y": 104
+    },
+    {
+     "x": 292,
+     "y": 104
+    },
+    {
+     "x": 292,
+     "y": 43
+    },
+    {
+     "x": 474,
+     "y": 43
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n4"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 276,
+     "y": 129
+    },
+    {
+     "x": 474,
+     "y": 129
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 276,
+     "y": 154
+    },
+    {
+     "x": 292,
+     "y": 154
+    },
+    {
+     "x": 292,
+     "y": 215
+    },
+    {
+     "x": 474,
+     "y": 215
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n8"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n9",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 279,
+     "y": 367
+    },
+    {
+     "x": 477,
+     "y": 367
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n9"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 279,
+     "y": 392
+    },
+    {
+     "x": 295,
+     "y": 392
+    },
+    {
+     "x": 295,
+     "y": 453
+    },
+    {
+     "x": 477,
+     "y": 453
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 279,
+     "y": 342
+    },
+    {
+     "x": 295,
+     "y": 342
+    },
+    {
+     "x": 295,
+     "y": 281
+    },
+    {
+     "x": 477,
+     "y": 281
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n7"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of DoDAF generator own?\nDoDAF plan owns 7 modules; the 3 with most entry points are shown, 4 more are in src/dodaf (4).\nDoDAF generate owns 13 modules; the 3 with most entry points are shown, 10 more are in src/dodaf (5), src/dodaf/tables (5).",
+  "title": "Code ownership: DoDAF generator"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Generates the document: diagrams and their images, tables as Markdown and CSV, the document file and the library copies, and runs the commands and the agent tool that start it.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 317
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "DodafGenerate",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Generates the document: diagrams and their images, tables as Markdown and CSV, the document file and the library copies, and runs the commands and the agent tool that start it.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DodafGenerate",
+    "qualifiedName": "ExtensionHostStructure::DodafGenerate"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Plans which DoDAF views a model supports from its tags, lists the gaps, reads the tags and decides what each diagram view is drawn from.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 20,
+    "y": 79
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "DodafPlan",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans which DoDAF views a model supports from its tags, lists the gaps, reads the tags and decides what each diagram view is drawn from.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DodafPlan",
+    "qualifiedName": "ExtensionHostStructure::DodafPlan"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 125,
+    "x": 474,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "src_dodaf_checks",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_dodaf_checks",
+    "qualifiedName": "PhysicalModel::src_dodaf_checks"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 173,
+    "x": 474,
+    "y": 106
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "src_dodaf_diagram_builds",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_dodaf_diagram_builds",
+    "qualifiedName": "PhysicalModel::src_dodaf_diagram_builds"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 142,
+    "x": 477,
+    "y": 430
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "src_dodaf_document",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_dodaf_document",
+    "qualifiedName": "PhysicalModel::src_dodaf_document"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 135,
+    "x": 477,
+    "y": 258
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "src_dodaf_generate",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_dodaf_generate",
+    "qualifiedName": "PhysicalModel::src_dodaf_generate"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 121,
+    "x": 474,
+    "y": 192
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "src_dodaf_library",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_dodaf_library",
+    "qualifiedName": "PhysicalModel::src_dodaf_library"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 176,
+    "x": 477,
+    "y": 344
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "src_dodaf_tables_common",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_dodaf_tables_common",
+    "qualifiedName": "PhysicalModel::src_dodaf_tables_common"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "ExtensionHostStructure::DodafGenerator"
+}

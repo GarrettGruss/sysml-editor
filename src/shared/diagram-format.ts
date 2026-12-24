@@ -4,6 +4,8 @@
  * referenced by qualified name (`ref`) or, when unnamed, by a structural `locator` (design D3).
  */
 
+import type { DiagramGroup } from "./diagram-groups.js";
+
 export const DIAGRAM_VERSION = 1;
 export const DIAGRAM_KINDS = ["general", "interconnection", "requirements", "actionFlow", "stateTransition", "sequence"] as const;
 export type DiagramKind = (typeof DIAGRAM_KINDS)[number];
@@ -89,6 +91,9 @@ export interface DiagramDocument {
   edges: DiagramEdge[];
   /** Routes, labels and snap points of derived edges, by derived id; entries whose edge is gone are dropped on the next edge edit. */
   derivedEdges?: Record<string, DerivedEdgeLayout>;
+  /** Layout groups (D210): view data, undoable and saved with the diagram; an older reader keeps them. */
+  groups?: DiagramGroup[];
+  /** `layoutStrategy` in `style` names the strategy an agent or user chose; absent means automatic. */
   style?: Record<string, unknown>;
   /** The frame drawn round the diagram (D112): a title and the kind of diagram it shows. */
   frame?: { title?: string; kind?: string; /** Text drawn once inside the frame (#771). */ legend?: string };
@@ -111,6 +116,13 @@ function isObj(v: unknown): v is Obj {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
+/**
+ * Said of a version 2 file (stable IDs, written by `sysml diagram migrate`): this reader and the editor handle version 1 only.
+ * The Rust tools say the same (`VERSION_2_MESSAGE` in `crates/sysml-core/src/tools/diagram_tools.rs`).
+ */
+export const VERSION_2_MESSAGE =
+  "Version 2 diagram (written by `sysml diagram migrate`): the editor cannot open it yet. Run `sysml diagram migrate --to 1 FILE` to write version 1 again, or restore the .v1.bak file next to it.";
+
 export function parseDiagram(text: string): ParseResult {
   let raw: unknown;
   try {
@@ -121,6 +133,7 @@ export function parseDiagram(text: string): ParseResult {
   const problems: DiagramProblem[] = [];
   const bad = (path: string, message: string) => void problems.push({ path, message });
   if (!isObj(raw)) return { ok: false, problems: [{ path: "$", message: "A diagram must be a JSON object" }] };
+  if (raw.version === 2) return { ok: false, problems: [{ path: "$.version", message: VERSION_2_MESSAGE }] };
 
   if (raw.version === undefined) bad("$.version", "Missing required field");
   else if (raw.version !== DIAGRAM_VERSION) bad("$.version", `Unsupported version ${JSON.stringify(raw.version)} (expected ${DIAGRAM_VERSION})`);
@@ -291,6 +304,12 @@ function ordered(o: Obj, first: readonly string[], special: (k: string, v: unkno
   return out;
 }
 
+/** Groups keep their order; each has a fixed key order (`canonical_groups` in `crates/sysml-core/src/edit/diagrams.rs`). */
+function canonicalGroups(v: unknown): unknown {
+  if (!Array.isArray(v)) return canonicalValue(v);
+  return v.map((g) => (isObj(g) ? ordered(g, ["id", "title", "members", "layout", "hull"], (k, x) => (k === "layout" && isObj(x) ? ordered(x, ["algorithm", "direction", "order"]) : canonicalValue(x))) : canonicalValue(g)));
+}
+
 const GEOM = new Set(["x", "y", "w", "h"]);
 
 function canonicalLocator(l: ElementLocator): Obj {
@@ -312,7 +331,8 @@ const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : a.id 
 
 /** Canonical text: UTF-8, 2-space indent, fixed key order, items sorted by id, trailing newline. */
 export function serializeDiagram(doc: DiagramDocument): string {
-  const out = ordered(doc, ["version", "kind", "root", "sources", "nodes", "edges", "derivedEdges", "frame", "banner", "style"], (k, v) => {
+  const out = ordered(doc, ["version", "kind", "root", "sources", "nodes", "edges", "derivedEdges", "groups", "frame", "banner", "style"], (k, v) => {
+    if (k === "groups") return canonicalGroups(v);
     if (k === "sources") return [...new Set(v as string[])].sort();
     if (k === "nodes") return [...(v as DiagramNode[])].sort(byId).map((n) => canonicalItem(n, ["id", "ref", "locator", "x", "y", "w", "h"]));
     if (k === "edges") return [...(v as DiagramEdge[])].sort(byId).map((e) => canonicalItem(e, ["id", "ref", "locator", "source", "target", "points"]));

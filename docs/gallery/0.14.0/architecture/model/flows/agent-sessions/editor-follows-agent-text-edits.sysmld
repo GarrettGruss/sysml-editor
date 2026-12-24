@@ -1,0 +1,446 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow",
+  "sources": [
+    "logical/flows/agent-sessions.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1632,
+      "h": 1096
+    },
+    {
+      "id": "n10",
+      "ref": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::extensionHost::refreshMirror",
+      "x": 978,
+      "y": 818,
+      "w": 219,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::extensionHost::refreshTree",
+      "x": 971,
+      "y": 968,
+      "w": 232,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::modeler::seeNewModel",
+      "x": 1307,
+      "y": 968,
+      "w": 253,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "locator": {
+        "owner": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 224,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "locator": {
+        "owner": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 860,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer::seeFileChange",
+      "x": 152,
+      "y": 171,
+      "w": 260,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer::sendProblems",
+      "x": 169,
+      "y": 493,
+      "w": 225,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer::announceChange",
+      "x": 147,
+      "y": 649,
+      "w": 269,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer::sendDependentProblems",
+      "x": 138,
+      "y": 818,
+      "w": 287,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore::reparseFile",
+      "x": 578,
+      "y": 168,
+      "w": 250,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore::findAffectedFiles",
+      "x": 563,
+      "y": 340,
+      "w": 281,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore::checkChangedFile",
+      "x": 549,
+      "y": 490,
+      "w": 308,
+      "h": 116,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore::checkDependents",
+      "x": 551,
+      "y": 646,
+      "w": 305,
+      "h": 132,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "languageServer.seeFileChange"
+        ]
+      },
+      "source": "n13",
+      "target": "n2",
+      "points": [
+        {
+          "x": 63,
+          "y": 254
+        },
+        {
+          "x": 172,
+          "y": 254
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::secondPass",
+      "source": "n4",
+      "target": "n9",
+      "points": [
+        {
+          "x": 436,
+          "y": 724
+        },
+        {
+          "x": 571,
+          "y": 724
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::dependentProblems",
+      "source": "n9",
+      "target": "n5",
+      "points": [
+        {
+          "x": 571,
+          "y": 748
+        },
+        {
+          "x": 468,
+          "y": 748
+        },
+        {
+          "x": 468,
+          "y": 860
+        },
+        {
+          "x": 445,
+          "y": 860
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeNewModel",
+          "done"
+        ]
+      },
+      "source": "n12",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1327,
+          "y": 1052
+        },
+        {
+          "x": 1244,
+          "y": 1052
+        },
+        {
+          "x": 1244,
+          "y": 1084
+        },
+        {
+          "x": 53,
+          "y": 1084
+        },
+        {
+          "x": 53,
+          "y": 906
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow",
+        "kind": "succession",
+        "ends": [
+          "languageServer.sendDependentProblems",
+          "done"
+        ]
+      },
+      "source": "n5",
+      "target": "n14",
+      "points": [
+        {
+          "x": 158,
+          "y": 893
+        },
+        {
+          "x": 66,
+          "y": 893
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::askReparse",
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 432,
+          "y": 254
+        },
+        {
+          "x": 598,
+          "y": 254
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow",
+        "kind": "succession",
+        "ends": [
+          "rustCore.reparseFile",
+          "rustCore.findAffectedFiles"
+        ]
+      },
+      "source": "n6",
+      "target": "n7",
+      "points": [
+        {
+          "x": 723,
+          "y": 320
+        },
+        {
+          "x": 723,
+          "y": 360
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow",
+        "kind": "succession",
+        "ends": [
+          "rustCore.findAffectedFiles",
+          "rustCore.checkChangedFile"
+        ]
+      },
+      "source": "n7",
+      "target": "n8",
+      "points": [
+        {
+          "x": 723,
+          "y": 470
+        },
+        {
+          "x": 723,
+          "y": 510
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::problems",
+      "source": "n8",
+      "target": "n3",
+      "points": [
+        {
+          "x": 569,
+          "y": 568
+        },
+        {
+          "x": 414,
+          "y": 568
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow",
+        "kind": "succession",
+        "ends": [
+          "languageServer.sendProblems",
+          "languageServer.announceChange"
+        ]
+      },
+      "source": "n3",
+      "target": "n4",
+      "points": [
+        {
+          "x": 301.5,
+          "y": 623
+        },
+        {
+          "x": 301.5,
+          "y": 669
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::modelChanged",
+      "source": "n4",
+      "target": "n10",
+      "points": [
+        {
+          "x": 436,
+          "y": 692
+        },
+        {
+          "x": 556,
+          "y": 692
+        },
+        {
+          "x": 556,
+          "y": 652
+        },
+        {
+          "x": 980,
+          "y": 652
+        },
+        {
+          "x": 980,
+          "y": 860
+        },
+        {
+          "x": 998,
+          "y": 860
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow",
+        "kind": "succession",
+        "ends": [
+          "extensionHost.refreshMirror",
+          "extensionHost.refreshTree"
+        ]
+      },
+      "source": "n10",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1107,
+          "y": 948
+        },
+        {
+          "x": 1107,
+          "y": 988
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::treeShown",
+      "source": "n11",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1223,
+          "y": 1030
+        },
+        {
+          "x": 1327,
+          "y": 1030
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "An AI agent writes SysML text into a file and the open editor shows the new problems and the new model at once.",
+    "title": "Flow: Editor follows agent text edits"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

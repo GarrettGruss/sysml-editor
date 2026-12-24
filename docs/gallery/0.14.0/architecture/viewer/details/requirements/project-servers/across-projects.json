@@ -1,0 +1,632 @@
+{
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-12> DependenciesBetweenOpenProjects"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-13> EditingAnOpenDependency"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "FollowService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-14> RenameAcrossOpenProjects"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-14> RenameAcrossOpenProjects"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "FollowService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-24> FindAndReplaceAcrossOpenProjects"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-24> FindAndReplaceAcrossOpenProjects"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-24> FindAndReplaceAcrossOpenProjects"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-25> EqualNamesInAProjectAndItsDependency"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "CheckReport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-25> EqualNamesInAProjectAndItsDependency"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-26> DependencyFilesInADiagram"
+   }
+  ]
+ },
+ "e22": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "FollowService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-15> DeleteAcrossOpenProjects"
+   }
+  ]
+ },
+ "e23": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-15> DeleteAcrossOpenProjects"
+   }
+  ]
+ },
+ "e24": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-15> DeleteAcrossOpenProjects"
+   }
+  ]
+ },
+ "e25": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "FollowService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-16> DependentsThatAreNotOpen"
+   }
+  ]
+ },
+ "e26": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-17> OtherEditsStayInOneProject"
+   }
+  ]
+ },
+ "e27": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-18> UndoWithSeveralProjects"
+   }
+  ]
+ },
+ "e28": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-25> EqualNamesInAProjectAndItsDependency"
+   }
+  ]
+ },
+ "e29": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-25> EqualNamesInAProjectAndItsDependency"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "An edit that would move or copy content from one project to another SHALL be refused with the names of both. The result of a move inside a project SHALL say how many references in which open dependents no longer resolve.",
+  "kind": "requirement",
+  "name": "OtherEditsStayInOneProject",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::OtherEditsStayInOneProject",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ProjectState"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "Undo of a model edit SHALL restore the files of that edit, whichever project was edited since.",
+  "kind": "requirement",
+  "name": "UndoWithSeveralProjects",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::UndoWithSeveralProjects",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelEditHost"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+  "kind": "part def",
+  "name": "DiagramState",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramState",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-25> EqualNamesInAProjectAndItsDependency"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-26> DependencyFilesInADiagram"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+  "kind": "part def",
+  "name": "ModelEditHost",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelEditHost",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-15> DeleteAcrossOpenProjects"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-18> UndoWithSeveralProjects"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-24> FindAndReplaceAcrossOpenProjects"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "Carries a rename, a Find and Replace of names or a delete into the open projects that depend on the edited one, and keeps a write that names a project to that project.",
+  "kind": "part def",
+  "name": "FollowService",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::FollowService",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-14> RenameAcrossOpenProjects"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-15> DeleteAcrossOpenProjects"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-16> DependentsThatAreNotOpen"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-24> FindAndReplaceAcrossOpenProjects"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "Answers model/plan, model/preview and model/diagram: edit intents become plans that the client applies, and diagram requests are answered from the model.",
+  "kind": "part def",
+  "name": "PlanService",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::PlanService",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-13> EditingAnOpenDependency"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "The state of one project: its engine, element IDs and bookkeeping, and the mapping of files to projects when a workspace holds several. It also decides which project answers a request and runs listing tools across all projects.",
+  "kind": "part def",
+  "name": "ProjectState",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::ProjectState",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-12> DependenciesBetweenOpenProjects"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-17> OtherEditsStayInOneProject"
+   }
+  ]
+ },
+ "n18": {
+  "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+  "kind": "part def",
+  "name": "RenameMove",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RenameMove",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-14> RenameAcrossOpenProjects"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-15> DeleteAcrossOpenProjects"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-24> FindAndReplaceAcrossOpenProjects"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-25> EqualNamesInAProjectAndItsDependency"
+   }
+  ]
+ },
+ "n19": {
+  "documentation": "Builds the one problem list an author reads after writing text: validation, the rule that a usage must not change an inherited feature, duplicate and shadowed names across files, DoDAF plan gaps, rename hints and layout drift, each problem with a fix hint.",
+  "kind": "part def",
+  "name": "CheckReport",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::CheckReport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-25> EqualNamesInAProjectAndItsDependency"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The model of a project SHALL contain its `path` dependencies that are also open, with their unsaved edits, and SHALL update its diagnostics when they change. Problems in a file SHALL be shown once.",
+  "kind": "requirement",
+  "name": "DependenciesBetweenOpenProjects",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::DependenciesBetweenOpenProjects",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ProjectState"
+   }
+  ]
+ },
+ "n20": {
+  "documentation": "The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments.",
+  "kind": "part def",
+  "name": "PlanCore",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::PlanCore",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-25> EqualNamesInAProjectAndItsDependency"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "An edit of an element of an open dependency, made from the dependent project, SHALL be made in the element's own project. Elements of dependencies that are not open SHALL be read-only.",
+  "kind": "requirement",
+  "name": "EditingAnOpenDependency",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::EditingAnOpenDependency",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanService"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Renaming an element SHALL update its references in the files and diagrams of every open project that depends on its project, directly or through other projects, in one edit that one undo reverses.",
+  "kind": "requirement",
+  "name": "RenameAcrossOpenProjects",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::RenameAcrossOpenProjects",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "FollowService"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RenameMove"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "A Find and Replace that changes names SHALL update the references, diagrams and diagram lists of every open project that depends on the changed project, for all names in one step, in one edit that one undo reverses. A replacement in documentation text SHALL change nothing in dependents.",
+  "kind": "requirement",
+  "name": "FindAndReplaceAcrossOpenProjects",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::FindAndReplaceAcrossOpenProjects",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "FollowService"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RenameMove"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Where a project and its dependency both declare a qualified name, an operation in the project SHALL act on the project's own element, and an edit of the dependency's element SHALL leave the project's own element, its references and its diagram nodes unchanged. The editor SHALL show a problem on the project's package and on a diagram that lists the dependency's file and shows the project's element of such a name.",
+  "kind": "requirement",
+  "name": "EqualNamesInAProjectAndItsDependency",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::EqualNamesInAProjectAndItsDependency",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "CheckReport"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanCore"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RenameMove"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "A diagram SHALL name a file of another project in `sources` as the name in that project's manifest followed by the path inside the project, in the editor and on the command line alike, and never by a path of the machine. Diagrams with older entries SHALL still open.",
+  "kind": "requirement",
+  "name": "DependencyFilesInADiagram",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::DependencyFilesInADiagram",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramState"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Deleting an element SHALL list its uses in every open project that depends on its project, with the project of each, before the user confirms and in the result.",
+  "kind": "requirement",
+  "name": "DeleteAcrossOpenProjects",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::DeleteAcrossOpenProjects",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "FollowService"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RenameMove"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The result of a rename, a delete or a Find and Replace of names SHALL name each project inside the workspace folders that is not loaded and depends on the changed project, as not updated.",
+  "kind": "requirement",
+  "name": "DependentsThatAreNotOpen",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::DependentsThatAreNotOpen",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "FollowService"
+   }
+  ]
+ }
+}

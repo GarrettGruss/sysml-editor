@@ -1,0 +1,414 @@
+# The table of the diagrams of the architecture model: which views exist, what each one shows and
+# why. `gen_diagram_list.py` reads this file and the model and writes `architecture/diagrams.toml`.
+# Everything that follows the model (every flow, every sequence, every state machine, every part
+# with parts, every surface, every capability) is generated from the model; this file holds only the
+# choices that need a person: the views of the top level, the splits of large structures, the themes
+# of large requirement capabilities, the groups of capabilities and flows, and what is left out.
+#
+# Bar of a view (CONVENTIONS section 11, case "Diagrams"): at most 20 elements in the file (the
+# root frame counts), better 6 to 14; at most about 10 crossings; one level of the decomposition.
+# `target-elements` and `target-lines` are the sizes the generator aims at; a view above them is
+# reported (and the build fails it at 20 elements).
+#
+# Every view answers one question. The generator writes it, with the title, to
+# `architecture/tools/diagram-titles.json`; `apply_diagram_titles.py` sets it as the frame title
+# and legend of the diagram file (the list `diagrams.toml` has no key for a title).
+
+[limits]
+target-elements = 16      # nodes in the file, the root frame included; room is kept for added steps
+target-lines = 12         # lines drawn; parallel lines between two boxes count each
+requirement-theme-max = 12   # requirements in one requirement view
+requirement-elements = 18    # requirements and the leaves that satisfy them; minor second satisfiers are left out above this
+subsystem-satisfaction-elements = 16  # the subsystem and the capabilities it serves; more are split by capability group
+allocation-elements = 18  # leaves and the code modules they own
+allocation-modules-per-leaf = 3  # a leaf shows at most this many modules (those with most entry points); the legend says how many more
+index-min = 3             # a flow topic with this many entries or fewer has no index: the map lists its flows
+structure-min-parts = 3   # a component with fewer parts has no structure view of its own (its leaves are in the allocation view)
+flow-element-list = "default"  # "default": no list, the view finds the steps, decisions, start and done itself (needs a sysml with the fix of #1009: tested with fix/lanes-inside-root, all 58 flows give the same nodes and lanes as the explicit list); "explicit": the steps are listed (for a sysml without the fix)
+flow-elements = 16        # steps, control nodes, start, done and the root; flows will get lanes for persons
+
+# ---------------------------------------------------------------------------------------------
+# 1. Context. Root `Context::EditorContext`, kind interconnection. `parts` are the usages of
+# EditorContext shown; all interfaces between them are drawn (the list cannot pick one of several
+# parallel interfaces between the same two boxes).
+# ---------------------------------------------------------------------------------------------
+# The first page: what the product is, who uses it and what it depends on, in one view with the boxes that open the rest
+# (the boxes are the part definitions, which carry the descriptions): `EditorContext` opens the interface views (C1, C2, C4) and the requirement maps, `editor` the system views and C3,
+# `modeler` the maps of the interfaces and of what the editor does. Root is the package Context: a general view.
+[c0]
+id = "c0-what-it-is"
+name = "What the SysML Editor is"
+root = "Context"
+box = "Context::editorContext"   # the usage: it opens the diagrams of EditorContext without a composition line to the boxes
+arrange = [[1], [2, 3, 4]]   # columns of groups, by their number below: who uses it | the product, what it depends on, the way to the interfaces
+parts = ["Context::Modeler", "Context::AiAgent", "Context::CiPipeline", "Context::ReleaseInstaller", "Context::Maintainer", "SystemStructure::SysMLEditor", "Context::VsCode", "Context::WorkspaceFiles", "Context::GitHub"]
+hide = ["parts", "ports"]
+legend = "The SysML Editor lets people and AI agents write, check and draw SysML v2 models as text, diagrams and requirements tables, inside VS Code or from a command line. A change of the model made in a diagram is written to the SysML text at once, so the text and the diagrams never disagree; layout and style are kept when the diagram is saved.\nOpen the editor for its parts, the context box for the interfaces and the requirements, the modeler for what the editor does."
+groups = [
+  { title = "People and programs that use it", parts = ["Context::Modeler", "Context::AiAgent", "Context::CiPipeline", "Context::ReleaseInstaller", "Context::Maintainer"] },
+  { title = "The product", parts = ["SystemStructure::SysMLEditor"] },
+  { title = "What it depends on", parts = ["Context::VsCode", "Context::WorkspaceFiles", "Context::GitHub"] },
+  { title = "Interfaces and requirements", parts = ["editorContext"] },
+]
+
+[[context]]
+id = "c1-people-and-vs-code"
+name = "People and VS Code"
+question = "Who uses the SysML Editor, and what does it need from VS Code?"
+parts = ["editor", "modeler", "releaseInstaller", "maintainer", "vsCode"]
+lines = ["modelerWorkbench", "workbenchUse", "modelerCommandLine", "galleryBrowsing", "releaseInstallation", "galleryAdding", "vsCodeExtensionApi", "markdownPreviewApi", "extensionInstallation"]
+
+[[context]]
+id = "c2-agents-and-pipelines"
+name = "Agents and pipelines"
+question = "How do AI agents and CI pipelines use the SysML Editor?"
+parts = ["editor", "aiAgent", "ciPipeline", "vsCode"]
+lines = ["agentToolBridge", "agentToolHttp", "agentToolRegistration", "agentCommandLine", "ciCommandLine", "ciReleaseInstallation"]
+
+# C3: one box for each subsystem that reads or writes files, and its port on SysMLEditor that goes to the
+# files, one line each (the sentence of each port in Context::WorkspaceFiles is the legend). Root is SysMLEditor,
+# so the boxes open the structure of the subsystem. `ports` are the boundary ports of SysMLEditor.
+[[context]]
+id = "c3-who-touches-the-files"
+name = "Who touches the user's files"
+question = "Which parts of the SysML Editor read and write the user's files?"
+def = "SystemStructure::SysMLEditor"
+parts = ["extensionHost", "languageServer", "cli", "rustCore", "sysmlPhysical", "mcpServer", "markdownPreview"]
+ports = ["fileAccessExtensionHost", "fileAccessLanguageServer", "fileAccessCli", "fileAccessRustCore", "fileAccessSysmlPhysical", "fileAccessMcpServer", "fileReadingMarkdownPreview"]
+lines = ["binding"]
+sentences = [
+  "The extension host applies text edits to open documents; writes other model files, diagram files, exports and the DoDAF library; creates folders and deletes files (to the trash); and reads files for its views.",
+  "The language server reads and watches the files of every open project; for an agent without an editor it also writes model and diagram files, and it removes its own discovery record when it stops.",
+  "The command line reads files and rewrites them in place (edits, formatting, migration); it writes the diagram list, the files that init, add, lock, export and import create, the discovery record of a running server, and the agent skills it installs.",
+  "The core library reads source files; it writes the lock file, the ID file, migrated diagram files with their backups, and a parse cache outside the workspace.",
+  "The physical tool reads the source code and writes the physical model, the allocation records and the ID file.",
+  "The command sysml mcp, when no server is live, changes model and diagram files itself and writes the agent's MCP configuration (.mcp.json).",
+  "The Markdown preview reads diagram files and never writes.",
+]
+
+[[context]]
+id = "c4-github"
+name = "GitHub"
+question = "How does the maintainer release the editor and publish the gallery on GitHub?"
+parts = ["editor", "gitHub", "maintainer"]
+lines = ["workflowHosting", "releaseDownload", "pagesHosting", "releaseTrigger"]
+
+# ---------------------------------------------------------------------------------------------
+# 2. System. Root `SystemStructure::SysMLEditor`, kind interconnection. `parts` are usages of
+# SysMLEditor (the 11 subsystems). The first view is the entry: all subsystems, no lines.
+# ---------------------------------------------------------------------------------------------
+[[system]]
+id = "s0-subsystems"
+hide = ["parts", "ports"]   # the boxes only name the parts; their parts and ports are in the structure views
+kind = "general"   # without the frame of SysMLEditor: its filled box would hide the dashed hulls of the groups
+name = "What runs where"
+question = "Which parts is the SysML Editor made of, and in which program does each run?"
+# Mixed levels: three subsystems run in more than one program, so their parts that run elsewhere stand as boxes of their own
+# (names with :: are definitions of such parts, shown with their description). SysMLEditor's doc and CONVENTIONS section 12 (view W) say where each runs.
+parts = ["rustCore", "languageServer", "cli", "sysmlPhysical", "McpServerStructure::SysmlMcpCommand",
+         "extensionHost", "mcpServer", "MarkdownPreviewStructure::PreviewExtensionSide",
+         "McpServerStructure::NodeBridge",
+         "diagramWebview", "requirementsWebview", "markdownPreview",
+         "webViewer",
+         "buildRelease", "WebViewerStructure::GalleryBuild"]
+lines = []
+legend = "Three subsystems run in more than one program. The agent server (mcpServer) runs mostly in the extension host; its command sysml mcp is part of the binary sysml (SysmlMcpCommand), and its Node bridge is a small program that an agent starts (NodeBridge). The Markdown preview has a host side in the extension host (PreviewExtensionSide) and a script in the preview page. The gallery viewer is a page in a browser; the scripts that build the gallery (GalleryBuild) run on the developer's computer. The core library is part of the binary sysml: the command line, the language server and the physical tool use it."
+groups = [
+  { title = "Binary sysml", parts = ["rustCore", "languageServer", "cli", "sysmlPhysical", "McpServerStructure::SysmlMcpCommand"] },
+  { title = "Extension host (Node.js, one in each VS Code window)", parts = ["extensionHost", "mcpServer", "MarkdownPreviewStructure::PreviewExtensionSide"] },
+  { title = "Started by the agent", parts = ["McpServerStructure::NodeBridge"] },
+  { title = "Sandboxed pages", parts = ["diagramWebview", "requirementsWebview", "markdownPreview"] },
+  { title = "Browser", parts = ["webViewer"] },
+  { title = "GitHub and the developer computer", parts = ["buildRelease", "WebViewerStructure::GalleryBuild"] },
+]
+
+[[system]]
+id = "s1-text-server-and-command-line"
+name = "Text, server and command line"
+question = "How does text editing in VS Code reach the model, and how does the command line?"
+parts = ["extensionHost", "languageServer", "cli", "rustCore", "sysmlPhysical"]
+
+[[system]]
+id = "s2-pages-that-draw"
+name = "Pages that draw"
+question = "Which parts draw diagrams and requirements, and who sends them what?"
+parts = ["extensionHost", "diagramWebview", "requirementsWebview", "markdownPreview", "webViewer", "cli"]
+
+[[system]]
+id = "s3-agent-tools-in-the-editor"
+name = "Agent tools in the editor"
+question = "How do agent tools reach the open editor and its pages?"
+parts = ["mcpServer", "extensionHost", "languageServer", "diagramWebview", "requirementsWebview"]
+lines = ["localSocketProtocol", "agentToolHosting", "uiGestureContract", "requirementsGestureContract", "languageServerProtocol", "diagramPageMessages", "requirementsPageMessages", "webpageHelpers"]
+
+[[system]]
+id = "s4-agent-tools-and-the-core"
+name = "Agent tools and the core"
+question = "How do agent tools reach the model without an open editor?"
+parts = ["mcpServer", "cli", "rustCore", "sysmlPhysical"]
+
+[[system]]
+id = "s5-build-and-release"
+name = "Build and release"
+question = "What does the build produce for each part?"
+parts = ["buildRelease", "extensionHost", "diagramWebview", "requirementsWebview", "markdownPreview", "webViewer", "cli", "mcpServer"]
+lines = ["extensionBundle", "diagramPageBundle", "requirementsPageBundle", "previewPageBundle", "viewerPageBundle", "binaryBuild", "buildCommandLineInvocation", "toolContractReading", "galleryPublishing"]
+
+# ---------------------------------------------------------------------------------------------
+# 3. Structure splits. A subsystem or component with few parts and lines has one view, made by
+# the generator. One that is too large for one picture is split here by meaning. `def` is the
+# short name of the part definition; `parts` are usage names inside it; `lines` is optional
+# (interface usage names; without it all lines between the parts are drawn).
+# The generator checks that every connection of the definition is in at least one view.
+# ---------------------------------------------------------------------------------------------
+[[split]]
+def = "ExtensionHost"
+[[split.view]]
+id = "runtime-and-shared-model"
+name = "Start-up and the shared model"
+question = "How does the extension host start its components, and what do they share?"
+parts = ["runtime", "sharedModel", "modelEditing", "modelTree", "requirementsEditor", "dodafGenerator", "diagramEditor"]
+lines = ["componentSetupModelEditing", "componentSetupModelTree", "componentSetupRequirementsEditor", "componentSetupDodafGenerator", "componentSetupDiagramEditor", "sharedModelUseRuntime"]
+[[split.view]]
+id = "model-editing-and-the-tree"
+name = "Editing the model from the host"
+question = "Who changes the model in the extension host, and how do they find the element?"
+parts = ["modelEditing", "modelTree", "requirementsEditor", "diagramEditor", "runtime"]
+lines = ["modelEditCallsModelTree", "modelEditCallsRequirementsEditor", "modelEditCallsDiagramEditor", "treeNodeResolutionModelEditing", "treeNodeResolutionRequirementsEditor", "treeNodeResolutionDiagramEditor", "editPlanRequests"]
+[[split.view]]
+id = "diagram-editor-links"
+name = "The diagram editor and the other components"
+question = "How does the diagram editor work together with the tree, the editing operations and the generators?"
+parts = ["diagramEditor", "modelTree", "modelEditing", "requirementsEditor", "dodafGenerator", "runtime"]
+lines = ["diagramChangeForcing", "treeDiagramExchange", "userQuestionsRequirementsEditor", "userQuestionsModelEditing", "dodafDiagramBuilding", "modelMirrorReadingModelTree", "modelMirrorReadingDodafGenerator"]
+[[split.view]]
+id = "shared-model-use"
+name = "Who uses the shared model code"
+question = "Which components use the code that the host and the pages share?"
+parts = ["sharedModel", "modelEditing", "modelTree", "requirementsEditor", "dodafGenerator", "diagramEditor"]
+lines = ["sharedModelUseModelEditing", "sharedModelUseModelTree", "sharedModelUseRequirementsEditor", "sharedModelUseDodafGenerator", "sharedModelUseDiagramEditor"]
+
+[[split]]
+def = "DiagramEditor"
+[[split.view]]
+id = "panel-and-state"
+name = "Opening and drawing a diagram"
+question = "How does the editor panel open a diagram, keep its state and send the page what to draw?"
+parts = ["diagramEditorPanel", "diagramState", "diagramViewModel", "diagramFileIo", "diagramNavigation"]
+[[split.view]]
+id = "commands"
+name = "The commands of a diagram"
+question = "Which parts run the diagram commands the user chooses?"
+parts = ["diagramCommands", "diagramLayoutCommands", "diagramEditorPanel", "diagramState", "diagramViewModel", "diagramNavigation"]
+lines = ["commandsPanelCalls", "commandsStateCalls", "commandsViewModelCalls", "commandsNavigationCalls", "layoutCommandStateCalls", "panelLayoutCommandCalls", "layoutCommandViewModelCalls"]
+[[split.view]]
+id = "agents-and-checks"
+name = "Agent tools and warnings"
+question = "How do the agent tools and the diagram warnings work on an open diagram?"
+parts = ["diagramAgentService", "diagramLint", "diagramEditorPanel", "diagramState", "diagramViewModel", "diagramFileIo", "diagramCommands"]
+lines = ["agentPanelCalls", "agentStateCalls", "agentViewModelCalls", "agentFileIoCalls", "crossingMeasureReads", "lintStateCalls", "lintViewModelCalls", "commandsAgentCalls", "commandsFileIoCalls"]
+
+[[split]]
+def = "RustCore"
+[[split.view]]
+id = "reading-and-answering"
+name = "From text to answers"
+question = "How does the core turn text into a model and answer questions about it?"
+parts = ["syntax", "model", "analysis", "project", "diagrams"]
+[[split.view]]
+id = "editing-and-tools"
+name = "Planning edits and running tools"
+question = "How does the core plan edits and run the agent tools?"
+parts = ["editPlanner", "toolHandlers", "api", "model", "syntax", "analysis", "diagrams", "project"]
+lines = ["editPlannerModelCalls", "editPlannerSyntaxCalls", "analysisEditPlannerCalls", "editPlannerDiagramsCalls", "projectEditPlannerCalls", "toolHandlersEditPlannerCalls", "apiEditPlannerCalls", "toolHandlersApiCalls"]
+[[split.view]]
+id = "tools-and-api-reading"
+name = "What the tools and the API read"
+question = "Which parts of the core do the tool handlers and the API use for reading?"
+parts = ["toolHandlers", "api", "model", "analysis", "diagrams", "project"]
+lines = ["toolHandlersAnalysisCalls", "toolHandlersDiagramsCalls", "toolHandlersModelCalls", "apiAnalysisCalls", "apiModelCalls", "projectApiCalls", "toolHandlersApiCalls"]
+
+[[split]]
+def = "EditPlanner"
+[[split.view]]
+id = "base-and-simple-plans"
+name = "The base and the simple plans"
+question = "How do the simple plans use the base of the planner?"
+parts = ["planCore", "propertyEdits", "renameMove", "relationEdits", "diagramSync"]
+lines = ["renameMovePlanningToolkit", "propertyEditsPlanningToolkit", "relationEditsPlanningToolkit", "diagramSyncModelAccess", "relationRefactoringCalls", "renameMoveDiagramUpdates"]
+[[split.view]]
+id = "plans-that-build-on-others"
+name = "Plans that build on other plans"
+question = "Which plans are built from the relation and refactoring plans?"
+parts = ["behaviourEdits", "requirementEdits", "relationEdits", "renameMove", "planCore"]
+lines = ["behaviourEditsPlanningToolkit", "requirementEditsPlanningToolkit", "behaviourStatementWriting", "requirementStatementWriting", "behaviourRefactoringCalls", "requirementRefactoringCalls"]
+
+[[split]]
+def = "DiagramWebview"
+[[split.view]]
+id = "drawing"
+name = "Drawing a diagram"
+question = "How does the page lay out, route and draw a diagram?"
+parts = ["shell", "autoLayout", "edgeRouting", "renderer"]
+lines = ["layoutCalls", "layoutRenderCalls", "layoutRoutingCalls", "rendererRoutingCalls", "pageMeasureCalls", "rendererAnnouncementCalls", "pageRenderCalls"]
+[[split.view]]
+id = "gestures-and-keys"
+name = "What the user does on the canvas"
+question = "How do pointer gestures and keys reach the drawing, the routes and the page?"
+parts = ["interaction", "renderer", "shell", "edgeRouting"]
+lines = ["gestureRoutingCalls", "keyboardGeometryCalls", "rendererGestureCalls", "rendererKeyboardCalls", "gestureSupportCalls", "pageMenuCalls"]
+[[split.view]]
+id = "panels"
+name = "Palette and Properties"
+question = "How do the palette and the Properties panel work with the page?"
+parts = ["paletteAndProperties", "shell", "renderer"]
+lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rendererAnnouncementCalls", "pageRenderCalls"]
+
+# ---------------------------------------------------------------------------------------------
+# 4. Requirement themes. A capability with more requirements than `requirement-theme-max` is shown
+# in themes: each theme lists requirement numbers (`CAP-NN`) as `N` or `N-M` ranges. A requirement
+# in no theme goes to a last theme "Other" (the generator reports it).
+# ---------------------------------------------------------------------------------------------
+[theme.DED]
+"Opening a diagram and the kinds of view" = "1,2,15-18,31"
+"What requirements, actors and interfaces look like" = "14,59-61"
+"Behaviour diagrams: editing" = "19-22,29,57,62,71-75"
+"Dragging and routing lines" = "8,23-25,80,83-86"
+"Labels and line highlight" = "9,26-28,87"
+"Legend and display options" = "50-52,58,66-68"
+"Connecting elements" = "36-39,53,63,79,116,117"
+"Adding and removing elements" = "3-5,10,11,40"
+"Showing related elements, copying and duplicating" = "46-48,70"
+"Editing in place and properties" = "12,13,30,41-43,45,64,69"
+"Nesting, aligning and selecting" = "7,44,49,65,76-78,81,82"
+"Keys, zoom and navigation" = "6,32-35,54-56,88,118,119"
+"Open Inside" = "89-98"
+"Go Up, markers and path" = "99-108"
+"Drill-down in properties and for agents" = "109-115"
+"Action Flow views: steps, flows, labels and types" = "120-125"
+"Drawing: transitions, outlines and lines" = "126-128"
+
+[theme.ACC]
+"Keys of the canvas" = "3-6"
+"Menu, selection and focus" = "9-11"
+"Placing, connecting and reshaping by keyboard" = "12-16"
+"Lines, outline and selection" = "7,8,22-25,29,30"
+"Announcements and instructions" = "17-21,36-38"
+"Colour, size, motion and panels" = "1,2,26-28,31-35"
+"Other outputs and tests" = "39-46"
+
+[theme.AGI]
+"Server and tool contract" = "1,2,5,13,45-47"
+"Reading the model" = "3,4,15,19,20,35,38,40,43"
+"Editing elements" = "14,36,37,39"
+"Requirements, behaviour and use cases" = "16-18,41"
+"Reading and generating diagrams" = "6-8,21,48"
+"Editing diagrams" = "9-11"
+"What the user is looking at" = "12,28,29,42"
+"The gate and the allowed commands" = "22,23,27"
+"Actions in the pages and the tree" = "24-26,44"
+"Tutor" = "30-34"
+
+[theme.RQE]
+"Requirements and their relationships" = "1-7,27"
+"The Document view" = "8-16"
+"Adding requirements in the document" = "17,19,20,30,31"
+"Arranging and showing the hierarchy" = "18,21,32-34"
+"Matrix cells and coverage" = "22-24"
+"Matrix rows, export and configurations" = "25,26,28,29"
+
+[theme.MTV]
+"The tree and what it shows" = "1-7,21,22,24-26"
+"Search and Shown In" = "8,20,27"
+"Editing from the tree" = "11,12,18,19,23"
+"Actions on files and diagrams" = "9,10,13-17"
+
+[theme.ARC]
+"Toolchain and build" = "1-7"
+"Architecture rules" = "8-14,16"
+"Model and agent rules" = "15,17-23"
+
+[theme.FMT]
+"Layout rules" = "1-6,20"
+"Safety guarantees" = "7-12"
+"Command and editor" = "13-19,21,22"
+
+[theme.PSV]
+"One model per project" = "1-5,19-22,27"
+"Calls and files" = "6-11,23"
+"Across projects" = "12-18,24-26"
+
+[theme.DLY]
+"Layout quality" = "1-8,17-20"
+"Diagram list, build and groups" = "9-16"
+
+[theme.WVW]
+"Looking at a diagram" = "1-5"
+"Links and choosing a diagram" = "7,9,12"
+"Levels and going back" = "8,10,11"
+"Page quality and release" = "6,13-20"
+
+[theme.PMF]
+"Manifest, settings and dependencies" = "1-6"
+"Lock file, runs and interchange" = "7-15"
+
+[theme.DFI]
+"What a diagram file holds" = "1-4,6"
+"View state and unresolved references" = "5,13-15"
+"Creating and saving" = "7-12"
+
+[theme.MSY]
+"Text as the source of truth" = "1-3,5,7,13,14"
+"Edits and views" = "4,6,8-12,15"
+
+# Capability groups (meaning): used to split the satisfaction view of a subsystem that serves many capabilities.
+[[capability-group]]
+id = "diagram-editor"
+name = "Diagram editor"
+caps = ["DED", "DLY", "DSW", "DFI", "ACC"]
+[[capability-group]]
+id = "text-model-project"
+name = "Text, model and project"
+caps = ["LSP", "FMT", "MED", "MSY", "MTV", "PSV", "PMF", "TFA"]
+[[capability-group]]
+id = "requirements-dodaf-physical"
+name = "Requirements, DoDAF and physical model"
+caps = ["RQE", "DDC", "DLB", "DTB", "PHM"]
+[[capability-group]]
+id = "agents-cli-viewing"
+name = "Agents, command line and viewing"
+caps = ["AGI", "AAC", "CLI", "MDP", "WVW", "ARC"]
+
+# ---------------------------------------------------------------------------------------------
+# 5. Flow topics. A topic is a package `Flow<Topic>`; its index lists its user flows, sequences and
+# composite flows. A topic with more than `target-elements` entries is split: `group` lists flow
+# names (without the suffix `Flow`); everything else goes to the last group.
+# ---------------------------------------------------------------------------------------------
+[topic.FlowDiagramAuthoring]
+"Drawing and arranging" = ["CreateDiagram", "SaveDiagram", "MoveNodeOnDiagram", "ArrangeAutomatically", "ArrangeLayoutGroups", "EditByKeyboardAlone"]
+"Editing, drilling and building" = []
+
+# Words that are spelled as acronyms or with capitals in titles (key in lower case).
+[words]
+cli = "CLI"
+mcp = "MCP"
+lsp = "LSP"
+dodaf = "DoDAF"
+sysml = "SysML"
+ui = "UI"
+io = "IO"
+ids = "IDs"
+id = "ID"
+kpar = "KPAR"
+http = "HTTP"
+svg = "SVG"
+vscode = "VS Code"
+ci = "CI"
+ar = "AR"
+
+# Surfaces with more groups than fit one picture are split by the name of the group (regular
+# expression on the name of the item definition; the last group takes the rest).
+[surface-groups.SurfaceVscode]
+"Commands" = "Commands$"
+"Settings" = "Settings$"
+"Views, menus and other contributions" = ""

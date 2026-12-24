@@ -340,6 +340,7 @@ mod split_move {
                 rel: k,
                 tree: tr,
                 source: s,
+                broken: false,
             })
             .collect();
         t.update(&ins, &[], &[], now).unwrap();
@@ -377,9 +378,29 @@ mod split_move {
     fn add_after_window_gets_new_id() {
         let (mut t, id) = start();
         step(&mut t, &[("a", A_CUT)], 110);
-        step(&mut t, &[("b", B_WHEEL)], 113);
+        step(
+            &mut t,
+            &[("b", B_WHEEL)],
+            110 + super::super::live::PENDING_WINDOW_SECS,
+        );
         assert_ne!(named(&t, "b", B_WHEEL, "Wheel"), id);
         assert!(t.sidecar().tombstones.contains_key(&id));
+    }
+
+    /// The second file's event can come seconds late; a look-alike added that late under the same
+    /// owner with another name is a new element, not a rename.
+    #[test]
+    fn late_move_keeps_id_and_late_look_alike_does_not() {
+        let (mut t, id) = start();
+        step(&mut t, &[("a", A_CUT)], 110);
+        step(&mut t, &[("b", B_WHEEL)], 118);
+        assert_eq!(named(&t, "b", B_WHEEL, "Wheel"), id);
+
+        let (mut t, id) = start();
+        let other = "package A { part def Keep; part def Tyre { attribute r : Real; } }";
+        step(&mut t, &[("a", A_CUT)], 110);
+        step(&mut t, &[("a", other)], 118);
+        assert_ne!(named(&t, "a", other, "Tyre"), id);
     }
 
     #[test]
@@ -414,5 +435,163 @@ mod split_move {
             .tombstones
             .contains_key(&id));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+/// Files with syntax errors (#1000): no ID is lost or given to another element.
+mod broken_files {
+    use super::*;
+    use crate::ids::live::PENDING_WINDOW_SECS;
+    use crate::ids::{reconcile_broken, IdTable, Input};
+
+    const GOOD: &str = "package G { part def Keep; }";
+    const BAD: &str =
+        "package P { part def Wheel { attribute r; attribute s = 2; } part def Axle; }";
+    const BAD_BROKEN: &str =
+        "package P { part def ( Wheel { attribute r; attribute s = 2; } part def Axle; ";
+
+    fn check(prev: &Sidecar, files: &[(&str, &str)]) -> Sidecar {
+        let parsed: Vec<_> = files.iter().map(|(_, s)| parse(s)).collect();
+        let trees: Vec<_> = parsed.iter().map(|p| ElementTree::build(&p.cst)).collect();
+        let broken: Vec<bool> = parsed.iter().map(|p| !p.is_clean()).collect();
+        let inputs: Vec<FileInput> = files
+            .iter()
+            .zip(&trees)
+            .map(|((file, source), tree)| FileInput { file, tree, source })
+            .collect();
+        reconcile_broken(prev, &inputs, &broken, 100)
+            .unwrap()
+            .sidecar
+    }
+
+    fn id(sc: &Sidecar, name: &str) -> String {
+        let mut it = sc.elements.iter().filter(|(_, e)| e.name() == name);
+        let id = it.next().unwrap_or_else(|| panic!("no {name}")).0.clone();
+        assert!(it.next().is_none(), "two of {name}");
+        id
+    }
+
+    #[test]
+    fn break_and_repair_changes_nothing() {
+        let start = check(
+            &Sidecar::default(),
+            &[("a", GOOD), ("b", BAD), ("c", "part def C;")],
+        );
+        for broken in [
+            BAD_BROKEN,
+            "package P { part def Wheel {",
+            "package P { part def Wh",
+            "",
+            "}{",
+        ] {
+            let mid = check(
+                &start,
+                &[("a", GOOD), ("b", broken), ("c", "part def ; ; C (")],
+            );
+            if !broken.is_empty() {
+                assert_eq!(mid, start, "{broken}");
+            }
+            let end = check(&mid, &[("a", GOOD), ("b", BAD), ("c", "part def C;")]);
+            if !broken.is_empty() {
+                assert_eq!(end, start, "{broken}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_move_out_of_or_into_a_broken_file_keeps_the_ids() {
+        let start = check(&Sidecar::default(), &[("a", GOOD), ("b", BAD)]);
+        let wheel = "part def Wheel { attribute r; attribute s = 2; }";
+        let good = format!("package G {{ part def Keep; {wheel} }}");
+        let mid = check(
+            &start,
+            &[("a", &good), ("b", "package P { part def Axle; ")],
+        );
+        assert_eq!(id(&mid, "Wheel"), id(&start, "Wheel"));
+        assert_eq!(mid.elements[&id(&mid, "Wheel")].file, "a");
+        assert_eq!(id(&mid, "s"), id(&start, "s"));
+        let end = check(&mid, &[("a", &good), ("b", "package P { part def Axle; }")]);
+        for n in ["Wheel", "r", "s", "Axle", "Keep"] {
+            assert_eq!(id(&end, n), id(&start, n), "{n}");
+        }
+        // Into the broken file: gone from the good one, taken up when the file is repaired.
+        let into = BAD.replace("Axle; }", "Axle; part def Keep; }");
+        let g = "package G { }";
+        let mid = check(
+            &start,
+            &[("a", g), ("b", &into.replace("Axle; ", "( Axle; "))],
+        );
+        assert!(mid.tombstones.is_empty());
+        let end = check(&mid, &[("a", g), ("b", &into)]);
+        assert_eq!(id(&end, "Keep"), id(&start, "Keep"));
+    }
+
+    #[test]
+    fn a_copy_does_not_take_the_id_of_the_broken_original() {
+        let start = check(&Sidecar::default(), &[("a", GOOD), ("b", BAD)]);
+        let good = "package G { part def Keep; part def Wheel { attribute r; attribute s = 2; } }";
+        let mid = check(&start, &[("a", good), ("b", BAD_BROKEN)]);
+        let end = check(&mid, &[("a", good), ("b", BAD)]);
+        assert_eq!(end.elements[&id(&start, "Wheel")].file, "b");
+        assert_eq!(end.elements[&id(&start, "s")].file, "b");
+        assert!(end.tombstones.is_empty());
+    }
+
+    #[test]
+    fn a_renamed_broken_file_keeps_its_ids_and_a_deletion_elsewhere_is_final() {
+        let start = check(&Sidecar::default(), &[("a", GOOD), ("b", BAD)]);
+        let mid = check(&start, &[("a", "package G { }"), ("b2", BAD_BROKEN)]);
+        assert!(mid.tombstones.contains_key(&id(&start, "Keep")));
+        assert_eq!(mid.tombstones.len(), 1);
+        let end = check(&mid, &[("a", "package G { }"), ("b2", BAD)]);
+        for n in ["P", "Wheel", "r", "s", "Axle"] {
+            assert_eq!(id(&end, n), id(&start, n), "{n}");
+        }
+    }
+
+    #[test]
+    fn a_running_server_keeps_the_ids_of_a_file_that_stays_broken() {
+        let mut t = IdTable::default();
+        let step = |t: &mut IdTable, f: &str, s: &str, now: u64| {
+            let p = parse(s);
+            let tr = ElementTree::build(&p.cst);
+            let input = Input {
+                key: f,
+                rel: f,
+                tree: &tr,
+                source: s,
+                broken: !p.is_clean(),
+            };
+            t.update(&[input], &[], &[], now).unwrap();
+        };
+        step(&mut t, "a", GOOD, 100);
+        step(&mut t, "b", BAD, 100);
+        let start = t.sidecar().clone();
+        let mut now = 100;
+        for text in [BAD_BROKEN, "package P { part def Wh", "package P { ("] {
+            now += 5 * PENDING_WINDOW_SECS;
+            step(&mut t, "b", text, now);
+            step(
+                &mut t,
+                "a",
+                "package G { part def Keep; part def New; }",
+                now + 1,
+            );
+            t.flush_pending(now + 2 * PENDING_WINDOW_SECS, true);
+        }
+        step(&mut t, "b", BAD, now + 100);
+        t.flush_pending(now + 200, true);
+        for n in ["P", "Wheel", "r", "s", "Axle", "Keep"] {
+            assert_eq!(id(t.sidecar(), n), id(&start, n), "{n}");
+        }
+        // Cut from the broken file first, pasted into the other one much later.
+        step(&mut t, "b", "package P { part def ( Axle; ", now + 300);
+        let good = "package G { part def Keep; part def Wheel { attribute r; attribute s = 2; } }";
+        step(&mut t, "a", good, now + 400);
+        step(&mut t, "b", "package P { part def Axle; }", now + 500);
+        t.flush_pending(now + 600, true);
+        for n in ["Wheel", "r", "s", "Axle"] {
+            assert_eq!(id(t.sidecar(), n), id(&start, n), "{n}");
+        }
     }
 }

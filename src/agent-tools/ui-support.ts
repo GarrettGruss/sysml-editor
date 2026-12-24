@@ -5,7 +5,8 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
-import type { AnswerOutcome, ChromeTargetName, MessageLevel, PromptKind, UiAnswer, UiGate, UiMessage, UiPrompt, UserEvent } from "./ui-driver.js";
+import type { InsideState } from "../diagram/protocol.js";
+import type { AnswerOutcome, ChromeTargetName, DiagramDrill, MessageLevel, PromptKind, UiAnswer, UiGate, UiMessage, UiPrompt, UserEvent } from "./ui-driver.js";
 
 // ---- the allowlist (D54) ---------------------------------------------------------------------------
 
@@ -67,7 +68,8 @@ export function resolveInWorkspace(p: string, roots: readonly string[]): string 
   } else if (/^[a-zA-Z][a-zA-Z0-9+.-]+:/.test(p) && !/^[a-zA-Z]:[\\/]/.test(p)) {
     return undefined; // some other URI scheme
   } else {
-    abs = path.isAbsolute(p) || /^[a-zA-Z]:[\\/]/.test(p) ? path.resolve(p) : path.resolve(roots[0]!, p);
+    // A relative path is looked for in each folder in turn; the first that has it wins, else the first folder is meant.
+    abs = path.isAbsolute(p) || /^[a-zA-Z]:[\\/]/.test(p) ? path.resolve(p) : (roots.map((r) => path.resolve(r, p)).find((c) => fs.existsSync(c)) ?? path.resolve(roots[0]!, p));
   }
   // Symlinks are resolved on both sides, so a link inside the workspace cannot lead outside it.
   const real = realPathOf(abs);
@@ -345,13 +347,14 @@ export function validSelector(sel: unknown): sel is string {
 }
 
 /** Tree commands in the view title (`view/title` of package.json). */
-export const TREE_TITLE_COMMANDS: readonly string[] = ["sysml.tree.newFile", "sysml.tree.newFolder", "sysml.tree.refresh", "sysml.tree.changeView", "sysml.tree.clearSearch", "sysml.search.previous", "sysml.search.next", "sysml.findReplace"];
+export const TREE_TITLE_COMMANDS: readonly string[] = ["sysml.tree.newFile", "sysml.tree.newFolder", "sysml.tree.refresh", "sysml.tree.changeView", "sysml.tree.clearSearch", "sysml.search.previous", "sysml.search.next", "sysml.findReplace", "sysml.formatProject", "sysml.listUnformattedFiles"];
 
 /** Tree commands a node offers by its context value (`view/item/context` of package.json); a unit test compares this with the manifest. */
 export const TREE_NODE_COMMANDS: readonly { command: string; contextValue: RegExp }[] = [
   { command: "sysml.goToDefinition", contextValue: /^sysmlElement/ },
   { command: "sysml.newDiagram", contextValue: /^sysmlElement/ },
   { command: "sysml.newDiagram", contextValue: /^sysml(Library)?File$/ },
+  { command: "sysml.diagram.openInside", contextValue: /^sysmlElement/ },
   { command: "sysml.showInDiagram", contextValue: /^sysmlElement/ },
   { command: "sysml.shownIn", contextValue: /^sysmlElement/ },
   { command: "sysml.searchUnder", contextValue: /^sysmlElement/ },
@@ -473,4 +476,39 @@ export class ActionGrace {
 /** Whether a path names a `.sysmld` diagram file. */
 export function isDiagramPath(p: string): boolean {
   return p.toLowerCase().endsWith(".sysmld");
+}
+
+// ---- drill-down (D189) ---------------------------------------------------------------------------------
+
+/** What an open diagram reports about its place in the model: its path (the last level is the current one), Go Up and the unsaved flag. */
+export function breadcrumbOf(path: string, state: InsideState): DiagramDrill {
+  return {
+    path,
+    breadcrumb: state.path.map((l, i) => ({ label: l.label, button: l.button, current: i === state.path.length - 1 })),
+    canGoUp: state.canGoUp,
+    unsaved: state.unsaved,
+  };
+}
+
+const CLOSE_ALL = /^workbench\.action\.(closeAllEditors|closeAllGroups|closeOtherEditors|closeEditorsInGroup|closeEditorsInOtherGroups|closeUnmodifiedEditors)$/;
+const CLOSE_ACTIVE = /^workbench\.action\.(closeActiveEditor|closeEditorInAllGroups|revertAndCloseActiveEditor)$/;
+
+/**
+ * VS Code gives an extension no way to read or answer its own modal dialogs, so the agent cannot click "Save" or "Don't Save".
+ * A command that would raise one ("Do you want to save the changes?") is refused up front, with what to do instead.
+ * `active` is the dirty active file (if any), `dirty` all dirty ones.
+ */
+export function modalRefusal(id: string, dirty: readonly string[], active: string | undefined): string | undefined {
+  const files = CLOSE_ALL.test(id) ? dirty : CLOSE_ACTIVE.test(id) && active !== undefined ? [active] : [];
+  if (!files.length) return undefined;
+  return `Not run: ${files.join(", ")} ${files.length === 1 ? "has" : "have"} unsaved changes, so ${id} would open VS Code's "Do you want to save the changes?" dialog, which no tool can answer. Save first (workbench.action.files.save or workbench.action.files.saveAll) and run the command again; to discard the changes instead, ask the user to answer the dialog.`;
+}
+
+/** What to tell the agent when a command hangs with no editor prompt open: which VS Code dialog is likely open and what the user must do. */
+export function nativeDialogNote(id: string, dirty: readonly string[]): string {
+  const base = "The command has not finished and no editor prompt is open. A VS Code modal dialog is probably waiting; VS Code gives extensions no access to its dialogs, so sysml_ui_answer cannot answer it and no tool can.";
+  const save = /save|close|revert/i.test(id);
+  const names = dirty.length ? ` ${dirty.join(", ")} ${dirty.length === 1 ? "has" : "have"} unsaved changes.` : "";
+  const which = save ? ` Most likely it is "Do you want to save the changes?" or "The file has changed on disk".${names}` : "";
+  return `${base}${which} Ask the user to answer it in the window (Save, Don't Save or Overwrite, Cancel), then call sysml_ui_state. Take a screenshot with sysml_ui_screenshot to confirm it is showing.`;
 }

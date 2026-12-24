@@ -1,0 +1,65 @@
+{
+ "n10": {
+  "documentation": "Write the planned text to the files, bring the open diagrams along and draw again: the text is saved first, then the diagram follows, and one undo step takes both back.",
+  "kind": "action def",
+  "name": "SaveEditAndFollowDetail",
+  "owner": "FnCompositeDiagramAuthoring",
+  "qualifiedName": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail"
+ },
+ "n2": {
+  "documentation": "The page sends the gesture, the extension checks it, refuses what is not allowed, and otherwise asks the server for a plan; the core plans the text edits, and the extension saves them and draws again.",
+  "kind": "action def",
+  "name": "EditModelFromDiagramFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow"
+ },
+ "n3": {
+  "documentation": "The messages of a model edit from a diagram, in order: gesture, plan request, plan, and the new view model.",
+  "kind": "part def",
+  "name": "EditModelFromDiagramSequence",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramSequence"
+ },
+ "n4": {
+  "documentation": "VS Code calls the undo step that the diagram recorded; the model service computes the reverse text edits and checks them against the current text; if they still fit, they are written and saved and the diagram follows.",
+  "kind": "action def",
+  "name": "UndoModelEditFromDiagramFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow"
+ },
+ "n5": {
+  "documentation": "The page sends Open Inside, the extension finds the diagrams rooted at the element (or its definition) and opens one, asks which when there are several, makes one when something is inside but nothing is drawn, or says that nothing is inside; the page shows the path.",
+  "kind": "action def",
+  "name": "DrillDownFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow"
+ },
+ "n6": {
+  "documentation": "The page sends Go Up, the extension finds where the tab came from (or the diagram that holds the root element) and opens it with the node selected; the page shows the path again.",
+  "kind": "action def",
+  "name": "GoUpFromInsideFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow"
+ },
+ "n7": {
+  "documentation": "The extension runs the build tool; the server and the core plan which files to write; for each diagram the extension writes the file and has the page lay it out in a hidden panel when the diagram is closed; a diagram open with unsaved changes (also one whose file was deleted) is skipped and reported, a listed file deleted under an open editor without changes is written again, and the build goes on with the next.",
+  "kind": "action def",
+  "name": "BuildDiagramListFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow"
+ },
+ "n8": {
+  "documentation": "The messages of Build Diagrams, in order: the call is routed to the server, the core plans the files, and for each diagram the extension writes the file and the page lays it out.",
+  "kind": "part def",
+  "name": "BuildDiagramListSequence",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence"
+ },
+ "n9": {
+  "documentation": "The file watcher tells the editor, the state decides by the unsaved count whether the diagram may be reloaded, and a reload is checked against the model and drawn again.",
+  "kind": "action def",
+  "name": "KeepDiagramEditsWhenFileChangesOnDiskFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow"
+ }
+}

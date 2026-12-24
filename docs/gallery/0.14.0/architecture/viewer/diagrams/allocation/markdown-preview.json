@@ -1,0 +1,342 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 278,
+     "y": 369
+    },
+    {
+     "x": 294,
+     "y": 369
+    },
+    {
+     "x": 294,
+     "y": 422
+    },
+    {
+     "x": 476,
+     "y": 422
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n8"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n9",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 278,
+     "y": 336
+    },
+    {
+     "x": 476,
+     "y": 336
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n9"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 275,
+     "y": 70
+    },
+    {
+     "x": 473,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 275,
+     "y": 173
+    },
+    {
+     "x": 473,
+     "y": 173
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 275,
+     "y": 207
+    },
+    {
+     "x": 291,
+     "y": 207
+    },
+    {
+     "x": 291,
+     "y": 259
+    },
+    {
+     "x": 473,
+     "y": 259
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Markdown preview own?",
+  "title": "Code ownership: Markdown preview"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The markdown-it plugin and the preview glue: it keeps a link to a diagram file and adds a placeholder after it, reads the linked diagram file from disk, and draws the preview again when a diagram or the model changes.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 20,
+    "y": 140
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "PreviewPlugin",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The markdown-it plugin and the preview glue: it keeps a link to a diagram file and adds a placeholder after it, reads the linked diagram file from disk, and draws the preview again when a diagram or the model changes.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PreviewPlugin",
+    "qualifiedName": "MarkdownPreviewStructure::PreviewPlugin"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Takes the text of a linked diagram file and resolves it against the workspace model like the diagram editor; it is also used by the gallery scripts.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 20,
+    "y": 20
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "PreviewResolve",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Takes the text of a linked diagram file and resolves it against the workspace model like the diagram editor; it is also used by the gallery scripts.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PreviewResolve",
+    "qualifiedName": "MarkdownPreviewStructure::PreviewResolve"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Draws each placeholder read-only, one pass at a time, with the diagram page's layout and drawing code, and adds a text summary under each drawing.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 20,
+    "y": 302
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "PreviewScript",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Draws each placeholder read-only, one pass at a time, with the diagram page's layout and drawing code, and adds a text summary under each drawing.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PreviewScript",
+    "qualifiedName": "MarkdownPreviewStructure::PreviewScript"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 148,
+    "x": 473,
+    "y": 150
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "src_markdown_plugin",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_markdown_plugin",
+    "qualifiedName": "PhysicalModel::src_markdown_plugin"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 157,
+    "x": 473,
+    "y": 236
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "src_markdown_preview",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_markdown_preview",
+    "qualifiedName": "PhysicalModel::src_markdown_preview"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 154,
+    "x": 473,
+    "y": 47
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "src_markdown_resolve",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_markdown_resolve",
+    "qualifiedName": "PhysicalModel::src_markdown_resolve"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 213,
+    "x": 476,
+    "y": 399
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "src_webview_markdown_preview",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_markdown_preview",
+    "qualifiedName": "PhysicalModel::src_webview_markdown_preview"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 199,
+    "x": 476,
+    "y": 313
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "src_webview_markdown_serial",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_markdown_serial",
+    "qualifiedName": "PhysicalModel::src_webview_markdown_serial"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "MarkdownPreviewStructure::MarkdownPreview"
+}

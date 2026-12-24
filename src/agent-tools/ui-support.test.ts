@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, writeF
 import { tmpdir } from "node:os";
 import * as path from "node:path";
 import { describe, expect, it } from "vitest";
-import { TREE_NODE_COMMANDS, TREE_TITLE_COMMANDS, resolveInWorkspace, unknownCommandMessage, saveAnswerAllowed, treeCommandOffered, validateCommandArgs } from "./ui-support.js";
+import { TREE_NODE_COMMANDS, TREE_TITLE_COMMANDS, resolveInWorkspace, unknownCommandMessage, saveAnswerAllowed, modalRefusal, nativeDialogNote, treeCommandOffered, validateCommandArgs } from "./ui-support.js";
 
 describe("resolveInWorkspace and symlinks", () => {
   const base = realpathSync(mkdtempSync(path.join(tmpdir(), "sysml-ui-")));
@@ -104,5 +104,40 @@ describe("unknownCommandMessage", () => {
     const m = unknownCommandMessage("sysml.addDodafLibrary", ["sysml.dodaf.addLibrary", "sysml.createDiagram"]);
     expect(m).toContain("does not exist");
     expect(m).toContain("sysml.dodaf.addLibrary");
+  });
+});
+
+describe("drill-down state for agents (D189)", () => {
+  it("marks the last level of the path as the current one and keeps the buttons", async () => {
+    const { breadcrumbOf } = await import("./ui-support.js");
+    const d = breadcrumbOf("a.sysmld", { markers: ["n1"], path: [{ label: "Fleet", button: true }, { label: "Ship", button: true }, { label: "engine", button: false }], canGoUp: true, unsaved: true });
+    expect(d).toEqual({ path: "a.sysmld", breadcrumb: [{ label: "Fleet", button: true, current: false }, { label: "Ship", button: true, current: false }, { label: "engine", button: false, current: true }], canGoUp: true, unsaved: true });
+  });
+});
+
+describe("VS Code modal dialogs (#892)", () => {
+  it("refuses a close that would ask to save, and lets a clean one run", () => {
+    expect(modalRefusal("workbench.action.closeAllEditors", ["a.sysml"], undefined)).toContain("a.sysml");
+    expect(modalRefusal("workbench.action.closeActiveEditor", ["a.sysml"], "a.sysml")).toContain("Save first");
+    expect(modalRefusal("workbench.action.closeActiveEditor", ["a.sysml"], undefined)).toBeUndefined();
+    expect(modalRefusal("workbench.action.closeAllEditors", [], undefined)).toBeUndefined();
+    expect(modalRefusal("sysml.newFile", ["a.sysml"], "a.sysml")).toBeUndefined();
+  });
+  it("names the dialog and what the user must do", () => {
+    const n = nativeDialogNote("workbench.action.files.save", ["a.sysml"]);
+    expect(n).toContain("cannot answer it");
+    expect(n).toContain("Do you want to save the changes?");
+    expect(n).toContain("a.sysml has unsaved changes");
+    expect(n).toContain("Ask the user");
+  });
+});
+
+describe("a relative path with several folders (#996)", () => {
+  it("is found in the folder that has it, not only the first", () => {
+    const a = mkdtempSync(path.join(tmpdir(), "sysml-a-"));
+    const b = mkdtempSync(path.join(tmpdir(), "sysml-b-"));
+    writeFileSync(path.join(b, "only-in-b.sysmld"), "{}");
+    expect(resolveInWorkspace("only-in-b.sysmld", [a, b])).toBe(realpathSync(path.join(b, "only-in-b.sysmld")));
+    expect(resolveInWorkspace("missing.sysmld", [a, b])).toBe(path.join(realpathSync(a), "missing.sysmld"));
   });
 });

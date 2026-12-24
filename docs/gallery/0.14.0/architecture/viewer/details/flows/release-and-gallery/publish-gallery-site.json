@@ -1,0 +1,322 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "startGalleryJob"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "runWorkflow : WorkflowRun",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "startGalleryJob"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "runGalleryJob : PublishGalleryPages"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "galleryRequest : GalleryRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runGalleryJob : PublishGalleryPages"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "buildSite : BuildGallery"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "buildSite : BuildGallery"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "siteCheck"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "name": "[siteWasBuilt]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "siteCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "deployToPages : PublishGalleryPages"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "name": "[not siteWasBuilt]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "siteCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession flow",
+  "name": "publishedSite : GallerySite",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "deployToPages : PublishGalleryPages"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "servePages"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "servePages"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The gallery job starts with the tag at the same time as the release job and does not wait for it. It builds the site from the committed gallery folder; when the folder is empty it does nothing, else it uploads the site and deploys it to GitHub Pages, which then serves it.",
+  "kind": "action def",
+  "name": "PublishGallerySiteFlow",
+  "owner": "FlowReleaseAndGallery",
+  "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow"
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "siteCheck",
+  "owner": "FlowReleaseAndGallery::PublishGallerySiteFlow",
+  "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::siteCheck",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "buildSite : BuildGallery"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "deployToPages : PublishGalleryPages"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "GitHub starts the gallery job of the release workflow for the tag.",
+  "kind": "perform",
+  "name": "startGalleryJob",
+  "owner": "FlowReleaseAndGallery::PublishGallerySiteFlow::gitHub",
+  "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::gitHub::startGalleryJob",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "runGalleryJob : PublishGalleryPages"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "GitHub Pages serves the site at the address of the repository.",
+  "kind": "perform",
+  "name": "servePages",
+  "owner": "FlowReleaseAndGallery::PublishGallerySiteFlow::gitHub",
+  "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::gitHub::servePages",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "deployToPages : PublishGalleryPages"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The job runs the site builder of the gallery.",
+  "kind": "perform",
+  "name": "runGalleryJob",
+  "owner": "FlowReleaseAndGallery::PublishGallerySiteFlow::workflows",
+  "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::workflows::runGalleryJob",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "buildSite : BuildGallery"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "startGalleryJob"
+   }
+  ],
+  "type": "FnBuildRelease::Pipelines::PublishGalleryPages"
+ },
+ "n6": {
+  "documentation": "The job configures Pages, uploads the built site and deploys it.",
+  "kind": "perform",
+  "name": "deployToPages",
+  "owner": "FlowReleaseAndGallery::PublishGallerySiteFlow::workflows",
+  "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::workflows::deployToPages",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "siteCheck"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "servePages"
+   }
+  ],
+  "type": "FnBuildRelease::Pipelines::PublishGalleryPages"
+ },
+ "n7": {
+  "documentation": "The builder writes the page of each case with its report, downloads and viewer link, an index and the score trend, and copies the viewer of each version as it is.",
+  "kind": "perform",
+  "name": "buildSite",
+  "owner": "FlowReleaseAndGallery::PublishGallerySiteFlow::webViewer",
+  "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::webViewer::buildSite",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "siteCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "runGalleryJob : PublishGalleryPages"
+   }
+  ],
+  "type": "FnWebViewer::Build::BuildGallery"
+ },
+ "n8": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "startGalleryJob"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "servePages"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "siteCheck"
+   }
+  ]
+ },
+ "pin:n5:galleryPages": {
+  "kind": "item",
+  "name": "galleryPages",
+  "owner": "FnBuildRelease::Pipelines::PublishGalleryPages",
+  "qualifiedName": "FnBuildRelease::Pipelines::PublishGalleryPages::galleryPages",
+  "type": "GalleryPages"
+ },
+ "pin:n5:galleryRequest": {
+  "kind": "item",
+  "name": "galleryRequest",
+  "owner": "FnBuildRelease::Pipelines::PublishGalleryPages",
+  "qualifiedName": "FnBuildRelease::Pipelines::PublishGalleryPages::galleryRequest",
+  "type": "GalleryRequest"
+ },
+ "pin:n6:galleryPages": {
+  "kind": "item",
+  "name": "galleryPages",
+  "owner": "FnBuildRelease::Pipelines::PublishGalleryPages",
+  "qualifiedName": "FnBuildRelease::Pipelines::PublishGalleryPages::galleryPages",
+  "type": "GalleryPages"
+ },
+ "pin:n6:galleryRequest": {
+  "kind": "item",
+  "name": "galleryRequest",
+  "owner": "FnBuildRelease::Pipelines::PublishGalleryPages",
+  "qualifiedName": "FnBuildRelease::Pipelines::PublishGalleryPages::galleryRequest",
+  "type": "GalleryRequest"
+ },
+ "pin:n7:galleryPages": {
+  "kind": "item",
+  "name": "galleryPages",
+  "owner": "FnWebViewer::Build::BuildGallery",
+  "qualifiedName": "FnWebViewer::Build::BuildGallery::galleryPages",
+  "type": "GalleryPages"
+ },
+ "pin:n7:galleryRequest": {
+  "kind": "item",
+  "name": "galleryRequest",
+  "owner": "FnWebViewer::Build::BuildGallery",
+  "qualifiedName": "FnWebViewer::Build::BuildGallery::galleryRequest",
+  "type": "GalleryRequest"
+ }
+}

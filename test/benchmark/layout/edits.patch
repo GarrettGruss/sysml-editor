@@ -1,0 +1,164 @@
+diff --git a/architecture/allocations.sysml b/architecture/allocations.sysml
+index d1449cc..0687fd5 100644
+--- a/architecture/allocations.sysml
++++ b/architecture/allocations.sysml
+@@ -1934,6 +1934,9 @@ package Allocations {
+     allocation a_e_trg5bpq47nnk_a74eae18 {
+         @Allocation { source = "e_trg5bpq47nnk"; target = "e_4cmdg1d2nfgz"; targetPath = "crates/sysml-core/src/tools/diagram_tools.rs"; targetSymbol = "crates::sysml-core::tools::diagram_tools"; }
+     }
++    allocation a_e_trg5bpq47nnk_1f0b7d83 {
++        @Allocation { source = "e_trg5bpq47nnk"; target = "e_gs9qey7sdyn0"; targetPath = "crates/sysml-core/src/tools/diagram_tools/check.rs"; targetSymbol = "crates::sysml-core::tools::diagram_tools::check"; }
++    }
+     allocation a_e_trg5bpq47nnk_57019d4c {
+         @Allocation { source = "e_trg5bpq47nnk"; target = "e_hp9r4ad2ayhb"; targetPath = "crates/sysml-core/src/tools/diagram_model.rs"; targetSymbol = "crates::sysml-core::tools::diagram_model"; }
+     }
+diff --git a/architecture/diagrams/structure/L3_Mcp_McpServer.sysmld b/architecture/diagrams/structure/L3_Mcp_McpServer.sysmld
+index f9e04a5..234142d 100644
+--- a/architecture/diagrams/structure/L3_Mcp_McpServer.sysmld
++++ b/architecture/diagrams/structure/L3_Mcp_McpServer.sysmld
+@@ -52,7 +52,7 @@
+     },
+     {
+       "id": "n6",
+-      "ref": "SysMLEditorComponents::McpServer::mcpDiscoveryFile",
++      "ref": "SysMLEditorComponents::McpServer::discoveryFile",
+       "x": 192,
+       "y": 294,
+       "w": 321,
+@@ -86,7 +86,7 @@
+         "kind": "bind",
+         "ends": [
+           "files",
+-          "mcpDiscoveryFile.files"
++          "discoveryFile.files"
+         ]
+       },
+       "source": "n3",
+@@ -159,22 +159,6 @@
+           "y": 314
+         }
+       ]
+-    },
+-    {
+-      "id": "e8",
+-      "ref": "SysMLEditorComponents::McpServer::mcpServerControllerToMcpHttpServer",
+-      "source": "n5",
+-      "target": "n4",
+-      "points": [
+-        {
+-          "x": 373,
+-          "y": 172
+-        },
+-        {
+-          "x": 373,
+-          "y": 220
+-        }
+-      ]
+     }
+   ],
+   "style": {
+diff --git a/architecture/logical/flows/project-manifest.sysml b/architecture/logical/flows/project-manifest.sysml
+index 7ad1ed6..5946469 100644
+--- a/architecture/logical/flows/project-manifest.sysml
++++ b/architecture/logical/flows/project-manifest.sysml
+@@ -42,6 +42,7 @@ package FlowProjectManifest {
+             perform action stepResolveAdd : ResolveDependencies;
+             perform action stepResolveLock : ResolveDependencies;
+             perform action stepResolveSync : ResolveDependencies;
++            perform action stepVerifyLock : ResolveDependencies;
+         }
+         part archive : ProjectArchive {
+             perform action stepExportArchive : ExportArchive;
+@@ -62,7 +63,8 @@ package FlowProjectManifest {
+         first project.stepLock then manifest.stepResolveLock;
+         first manifest.stepResolveLock then project.stepSync;
+         first project.stepSync then manifest.stepResolveSync;
+-        first manifest.stepResolveSync then project.stepExport;
++        first manifest.stepResolveSync then manifest.stepVerifyLock;
++        first manifest.stepVerifyLock then project.stepExport;
+         first project.stepExport then archive.stepExportArchive;
+         first archive.stepExportArchive then project.stepImport;
+         first project.stepImport then archive.stepImportArchive;
+diff --git a/architecture/logical/requirements/project-manifest.sysml b/architecture/logical/requirements/project-manifest.sysml
+index 8a11d12..0526339 100644
+--- a/architecture/logical/requirements/project-manifest.sysml
++++ b/architecture/logical/requirements/project-manifest.sysml
+@@ -194,6 +194,7 @@ package SysMLEditorRequirements {
+         satisfy projectManifestCapability::projectManifestAndDiscovery by SysMLEditor::languageServer::lspRouter;
+         /* crates/sysml-core/src/project.rs in_scope, glob_match and collect_project_files apply [scope] and the default globs; src/client/workspace-files.ts applies sysml.exclude */
+         satisfy projectManifestCapability::scopeSettings by SysMLEditor::core::manifestLoader::projectScope;
++        satisfy projectManifestCapability::scopeSettings by SysMLEditor::core::manifestLoader::manifestParser;
+         satisfy projectManifestCapability::scopeSettings by SysMLEditor::extensionHost::modelHost::workspaceModel;
+         /* crates/sysml-core/src/manifest.rs parses the dependency forms; resolver.rs and dependencies.rs resolve path, library folders and bundled projects with one version per name */
+         satisfy projectManifestCapability::dependencies by SysMLEditor::core::manifestLoader::manifestParser;
+@@ -210,6 +211,7 @@ package SysMLEditorRequirements {
+         satisfy projectManifestCapability::editingDependenciesFromTheCLI by SysMLEditor::core::manifestLoader::lockFileManager;
+         /* crates/sysml-core/src/lock.rs sha256, package_hash, lock_from_resolution and write_lock; crates/sysml-cli/src/project_cmd.rs lock and sync */
+         satisfy projectManifestCapability::lockFileAndSync by SysMLEditor::core::manifestLoader::lockFileManager;
++        satisfy projectManifestCapability::lockFileAndSync by SysMLEditor::core::elementIds::idSidecarStore;
+         satisfy projectManifestCapability::lockFileAndSync by SysMLEditor::cli::projectCommands;
+         /* crates/sysml-cli/src/project_cmd.rs tree and check; crates/sysml-core/src/resolver.rs provides the resolution they print and validate */
+         satisfy projectManifestCapability::dependencyTreeAndProjectCheck by SysMLEditor::cli::projectCommands;
+diff --git a/architecture/logical/states.sysml b/architecture/logical/states.sysml
+index 3b86d36..464114e 100644
+--- a/architecture/logical/states.sysml
++++ b/architecture/logical/states.sysml
+@@ -168,6 +168,9 @@ package SysMLEditorStates {
+         state reconnecting {
+             doc /* Resolving the server again and replaying initialize and notifications/initialized to the new server, which has no session. */
+         }
++        state draining {
++            doc /* The agent closed stdio while a reply was still on its way; the bridge waits for it before it stops. */
++        }
+ 
+         transition first closed accept BridgeStartedSignal then discovering;
+         transition first discovering accept ServerFoundSignal then connected;
+@@ -176,7 +179,8 @@ package SysMLEditorStates {
+         transition first disconnected accept ClientMessageSignal then reconnecting;
+         transition first reconnecting accept ReplayDoneSignal then connected;
+         transition first reconnecting accept ReconnectFailedSignal then disconnected;
+-        transition first connected accept StdioClosedSignal then closed;
++        transition first connected accept StdioClosedSignal then draining;
++        transition first draining accept UpstreamLostSignal then closed;
+         transition first disconnected accept StdioClosedSignal then closed;
+     }
+ }
+diff --git a/architecture/logical/structure/system.sysml b/architecture/logical/structure/system.sysml
+index 0021471..04e87e2 100644
+--- a/architecture/logical/structure/system.sysml
++++ b/architecture/logical/structure/system.sysml
+@@ -1520,19 +1520,19 @@ package SysMLEditorComponents {
+         port mcp : ~McpHttpPort;
+         port files : FilePort;
+         part mcpHttpServer : StructureMcp::McpHttpServer;
+-        part mcpServerController : StructureMcp::McpServerController;
+-        part mcpDiscoveryFile : StructureMcp::McpDiscoveryFile;
++        part discoveryFile : StructureMcp::McpDiscoveryFile;
++        part toolAudit : StructureMcp::McpDiscoveryFile;
+         port fromChannels : ~CallPort;
+         port toSkills : CallPort;
+-        bind files = mcpDiscoveryFile.files;
++        bind files = discoveryFile.files;
+         bind fromChannels = mcpHttpServer.fromChannels;
+-        bind fromChannels = mcpServerController.fromChannels;
+         bind mcp = mcpHttpServer.mcp;
+         bind toSkills = mcpHttpServer.toSkills;
+         interface mcpHttpServerToMcpDiscoveryFile : McpHttpServerToMcpDiscoveryFile
+-            connect mcpHttpServer.toMcpDiscoveryFile to mcpDiscoveryFile.fromMcpHttpServer;
+-        interface mcpServerControllerToMcpHttpServer : McpServerControllerToMcpHttpServer
+-            connect mcpServerController.toMcpHttpServer to mcpHttpServer.fromMcpServerController;
++            connect mcpHttpServer.toMcpDiscoveryFile to discoveryFile.fromMcpHttpServer;
++        interface mcpHttpServerToToolAudit : McpHttpServerToMcpDiscoveryFile
++            connect mcpHttpServer.toMcpDiscoveryFile to toolAudit.fromMcpHttpServer;
++        bind files = toolAudit.files;
+     }
+     #System part def McpBridge {
+         doc /* The stdio script an agent starts; it relays calls to the VS Code server of its workspace.
+@@ -1542,6 +1542,7 @@ package SysMLEditorComponents {
+         port files : FilePort;
+         part bridgeRelay : StructureMcp::BridgeRelay;
+         part bridgeProcess : StructureMcp::BridgeProcess;
++        part mcpServerController : StructureMcp::McpServerController;
+         bind agent = bridgeProcess.agent;
+         bind files = bridgeRelay.files;
+         bind server = bridgeRelay.server;

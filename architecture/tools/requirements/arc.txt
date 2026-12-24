@@ -1,0 +1,23 @@
+Node toolchain | The extension, webviews and tests run on Node 22 LTS; use the Node toolchain, not Bun. Runtime: Node 22 LTS for TypeScript code; Rust stable (pinned in `rust-toolchain.toml`) for `crates/`.
+No Bun | Do not use Bun or any `Bun.*` API anywhere (extension, tests, or scripts).
+Package manager | Package manager: `npm install`, `npm run <script>`, `npx <package>`.
+Build with esbuild | Build: esbuild via `npm run build` (calls `cargo build --release` for the server; bundles the extension host as CJS with `vscode` external, the MCP bridge script, and the webviews).
+Test commands | Unit tests: Vitest via `npm test`. Integration tests: `@vscode/test-electron` via `npm run test:integration`. `cargo test` for crates; `npm run gate:parser:rust` for parser parity.
+Type check | Type check: `npm run typecheck` (`tsc --noEmit`).
+Node built-ins | Use Node built-ins (`node:fs/promises`, `node:path`, `node:child_process`) and the global `fetch`. Do not use dotenv unless a task requires it.
+Rust core, server and CLI | The core, language server and CLI are Rust, built with cargo.
+Extension is the only interface | The VS Code extension is the only user interface. The CLI and language server run without VS Code but add no UI of their own; every feature must still be reachable from the extension.
+Core independent of VS Code | Parser, model index, edit planner, diagram serialization, and agent tool handlers must not import `vscode`, so they can be unit tested without it. These live in `crates/sysml-core` and must not depend on LSP or VS Code types; the TypeScript copies must stay vscode-free until removed.
+MCP server for agents | This project is a VS Code extension. It hosts an MCP server for agents.
+Diagrams drawn only in the webview | Diagrams are laid out and drawn only in the webview; do not add a second renderer in the extension host.
+Webviews talk by postMessage | Webviews run in a browser sandbox and communicate with the extension host only through `postMessage`; the extension forwards intents to the language server.
+Fixtures are read-only | `fixtures/` holds the official SysML v2 release and example models. Treat them as read-only test data.
+Planning in openspec | Planning lives in `openspec/changes/`; completed changes are archived under `openspec/changes/archive/` and the current requirements live in `openspec/specs/`.
+Full grammar | The parser accepts the full official SysML v2 and KerML grammar and passes `gate:parser`. Do not write a subset grammar. The vendored ANTLR4 grammar is the reference for the gate.
+Edits are saved at once | Every edit that changes the model through the editor or a tool is saved at once (the server plans, the client applies), so the graphical editors and the SysML text never disagree.
+Text first for agents | Agents write new content as SysML text and run `sysml check` after writing, and use the tools for refactors (rename, delete, move, redefine).
+Layout stays in memory | Diagram layout and style stay in memory until the user saves the diagram; a model edit must not save them.
+Inherited features are not changed | Features a usage inherits from its definition must not be changed from the usage.
+Merge only through deploy branches | Work is merged into the version's deploy branch through pull requests that agents may open, close, and merge. Only a human merges the deploy PR into `main`. Never push to `main` or merge into it.
+Cheapest agents | Minimize token cost. Use the cheapest model and effort level that can do the job, and delegate to subagents whenever the work can be handed off.
+Order of changes | Do not start a later change before the earlier one is done.

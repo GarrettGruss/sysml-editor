@@ -5,6 +5,8 @@ export interface ProjectSettings {
   exclude: string[];
   libraryPaths: string[];
   ignoreManifest: boolean;
+  /** Ask the server for one model per project (D250); see `severalProjects`. */
+  projects?: boolean;
   /** `sysml.inlayHints.*`: which hint kinds the server computes (all on when absent). */
   inlayHints?: { inheritedTypes: boolean; implicitSpecializations: boolean; defaultMultiplicities: boolean; resolvedReferences: boolean };
 }
@@ -43,6 +45,43 @@ export function initializationOptions(s: ProjectSettings, base: { reverseRequest
     libraryPaths: resolveLibraryPaths(s.libraryPaths, firstRoot),
     bundledLibraries: bundledLibraries(extensionPath, exists),
     ...(s.ignoreManifest ? { noProject: true } : {}),
+    ...(s.projects ? { projects: true } : {}),
+  };
+}
+
+/**
+ * Whether the extension asks the server for one model per project (add-project-servers, D250): when the setting
+ * `sysml.project.separateModels` is on (the default) and at least two projects are open (workspace folders with a `sysml.toml`, or nested ones below a folder without). With one project,
+ * or none, nothing changes. The setting replaces the environment variable `SYSML_PROJECTS` of the development builds.
+ */
+export function severalProjects(enabled: boolean, folders: readonly string[], hasManifest: (folder: string) => boolean, subfolders: (folder: string) => string[] = () => []): boolean {
+  if (!enabled) return false;
+  let found = 0;
+  // A folder with a manifest is a project root; below one without, nested projects count down to three levels (D243).
+  const walk = (dir: string, depth: number): void => {
+    if (found >= 2) return;
+    if (hasManifest(dir)) {
+      found++;
+      return;
+    }
+    if (depth < 3) for (const d of subfolders(dir)) walk(d, depth + 1);
+  };
+  for (const f of folders) walk(f, 0);
+  return found >= 2;
+}
+
+/**
+ * Tells the user when the window should be reloaded because it went from one project to several or back (the readers are built once).
+ * `check` is called on every change of a folder, a manifest or the setting; `ask` runs once for a change, not again while it lasts, and not
+ * when the window is back at what it started with.
+ */
+export function layoutNotice(started: boolean, several: () => boolean, ask: () => void): () => void {
+  let known = started;
+  return () => {
+    const now = several();
+    if (now === known) return;
+    known = now;
+    if (now !== started) ask();
   };
 }
 
@@ -54,12 +93,35 @@ export function affectsServerOptions(affects: (key: string) => boolean): boolean
 /** Folders the dependencies of the open projects live in, as `sysml/projects` reports them. */
 export interface ProjectsReply {
   projects: { root: string; name?: string | null; dependencies: { name: string; version: string; source: string; root?: string | null }[] }[];
+  /** With several projects: the models that count as projects (the shared model of folders without a manifest included). */
+  models?: { name: string | null; root: string | null; shared?: boolean }[];
 }
 
+const sameFolder = (a: string, b: string): boolean => {
+  const n = (x: string) => path.resolve(x).replace(/[\\/]+$/, "");
+  return process.platform === "win32" || process.platform === "darwin" ? n(a).toLowerCase() === n(b).toLowerCase() : n(a) === n(b);
+};
+
+/**
+ * The folders read-only like library content: the dependencies of the projects, except those that are projects of the workspace
+ * themselves when the server divides it (an open dependency is edited through its own project, D246).
+ */
 export function dependencyFolders(r: ProjectsReply | undefined): string[] {
+  const open = r?.models ? [...(r.projects ?? []).map((p) => p.root), ...r.models.flatMap((m) => (m.root ? [m.root] : []))] : [];
   const out = new Set<string>();
-  for (const p of r?.projects ?? []) for (const d of p.dependencies) if (d.root) out.add(d.root);
+  for (const p of r?.projects ?? []) for (const d of p.dependencies) if (d.root && !open.some((o) => sameFolder(o, d.root!))) out.add(d.root);
   return [...out];
+}
+
+/** The projects and every dependency with a folder, by manifest name: what a file of another project is named by (`sources` of a diagram). */
+export function namedProjects(r: ProjectsReply | undefined): { root: string; name: string }[] {
+  const out: { root: string; name: string }[] = [];
+  const add = (root: string | null | undefined, name: string | null | undefined): void => {
+    if (root && !out.some((o) => sameFolder(o.root, root))) out.push({ root, name: name || path.basename(root) });
+  };
+  for (const p of r?.projects ?? []) add(p.root, p.name);
+  for (const p of r?.projects ?? []) for (const d of p.dependencies) add(d.root, d.name);
+  return out;
 }
 
 /** Arguments of `sysml init` for the "Initialise SysML Project" command (D159, D161). */

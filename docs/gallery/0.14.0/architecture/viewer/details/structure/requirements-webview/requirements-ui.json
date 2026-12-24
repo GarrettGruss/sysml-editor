@@ -1,0 +1,114 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "tableViewCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "requirementsPage : RequirementsPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "matrixTables : MatrixTables"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "pageMessageShapes",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "requirementsPage : RequirementsPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "requirementsProtocol : RequirementsProtocol"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "tableMessageShapes",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "matrixTables : MatrixTables"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "requirementsProtocol : RequirementsProtocol"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The page, its two table views and the definitions of the messages it exchanges with the host.",
+  "kind": "part def",
+  "name": "RequirementsUi",
+  "owner": "RequirementsWebviewStructure",
+  "qualifiedName": "RequirementsWebviewStructure::RequirementsUi"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "requirementsPage",
+  "owner": "RequirementsWebviewStructure::RequirementsUi",
+  "qualifiedName": "RequirementsWebviewStructure::RequirementsUi::requirementsPage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "matrixTables : MatrixTables"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "requirementsProtocol : RequirementsProtocol"
+   }
+  ],
+  "type": "RequirementsPage"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "matrixTables",
+  "owner": "RequirementsWebviewStructure::RequirementsUi",
+  "qualifiedName": "RequirementsWebviewStructure::RequirementsUi::matrixTables",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "requirementsPage : RequirementsPage"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "requirementsProtocol : RequirementsProtocol"
+   }
+  ],
+  "type": "MatrixTables"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "requirementsProtocol",
+  "owner": "RequirementsWebviewStructure::RequirementsUi",
+  "qualifiedName": "RequirementsWebviewStructure::RequirementsUi::requirementsProtocol",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "matrixTables : MatrixTables"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "requirementsPage : RequirementsPage"
+   }
+  ],
+  "type": "RequirementsProtocol"
+ }
+}

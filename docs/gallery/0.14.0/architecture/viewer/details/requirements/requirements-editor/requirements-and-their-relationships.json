@@ -1,0 +1,588 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-01> RequirementsEditorViews"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-05> VerifyRelationships"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-05> VerifyRelationships"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-06> DerivationRelationships"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-06> DerivationRelationships"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-07> NavigationAndConsistency"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelMirror"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-07> NavigationAndConsistency"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-01> RequirementsEditorViews"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-02> EditRequirementProperties"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-02> EditRequirementProperties"
+   }
+  ]
+ },
+ "e44": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-27> RequirementConstraintsStakeholdersAndConcerns"
+   }
+  ]
+ },
+ "e45": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-27> RequirementConstraintsStakeholdersAndConcerns"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-03> CreateAndDeleteRequirements"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-03> CreateAndDeleteRequirements"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-03> CreateAndDeleteRequirements"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-04> SatisfyRelationships"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-04> SatisfyRelationships"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The client's copy of the server's element model, one index per project, read by the tree, the Properties panel and the diagram, requirements and DoDAF code. It also holds the request adapters for model/tree, model/element and model/validate, which only tests use.",
+  "kind": "part def",
+  "name": "ModelMirror",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelMirror",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-07> NavigationAndConsistency"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+  "kind": "part def",
+  "name": "ModelService",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelService",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-03> CreateAndDeleteRequirements"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "The editor panel: opens the Table, Document and Configurations views, checks and runs every request of the page through the model service, exports the document and the matrix and copies the document annotations library.",
+  "kind": "part def",
+  "name": "RequirementsHost",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::RequirementsHost",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-01> RequirementsEditorViews"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-02> EditRequirementProperties"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-03> CreateAndDeleteRequirements"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-07> NavigationAndConsistency"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+  "kind": "part def",
+  "name": "RequirementsModel",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::RequirementsModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-04> SatisfyRelationships"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-05> VerifyRelationships"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-06> DerivationRelationships"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+  "kind": "part def",
+  "name": "RequirementsPage",
+  "owner": "RequirementsWebviewStructure",
+  "qualifiedName": "RequirementsWebviewStructure::RequirementsPage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-01> RequirementsEditorViews"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-02> EditRequirementProperties"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-27> RequirementConstraintsStakeholdersAndConcerns"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments.",
+  "kind": "part def",
+  "name": "PlanCore",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::PlanCore",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-03> CreateAndDeleteRequirements"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+  "kind": "part def",
+  "name": "RelationEdits",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RelationEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-04> SatisfyRelationships"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "Plans for the requirements editor: verify and derivation links, sections and paragraphs of a requirements document, and the parts of a requirement.",
+  "kind": "part def",
+  "name": "RequirementEdits",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RequirementEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-05> VerifyRelationships"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-06> DerivationRelationships"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-27> RequirementConstraintsStakeholdersAndConcerns"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The extension SHALL provide a requirements editor that shows the requirement definitions and usages of a selected scope (a package or a file) in two views, Matrix and Document, switched with tabs.",
+  "kind": "requirement",
+  "name": "RequirementsEditorViews",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::RequirementsEditorViews",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsHost"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsPage"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The user SHALL be able to edit a requirement's id (short name), name, and documentation text in the requirements editor; each edit SHALL modify the corresponding SysML text.",
+  "kind": "requirement",
+  "name": "EditRequirementProperties",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::EditRequirementProperties",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsHost"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsPage"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The user SHALL be able to add a new requirement usage to the current scope and delete an existing requirement, with changes applied to the SysML text.",
+  "kind": "requirement",
+  "name": "CreateAndDeleteRequirements",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::CreateAndDeleteRequirements",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelService"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanCore"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsHost"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The user SHALL be able to view, add, and remove `satisfy` relationships between a requirement and model elements from the requirements editor.",
+  "kind": "requirement",
+  "name": "SatisfyRelationships",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::SatisfyRelationships",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsModel"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The user SHALL be able to view, add, and remove verification of a requirement. Because SysML v2 allows `verify` only inside a verification case, adding one SHALL require choosing an existing verification case or creating a new one, and SHALL place the `verify` statement in that case's objective.",
+  "kind": "requirement",
+  "name": "VerifyRelationships",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::VerifyRelationships",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsModel"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The user SHALL be able to view, add, and remove derivation between requirements. Derivation SHALL be written as a `#derivation connection` with `#original` and `#derive` ends, as defined by the standard `RequirementDerivation` library, and the import of that library SHALL be added if it is missing.",
+  "kind": "requirement",
+  "name": "DerivationRelationships",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::DerivationRelationships",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsModel"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Selecting a requirement in the editor SHALL be able to reveal it in the tree, text, and diagrams; edits made elsewhere SHALL be reflected in the open requirements editor.",
+  "kind": "requirement",
+  "name": "NavigationAndConsistency",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::NavigationAndConsistency",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelMirror"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsHost"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The requirements editor SHALL create and remove `require constraint`, `assume constraint`, `stakeholder` (picking an existing part usage) and `frame concern` members, shown in compartments. The document view SHALL add all four from the action palette of the requirement.",
+  "kind": "requirement",
+  "name": "RequirementConstraintsStakeholdersAndConcerns",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::RequirementConstraintsStakeholdersAndConcerns",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsPage"
+   }
+  ]
+ }
+}

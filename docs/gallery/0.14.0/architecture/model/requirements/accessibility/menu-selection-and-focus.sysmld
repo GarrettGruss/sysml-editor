@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqAccessibility::AccessibilityCapability",
+  "sources": [
+    "logical/requirements/accessibility.sysml",
+    "logical/structure/diagram-webview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqAccessibility::AccessibilityCapability::ContextMenuByKeyboard",
+      "x": 471,
+      "y": 193,
+      "w": 246,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqAccessibility::AccessibilityCapability::AddToTheSelectionByKeyboard",
+      "x": 471,
+      "y": 37,
+      "w": 264,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqAccessibility::AccessibilityCapability::TheCurrentItemIsVisible",
+      "x": 471,
+      "y": 333,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "DiagramWebviewStructure::Gestures",
+      "x": 25,
+      "y": 300,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "DiagramWebviewStructure::Keyboard",
+      "x": 20,
+      "y": 160,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "DiagramWebviewStructure::PageEntry",
+      "x": 22,
+      "y": 440,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 29,
+      "y": 20,
+      "w": 250,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::ContextMenuByKeyboard",
+          "DiagramWebviewStructure::Keyboard"
+        ]
+      },
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 227
+        },
+        {
+          "x": 471,
+          "y": 227
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::ContextMenuByKeyboard",
+          "DiagramWebviewStructure::Gestures"
+        ]
+      },
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 333
+        },
+        {
+          "x": 411,
+          "y": 333
+        },
+        {
+          "x": 411,
+          "y": 260
+        },
+        {
+          "x": 471,
+          "y": 260
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::AddToTheSelectionByKeyboard",
+          "DiagramWebviewStructure::Keyboard"
+        ]
+      },
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 279,
+          "y": 193
+        },
+        {
+          "x": 411,
+          "y": 193
+        },
+        {
+          "x": 411,
+          "y": 103
+        },
+        {
+          "x": 471,
+          "y": 103
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::AddToTheSelectionByKeyboard",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n8",
+      "target": "n3",
+      "points": [
+        {
+          "x": 279,
+          "y": 70
+        },
+        {
+          "x": 471,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::TheCurrentItemIsVisible",
+          "DiagramWebviewStructure::PageEntry"
+        ]
+      },
+      "source": "n7",
+      "target": "n4",
+      "points": [
+        {
+          "x": 279,
+          "y": 490
+        },
+        {
+          "x": 411,
+          "y": 490
+        },
+        {
+          "x": 411,
+          "y": 400
+        },
+        {
+          "x": 471,
+          "y": 400
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::TheCurrentItemIsVisible",
+          "DiagramWebviewStructure::Gestures"
+        ]
+      },
+      "source": "n5",
+      "target": "n4",
+      "points": [
+        {
+          "x": 279,
+          "y": 367
+        },
+        {
+          "x": 471,
+          "y": 367
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about menu, selection and focus (accessibility), and which parts do it?\nACC: The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.",
+    "title": "Accessibility: menu, selection and focus"
+  }
+}

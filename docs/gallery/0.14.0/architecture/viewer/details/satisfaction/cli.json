@@ -1,0 +1,404 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC> ArchitectureConstraintsCapability"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PHM> PhysicalModelCapability"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF> ProjectManifestCapability"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<TFA> TextFirstAuthoringCapability"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC> ArchitectureConstraintsCapability"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC> ArchitectureConstraintsCapability"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI> CliCapability"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI> CliCapability"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY> DiagramLayoutCapability"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DDC> DodafDocumentCapability"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT> FormatterCapability"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<LSP> LanguageServerCapability"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The sysml command line: the same model operations as the editor, for scripts, CI and agents, with a JSON envelope and fixed exit codes.",
+  "kind": "part def",
+  "name": "Cli",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::Cli",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC> ArchitectureConstraintsCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC> ArchitectureConstraintsCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC> ArchitectureConstraintsCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI> CliCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI> CliCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DDC> DodafDocumentCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY> DiagramLayoutCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT> FormatterCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<LSP> LanguageServerCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PHM> PhysicalModelCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF> ProjectManifestCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<TFA> TextFirstAuthoringCapability"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "How agents write new model content as SysML text and verify it with `sysml check` and `sysml apply`, with the tools kept for refactors.",
+  "kind": "requirement",
+  "name": "TextFirstAuthoringCapability",
+  "owner": "ReqTextFirstAuthoring",
+  "qualifiedName": "ReqTextFirstAuthoring::TextFirstAuthoringCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Cli"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.",
+  "kind": "requirement",
+  "name": "ArchitectureConstraintsCapability",
+  "owner": "ReqArchitectureConstraints",
+  "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Cli"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The `sysml` command line: parse, validate, edit, query and tool commands that work with or without a running server.",
+  "kind": "requirement",
+  "name": "CliCapability",
+  "owner": "ReqCli",
+  "qualifiedName": "ReqCli::CliCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Cli"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The goal is 80% less agent effort on layout. The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.",
+  "kind": "requirement",
+  "name": "DiagramLayoutCapability",
+  "owner": "ReqDiagramLayout",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Cli"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Generation of the DoDAF 2.02 architecture description document from the model.",
+  "kind": "requirement",
+  "name": "DodafDocumentCapability",
+  "owner": "ReqDodafDocument",
+  "qualifiedName": "ReqDodafDocument::DodafDocumentCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Cli"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning.",
+  "kind": "requirement",
+  "name": "FormatterCapability",
+  "owner": "ReqFormatter",
+  "qualifiedName": "ReqFormatter::FormatterCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Cli"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The Rust language server and core (`sysml server`): parsing, the model index, stable IDs, edit planning and diagnostics for the extension, the CLI and agents.",
+  "kind": "requirement",
+  "name": "LanguageServerCapability",
+  "owner": "ReqLanguageServer",
+  "qualifiedName": "ReqLanguageServer::LanguageServerCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Cli"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model.",
+  "kind": "requirement",
+  "name": "PhysicalModelCapability",
+  "owner": "ReqPhysicalModel",
+  "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Cli"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The `sysml.toml` project manifest: project root discovery, scope, dependencies and library resolution for the editor, language server and CLI.",
+  "kind": "requirement",
+  "name": "ProjectManifestCapability",
+  "owner": "ReqProjectManifest",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Cli"
+   }
+  ]
+ }
+}

@@ -1,0 +1,314 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "modelerWorkbench",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "modeler : Modeler"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editor : SysMLEditor"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "interface",
+  "name": "extensionInstallation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "vsCode : VsCode"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "workbenchUse",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "modeler : Modeler"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "vsCode : VsCode"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "galleryBrowsing",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "modeler : Modeler"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editor : SysMLEditor"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "interface",
+  "name": "modelerCommandLine",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "modeler : Modeler"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editor : SysMLEditor"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "interface",
+  "name": "agentToolRegistration",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "vsCode : VsCode"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "interface",
+  "name": "releaseInstallation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "releaseInstaller : ReleaseInstaller"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editor : SysMLEditor"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "interface",
+  "name": "galleryAdding",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "maintainer : Maintainer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editor : SysMLEditor"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "interface",
+  "name": "vsCodeExtensionApi",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "vsCode : VsCode"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "interface",
+  "name": "markdownPreviewApi",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "vsCode : VsCode"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The context of the SysML Editor: the system of interest, its actors, the external systems and the interfaces between them.",
+  "kind": "part def",
+  "name": "EditorContext",
+  "owner": "Context",
+  "qualifiedName": "Context::EditorContext"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "editor",
+  "owner": "Context::EditorContext",
+  "qualifiedName": "Context::EditorContext::editor",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "maintainer : Maintainer"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "modeler : Modeler"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "modeler : Modeler"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "modeler : Modeler"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "releaseInstaller : ReleaseInstaller"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "vsCode : VsCode"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "vsCode : VsCode"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "vsCode : VsCode"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "vsCode : VsCode"
+   }
+  ],
+  "type": "SysMLEditor"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "modeler",
+  "owner": "Context::EditorContext",
+  "qualifiedName": "Context::EditorContext::modeler",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "vsCode : VsCode"
+   }
+  ],
+  "type": "Modeler"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "releaseInstaller",
+  "owner": "Context::EditorContext",
+  "qualifiedName": "Context::EditorContext::releaseInstaller",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "editor : SysMLEditor"
+   }
+  ],
+  "type": "ReleaseInstaller"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "maintainer",
+  "owner": "Context::EditorContext",
+  "qualifiedName": "Context::EditorContext::maintainer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "editor : SysMLEditor"
+   }
+  ],
+  "type": "Maintainer"
+ },
+ "n6": {
+  "kind": "part",
+  "name": "vsCode",
+  "owner": "Context::EditorContext",
+  "qualifiedName": "Context::EditorContext::vsCode",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "modeler : Modeler"
+   }
+  ],
+  "type": "VsCode"
+ }
+}

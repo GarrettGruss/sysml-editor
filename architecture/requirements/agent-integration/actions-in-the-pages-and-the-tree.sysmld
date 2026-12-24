@@ -1,0 +1,331 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqAgentIntegration::AgentIntegrationCapability::DiagramWebviewActions",
+  "sources": [
+    "logical/requirements/agent-integration.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/mcp-server.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::DiagramWebviewActions",
+      "x": 472,
+      "y": 451,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 22,
+      "y": 20,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "DiagramWebviewStructure::WebviewSupport",
+      "x": 20,
+      "y": 160,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "McpServerStructure::AgentTools",
+      "x": 20,
+      "y": 428,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "McpServerStructure::EditorUiDriver",
+      "x": 24,
+      "y": 288,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::DriverGesturesSendTheRealSequence",
+      "x": 464,
+      "y": 37,
+      "w": 296,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::RequirementsEditorActions",
+      "x": 472,
+      "y": 591,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::TreeActions",
+      "x": 472,
+      "y": 280,
+      "w": 254,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::DiagramWebviewActions",
+          "McpServerStructure::AgentTools"
+        ]
+      },
+      "source": "n4",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 478
+        },
+        {
+          "x": 302,
+          "y": 478
+        },
+        {
+          "x": 302,
+          "y": 515
+        },
+        {
+          "x": 412,
+          "y": 515
+        },
+        {
+          "x": 412,
+          "y": 518
+        },
+        {
+          "x": 472,
+          "y": 518
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::DiagramWebviewActions",
+          "McpServerStructure::EditorUiDriver"
+        ]
+      },
+      "source": "n5",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 338
+        },
+        {
+          "x": 320,
+          "y": 338
+        },
+        {
+          "x": 320,
+          "y": 484
+        },
+        {
+          "x": 472,
+          "y": 484
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::DriverGesturesSendTheRealSequence",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 272,
+          "y": 70
+        },
+        {
+          "x": 464,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::DriverGesturesSendTheRealSequence",
+          "DiagramWebviewStructure::WebviewSupport"
+        ]
+      },
+      "source": "n3",
+      "target": "n6",
+      "points": [
+        {
+          "x": 272,
+          "y": 210
+        },
+        {
+          "x": 404,
+          "y": 210
+        },
+        {
+          "x": 404,
+          "y": 103
+        },
+        {
+          "x": 464,
+          "y": 103
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::RequirementsEditorActions",
+          "McpServerStructure::AgentTools"
+        ]
+      },
+      "source": "n4",
+      "target": "n7",
+      "points": [
+        {
+          "x": 280,
+          "y": 503
+        },
+        {
+          "x": 296,
+          "y": 503
+        },
+        {
+          "x": 296,
+          "y": 655
+        },
+        {
+          "x": 412,
+          "y": 655
+        },
+        {
+          "x": 412,
+          "y": 658
+        },
+        {
+          "x": 472,
+          "y": 658
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::RequirementsEditorActions",
+          "McpServerStructure::EditorUiDriver"
+        ]
+      },
+      "source": "n5",
+      "target": "n7",
+      "points": [
+        {
+          "x": 280,
+          "y": 363
+        },
+        {
+          "x": 310,
+          "y": 363
+        },
+        {
+          "x": 310,
+          "y": 624
+        },
+        {
+          "x": 472,
+          "y": 624
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::TreeActions",
+          "McpServerStructure::AgentTools"
+        ]
+      },
+      "source": "n4",
+      "target": "n8",
+      "points": [
+        {
+          "x": 280,
+          "y": 453
+        },
+        {
+          "x": 418,
+          "y": 453
+        },
+        {
+          "x": 418,
+          "y": 347
+        },
+        {
+          "x": 472,
+          "y": 347
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::TreeActions",
+          "McpServerStructure::EditorUiDriver"
+        ]
+      },
+      "source": "n5",
+      "target": "n8",
+      "points": [
+        {
+          "x": 280,
+          "y": 313
+        },
+        {
+          "x": 472,
+          "y": 313
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about actions in the pages and the tree (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+    "title": "Agent integration: actions in the pages and the tree"
+  }
+}

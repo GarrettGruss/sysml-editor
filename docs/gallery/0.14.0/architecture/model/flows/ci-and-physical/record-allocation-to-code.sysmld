@@ -1,0 +1,295 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowCiAndPhysical::RecordAllocationToCodeFlow",
+  "sources": [
+    "logical/flows/ci-and-physical.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowCiAndPhysical::RecordAllocationToCodeFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1715,
+      "h": 726
+    },
+    {
+      "id": "n10",
+      "locator": {
+        "owner": "FlowCiAndPhysical::RecordAllocationToCodeFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 227,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "locator": {
+        "owner": "FlowCiAndPhysical::RecordAllocationToCodeFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 603,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowCiAndPhysical::RecordAllocationToCodeFlow::modeler::typeAllocate",
+      "x": 144,
+      "y": 187,
+      "w": 257,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowCiAndPhysical::RecordAllocationToCodeFlow::modeler::readOutcome",
+      "x": 158,
+      "y": 574,
+      "w": 229,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowCiAndPhysical::RecordAllocationToCodeFlow::cli::allocateElement",
+      "x": 563,
+      "y": 171,
+      "w": 277,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowCiAndPhysical::RecordAllocationToCodeFlow::cli::printOutcome",
+      "x": 583,
+      "y": 550,
+      "w": 238,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowCiAndPhysical::RecordAllocationToCodeFlow::sysmlPhysical::readAllocationFile",
+      "x": 1024,
+      "y": 182,
+      "w": 239,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowCiAndPhysical::RecordAllocationToCodeFlow::sysmlPhysical::recordAllocation",
+      "x": 1012,
+      "y": 362,
+      "w": 262,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowCiAndPhysical::RecordAllocationToCodeFlow::sysmlPhysical::writeAllocationFile",
+      "x": 1022,
+      "y": 561,
+      "w": 243,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowCiAndPhysical::RecordAllocationToCodeFlow::rustCore::findElementIds",
+      "x": 1401,
+      "y": 152,
+      "w": 245,
+      "h": 170,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowCiAndPhysical::RecordAllocationToCodeFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.typeAllocate"
+        ]
+      },
+      "source": "n10",
+      "target": "n2",
+      "points": [
+        {
+          "x": 63,
+          "y": 257
+        },
+        {
+          "x": 164,
+          "y": 257
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowCiAndPhysical::RecordAllocationToCodeFlow::typedAllocate",
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 421,
+          "y": 257
+        },
+        {
+          "x": 583,
+          "y": 257
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowCiAndPhysical::RecordAllocationToCodeFlow::askAllocation",
+      "source": "n4",
+      "target": "n6",
+      "points": [
+        {
+          "x": 860,
+          "y": 257
+        },
+        {
+          "x": 1044,
+          "y": 257
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "FlowCiAndPhysical::RecordAllocationToCodeFlow::askIds",
+      "source": "n6",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1283,
+          "y": 257
+        },
+        {
+          "x": 1421,
+          "y": 257
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "FlowCiAndPhysical::RecordAllocationToCodeFlow::idsFound",
+      "source": "n9",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1444,
+          "y": 342
+        },
+        {
+          "x": 1444,
+          "y": 404
+        },
+        {
+          "x": 1294,
+          "y": 404
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowCiAndPhysical::RecordAllocationToCodeFlow",
+        "kind": "succession",
+        "ends": [
+          "sysmlPhysical.recordAllocation",
+          "sysmlPhysical.writeAllocationFile"
+        ]
+      },
+      "source": "n7",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1163,
+          "y": 530
+        },
+        {
+          "x": 1163,
+          "y": 581
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "FlowCiAndPhysical::RecordAllocationToCodeFlow::allocationReport",
+      "source": "n8",
+      "target": "n5",
+      "points": [
+        {
+          "x": 1042,
+          "y": 636
+        },
+        {
+          "x": 841,
+          "y": 636
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "FlowCiAndPhysical::RecordAllocationToCodeFlow::printedOutcome",
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 603,
+          "y": 636
+        },
+        {
+          "x": 407,
+          "y": 636
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowCiAndPhysical::RecordAllocationToCodeFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.readOutcome",
+          "done"
+        ]
+      },
+      "source": "n3",
+      "target": "n11",
+      "points": [
+        {
+          "x": 178,
+          "y": 636
+        },
+        {
+          "x": 66,
+          "y": 636
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler or an agent records which code realises a logical element, so that a change of that code can be traced back to it.",
+    "title": "Flow: Record allocation to code"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

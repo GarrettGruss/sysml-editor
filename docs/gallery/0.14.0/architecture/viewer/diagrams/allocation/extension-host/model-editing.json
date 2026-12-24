@@ -1,0 +1,442 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 70
+    },
+    {
+     "x": 475,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n10",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 265,
+     "y": 249
+    },
+    {
+     "x": 463,
+     "y": 249
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n10"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 265,
+     "y": 274
+    },
+    {
+     "x": 281,
+     "y": 274
+    },
+    {
+     "x": 281,
+     "y": 335
+    },
+    {
+     "x": 463,
+     "y": 335
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n8"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n9",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 265,
+     "y": 224
+    },
+    {
+     "x": 281,
+     "y": 224
+    },
+    {
+     "x": 281,
+     "y": 163
+    },
+    {
+     "x": 463,
+     "y": 163
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n9"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n11",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 462
+    },
+    {
+     "x": 293,
+     "y": 462
+    },
+    {
+     "x": 293,
+     "y": 401
+    },
+    {
+     "x": 475,
+     "y": 401
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n11"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 487
+    },
+    {
+     "x": 475,
+     "y": 487
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 512
+    },
+    {
+     "x": 293,
+     "y": 512
+    },
+    {
+     "x": 293,
+     "y": 573
+    },
+    {
+     "x": 475,
+     "y": 573
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Model editing own?\nModel service owns 7 modules; the 3 with most entry points are shown, 4 more are in src/model-service (4).\nModel edit host owns 5 modules; the 3 with most entry points are shown, 2 more are in src/model-service (2).",
+  "title": "Code ownership: Model editing"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 165,
+    "x": 463,
+    "y": 226
+   },
+   "id": "n10",
+   "keyword": "«part»",
+   "label": "src_model_service_undo",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_model_service_undo",
+    "qualifiedName": "PhysicalModel::src_model_service_undo"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 209,
+    "x": 475,
+    "y": 378
+   },
+   "id": "n11",
+   "keyword": "«part»",
+   "label": "src_model_service_vscode_host",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_model_service_vscode_host",
+    "qualifiedName": "PhysicalModel::src_model_service_vscode_host"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 437
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "ModelEditHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelEditHost",
+    "qualifiedName": "ExtensionHostStructure::ModelEditHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 20,
+    "y": 199
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "ModelService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelService",
+    "qualifiedName": "ExtensionHostStructure::ModelService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The state of the Properties panel: what the selected element shows, which edits it offers and what to do with an edit that the panel posts.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 20
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "PropertiesState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state of the Properties panel: what the selected element shows, which edits it offers and what to do with an edit that the panel posts.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PropertiesState",
+    "qualifiedName": "ExtensionHostStructure::PropertiesState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 199,
+    "x": 475,
+    "y": 464
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "src_model_service_commands",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_model_service_commands",
+    "qualifiedName": "PhysicalModel::src_model_service_commands"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 237,
+    "x": 475,
+    "y": 550
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "src_model_service_diagram_changes",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_model_service_diagram_changes",
+    "qualifiedName": "PhysicalModel::src_model_service_diagram_changes"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 194,
+    "x": 475,
+    "y": 47
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "src_model_service_properties",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_model_service_properties",
+    "qualifiedName": "PhysicalModel::src_model_service_properties"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 199,
+    "x": 463,
+    "y": 312
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "src_model_service_server_ops",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_model_service_server_ops",
+    "qualifiedName": "PhysicalModel::src_model_service_server_ops"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 180,
+    "x": 463,
+    "y": 140
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "src_model_service_support",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_model_service_support",
+    "qualifiedName": "PhysicalModel::src_model_service_support"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "ExtensionHostStructure::ModelEditing"
+}

@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "MarkdownPreviewStructure::MarkdownPreview",
+  "sources": [
+    "logical/requirements/markdown-preview.sysml",
+    "logical/structure/markdown-preview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "MarkdownPreviewStructure::MarkdownPreview",
+      "x": 20,
+      "y": 20,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqMarkdownPreview::MarkdownPreviewCapability",
+      "x": 465,
+      "y": 28,
+      "w": 246,
+      "h": 84
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqMarkdownPreview",
+        "kind": "satisfy",
+        "ends": [
+          "MarkdownPreviewCapability",
+          "MarkdownPreviewStructure::MarkdownPreview"
+        ]
+      },
+      "source": "n1",
+      "target": "n2",
+      "points": [
+        {
+          "x": 273,
+          "y": 49
+        },
+        {
+          "x": 465,
+          "y": 49
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "Which capabilities does Markdown preview serve?\nMarkdown preview also helps to satisfy Accessibility, Diagram editor, Web viewer through its leaves (see their requirement views).",
+    "title": "Markdown preview: the capabilities it serves"
+  }
+}

@@ -3,22 +3,16 @@ import { existsSync, statSync, readdirSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import { CloseAction, ErrorAction, LanguageClient, State, type LanguageClientOptions, type ServerOptions } from "vscode-languageclient/node";
-import { coreSettingWarning, serverCandidates, serverEnv, staleBinaryWarning } from "./core-setting.js";
+import { serverCandidates, serverEnv, staleBinaryWarning } from "./core-setting.js";
 import { ModelRequests, type ModelChanged } from "./model-requests.js";
 import type { ApplyPlanResult, ServerPlan, UiToolReply } from "./reverse-requests.js";
-import { affectsServerOptions, dependencyFolders, initializationOptions, type ProjectsReply } from "./project-options.js";
+import { affectsServerOptions, dependencyFolders, initializationOptions, layoutNotice, namedProjects, severalProjects, type ProjectsReply } from "./project-options.js";
 import { cleanBefore, saveRenamed } from "./rename-save.js";
 import { versionMatches } from "./restart-policy.js";
 import { Supervisor, type ServerHandle, type SupState } from "./supervisor.js";
 
 /** Where the platform builds and the install script are published (the link of the missing-binary error). */
 export const INSTALL_URL = "https://github.com/GarrettGruss/sysml-editor#install";
-
-/** Logs once that the deprecated `sysml.core` setting is ignored (D3): the Rust core is the only one. */
-export function warnDeprecatedCore(log: (m: string) => void): void {
-  const w = coreSettingWarning(vscode.workspace.getConfiguration("sysml").get("core"));
-  if (w) log(w);
-}
 
 export interface RustClient extends vscode.Disposable {
   /** The current client; a restart replaces it. */
@@ -35,6 +29,12 @@ export interface RustClient extends vscode.Disposable {
   readonly command: string;
   /** Folders of the dependencies of the open projects, read-only like library content (D161). Refreshed after each model change. */
   dependencyFolders(): string[];
+  /** The projects and their dependencies with their manifest names. Refreshed with `dependencyFolders`. */
+  namedProjects(): { root: string; name: string }[];
+  /** Whether the server was asked to divide the workspace into projects (`severalProjects`). */
+  readonly projects: boolean;
+  /** The server's projects (`sysml/projects`). */
+  listProjects(): Promise<ProjectsReply>;
   /** The model requests (`model/tree`, `model/element`, `model/validate`) and `model/changed`. */
   readonly requests: ModelRequests;
   /** Handlers of the server's reverse requests `sysml/applyPlan` and `sysml/uiTool` (D128), set once the editors exist. */
@@ -125,15 +125,22 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
       // the check is advisory only
     }
   }
+  const folderPaths = (): string[] => (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.fsPath);
+  const wantSeveral = (): boolean =>
+    severalProjects(vscode.workspace.getConfiguration("sysml").get<boolean>("project.separateModels", true) && !vscode.workspace.getConfiguration("sysml").get<boolean>("project.ignoreManifest", false), folderPaths(), (f) => existsSync(path.join(f, "sysml.toml")), (f) => { try { return readdirSync(f, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith(".") && e.name !== "node_modules").map((e) => path.join(f, e.name)); } catch { return []; } });
+  // Fixed for the life of the extension host: the readers are built once. A change of the folders that flips it asks for a reload.
+  const several = wantSeveral();
   const icons = { starting: "$(sync~spin)", running: "$(check)", restarting: "$(sync~spin)", failed: "$(error)", stopped: "$(circle-slash)" };
   const changedListeners = new Set<(e: ModelChanged) => void>();
   let depFolders: string[] = [];
+  let named: { root: string; name: string }[] = [];
   const refreshProjects = (): void => {
     if (!client) return;
     void client
       .sendRequest<ProjectsReply>("sysml/projects", {})
       .then((r) => {
         depFolders = dependencyFolders(r);
+        named = namedProjects(r);
       })
       .catch(() => undefined);
   };
@@ -184,6 +191,7 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
           exclude: cfg.get<string[]>("exclude", ["**/node_modules/**"]),
           libraryPaths: cfg.get<string[]>("libraryPaths", []),
           ignoreManifest: cfg.get<boolean>("project.ignoreManifest", false),
+          projects: several,
           inlayHints: {
             inheritedTypes: cfg.get<boolean>("inlayHints.inheritedTypes", true),
             implicitSpecializations: cfg.get<boolean>("inlayHints.implicitSpecializations", true),
@@ -250,12 +258,32 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     if (affectsServerOptions((k) => e.affectsConfiguration(k))) sup.restart();
   });
 
+  const reloadIfChanged = layoutNotice(several, wantSeveral, () => {
+    void vscode.window
+      .showInformationMessage("SysML: the projects of this window (folders with a sysml.toml, or the setting sysml.project.separateModels) changed. Reload the window to " + (several ? "read them as one model." : "keep each project's model apart."), "Reload Window")
+      .then((a) => (a ? vscode.commands.executeCommand("workbench.action.reloadWindow") : undefined));
+  });
+  // A manifest that is created or deleted makes or removes a project as a folder does. A checkout deletes and writes files in turn: wait for the end.
+  let manifestTimer: NodeJS.Timeout | undefined;
+  const manifestChanged = (): void => {
+    clearTimeout(manifestTimer);
+    manifestTimer = setTimeout(reloadIfChanged, 500);
+  };
+  const manifests = vscode.workspace.createFileSystemWatcher("**/sysml.toml", false, true, false);
+  const manifestSubs = [manifests, manifests.onDidCreate(manifestChanged), manifests.onDidDelete(manifestChanged)];
+  const foldersSub = vscode.workspace.onDidChangeWorkspaceFolders(reloadIfChanged);
+  const separateSub = vscode.workspace.onDidChangeConfiguration((e) => {
+    if (e.affectsConfiguration("sysml.project.separateModels") || e.affectsConfiguration("sysml.project.ignoreManifest")) reloadIfChanged();
+  });
   const api: RustClient = {
     get client() {
       return client;
     },
     command,
     dependencyFolders: () => depFolders,
+    namedProjects: () => named,
+    projects: several,
+    listProjects: () => requests.raw<ProjectsReply>("sysml/projects", {}),
     ready: () => sup.ready(),
     pid: () => pid,
     state: () => sup.state,
@@ -266,6 +294,10 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
       disposed = true;
       trustSub.dispose();
       settingsSub.dispose();
+      foldersSub.dispose();
+      separateSub.dispose();
+      clearTimeout(manifestTimer);
+      for (const s of manifestSubs) s.dispose();
       void sup.dispose().finally(() => {
         status.dispose();
         channel.dispose();

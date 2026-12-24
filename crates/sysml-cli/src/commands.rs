@@ -66,34 +66,33 @@ pub fn run(cli: &Cli) -> i32 {
         );
         return crate::check_cmd::EXIT_USAGE;
     }
+    let grouped = if cli.no_project || cli.workspace.is_some() {
+        None
+    } else {
+        file_args(&cli.command).and_then(|f| by_project(&ws, &rebase(f)))
+    };
     let out = match &cli.command {
+        _ if grouped.is_some() => run_grouped(cli, grouped.unwrap_or_default()),
         Command::Mcp { sub: Some(sub), .. } => crate::mcp::sub_command(&ws, sub),
         Command::Server { sub: Some(_), .. } => crate::server_cmd::status(&ws),
         Command::Parse { files, tree, .. } => parse(&ws, &rebase(files), *tree),
-        Command::Validate {
-            paths,
-            fail_on,
-            rule,
-            max_diagnostics,
-            ..
-        } => validate(&ws, &rebase(paths), *fail_on, rule, *max_diagnostics),
-        Command::Check {
-            files,
-            dodaf,
-            strict,
-        } => crate::check_cmd::run(&ws, &rebase(files), *dodaf, *strict),
+        Command::Validate { paths, .. } | Command::Check { files: paths, .. } => {
+            file_command(cli, &ws, &rebase(paths)).unwrap()
+        }
         Command::Apply { ops, server } => crate::apply_cmd::run(&ws, ops, server),
-        Command::Format {
-            files,
-            check,
-            write,
-        } => format(&ws, &rebase(files), *check, *write),
+        Command::Fmt { paths, .. } => file_command(cli, &ws, &rebase(paths)).unwrap(),
         Command::Diagram {
-            action: DiagramAction::Migrate { files },
-        } => diagram_migrate(&ws, &rebase(files)),
+            action:
+                DiagramAction::Migrate {
+                    files,
+                    allow_version_2,
+                    to,
+                },
+        } => diagram_migrate(&ws, &rebase(files), *allow_version_2, to.unwrap_or(2)),
         Command::Diagram {
-            action: DiagramAction::Check { paths, strict },
-        } => crate::diagram_check_cmd::run(&ws, &rebase(paths), *strict),
+            action: DiagramAction::Check { paths, .. },
+        } => file_command(cli, &ws, &rebase(paths)).unwrap(),
+        Command::Diagrams { action } => crate::diagrams_cmd::run(&ws, action),
         Command::Server { sub: None, .. } => usage(
             "sysml server needs --stdio (or the `status` action); sockets and log levels are not supported."
                 .to_string(),
@@ -185,6 +184,7 @@ pub fn run(cli: &Cli) -> i32 {
             id,
             qualified_name,
             limit,
+            server,
             ..
         } => crate::query_cmd::run(
             &ws,
@@ -193,6 +193,7 @@ pub fn run(cli: &Cli) -> i32 {
             id.as_deref(),
             qualified_name.as_deref(),
             *limit,
+            server,
         ),
         other => crate::verbs::run(&ws, other).unwrap_or_else(|| Outcome {
             exit: EXIT_IO,
@@ -459,42 +460,14 @@ fn parse(ws: &Path, files: &[PathBuf], tree: bool) -> Outcome {
     }
 }
 
-fn format(ws: &Path, files: &[PathBuf], check: bool, write: bool) -> Outcome {
-    let list = match files_of(ws, files) {
-        Ok(l) => l,
-        Err(e) => return io_error(e.to_string()),
-    };
-    let mut changed = Vec::new();
-    for f in &list {
-        let text = match std::fs::read_to_string(f) {
-            Ok(t) => t,
-            Err(e) => return io_error(format!("{}: {e}", f.display())),
-        };
-        let new = sysml_core::format_stub(&text);
-        if new != text {
-            if write {
-                if let Err(e) = std::fs::write(f, &new) {
-                    return io_error(format!("{}: {e}", f.display()));
-                }
-            }
-            changed.push(rel(ws, f));
-        }
+fn diagram_migrate(ws: &Path, files: &[PathBuf], allow_v2: bool, to: u8) -> Outcome {
+    use sysml_core::diagram::{downgrade_file, migrate_file, FileStatus, Loaded};
+    if to == 2 && !allow_v2 {
+        return usage(
+            "Nothing was written. Version 2 diagrams (stable IDs) cannot be opened by the editor, the Markdown preview or the web viewer yet, only by the CLI and the language server. Add --allow-version-2 if you use only the CLI. To turn version 2 files back into version 1, run `sysml diagram migrate --to 1 FILE`."
+                .to_string(),
+        );
     }
-    Outcome {
-        exit: if check && !changed.is_empty() {
-            EXIT_FINDINGS
-        } else {
-            EXIT_OK
-        },
-        text: format!("{} checked, {} changed", list.len(), changed.len()),
-        data: json!({"checked": list.len(), "changed": changed}),
-        diagnostics: vec![],
-        error: None,
-    }
-}
-
-fn diagram_migrate(ws: &Path, files: &[PathBuf]) -> Outcome {
-    use sysml_core::diagram::{migrate_file, FileStatus, Loaded};
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
@@ -511,7 +484,11 @@ fn diagram_migrate(ws: &Path, files: &[PathBuf]) -> Outcome {
         } else {
             ws.join(f)
         };
-        let o = migrate_file(&path, &dir, true);
+        let o = if to == 1 {
+            downgrade_file(&path, &dir, true)
+        } else {
+            migrate_file(&path, &dir, true)
+        };
         let name = rel(ws, &path);
         match o.status {
             FileStatus::Error => worst = EXIT_IO,
@@ -532,7 +509,7 @@ fn diagram_migrate(ws: &Path, files: &[PathBuf]) -> Outcome {
         out.push(json!({"file": name, "status": o.status.as_str(),
                         "unresolvedRefs": o.report.unresolved.len()}));
     }
-    if any_ok {
+    if any_ok && to == 2 {
         if let Err(e) = loaded.save_sidecar(ws) {
             return io_error(format!("{}: {e}", ws.display()));
         }
@@ -568,20 +545,35 @@ fn validate(
     fail_on: FailOn,
     rules: &[String],
     max: Option<usize>,
+    sel: &crate::args::ServerSel,
 ) -> Outcome {
     use sysml_core::model::ElementTree;
     use sysml_core::validate::{validate_document, Severity as Sev};
     use sysml_core::workspace::Workspace;
-    let list = match expand(ws, paths) {
+    // With a live server its unsaved text is validated instead of the file on disk.
+    let unsaved = match crate::verbs::unsaved(ws, sel) {
+        Ok(u) => u.unwrap_or_default(),
+        Err(o) => return o,
+    };
+    let mut list = match expand(ws, paths) {
         Ok(l) => l,
         Err(e) => return io_error(e.to_string()),
     };
+    let dirs = match files_of(ws, paths) {
+        Ok(_) if paths.is_empty() => vec![ws.to_path_buf()],
+        Ok(l) => l.into_iter().filter(|p| p.is_dir()).collect(),
+        Err(e) => return io_error(e.to_string()),
+    };
+    let held = crate::headless::overlay(&mut list, &dirs, &unsaved.texts);
     let mut world = Workspace::with_embedded_library();
     let mut docs = Vec::new();
     for f in &list {
-        let text = match std::fs::read_to_string(f) {
-            Ok(t) => t,
-            Err(e) => return io_error(format!("{}: {e}", f.display())),
+        let text = match held.get(f) {
+            Some(t) => t.clone(),
+            None => match std::fs::read_to_string(f) {
+                Ok(t) => t,
+                Err(e) => return io_error(format!("{}: {e}", f.display())),
+            },
         };
         let dialect = sysml_core::parser::Dialect::from_extension(
             f.extension().and_then(|e| e.to_str()).unwrap_or(""),
@@ -601,6 +593,7 @@ fn validate(
             match d.severity {
                 Sev::Error => errors += 1,
                 Sev::Warning => warnings += 1,
+                Sev::Hint => {}
             }
             all.push((uri.clone(), d));
         }
@@ -685,6 +678,7 @@ fn validate(
     if truncated {
         data["truncated"] = json!(true);
     }
+    crate::verbs::note_unsaved(&mut data, held.keys().map(|p| rel(ws, p)).collect());
     Outcome {
         exit: if fail { EXIT_FINDINGS } else { EXIT_OK },
         data,
@@ -758,4 +752,147 @@ fn serve_model_documents() -> i32 {
         }
     }
     EXIT_OK
+}
+
+/// The FILE arguments of the commands that take files and work on their project: `check`,
+/// `validate`, `fmt` (also `format`) and `diagram check`. `query` and `parse` take none (`query`
+/// reads the project only); `fmt --stdin` has no files.
+fn file_args(c: &Command) -> Option<&[PathBuf]> {
+    match c {
+        Command::Validate { paths, .. } | Command::Fmt { paths, .. } => Some(paths),
+        Command::Check { files, .. } => Some(files),
+        Command::Diagram {
+            action: DiagramAction::Check { paths, .. },
+        } => Some(paths),
+        _ => None,
+    }
+}
+
+/// Run `check`, `validate`, `fmt` or `diagram check` on the project at `ws` for `files`.
+fn file_command(cli: &Cli, ws: &Path, files: &[PathBuf]) -> Option<Outcome> {
+    Some(match &cli.command {
+        Command::Validate {
+            fail_on,
+            rule,
+            max_diagnostics,
+            server,
+            ..
+        } => validate(ws, files, *fail_on, rule, *max_diagnostics, server),
+        Command::Check { dodaf, strict, .. } => crate::check_cmd::run(ws, files, *dodaf, *strict),
+        Command::Fmt { check, stdin, .. } => {
+            crate::fmt_cmd::run(ws, files, *check, *stdin, cli.format == Format::Json)
+        }
+        Command::Diagram {
+            action: DiagramAction::Check { strict, .. },
+        } => crate::diagram_check_cmd::run(ws, files, *strict),
+        _ => return None,
+    })
+}
+
+/// The project of a file or folder named on the command line: the nearest `sysml.toml` above the
+/// file it stands for, else above the link. A file in a downloaded dependency (`.sysml/deps`) has
+/// none: it is not the user's to change.
+pub fn project_of(p: &Path) -> Option<PathBuf> {
+    let find = |p: &Path| {
+        let dir = if p.is_dir() { p } else { p.parent()? };
+        sysml_core::project::find_project_root(dir)
+    };
+    let real = crate::headless::canon(p).ok();
+    let link = p
+        .parent()
+        .and_then(|d| crate::headless::canon(d).ok())
+        .and_then(|d| Some(d.join(p.file_name()?)));
+    [real, link]
+        .into_iter()
+        .flatten()
+        .find_map(|p| find(&p))
+        .filter(|r| !r.components().any(|c| c.as_os_str() == ".sysml"))
+}
+
+/// The files named on the command line by project, when the current folder is in none (a manifest
+/// there, like `--project`, decides for all files). `None` when no file has a project, so the
+/// command works as before. Files without one stay with `ws`.
+fn by_project(ws: &Path, files: &[PathBuf]) -> Option<Vec<(PathBuf, Vec<PathBuf>)>> {
+    let here = crate::headless::canon(ws).ok()?;
+    if here.join(sysml_core::manifest::MANIFEST_FILE).is_file() {
+        return None;
+    }
+    let mut groups: Vec<(PathBuf, Vec<PathBuf>)> = Vec::new();
+    let mut found = false;
+    for f in files {
+        let abs = here.join(f);
+        let root = project_of(&abs);
+        found |= root.is_some();
+        let key = root.unwrap_or_else(|| here.clone());
+        match groups.iter_mut().find(|g| g.0 == key) {
+            Some(g) => g.1.push(abs),
+            None => groups.push((key, vec![abs])),
+        }
+    }
+    found.then_some(groups)
+}
+
+/// For a file that is not handled: its project and the option that takes it.
+pub fn project_hint(p: &Path, root: &Path) -> String {
+    match project_of(p) {
+        Some(r) if r != root => format!(
+            " It belongs to the project at {}: use `--project {}`.",
+            r.display(),
+            if r.to_string_lossy().contains(' ') {
+                format!("\"{}\"", r.display())
+            } else {
+                r.display().to_string()
+            }
+        ),
+        _ => String::new(),
+    }
+}
+
+/// One run per project; one summary per project when there are several.
+fn run_grouped(cli: &Cli, groups: Vec<(PathBuf, Vec<PathBuf>)>) -> Outcome {
+    // `fmt` writes nothing when one of the files is refused, whatever project it is in.
+    if matches!(cli.command, Command::Fmt { .. }) {
+        for (root, files) in &groups {
+            if let Err(o) = crate::fmt_cmd::select(root, files) {
+                return o;
+            }
+        }
+    }
+    let one = groups.len() == 1;
+    let mut outs = Vec::new();
+    for (root, files) in groups {
+        let o = file_command(cli, &root, &files)
+            .unwrap_or_else(|| io_error("not a file command".into()));
+        outs.push((root, o));
+    }
+    if one {
+        return outs.remove(0).1;
+    }
+    let mut exit = 0;
+    let mut text = Vec::new();
+    let mut diagnostics = Vec::new();
+    let mut errors = Vec::new();
+    let mut projects = Vec::new();
+    for (root, o) in outs {
+        exit = exit.max(o.exit);
+        text.push(format!("project {}:\n{}", root.display(), o.text));
+        // File names are relative to their project, so each says which one.
+        diagnostics.extend(o.diagnostics.into_iter().map(|mut d| {
+            d["project"] = json!(root.to_string_lossy());
+            d
+        }));
+        if let Some(e) = o.error {
+            errors.push(format!("{}: {e}", root.display()));
+        }
+        let mut d = o.data;
+        d["project"] = json!(root.to_string_lossy());
+        projects.push(d);
+    }
+    Outcome {
+        exit,
+        data: json!({"projects": projects}),
+        diagnostics,
+        error: (!errors.is_empty()).then(|| errors.join("\n")),
+        text: text.join("\n"),
+    }
 }

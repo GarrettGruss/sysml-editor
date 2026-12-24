@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "RustCoreStructure::RustCore",
+  "sources": [
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "RustCoreStructure::RustCore",
+      "x": 20,
+      "y": 20,
+      "w": 592,
+      "h": 374
+    },
+    {
+      "id": "n2",
+      "ref": "RustCoreStructure::RustCore::model",
+      "x": 418,
+      "y": 212,
+      "w": 101,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "RustCoreStructure::RustCore::'analysis'",
+      "x": 405,
+      "y": 318,
+      "w": 128,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "RustCoreStructure::RustCore::project",
+      "x": 64,
+      "y": 212,
+      "w": 112,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "RustCoreStructure::RustCore::diagrams",
+      "x": 51,
+      "y": 318,
+      "w": 139,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "RustCoreStructure::RustCore::toolHandlers",
+      "x": 30,
+      "y": 106,
+      "w": 180,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "RustCoreStructure::RustCore::api",
+      "x": 423,
+      "y": 106,
+      "w": 90,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e10",
+      "ref": "RustCoreStructure::RustCore::apiModelCalls",
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 488,
+          "y": 172
+        },
+        {
+          "x": 488,
+          "y": 232
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "RustCoreStructure::RustCore::projectApiCalls",
+      "source": "n4",
+      "target": "n7",
+      "points": [
+        {
+          "x": 196,
+          "y": 255
+        },
+        {
+          "x": 250,
+          "y": 255
+        },
+        {
+          "x": 250,
+          "y": 170
+        },
+        {
+          "x": 443,
+          "y": 170
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "RustCoreStructure::RustCore::toolHandlersApiCalls",
+      "source": "n6",
+      "target": "n7",
+      "points": [
+        {
+          "x": 230,
+          "y": 138
+        },
+        {
+          "x": 270,
+          "y": 138
+        },
+        {
+          "x": 270,
+          "y": 142
+        },
+        {
+          "x": 443,
+          "y": 142
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "RustCoreStructure::RustCore::toolHandlersAnalysisCalls",
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 230,
+          "y": 170
+        },
+        {
+          "x": 242,
+          "y": 170
+        },
+        {
+          "x": 242,
+          "y": 361
+        },
+        {
+          "x": 425,
+          "y": 361
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "RustCoreStructure::RustCore::toolHandlersDiagramsCalls",
+      "source": "n6",
+      "target": "n5",
+      "points": [
+        {
+          "x": 50,
+          "y": 149
+        },
+        {
+          "x": 34,
+          "y": 149
+        },
+        {
+          "x": 34,
+          "y": 361
+        },
+        {
+          "x": 71,
+          "y": 361
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "RustCoreStructure::RustCore::toolHandlersModelCalls",
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 230,
+          "y": 154
+        },
+        {
+          "x": 258,
+          "y": 154
+        },
+        {
+          "x": 258,
+          "y": 255
+        },
+        {
+          "x": 438,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "RustCoreStructure::RustCore::apiAnalysisCalls",
+      "source": "n7",
+      "target": "n3",
+      "points": [
+        {
+          "x": 533,
+          "y": 149
+        },
+        {
+          "x": 569,
+          "y": 149
+        },
+        {
+          "x": 569,
+          "y": 361
+        },
+        {
+          "x": 553,
+          "y": 361
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "Which parts of the core do the tool handlers and the API use for reading?\n4 more interfaces between these parts are drawn in: Rust core: From text to answers.",
+    "title": "Rust core: What the tools and the API read"
+  }
+}

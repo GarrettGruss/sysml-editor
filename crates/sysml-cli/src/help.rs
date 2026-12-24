@@ -22,7 +22,7 @@ pub fn path(words: &[String]) -> Vec<String> {
             }
         } else if !w.starts_with('-') {
             if let Some(sub) = cmd.find_subcommand(w) {
-                out.push(w.clone());
+                out.push(sub.get_name().to_string());
                 cmd = sub.clone();
             }
         }
@@ -131,6 +131,62 @@ mod tests {
             out.push(p.clone());
             paths(sub, &format!("{p} "), out);
         }
+    }
+
+    fn long_flags(cmd: &clap::Command, out: &mut std::collections::BTreeSet<String>) {
+        for a in cmd.get_arguments() {
+            if let (Some(l), false) = (a.get_long(), a.is_global_set()) {
+                if l != "help" {
+                    out.insert(format!("--{l}"));
+                }
+            }
+        }
+        for sub in cmd.get_subcommands() {
+            long_flags(sub, out);
+        }
+    }
+
+    const GLOBAL: [&str; 4] = ["--format", "--project", "--workspace", "--no-project"];
+
+    /// The usage line of every command in the schema names exactly the long flags of its help.
+    #[test]
+    fn schema_commands_list_the_flags_of_the_help() {
+        let schema: Value = serde_json::from_str(SCHEMA).unwrap();
+        let cmds = schema["$defs"]["Commands"]["properties"]
+            .as_object()
+            .unwrap();
+        let root = crate::args::Cli::command();
+        let mut bad = Vec::new();
+        for (name, v) in cmds {
+            let usage = v["const"].as_str().unwrap();
+            let mut in_schema = std::collections::BTreeSet::new();
+            for w in usage.split(|c: char| !(c.is_alphanumeric() || c == '-')) {
+                if w.starts_with("--") {
+                    in_schema.insert(w.to_string());
+                }
+            }
+            let mut in_help = std::collections::BTreeSet::new();
+            let cmd = root
+                .find_subcommand(name)
+                .unwrap_or_else(|| panic!("no command {name}"));
+            long_flags(cmd, &mut in_help);
+            // Every flag the schema names must exist (global ones such as --format are not
+            // command flags); `physical` must also list all of its flags. The other commands
+            // still leave out some flags (--pid, --prefer-dev, short-form aliases).
+            let mut wrong: Vec<_> = in_schema
+                .iter()
+                .filter(|f| !in_help.contains(*f) && !GLOBAL.contains(&f.as_str()))
+                .collect();
+            if name == "physical" {
+                wrong.extend(in_help.iter().filter(|f| !in_schema.contains(*f)));
+            }
+            if !wrong.is_empty() {
+                bad.push(format!(
+                    "{name}: {wrong:?} (schema {in_schema:?}, help {in_help:?})"
+                ));
+            }
+        }
+        assert!(bad.is_empty(), "{}", bad.join("\n"));
     }
 
     #[test]

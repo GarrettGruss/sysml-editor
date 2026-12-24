@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Context::EditorContext",
+  "sources": [
+    "logical/context.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Context::EditorContext",
+      "x": 20,
+      "y": 20,
+      "w": 875,
+      "h": 336
+    },
+    {
+      "id": "n2",
+      "ref": "Context::EditorContext::editor",
+      "x": 414,
+      "y": 230,
+      "w": 138,
+      "h": 96,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Context::EditorContext::modeler",
+      "x": 421,
+      "y": 106,
+      "w": 124,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Context::EditorContext::releaseInstaller",
+      "x": 30,
+      "y": 106,
+      "w": 210,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Context::EditorContext::maintainer",
+      "x": 59,
+      "y": 255,
+      "w": 152,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Context::EditorContext::vsCode",
+      "x": 726,
+      "y": 106,
+      "w": 119,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Context::EditorContext::modelerWorkbench",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 517,
+          "y": 172
+        },
+        {
+          "x": 517,
+          "y": 250
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "Context::EditorContext::extensionInstallation",
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 572,
+          "y": 285.2
+        },
+        {
+          "x": 785.8,
+          "y": 285.2
+        },
+        {
+          "x": 785.8,
+          "y": 172
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "Context::EditorContext::workbenchUse",
+      "source": "n3",
+      "target": "n6",
+      "points": [
+        {
+          "x": 565,
+          "y": 149
+        },
+        {
+          "x": 746,
+          "y": 149
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "Context::EditorContext::galleryBrowsing",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 549,
+          "y": 172
+        },
+        {
+          "x": 549,
+          "y": 250
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "Context::EditorContext::modelerCommandLine",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 485,
+          "y": 172
+        },
+        {
+          "x": 485,
+          "y": 250
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "Context::EditorContext::agentToolRegistration",
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 572,
+          "y": 304.4
+        },
+        {
+          "x": 809.6,
+          "y": 304.4
+        },
+        {
+          "x": 809.6,
+          "y": 172
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "Context::EditorContext::releaseInstallation",
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 260,
+          "y": 149
+        },
+        {
+          "x": 347,
+          "y": 149
+        },
+        {
+          "x": 347,
+          "y": 266
+        },
+        {
+          "x": 434,
+          "y": 266
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "Context::EditorContext::galleryAdding",
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 231,
+          "y": 309.5
+        },
+        {
+          "x": 434,
+          "y": 309.5
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "Context::EditorContext::vsCodeExtensionApi",
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 572,
+          "y": 266
+        },
+        {
+          "x": 762,
+          "y": 266
+        },
+        {
+          "x": 762,
+          "y": 172
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "Context::EditorContext::markdownPreviewApi",
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 572,
+          "y": 323.6
+        },
+        {
+          "x": 833.4,
+          "y": 323.6
+        },
+        {
+          "x": 833.4,
+          "y": 172
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "Who uses the SysML Editor, and what does it need from VS Code?",
+    "title": "People and VS Code"
+  }
+}

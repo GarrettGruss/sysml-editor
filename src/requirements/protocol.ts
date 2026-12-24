@@ -4,7 +4,8 @@ import type { MatrixVM } from "./matrix-shape.js";
 import type { ConfigurationsVM } from "./configurations-shape.js";
 import type { RequirementsGesture } from "../ui-gestures.js";
 
-export type RequirementsScope = { kind: "package"; qualifiedName: string } | { kind: "file"; uri: string } | { kind: "configurations"; qualifiedName: string };
+/** `project` is the root of the project the document shows, set only with several projects (D249): names repeat between projects. */
+export type RequirementsScope = ({ kind: "package"; qualifiedName: string } | { kind: "file"; uri: string } | { kind: "configurations"; qualifiedName: string }) & { project?: string };
 /** "matrix" is the verification matrix, the tabular view; "table" is the older editing table, no longer offered as a tab; "configurations" is the table of a usage or definition's feature paths and variants (D116). */
 export type ViewMode = "table" | "matrix" | "document" | "configurations";
 
@@ -173,6 +174,10 @@ export type Gesture = RequirementsGesture;
 export type HostToWebview =
   | { type: "render"; state: RequirementsState; scope: RequirementsScope; view?: ViewMode; generation: number }
   | { type: "notice"; level: "info" | "error"; message: string }
+  /** The edit the user made in this editor is done: `text` says it for a screen reader (D195). */
+  | { type: "editDone"; text: string }
+  /** Select this requirement, bring it into view and move the focus to it (it was opened from another view). */
+  | { type: "reveal"; qn: string }
   | { type: "getMetrics"; requestId: number }
   | { type: "exportPng"; requestId: number }
   | { type: "testGesture"; requestId: number; gesture: Gesture }
@@ -192,6 +197,8 @@ export interface RequirementsMetrics {
   scopeName: string;
   /** The tutor callout text while a highlight is shown. */
   highlight?: string;
+  /** The last text the live region said (D195). */
+  announcement?: string;
   table: {
     rows: { qn: string; cells: { id: string; name: string; text: string; owner: string; satisfy: string; verify: string }; selected: boolean; unsatisfied: boolean; unverified: boolean }[];
     selected?: string;
@@ -240,6 +247,8 @@ export interface RequirementsMetrics {
 
 export type WebviewToHost =
   | { type: "ready" }
+  /** The live region said this (D195); the host keeps the last one for `sysml_ui_state`. */
+  | { type: "announced"; text: string }
   | { type: "selected"; qn?: string }
   | { type: "intent"; intent: Intent }
   | { type: "viewChanged"; view: ViewMode }
