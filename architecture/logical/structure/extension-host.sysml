@@ -508,7 +508,7 @@ package ExtensionHostStructure {
 
     #Leaf part def RequirementsHost {
         doc /* The editor panel: opens the Table, Document and Configurations views, checks and runs every request of the page through the model service, exports the document and the matrix and copies the document annotations library. */
-        @Owns { glob = "src/requirements/{commands,controller,editor,document-markdown,intent-guard}.ts"; }
+        @Owns { glob = "src/requirements/{commands,controller,editor,document-markdown,intent-guard,artifact-path}.ts"; }
         @Owns { glob = "src/requirements/DocumentAnnotations.sysml"; }
         port componentSetup : ~ComponentSetupPort;
         port sharedModelUse : SharedModelUsePort;
@@ -533,7 +533,7 @@ package ExtensionHostStructure {
 
     #Leaf part def RequirementsModel {
         doc /* Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored. */
-        @Owns { glob = "src/requirements/{document-model,queries,relations,view-model,matrix,matrix-attributes,configurations}.ts"; }
+        @Owns { glob = "src/requirements/{document-model,queries,relations,view-model,matrix,matrix-attributes,configurations,planning}.ts"; }
         @Owns { glob = "src/shared/code-ref.ts"; }
         port sharedModelUse : SharedModelUsePort;
         port modelEditCalls : ModelEditCallsPort;

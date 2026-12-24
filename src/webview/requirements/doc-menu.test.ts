@@ -50,8 +50,8 @@ describe("status tint (D172)", () => {
   test("red, amber and blue; covered and absent have none", () => {
     expect(["not satisfied", "partly satisfied", "no verification", "no method", "covered", undefined].map(statusClass)).toEqual(["st-red", "st-amber", "st-blue", "st-violet", "", ""]);
   });
-  test("the legend names the five states", () => {
-    expect(LEGEND.map((l) => l.cls)).toEqual(["st-red", "st-amber", "st-blue", "st-violet", ""]);
+  test("the legend names the six states", () => {
+    expect(LEGEND.map((l) => l.cls)).toEqual(["st-red", "st-amber", "st-blue", "st-violet", "st-open", ""]);
   });
 });
 

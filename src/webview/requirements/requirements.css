@@ -276,3 +276,20 @@ body.vscode-high-contrast:not(.vscode-high-contrast-light) :is(.tabs, .matrix-fi
 .scenario textarea.cell-edit { width: 100%; min-height: 24px; padding-left: 0; font-size: 12px; line-height: 17px; background: transparent; color: var(--fg); }
 .scenario-evidence { color: var(--muted); font-size: 12px; margin-top: 2px; }
 .item-menu .mi[aria-disabled=true] { opacity: 0.55; cursor: default; }
+
+/* Planned work (D260, D267): a quiet word beside the kind and a neutral tint; the word is there without the colour. */
+.req-block.st-open { background: rgba(110, 118, 129, 0.10); box-shadow: inset 3px 0 0 #6e7681; }
+.plan-status { padding: 0 5px; border: 1px solid var(--border); border-radius: 3px; color: var(--muted); font-size: 11px; line-height: 15px; white-space: nowrap; }
+.plan-reasons, .plan-attrs, .artifacts { margin: 0 0 2px 0; padding: 0; font-size: 12px; line-height: 17px; overflow-wrap: anywhere; }
+.plan-attrs { color: var(--muted); }
+.plan-attrs summary { cursor: pointer; list-style-position: inside; }
+.plan-label { font-weight: 600; }
+.artifacts { list-style: none; }
+.artifact { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; }
+.artifact-open { background: none; border: 0; padding: 0; min-height: 0; color: var(--vscode-textLink-foreground); text-decoration: underline; cursor: pointer; font: inherit; text-align: left; overflow-wrap: anywhere; }
+.artifact-open:hover:not(:disabled) { background: none; }
+/* Everything below the head of a requirement starts where its text starts (the field has 1px border and 4px padding); in a scenario the field starts with the rest. */
+.req-col > :is(.plan-reasons, .plan-attrs, .artifacts, .scenarios, .trace-row, .chips, .req-parts) { margin-left: 5px; }
+.scenario textarea.cell-edit { margin-left: -1px; width: calc(100% + 1px); }
+.doc-filter { margin: 4px 0; }
+.item[hidden] { display: none; }

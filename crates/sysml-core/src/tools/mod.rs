@@ -23,6 +23,8 @@ pub(crate) use dodaf_tables::tag_names;
 mod edit_tools;
 mod guide_tool;
 mod package_tools;
+mod planning_values;
+pub(crate) use planning_values::about_names;
 mod read;
 mod requirements_model;
 mod requirements_tools;
