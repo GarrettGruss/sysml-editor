@@ -1,0 +1,303 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "diagramToolRouting",
+   "points": [
+    {
+     "x": 143.5,
+     "y": 278
+    },
+    {
+     "x": 143.5,
+     "y": 338
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "modelEditToolRouting",
+   "points": [
+    {
+     "x": 233,
+     "y": 255
+    },
+    {
+     "x": 457,
+     "y": 255
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "requirementsToolRouting",
+   "points": [
+    {
+     "x": 143.5,
+     "y": 232
+    },
+    {
+     "x": 143.5,
+     "y": 202
+    },
+    {
+     "x": 561.5,
+     "y": 202
+    },
+    {
+     "x": 561.5,
+     "y": 172
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e4",
+   "label": "dodafToolServiceUse",
+   "points": [
+    {
+     "x": 103,
+     "y": 172
+    },
+    {
+     "x": 103,
+     "y": 232
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e5",
+   "label": "requirementsToolServiceUse",
+   "points": [
+    {
+     "x": 613.75,
+     "y": 172
+    },
+    {
+     "x": 613.75,
+     "y": 232
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e6",
+   "label": "dodafDiagramBuilding",
+   "points": [
+    {
+     "x": 63,
+     "y": 149
+    },
+    {
+     "x": 34,
+     "y": 149
+    },
+    {
+     "x": 34,
+     "y": 361
+    },
+    {
+     "x": 50,
+     "y": 361
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "interface",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the parts of Tool handlers work together?\nThe code of the leaves is in: Code ownership: Tool handlers: Tool dispatch, Diagram tools, Model edit tools and Requirements tools; Code ownership: Tool handlers: DoDAF tools.",
+  "title": "Tool handlers: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Runs the named agent tools of the tool contract on a model snapshot and returns JSON results and edit plans.",
+   "geometry": {
+    "h": 374,
+    "w": 720,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "ToolHandlers",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Runs the named agent tools of the tool contract on a model snapshot and returns JSON results and edit plans.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ToolHandlers",
+    "qualifiedName": "RustCoreEditStructure::ToolHandlers"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 179,
+    "x": 34,
+    "y": 212
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "toolDispatch : ToolDispatch",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "toolDispatch",
+    "qualifiedName": "RustCoreEditStructure::ToolHandlers::toolDispatch",
+    "type": "ToolDispatch"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 188,
+    "x": 30,
+    "y": 318
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "diagramTools : DiagramTools",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramTools",
+    "qualifiedName": "RustCoreEditStructure::ToolHandlers::diagramTools",
+    "type": "DiagramTools"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 209,
+    "x": 437,
+    "y": 212
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "modelEditTools : ModelEditTools",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "modelEditTools",
+    "qualifiedName": "RustCoreEditStructure::ToolHandlers::modelEditTools",
+    "type": "ModelEditTools"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 249,
+    "x": 417,
+    "y": 106
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "requirementsTools : RequirementsTools",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "requirementsTools",
+    "qualifiedName": "RustCoreEditStructure::ToolHandlers::requirementsTools",
+    "type": "RequirementsTools"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 160,
+    "x": 43,
+    "y": 106
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "dodafTools : DodafTools",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "dodafTools",
+    "qualifiedName": "RustCoreEditStructure::ToolHandlers::dodafTools",
+    "type": "DodafTools"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "RustCoreEditStructure::ToolHandlers"
+}

@@ -1,0 +1,928 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 403,
+     "y": 1564
+    },
+    {
+     "x": 231,
+     "y": 1564
+    },
+    {
+     "x": 231,
+     "y": 1232
+    }
+   ],
+   "resolved": true,
+   "source": "n19",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 1076
+    },
+    {
+     "x": 380,
+     "y": 1076
+    },
+    {
+     "x": 380,
+     "y": 1156
+    },
+    {
+     "x": 403,
+     "y": 1156
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 932
+    },
+    {
+     "x": 364,
+     "y": 932
+    },
+    {
+     "x": 364,
+     "y": 1028
+    },
+    {
+     "x": 402,
+     "y": 1028
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e17",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 1050
+    },
+    {
+     "x": 402,
+     "y": 1050
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e18",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 910
+    },
+    {
+     "x": 402,
+     "y": 910
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e19",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 231,
+     "y": 532
+    },
+    {
+     "x": 231,
+     "y": 564
+    },
+    {
+     "x": 292,
+     "y": 564
+    },
+    {
+     "x": 292,
+     "y": 884
+    },
+    {
+     "x": 402,
+     "y": 884
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 405,
+     "y": 1420
+    },
+    {
+     "x": 263,
+     "y": 1420
+    },
+    {
+     "x": 263,
+     "y": 1232
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e20",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 1012
+    },
+    {
+     "x": 380,
+     "y": 1012
+    },
+    {
+     "x": 380,
+     "y": 940
+    },
+    {
+     "x": 402,
+     "y": 940
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e23",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 263,
+     "y": 432
+    },
+    {
+     "x": 263,
+     "y": 244
+    },
+    {
+     "x": 407,
+     "y": 244
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e24",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 452
+    },
+    {
+     "x": 380,
+     "y": 452
+    },
+    {
+     "x": 380,
+     "y": 380
+    },
+    {
+     "x": 403,
+     "y": 380
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e25",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 516
+    },
+    {
+     "x": 388,
+     "y": 516
+    },
+    {
+     "x": 388,
+     "y": 596
+    },
+    {
+     "x": 404,
+     "y": 596
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e26",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 630
+    },
+    {
+     "x": 404,
+     "y": 630
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e27",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 231,
+     "y": 432
+    },
+    {
+     "x": 231,
+     "y": 100
+    },
+    {
+     "x": 404,
+     "y": 100
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e28",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 151,
+     "y": 852
+    },
+    {
+     "x": 151,
+     "y": 836
+    },
+    {
+     "x": 674,
+     "y": 836
+    },
+    {
+     "x": 674,
+     "y": 490
+    },
+    {
+     "x": 658,
+     "y": 490
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 402,
+     "y": 1284
+    },
+    {
+     "x": 300,
+     "y": 1284
+    },
+    {
+     "x": 300,
+     "y": 1212
+    },
+    {
+     "x": 279,
+     "y": 1212
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 770
+    },
+    {
+     "x": 408,
+     "y": 770
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 263,
+     "y": 532
+    },
+    {
+     "x": 263,
+     "y": 548
+    },
+    {
+     "x": 308,
+     "y": 548
+    },
+    {
+     "x": 308,
+     "y": 740
+    },
+    {
+     "x": 408,
+     "y": 740
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about colour, size, motion and panels (accessibility), and which parts do it?\nACC: The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.\nLeft out because they only share the work: Diagram webview, Renderer, Diagram commands",
+  "title": "Accessibility: colour, size, motion and panels"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "At 200% window zoom in a window 1280 px wide, at least 400 CSS px (TBR) of the canvas width SHALL be free of panels when a diagram is opened (1.4.4).",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 404,
+    "y": 20
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<ACC-34> UsableAt200Zoom",
+   "props": {
+    "documentation": "At 200% window zoom in a window 1280 px wide, at least 400 CSS px (TBR) of the canvas width SHALL be free of panels when a diagram is opened (1.4.4).",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "UsableAt200Zoom",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::UsableAt200Zoom",
+    "shortName": "ACC-34"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "When the user asks for reduced motion, the editors SHALL NOT animate, at every window size.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 405,
+    "y": 440
+   },
+   "id": "n11",
+   "keyword": "«requirement»",
+   "label": "<ACC-35> ReducedMotion",
+   "props": {
+    "documentation": "When the user asks for reduced motion, the editors SHALL NOT animate, at every window size.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ReducedMotion",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::ReducedMotion",
+    "shortName": "ACC-35"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The entry point of the diagram bundle: receives messages from the host, owns the page state, lays out on request, shows the toolbar and posts intents back.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 22,
+    "y": 852
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "PageEntry",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The entry point of the diagram bundle: receives messages from the host, owns the page state, lays out on request, shows the toolbar and posts intents back.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PageEntry",
+    "qualifiedName": "DiagramWebviewStructure::PageEntry"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The palette of element kinds, the Properties panel with the rows of what is inside, connected and shown elsewhere, the strip with the path, Go Up and Open Inside, and the sizes and hiding of the panels.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 22,
+    "y": 432
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "PaletteAndProperties",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The palette of element kinds, the Properties panel with the rows of what is inside, connected and shown elsewhere, the strip with the path, Go Up and Open Inside, and the sizes and hiding of the panels.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PaletteAndProperties",
+    "qualifiedName": "DiagramWebviewStructure::PaletteAndProperties"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, backup and revert, and sends the page its view model. Most of its code is one class in diagram-editor.ts that cannot be cut by file; the other leaves hold what has a file of its own.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 572
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "DiagramEditorPanel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, backup and revert, and sends the page its view model. Most of its code is one class in diagram-editor.ts that cannot be cut by file; the other leaves hold what has a file of its own.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramEditorPanel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditorPanel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 22,
+    "y": 712
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "DiagramViewModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramViewModel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Diagram Outline view, the Properties view and the search box above the tree, with their small web pages.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 402,
+    "y": 1264
+   },
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "SidebarViews",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Diagram Outline view, the Properties view and the search box above the tree, with their small web pages.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SidebarViews",
+    "qualifiedName": "ExtensionHostStructure::SidebarViews"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Markdown preview support: a markdown-it plugin turns links to .sysmld diagrams into read-only drawings in the VS Code Markdown preview, laid out and drawn with the same code as the diagram page.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 405,
+    "y": 1404
+   },
+   "id": "n17",
+   "keyword": "«part def»",
+   "label": "MarkdownPreview",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Markdown preview support: a markdown-it plugin turns links to .sysmld diagrams into read-only drawings in the VS Code Markdown preview, laid out and drawn with the same code as the diagram page.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "MarkdownPreview",
+    "qualifiedName": "MarkdownPreviewStructure::MarkdownPreview"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 24,
+    "y": 992
+   },
+   "id": "n18",
+   "keyword": "«part def»",
+   "label": "RequirementsPage",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsPage",
+    "qualifiedName": "RequirementsWebviewStructure::RequirementsPage"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The browser page of the requirements editor: a Document view of a package, the verification matrix, the configurations table of a usage and an older table. It posts intents to the extension host and draws what the host sends.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 403,
+    "y": 1544
+   },
+   "id": "n19",
+   "keyword": "«part def»",
+   "label": "RequirementsWebview",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The browser page of the requirements editor: a Document view of a package, the verification matrix, the configurations table of a usage and an older table. It posts intents to the extension host and draws what the host sends.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsWebview",
+    "qualifiedName": "RequirementsWebviewStructure::RequirementsWebview"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram editor, the requirements editor, the Properties view in the sidebar and the Markdown preview SHALL meet WCAG 2.2 level A and AA for desktop use in VS Code, except where `docs/accessibility.md` lists an exception with the criterion, the reason and the alternative.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 21,
+    "y": 1132
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<ACC-01> ConformanceTarget",
+   "props": {
+    "documentation": "The diagram editor, the requirements editor, the Properties view in the sidebar and the Markdown preview SHALL meet WCAG 2.2 level A and AA for desktop use in VS Code, except where `docs/accessibility.md` lists an exception with the criterion, the reason and the alternative.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ConformanceTarget",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::ConformanceTarget",
+    "shortName": "ACC-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The drawn canvas SHALL be exempt from reflow (1.4.10). Every fact it draws SHALL also be available as text in the diagram outline or the Properties panel.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 408,
+    "y": 720
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<ACC-02> DrawnCanvasAndReflow",
+   "props": {
+    "documentation": "The drawn canvas SHALL be exempt from reflow (1.4.10). Every fact it draws SHALL also be available as text in the diagram outline or the Properties panel.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DrawnCanvasAndReflow",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::DrawnCanvasAndReflow",
+    "shortName": "ACC-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editors SHALL NOT convey meaning by colour alone (1.4.1).",
+   "geometry": {
+    "h": 84,
+    "w": 257,
+    "x": 403,
+    "y": 1140
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<ACC-26> NoMeaningByColourAlone",
+   "props": {
+    "documentation": "The editors SHALL NOT convey meaning by colour alone (1.4.1).",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "NoMeaningByColourAlone",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::NoMeaningByColourAlone",
+    "shortName": "ACC-26"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Text SHALL have a contrast of at least 4.5:1, and controls and drawn shapes at least 3:1, in the dark, light, high contrast dark and high contrast light theme kinds (1.4.3, 1.4.11). Items that the user has faded are exempt.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 402,
+    "y": 1000
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<ACC-27> Contrast",
+   "props": {
+    "documentation": "Text SHALL have a contrast of at least 4.5:1, and controls and drawn shapes at least 3:1, in the dark, light, high contrast dark and high contrast light theme kinds (1.4.3, 1.4.11). Items that the user has faded are exempt.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "Contrast",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::Contrast",
+    "shortName": "ACC-27"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Every pointer target SHALL be at least 24 by 24 CSS px at 100% zoom, or have an equivalent control of that size (2.5.8).",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 402,
+    "y": 860
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<ACC-28> TargetSize",
+   "props": {
+    "documentation": "Every pointer target SHALL be at least 24 by 24 CSS px at 100% zoom, or have an equivalent control of that size (2.5.8).",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TargetSize",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::TargetSize",
+    "shortName": "ACC-28"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The palette and the Properties panel of the diagram editor SHALL each be hidden and shown by a toggle button and by a command.",
+   "geometry": {
+    "h": 100,
+    "w": 248,
+    "x": 407,
+    "y": 160
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<ACC-31> HideThePanels",
+   "props": {
+    "documentation": "The palette and the Properties panel of the diagram editor SHALL each be hidden and shown by a toggle button and by a command.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "HideThePanels",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::HideThePanels",
+    "shortName": "ACC-31"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The palette and the Properties panel SHALL each be resized by dragging their edge and by the arrow keys on that edge.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 403,
+    "y": 300
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<ACC-32> ResizeThePanels",
+   "props": {
+    "documentation": "The palette and the Properties panel SHALL each be resized by dragging their edge and by the arrow keys on that edge.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ResizeThePanels",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::ResizeThePanels",
+    "shortName": "ACC-32"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The visibility and width of the panels SHALL NOT be written to the diagram file and SHALL NOT mark the diagram changed.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 404,
+    "y": 580
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<ACC-33> PanelStateIsViewState",
+   "props": {
+    "documentation": "The visibility and width of the panels SHALL NOT be written to the diagram file and SHALL NOT mark the diagram changed.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "PanelStateIsViewState",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::PanelStateIsViewState",
+    "shortName": "ACC-33"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqAccessibility::AccessibilityCapability"
+}

@@ -1,0 +1,737 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which flows are there for ci and physical?\nThe flows of the build pipeline and of the physical model: the check that runs without an editor, the update of the physical model, the record of an allocation, and the checks of this repository that fail a change: drift first, then diagrams, requirement texts and planned work.",
+  "title": "CI and physical: flows"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "attributes",
+    "parts",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modelIsClean : Boolean"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "modelIsClean",
+        "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::modelIsClean",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::modelIsClean"
+      }
+     },
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "ciPipeline : CiPipeline",
+      "cli : Cli",
+      "rustCore : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "ciPipeline",
+        "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::ciPipeline",
+        "type": "Context::CiPipeline"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::ciPipeline"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "cli",
+        "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::cli",
+        "type": "Cli"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::cli"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "rustCore",
+        "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::rustCore",
+        "type": "RustCore"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::rustCore"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "exitCode"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "exitCode",
+        "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::exitCode"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::exitCode"
+      }
+     },
+     "title": "decides"
+    }
+   ],
+   "doc": "The pipeline runs sysml check --strict. The command reads only the files on disk, never an editor's text; the core lists the problems and the format drift; the ID file is brought in step, a file with syntax errors keeping its entries as they are; the exit code tells the pipeline whether to pass or fail.",
+   "geometry": {
+    "h": 246,
+    "w": 257,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«action def»",
+   "label": "CheckModelInCiFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The pipeline runs sysml check --strict. The command reads only the files on disk, never an editor's text; the core lists the problems and the format drift; the ID file is brought in step, a file with syntax errors keeping its entries as they are; the exit code tells the pipeline whether to pass or fail.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "CheckModelInCiFlow",
+    "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "cli : Cli",
+      "sysmlPhysical : SysmlPhysical",
+      "rustCore : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "cli",
+        "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow::cli",
+        "type": "Cli"
+       },
+       "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow::cli"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "sysmlPhysical",
+        "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical",
+        "type": "SysmlPhysical"
+       },
+       "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "rustCore",
+        "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow::rustCore",
+        "type": "RustCore"
+       },
+       "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow::rustCore"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "sysml physical extract reads the code, writes the model text, then gives each element its ID by matching it with the old text, so that a symbol that only moved keeps its ID, and writes the generated model, the library and the ID file together.",
+   "geometry": {
+    "h": 186,
+    "w": 258,
+    "x": 317,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«action def»",
+   "label": "UpdatePhysicalModelFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "sysml physical extract reads the code, writes the model text, then gives each element its ID by matching it with the old text, so that a symbol that only moved keeps its ID, and writes the generated model, the library and the ID file together.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "UpdatePhysicalModelFlow",
+    "qualifiedName": "FlowCiAndPhysical::UpdatePhysicalModelFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "cli : Cli",
+      "sysmlPhysical : SysmlPhysical",
+      "rustCore : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowCiAndPhysical::RecordAllocationToCodeFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowCiAndPhysical::RecordAllocationToCodeFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "cli",
+        "qualifiedName": "FlowCiAndPhysical::RecordAllocationToCodeFlow::cli",
+        "type": "Cli"
+       },
+       "qualifiedName": "FlowCiAndPhysical::RecordAllocationToCodeFlow::cli"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "sysmlPhysical",
+        "qualifiedName": "FlowCiAndPhysical::RecordAllocationToCodeFlow::sysmlPhysical",
+        "type": "SysmlPhysical"
+       },
+       "qualifiedName": "FlowCiAndPhysical::RecordAllocationToCodeFlow::sysmlPhysical"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "rustCore",
+        "qualifiedName": "FlowCiAndPhysical::RecordAllocationToCodeFlow::rustCore",
+        "type": "RustCore"
+       },
+       "qualifiedName": "FlowCiAndPhysical::RecordAllocationToCodeFlow::rustCore"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "sysml physical allocate finds the logical element by name or ID and the code by path and symbol, adds the link to the allocation file and writes the file back in a stable order; repeating it changes nothing.",
+   "geometry": {
+    "h": 186,
+    "w": 257,
+    "x": 615,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«action def»",
+   "label": "RecordAllocationToCodeFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "sysml physical allocate finds the logical element by name or ID and the code by path and symbol, adds the link to the allocation file and writes the file back in a stable order; repeating it changes nothing.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "RecordAllocationToCodeFlow",
+    "qualifiedName": "FlowCiAndPhysical::RecordAllocationToCodeFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "attributes",
+    "parts",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "structureIsCurrent : Boolean",
+      "modelIsClean : Boolean",
+      "checkChangedNoFile : Boolean",
+      "noDriftFound : Boolean"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "structureIsCurrent",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::structureIsCurrent",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::structureIsCurrent"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "modelIsClean",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::modelIsClean",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::modelIsClean"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "checkChangedNoFile",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::checkChangedNoFile",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::checkChangedNoFile"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "noDriftFound",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::noDriftFound",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::noDriftFound"
+      }
+     },
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "buildRelease : BuildRelease",
+      "cli : Cli",
+      "sysmlPhysical : SysmlPhysical"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "buildRelease",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::buildRelease",
+        "type": "BuildRelease"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::buildRelease"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "cli",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli",
+        "type": "Cli"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "sysmlPhysical",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::sysmlPhysical",
+        "type": "SysmlPhysical"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::sysmlPhysical"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "structureVerdict",
+      "modelVerdict",
+      "fileVerdict",
+      "driftVerdict"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "structureVerdict",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::structureVerdict"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::structureVerdict"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "modelVerdict",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::modelVerdict"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::modelVerdict"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "fileVerdict",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::fileVerdict"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::fileVerdict"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "driftVerdict",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::driftVerdict"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::driftVerdict"
+      }
+     },
+     "title": "decides"
+    }
+   ],
+   "doc": "One job runs four checks in a row, and the first that fails ends the job and fails the change: the structural comparison with the committed physical model, the strict check of the logical model, the test that this check changed no file, and the physical drift check. When all pass, the same job goes on with the diagrams, the requirement texts and the planned work (CheckDiagramsAndPlansInCi).",
+   "geometry": {
+    "h": 342,
+    "w": 258,
+    "x": 20,
+    "y": 306
+   },
+   "id": "n5",
+   "keyword": "«action def»",
+   "label": "CheckArchitectureDriftInCiFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "One job runs four checks in a row, and the first that fails ends the job and fails the change: the structural comparison with the committed physical model, the strict check of the logical model, the test that this check changed no file, and the physical drift check. When all pass, the same job goes on with the diagrams, the requirement texts and the planned work (CheckDiagramsAndPlansInCi).",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "CheckArchitectureDriftInCiFlow",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "buildRelease : BuildRelease",
+      "cli : Cli",
+      "sysmlPhysical : SysmlPhysical",
+      "rustCore : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "buildRelease",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::buildRelease",
+        "type": "BuildRelease"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::buildRelease"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "cli",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::cli",
+        "type": "Cli"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::cli"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "sysmlPhysical",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::sysmlPhysical",
+        "type": "SysmlPhysical"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::sysmlPhysical"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "rustCore",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::rustCore",
+        "type": "RustCore"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::rustCore"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "The order of the calls between the pipeline, the command line, the physical tool and the core when the drift check runs.",
+   "geometry": {
+    "h": 186,
+    "w": 251,
+    "x": 318,
+    "y": 306
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "CheckArchitectureDriftInCiSequence",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The order of the calls between the pipeline, the command line, the physical tool and the core when the drift check runs.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "CheckArchitectureDriftInCiSequence",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "physicalRun : PhysicalRun",
+      "driftCheck : DriftCheck"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "physicalRun",
+        "qualifiedName": "FnCompositeCiAndPhysical::CheckDriftDetail::physicalRun",
+        "type": "SysmlPhysicalStructure::PhysicalRun"
+       },
+       "qualifiedName": "FnCompositeCiAndPhysical::CheckDriftDetail::physicalRun"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "driftCheck",
+        "qualifiedName": "FnCompositeCiAndPhysical::CheckDriftDetail::driftCheck",
+        "type": "SysmlPhysicalStructure::DriftCheck"
+       },
+       "qualifiedName": "FnCompositeCiAndPhysical::CheckDriftDetail::driftCheck"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "The drift check of the physical tool, in its two parts: the run reads the files of the project folder, and the drift check compares the logical model, the allocations and the physical model, then the code dependencies and the interfaces.",
+   "geometry": {
+    "h": 154,
+    "w": 255,
+    "x": 609,
+    "y": 306
+   },
+   "id": "n7",
+   "keyword": "«action def»",
+   "label": "CheckDriftDetail",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The drift check of the physical tool, in its two parts: the run reads the files of the project folder, and the drift check compares the logical model, the allocations and the physical model, then the code dependencies and the interfaces.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "CheckDriftDetail",
+    "qualifiedName": "FnCompositeCiAndPhysical::CheckDriftDetail"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "attributes",
+    "parts",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "diagramsAreFine : Boolean",
+      "requirementsMatch : Boolean",
+      "plansAreInOrder : Boolean"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "diagramsAreFine",
+        "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::diagramsAreFine",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::diagramsAreFine"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "requirementsMatch",
+        "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::requirementsMatch",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::requirementsMatch"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "plansAreInOrder",
+        "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::plansAreInOrder",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::plansAreInOrder"
+      }
+     },
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "buildRelease : BuildRelease",
+      "cli : Cli"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "buildRelease",
+        "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease",
+        "type": "BuildRelease"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "cli",
+        "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::cli",
+        "type": "Cli"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::cli"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "diagramVerdict",
+      "requirementVerdict",
+      "planVerdict"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "diagramVerdict",
+        "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::diagramVerdict"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::diagramVerdict"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "requirementVerdict",
+        "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::requirementVerdict"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::requirementVerdict"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "planVerdict",
+        "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::planVerdict"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::planVerdict"
+      }
+     },
+     "title": "decides"
+    }
+   ],
+   "doc": "The job that found no drift goes on with three checks, and the first that fails ends it and fails the change: the listed diagrams, the word-for-word comparison of the requirement texts with OpenSpec (h_verify), and, in a step of its own with the released sysml, the rules of planned work.",
+   "geometry": {
+    "h": 294,
+    "w": 259,
+    "x": 904,
+    "y": 306
+   },
+   "id": "n8",
+   "keyword": "«action def»",
+   "label": "CheckDiagramsAndPlansInCiFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The job that found no drift goes on with three checks, and the first that fails ends it and fails the change: the listed diagrams, the word-for-word comparison of the requirement texts with OpenSpec (h_verify), and, in a step of its own with the released sysml, the rules of planned work.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "CheckDiagramsAndPlansInCiFlow",
+    "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "FlowCiAndPhysical"
+}

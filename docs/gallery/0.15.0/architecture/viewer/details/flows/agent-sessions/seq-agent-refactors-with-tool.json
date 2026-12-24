@@ -1,0 +1,253 @@
+{
+ "e1": {
+  "kind": "message",
+  "name": "toolCall : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "mcpServer : McpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "languageServer : LanguageServer"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "message",
+  "name": "askTool : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "rustCore : RustCore"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "message",
+  "name": "plannedForEditor : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "rustCore : RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "languageServer : LanguageServer"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "message",
+  "name": "applyPlanRequest : LspServerMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "extensionHost : ExtensionHost"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "message",
+  "name": "planToCheck : ToolResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "extensionHost : ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "mcpServer : McpServer"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "message",
+  "name": "planAllowed : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "mcpServer : McpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "extensionHost : ExtensionHost"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "message",
+  "name": "applied : LspClientAnswer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "extensionHost : ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "languageServer : LanguageServer"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "message",
+  "name": "answerFromEditor : ToolResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "mcpServer : McpServer"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The order of the messages between the command sysml mcp, the server, the core and the editor when an agent renames an element.",
+  "kind": "part def",
+  "name": "AgentRefactorsWithToolSequence",
+  "owner": "FlowAgentSessions",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolSequence"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "mcpServer",
+  "owner": "FlowAgentSessions::AgentRefactorsWithToolSequence",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolSequence::mcpServer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "extensionHost : ExtensionHost"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "extensionHost : ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "languageServer : LanguageServer"
+   }
+  ],
+  "type": "McpServer"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "languageServer",
+  "owner": "FlowAgentSessions::AgentRefactorsWithToolSequence",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolSequence::languageServer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "extensionHost : ExtensionHost"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "extensionHost : ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "mcpServer : McpServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "mcpServer : McpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "rustCore : RustCore"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "rustCore : RustCore"
+   }
+  ],
+  "type": "LanguageServer"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "rustCore",
+  "owner": "FlowAgentSessions::AgentRefactorsWithToolSequence",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolSequence::rustCore",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "languageServer : LanguageServer"
+   }
+  ],
+  "type": "RustCore"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "extensionHost",
+  "owner": "FlowAgentSessions::AgentRefactorsWithToolSequence",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolSequence::extensionHost",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "mcpServer : McpServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "mcpServer : McpServer"
+   }
+  ],
+  "type": "ExtensionHost"
+ }
+}

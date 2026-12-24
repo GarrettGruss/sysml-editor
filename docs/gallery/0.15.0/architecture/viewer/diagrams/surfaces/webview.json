@@ -1,0 +1,2029 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "What does the Page messages (webviews) interface offer?\nEach box is a group of entries; the entries are in the documents.",
+  "title": "Page messages (webviews): groups of the interface"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "requirements intent.setHeading : WebviewMessage",
+      "requirements intent.setParagraph : WebviewMessage",
+      "requirements intent.addSection : WebviewMessage",
+      "requirements intent.addParagraph : WebviewMessage",
+      "requirements intent.moveSection : WebviewMessage",
+      "requirements intent.deleteSection : WebviewMessage",
+      "requirements intent.exportDocument : WebviewMessage"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The intent.setHeading message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.setHeading",
+        "qualifiedName": "SurfaceWebview::RequirementsDocumentIntentKinds::'requirements intent.setHeading'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsDocumentIntentKinds::'requirements intent.setHeading'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The intent.setParagraph message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.setParagraph",
+        "qualifiedName": "SurfaceWebview::RequirementsDocumentIntentKinds::'requirements intent.setParagraph'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsDocumentIntentKinds::'requirements intent.setParagraph'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The intent.addSection message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.addSection",
+        "qualifiedName": "SurfaceWebview::RequirementsDocumentIntentKinds::'requirements intent.addSection'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsDocumentIntentKinds::'requirements intent.addSection'"
+      },
+      "3": {
+       "props": {
+        "documentation": "The intent.addParagraph message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.addParagraph",
+        "qualifiedName": "SurfaceWebview::RequirementsDocumentIntentKinds::'requirements intent.addParagraph'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsDocumentIntentKinds::'requirements intent.addParagraph'"
+      },
+      "4": {
+       "props": {
+        "documentation": "The intent.moveSection message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.moveSection",
+        "qualifiedName": "SurfaceWebview::RequirementsDocumentIntentKinds::'requirements intent.moveSection'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsDocumentIntentKinds::'requirements intent.moveSection'"
+      },
+      "5": {
+       "props": {
+        "documentation": "The intent.deleteSection message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.deleteSection",
+        "qualifiedName": "SurfaceWebview::RequirementsDocumentIntentKinds::'requirements intent.deleteSection'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsDocumentIntentKinds::'requirements intent.deleteSection'"
+      },
+      "6": {
+       "props": {
+        "documentation": "The intent.exportDocument message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.exportDocument",
+        "qualifiedName": "SurfaceWebview::RequirementsDocumentIntentKinds::'requirements intent.exportDocument'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsDocumentIntentKinds::'requirements intent.exportDocument'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The kinds of intent a requirements page sends to edit the sections and paragraphs of the document view.",
+   "geometry": {
+    "h": 218,
+    "w": 322,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n10",
+   "keyword": "«item def»",
+   "label": "RequirementsDocumentIntentKinds",
+   "props": {
+    "documentation": "The kinds of intent a requirements page sends to edit the sections and paragraphs of the document view.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "RequirementsDocumentIntentKinds",
+    "qualifiedName": "SurfaceWebview::RequirementsDocumentIntentKinds"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "requirements intent.setCell : WebviewMessage",
+      "requirements intent.addRequirement : WebviewMessage",
+      "requirements intent.moveRequirement : WebviewMessage",
+      "requirements intent.deleteRequirement : WebviewMessage",
+      "requirements intent.addSatisfy : WebviewMessage",
+      "requirements intent.addVerify : WebviewMessage",
+      "requirements intent.addDerivedFrom : WebviewMessage",
+      "requirements intent.addDerives : WebviewMessage",
+      "requirements intent.removeSatisfy : WebviewMessage",
+      "requirements intent.removeVerify : WebviewMessage",
+      "requirements intent.removeDerivation : WebviewMessage",
+      "requirements intent.navigate : WebviewMessage",
+      "requirements intent.openArtifact : WebviewMessage",
+      "requirements intent.addRequirementPart : WebviewMessage",
+      "requirements intent.addRequirementMember : WebviewMessage",
+      "requirements intent.removeRequirementPart : WebviewMessage",
+      "requirements intent.setVariant : WebviewMessage",
+      "requirements intent.exportMatrix : WebviewMessage"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The intent.setCell message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.setCell",
+        "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.setCell'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.setCell'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The intent.addRequirement message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.addRequirement",
+        "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.addRequirement'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.addRequirement'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The intent.moveRequirement message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.moveRequirement",
+        "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.moveRequirement'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.moveRequirement'"
+      },
+      "3": {
+       "props": {
+        "documentation": "The intent.deleteRequirement message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.deleteRequirement",
+        "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.deleteRequirement'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.deleteRequirement'"
+      },
+      "4": {
+       "props": {
+        "documentation": "The intent.addSatisfy message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.addSatisfy",
+        "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.addSatisfy'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.addSatisfy'"
+      },
+      "5": {
+       "props": {
+        "documentation": "The intent.addVerify message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.addVerify",
+        "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.addVerify'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.addVerify'"
+      },
+      "6": {
+       "props": {
+        "documentation": "The intent.addDerivedFrom message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.addDerivedFrom",
+        "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.addDerivedFrom'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.addDerivedFrom'"
+      },
+      "7": {
+       "props": {
+        "documentation": "The intent.addDerives message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.addDerives",
+        "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.addDerives'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.addDerives'"
+      },
+      "8": {
+       "props": {
+        "documentation": "The intent.removeSatisfy message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.removeSatisfy",
+        "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.removeSatisfy'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.removeSatisfy'"
+      },
+      "9": {
+       "props": {
+        "documentation": "The intent.removeVerify message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.removeVerify",
+        "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.removeVerify'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.removeVerify'"
+      },
+      "10": {
+       "props": {
+        "documentation": "The intent.removeDerivation message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.removeDerivation",
+        "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.removeDerivation'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.removeDerivation'"
+      },
+      "11": {
+       "props": {
+        "documentation": "The intent.navigate message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.navigate",
+        "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.navigate'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.navigate'"
+      },
+      "12": {
+       "props": {
+        "documentation": "The intent.openArtifact message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.openArtifact",
+        "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.openArtifact'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.openArtifact'"
+      },
+      "13": {
+       "props": {
+        "documentation": "The intent.addRequirementPart message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.addRequirementPart",
+        "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.addRequirementPart'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.addRequirementPart'"
+      },
+      "14": {
+       "props": {
+        "documentation": "The intent.addRequirementMember message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.addRequirementMember",
+        "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.addRequirementMember'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.addRequirementMember'"
+      },
+      "15": {
+       "props": {
+        "documentation": "The intent.removeRequirementPart message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.removeRequirementPart",
+        "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.removeRequirementPart'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.removeRequirementPart'"
+      },
+      "16": {
+       "props": {
+        "documentation": "The intent.setVariant message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.setVariant",
+        "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.setVariant'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.setVariant'"
+      },
+      "17": {
+       "props": {
+        "documentation": "The intent.exportMatrix message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent.exportMatrix",
+        "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.exportMatrix'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds::'requirements intent.exportMatrix'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The kinds of intent a requirements page sends to edit requirements, their relations and parts, and to export the matrix; the host checks each one and changes the model through the model service.",
+   "geometry": {
+    "h": 410,
+    "w": 366,
+    "x": 382,
+    "y": 20
+   },
+   "id": "n11",
+   "keyword": "«item def»",
+   "label": "RequirementsTableIntentKinds",
+   "props": {
+    "documentation": "The kinds of intent a requirements page sends to edit requirements, their relations and parts, and to export the matrix; the host checks each one and changes the model through the model service.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "RequirementsTableIntentKinds",
+    "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "properties state : WebviewMessage",
+      "properties ready : WebviewMessage",
+      "properties setProperties : WebviewMessage",
+      "properties navigate : WebviewMessage",
+      "properties openShown : WebviewMessage",
+      "properties redefine : WebviewMessage",
+      "search set : WebviewMessage",
+      "search query : WebviewMessage",
+      "search ready : WebviewMessage"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The state message of the properties page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "properties state",
+        "qualifiedName": "SurfaceWebview::PropertiesAndSearchMessages::'properties state'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::PropertiesAndSearchMessages::'properties state'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The ready message of the properties page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "properties ready",
+        "qualifiedName": "SurfaceWebview::PropertiesAndSearchMessages::'properties ready'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::PropertiesAndSearchMessages::'properties ready'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The setProperties message of the properties page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "properties setProperties",
+        "qualifiedName": "SurfaceWebview::PropertiesAndSearchMessages::'properties setProperties'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::PropertiesAndSearchMessages::'properties setProperties'"
+      },
+      "3": {
+       "props": {
+        "documentation": "The navigate message of the properties page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "properties navigate",
+        "qualifiedName": "SurfaceWebview::PropertiesAndSearchMessages::'properties navigate'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::PropertiesAndSearchMessages::'properties navigate'"
+      },
+      "4": {
+       "props": {
+        "documentation": "The openShown message of the properties page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "properties openShown",
+        "qualifiedName": "SurfaceWebview::PropertiesAndSearchMessages::'properties openShown'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::PropertiesAndSearchMessages::'properties openShown'"
+      },
+      "5": {
+       "props": {
+        "documentation": "The redefine message of the properties page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "properties redefine",
+        "qualifiedName": "SurfaceWebview::PropertiesAndSearchMessages::'properties redefine'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::PropertiesAndSearchMessages::'properties redefine'"
+      },
+      "6": {
+       "props": {
+        "documentation": "The set message of the search page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "search set",
+        "qualifiedName": "SurfaceWebview::PropertiesAndSearchMessages::'search set'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::PropertiesAndSearchMessages::'search set'"
+      },
+      "7": {
+       "props": {
+        "documentation": "The query message of the search page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "search query",
+        "qualifiedName": "SurfaceWebview::PropertiesAndSearchMessages::'search query'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::PropertiesAndSearchMessages::'search query'"
+      },
+      "8": {
+       "props": {
+        "documentation": "The ready message of the search page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "search ready",
+        "qualifiedName": "SurfaceWebview::PropertiesAndSearchMessages::'search ready'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::PropertiesAndSearchMessages::'search ready'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "Messages of the Properties panel and the search box of the sidebar, in both directions.",
+   "geometry": {
+    "h": 250,
+    "w": 255,
+    "x": 788,
+    "y": 20
+   },
+   "id": "n12",
+   "keyword": "«item def»",
+   "label": "PropertiesAndSearchMessages",
+   "props": {
+    "documentation": "Messages of the Properties panel and the search box of the sidebar, in both directions.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "PropertiesAndSearchMessages",
+    "qualifiedName": "SurfaceWebview::PropertiesAndSearchMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "markdown preview data-sysml-vm : WebviewMessage",
+      "viewer address : WebviewMessage"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The Markdown preview page receives its diagrams as attributes in the page, not as messages.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "markdown preview data-sysml-vm",
+        "qualifiedName": "SurfaceWebview::PagesWithoutMessages::'markdown preview data-sysml-vm'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::PagesWithoutMessages::'markdown preview data-sysml-vm'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The viewer page is addressed by the part of the web address after #; it exchanges no messages.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "viewer address",
+        "qualifiedName": "SurfaceWebview::PagesWithoutMessages::'viewer address'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::PagesWithoutMessages::'viewer address'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The Markdown preview page and the viewer page: how they get their input, as they post no messages.",
+   "geometry": {
+    "h": 138,
+    "w": 309,
+    "x": 1083,
+    "y": 20
+   },
+   "id": "n13",
+   "keyword": "«item def»",
+   "label": "PagesWithoutMessages",
+   "props": {
+    "documentation": "The Markdown preview page and the viewer page: how they get their input, as they post no messages.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "PagesWithoutMessages",
+    "qualifiedName": "SurfaceWebview::PagesWithoutMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "diagram viewSettings : WebviewMessage",
+      "diagram panels : WebviewMessage",
+      "diagram render : WebviewMessage",
+      "diagram command : WebviewMessage",
+      "diagram layoutGroups : WebviewMessage",
+      "diagram resetHover : WebviewMessage",
+      "diagram select : WebviewMessage",
+      "diagram inside : WebviewMessage",
+      "diagram relations : WebviewMessage"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The viewSettings message of the diagram page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram viewSettings",
+        "qualifiedName": "SurfaceWebview::DiagramHostToPageDrawMessages::'diagram viewSettings'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramHostToPageDrawMessages::'diagram viewSettings'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The panels message of the diagram page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram panels",
+        "qualifiedName": "SurfaceWebview::DiagramHostToPageDrawMessages::'diagram panels'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramHostToPageDrawMessages::'diagram panels'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The render message of the diagram page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram render",
+        "qualifiedName": "SurfaceWebview::DiagramHostToPageDrawMessages::'diagram render'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramHostToPageDrawMessages::'diagram render'"
+      },
+      "3": {
+       "props": {
+        "documentation": "The command message of the diagram page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram command",
+        "qualifiedName": "SurfaceWebview::DiagramHostToPageDrawMessages::'diagram command'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramHostToPageDrawMessages::'diagram command'"
+      },
+      "4": {
+       "props": {
+        "documentation": "The layoutGroups message of the diagram page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram layoutGroups",
+        "qualifiedName": "SurfaceWebview::DiagramHostToPageDrawMessages::'diagram layoutGroups'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramHostToPageDrawMessages::'diagram layoutGroups'"
+      },
+      "5": {
+       "props": {
+        "documentation": "The resetHover message of the diagram page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram resetHover",
+        "qualifiedName": "SurfaceWebview::DiagramHostToPageDrawMessages::'diagram resetHover'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramHostToPageDrawMessages::'diagram resetHover'"
+      },
+      "6": {
+       "props": {
+        "documentation": "The select message of the diagram page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram select",
+        "qualifiedName": "SurfaceWebview::DiagramHostToPageDrawMessages::'diagram select'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramHostToPageDrawMessages::'diagram select'"
+      },
+      "7": {
+       "props": {
+        "documentation": "The inside message of the diagram page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram inside",
+        "qualifiedName": "SurfaceWebview::DiagramHostToPageDrawMessages::'diagram inside'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramHostToPageDrawMessages::'diagram inside'"
+      },
+      "8": {
+       "props": {
+        "documentation": "The relations message of the diagram page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram relations",
+        "qualifiedName": "SurfaceWebview::DiagramHostToPageDrawMessages::'diagram relations'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramHostToPageDrawMessages::'diagram relations'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "Messages the extension sends to the diagram page to draw, select, lay out and run a command.",
+   "geometry": {
+    "h": 266,
+    "w": 260,
+    "x": 1432,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«item def»",
+   "label": "DiagramHostToPageDrawMessages",
+   "props": {
+    "documentation": "Messages the extension sends to the diagram page to draw, select, lay out and run a command.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "DiagramHostToPageDrawMessages",
+    "qualifiedName": "SurfaceWebview::DiagramHostToPageDrawMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "diagram copyImage : WebviewMessage",
+      "diagram exportPng : WebviewMessage",
+      "diagram getMetrics : WebviewMessage",
+      "diagram testGesture : WebviewMessage",
+      "diagram highlight : WebviewMessage",
+      "diagram clearHighlights : WebviewMessage",
+      "diagram typeSuggestionsResult : WebviewMessage",
+      "diagram nameCheckResult : WebviewMessage",
+      "diagram notice : WebviewMessage",
+      "diagram editDone : WebviewMessage",
+      "diagram editRejected : WebviewMessage",
+      "diagram editApplied : WebviewMessage"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The copyImage message of the diagram page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram copyImage",
+        "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram copyImage'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram copyImage'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The exportPng message of the diagram page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram exportPng",
+        "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram exportPng'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram exportPng'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The getMetrics message of the diagram page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram getMetrics",
+        "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram getMetrics'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram getMetrics'"
+      },
+      "3": {
+       "props": {
+        "documentation": "The testGesture message of the diagram page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram testGesture",
+        "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram testGesture'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram testGesture'"
+      },
+      "4": {
+       "props": {
+        "documentation": "The highlight message of the diagram page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram highlight",
+        "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram highlight'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram highlight'"
+      },
+      "5": {
+       "props": {
+        "documentation": "The clearHighlights message of the diagram page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram clearHighlights",
+        "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram clearHighlights'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram clearHighlights'"
+      },
+      "6": {
+       "props": {
+        "documentation": "The typeSuggestionsResult message of the diagram page (host to page). It fills the choice list of the type field in the Properties panel.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram typeSuggestionsResult",
+        "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram typeSuggestionsResult'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram typeSuggestionsResult'"
+      },
+      "7": {
+       "props": {
+        "documentation": "The nameCheckResult message of the diagram page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram nameCheckResult",
+        "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram nameCheckResult'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram nameCheckResult'"
+      },
+      "8": {
+       "props": {
+        "documentation": "The notice message of the diagram page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram notice",
+        "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram notice'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram notice'"
+      },
+      "9": {
+       "props": {
+        "documentation": "The editDone message of the diagram page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram editDone",
+        "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram editDone'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram editDone'"
+      },
+      "10": {
+       "props": {
+        "documentation": "The editRejected message of the diagram page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram editRejected",
+        "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram editRejected'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram editRejected'"
+      },
+      "11": {
+       "props": {
+        "documentation": "The editApplied message of the diagram page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram editApplied",
+        "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram editApplied'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages::'diagram editApplied'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "Messages the extension sends to the diagram page to ask for images, metrics and test gestures, to answer its questions and to tell it the result of an edit.",
+   "geometry": {
+    "h": 314,
+    "w": 297,
+    "x": 20,
+    "y": 470
+   },
+   "id": "n3",
+   "keyword": "«item def»",
+   "label": "DiagramHostToPageReplyMessages",
+   "props": {
+    "documentation": "Messages the extension sends to the diagram page to ask for images, metrics and test gestures, to answer its questions and to tell it the result of an edit.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "DiagramHostToPageReplyMessages",
+    "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "diagram ready : WebviewMessage",
+      "diagram panels : WebviewMessage",
+      "diagram openInside : WebviewMessage",
+      "diagram goUp : WebviewMessage",
+      "diagram saveDiagram : WebviewMessage",
+      "diagram openLevel : WebviewMessage",
+      "diagram openRelation : WebviewMessage",
+      "diagram openShown : WebviewMessage",
+      "diagram rendered : WebviewMessage",
+      "diagram layoutChanged : WebviewMessage",
+      "diagram crossings : WebviewMessage",
+      "diagram selection : WebviewMessage",
+      "diagram announced : WebviewMessage",
+      "diagram hover : WebviewMessage",
+      "diagram openAsText : WebviewMessage",
+      "diagram error : WebviewMessage"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The ready message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram ready",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram ready'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram ready'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The panels message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram panels",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram panels'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram panels'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The openInside message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram openInside",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram openInside'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram openInside'"
+      },
+      "3": {
+       "props": {
+        "documentation": "The goUp message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram goUp",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram goUp'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram goUp'"
+      },
+      "4": {
+       "props": {
+        "documentation": "The saveDiagram message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram saveDiagram",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram saveDiagram'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram saveDiagram'"
+      },
+      "5": {
+       "props": {
+        "documentation": "The openLevel message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram openLevel",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram openLevel'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram openLevel'"
+      },
+      "6": {
+       "props": {
+        "documentation": "The openRelation message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram openRelation",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram openRelation'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram openRelation'"
+      },
+      "7": {
+       "props": {
+        "documentation": "The openShown message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram openShown",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram openShown'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram openShown'"
+      },
+      "8": {
+       "props": {
+        "documentation": "The rendered message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram rendered",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram rendered'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram rendered'"
+      },
+      "9": {
+       "props": {
+        "documentation": "The layoutChanged message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram layoutChanged",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram layoutChanged'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram layoutChanged'"
+      },
+      "10": {
+       "props": {
+        "documentation": "The crossings message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram crossings",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram crossings'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram crossings'"
+      },
+      "11": {
+       "props": {
+        "documentation": "The selection message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram selection",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram selection'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram selection'"
+      },
+      "12": {
+       "props": {
+        "documentation": "The announced message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram announced",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram announced'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram announced'"
+      },
+      "13": {
+       "props": {
+        "documentation": "The hover message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram hover",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram hover'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram hover'"
+      },
+      "14": {
+       "props": {
+        "documentation": "The openAsText message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram openAsText",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram openAsText'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram openAsText'"
+      },
+      "15": {
+       "props": {
+        "documentation": "The error message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram error",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram error'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages::'diagram error'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "Messages the diagram page sends to the extension to open, navigate, save and report what it drew and what the user selected.",
+   "geometry": {
+    "h": 378,
+    "w": 257,
+    "x": 357,
+    "y": 470
+   },
+   "id": "n4",
+   "keyword": "«item def»",
+   "label": "DiagramPageToHostReportMessages",
+   "props": {
+    "documentation": "Messages the diagram page sends to the extension to open, navigate, save and report what it drew and what the user selected.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "DiagramPageToHostReportMessages",
+    "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "diagram edit : WebviewMessage",
+      "diagram relink : WebviewMessage",
+      "diagram nodeCommand : WebviewMessage",
+      "diagram model : WebviewMessage",
+      "diagram draft : WebviewMessage",
+      "diagram nameCheck : WebviewMessage",
+      "diagram typeSuggestions : WebviewMessage",
+      "diagram dropElements : WebviewMessage",
+      "diagram dropTreeRows : WebviewMessage",
+      "diagram pngResult : WebviewMessage",
+      "diagram copyResult : WebviewMessage",
+      "diagram metricsResult : WebviewMessage",
+      "diagram gestureResult : WebviewMessage"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The edit message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram edit",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram edit'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram edit'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The relink message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram relink",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram relink'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram relink'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The nodeCommand message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram nodeCommand",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram nodeCommand'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram nodeCommand'"
+      },
+      "3": {
+       "props": {
+        "documentation": "The model message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram model",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram model'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram model'"
+      },
+      "4": {
+       "props": {
+        "documentation": "The draft message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram draft",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram draft'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram draft'"
+      },
+      "5": {
+       "props": {
+        "documentation": "The nameCheck message of the diagram page (page to host). The host answers whether a name is free and suggests one.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram nameCheck",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram nameCheck'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram nameCheck'"
+      },
+      "6": {
+       "props": {
+        "documentation": "The typeSuggestions message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram typeSuggestions",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram typeSuggestions'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram typeSuggestions'"
+      },
+      "7": {
+       "props": {
+        "documentation": "The dropElements message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram dropElements",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram dropElements'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram dropElements'"
+      },
+      "8": {
+       "props": {
+        "documentation": "The dropTreeRows message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram dropTreeRows",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram dropTreeRows'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram dropTreeRows'"
+      },
+      "9": {
+       "props": {
+        "documentation": "The pngResult message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram pngResult",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram pngResult'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram pngResult'"
+      },
+      "10": {
+       "props": {
+        "documentation": "The copyResult message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram copyResult",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram copyResult'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram copyResult'"
+      },
+      "11": {
+       "props": {
+        "documentation": "The metricsResult message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram metricsResult",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram metricsResult'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram metricsResult'"
+      },
+      "12": {
+       "props": {
+        "documentation": "The gestureResult message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram gestureResult",
+        "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram gestureResult'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages::'diagram gestureResult'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "Messages the diagram page sends to the extension to ask for an edit, a name check, suggestions, a dropped element and the results of image and test requests.",
+   "geometry": {
+    "h": 330,
+    "w": 263,
+    "x": 654,
+    "y": 470
+   },
+   "id": "n5",
+   "keyword": "«item def»",
+   "label": "DiagramPageToHostRequestMessages",
+   "props": {
+    "documentation": "Messages the diagram page sends to the extension to ask for an edit, a name check, suggestions, a dropped element and the results of image and test requests.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "DiagramPageToHostRequestMessages",
+    "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "diagram edit.layout : WebviewMessage",
+      "diagram edit.autoLayout : WebviewMessage",
+      "diagram edit.style : WebviewMessage",
+      "diagram edit.compartments : WebviewMessage",
+      "diagram edit.edgeLayout : WebviewMessage",
+      "diagram edit.remove : WebviewMessage",
+      "diagram edit.frameText : WebviewMessage",
+      "diagram edit.groups : WebviewMessage"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The edit.layout message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram edit.layout",
+        "qualifiedName": "SurfaceWebview::DiagramEditKinds::'diagram edit.layout'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramEditKinds::'diagram edit.layout'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The edit.autoLayout message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram edit.autoLayout",
+        "qualifiedName": "SurfaceWebview::DiagramEditKinds::'diagram edit.autoLayout'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramEditKinds::'diagram edit.autoLayout'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The edit.style message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram edit.style",
+        "qualifiedName": "SurfaceWebview::DiagramEditKinds::'diagram edit.style'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramEditKinds::'diagram edit.style'"
+      },
+      "3": {
+       "props": {
+        "documentation": "The edit.compartments message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram edit.compartments",
+        "qualifiedName": "SurfaceWebview::DiagramEditKinds::'diagram edit.compartments'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramEditKinds::'diagram edit.compartments'"
+      },
+      "4": {
+       "props": {
+        "documentation": "The edit.edgeLayout message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram edit.edgeLayout",
+        "qualifiedName": "SurfaceWebview::DiagramEditKinds::'diagram edit.edgeLayout'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramEditKinds::'diagram edit.edgeLayout'"
+      },
+      "5": {
+       "props": {
+        "documentation": "The edit.remove message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram edit.remove",
+        "qualifiedName": "SurfaceWebview::DiagramEditKinds::'diagram edit.remove'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramEditKinds::'diagram edit.remove'"
+      },
+      "6": {
+       "props": {
+        "documentation": "The edit.frameText message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram edit.frameText",
+        "qualifiedName": "SurfaceWebview::DiagramEditKinds::'diagram edit.frameText'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramEditKinds::'diagram edit.frameText'"
+      },
+      "7": {
+       "props": {
+        "documentation": "The edit.groups message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram edit.groups",
+        "qualifiedName": "SurfaceWebview::DiagramEditKinds::'diagram edit.groups'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramEditKinds::'diagram edit.groups'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The kinds of layout edit a diagram page sends in an edit message; each one changes the diagram file only, never the model.",
+   "geometry": {
+    "h": 250,
+    "w": 273,
+    "x": 957,
+    "y": 470
+   },
+   "id": "n6",
+   "keyword": "«item def»",
+   "label": "DiagramEditKinds",
+   "props": {
+    "documentation": "The kinds of layout edit a diagram page sends in an edit message; each one changes the diagram file only, never the model.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "DiagramEditKinds",
+    "qualifiedName": "SurfaceWebview::DiagramEditKinds"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "diagram model.add : WebviewMessage",
+      "diagram model.connect : WebviewMessage",
+      "diagram model.relate : WebviewMessage",
+      "diagram model.connectNew : WebviewMessage",
+      "diagram model.connectNewLifeline : WebviewMessage",
+      "diagram model.reconnect : WebviewMessage",
+      "diagram model.setTransition : WebviewMessage",
+      "diagram model.deleteFromModel : WebviewMessage",
+      "diagram model.duplicate : WebviewMessage",
+      "diagram model.redefine : WebviewMessage",
+      "diagram model.addItem : WebviewMessage",
+      "diagram model.stateAction : WebviewMessage",
+      "diagram model.addTransition : WebviewMessage",
+      "diagram model.setDirection : WebviewMessage",
+      "diagram model.rename : WebviewMessage",
+      "diagram model.setProperties : WebviewMessage",
+      "diagram model.goToDefinition : WebviewMessage",
+      "diagram model.shownIn : WebviewMessage",
+      "diagram model.nest : WebviewMessage"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The model.add message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram model.add",
+        "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.add'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.add'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The model.connect message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram model.connect",
+        "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.connect'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.connect'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The model.relate message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram model.relate",
+        "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.relate'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.relate'"
+      },
+      "3": {
+       "props": {
+        "documentation": "The model.connectNew message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram model.connectNew",
+        "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.connectNew'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.connectNew'"
+      },
+      "4": {
+       "props": {
+        "documentation": "The model.connectNewLifeline message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram model.connectNewLifeline",
+        "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.connectNewLifeline'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.connectNewLifeline'"
+      },
+      "5": {
+       "props": {
+        "documentation": "The model.reconnect message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram model.reconnect",
+        "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.reconnect'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.reconnect'"
+      },
+      "6": {
+       "props": {
+        "documentation": "The model.setTransition message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram model.setTransition",
+        "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.setTransition'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.setTransition'"
+      },
+      "7": {
+       "props": {
+        "documentation": "The model.deleteFromModel message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram model.deleteFromModel",
+        "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.deleteFromModel'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.deleteFromModel'"
+      },
+      "8": {
+       "props": {
+        "documentation": "The model.duplicate message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram model.duplicate",
+        "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.duplicate'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.duplicate'"
+      },
+      "9": {
+       "props": {
+        "documentation": "The model.redefine message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram model.redefine",
+        "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.redefine'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.redefine'"
+      },
+      "10": {
+       "props": {
+        "documentation": "The model.addItem message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram model.addItem",
+        "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.addItem'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.addItem'"
+      },
+      "11": {
+       "props": {
+        "documentation": "The model.stateAction message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram model.stateAction",
+        "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.stateAction'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.stateAction'"
+      },
+      "12": {
+       "props": {
+        "documentation": "The model.addTransition message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram model.addTransition",
+        "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.addTransition'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.addTransition'"
+      },
+      "13": {
+       "props": {
+        "documentation": "The model.setDirection message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram model.setDirection",
+        "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.setDirection'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.setDirection'"
+      },
+      "14": {
+       "props": {
+        "documentation": "The model.rename message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram model.rename",
+        "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.rename'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.rename'"
+      },
+      "15": {
+       "props": {
+        "documentation": "The model.setProperties message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram model.setProperties",
+        "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.setProperties'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.setProperties'"
+      },
+      "16": {
+       "props": {
+        "documentation": "The model.goToDefinition message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram model.goToDefinition",
+        "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.goToDefinition'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.goToDefinition'"
+      },
+      "17": {
+       "props": {
+        "documentation": "The model.shownIn message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram model.shownIn",
+        "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.shownIn'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.shownIn'"
+      },
+      "18": {
+       "props": {
+        "documentation": "The model.nest message of the diagram page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram model.nest",
+        "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.nest'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds::'diagram model.nest'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The kinds of model edit a diagram page asks for in a model message; the host asks for missing values, runs the edit and saves the text at once.",
+   "geometry": {
+    "h": 426,
+    "w": 314,
+    "x": 1270,
+    "y": 470
+   },
+   "id": "n7",
+   "keyword": "«item def»",
+   "label": "DiagramModelIntentKinds",
+   "props": {
+    "documentation": "The kinds of model edit a diagram page asks for in a model message; the host asks for missing values, runs the edit and saves the text at once.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "DiagramModelIntentKinds",
+    "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "requirements render : WebviewMessage",
+      "requirements notice : WebviewMessage",
+      "requirements editDone : WebviewMessage",
+      "requirements reveal : WebviewMessage",
+      "requirements getMetrics : WebviewMessage",
+      "requirements exportPng : WebviewMessage",
+      "requirements testGesture : WebviewMessage",
+      "requirements highlight : WebviewMessage",
+      "requirements clearHighlights : WebviewMessage",
+      "requirements setView : WebviewMessage",
+      "requirements testWidth : WebviewMessage",
+      "requirements conflict : WebviewMessage"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The render message of the requirements page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements render",
+        "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements render'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements render'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The notice message of the requirements page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements notice",
+        "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements notice'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements notice'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The editDone message of the requirements page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements editDone",
+        "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements editDone'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements editDone'"
+      },
+      "3": {
+       "props": {
+        "documentation": "The reveal message of the requirements page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements reveal",
+        "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements reveal'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements reveal'"
+      },
+      "4": {
+       "props": {
+        "documentation": "The getMetrics message of the requirements page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements getMetrics",
+        "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements getMetrics'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements getMetrics'"
+      },
+      "5": {
+       "props": {
+        "documentation": "The exportPng message of the requirements page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements exportPng",
+        "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements exportPng'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements exportPng'"
+      },
+      "6": {
+       "props": {
+        "documentation": "The testGesture message of the requirements page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements testGesture",
+        "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements testGesture'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements testGesture'"
+      },
+      "7": {
+       "props": {
+        "documentation": "The highlight message of the requirements page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements highlight",
+        "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements highlight'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements highlight'"
+      },
+      "8": {
+       "props": {
+        "documentation": "The clearHighlights message of the requirements page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements clearHighlights",
+        "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements clearHighlights'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements clearHighlights'"
+      },
+      "9": {
+       "props": {
+        "documentation": "The setView message of the requirements page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements setView",
+        "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements setView'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements setView'"
+      },
+      "10": {
+       "props": {
+        "documentation": "The testWidth message of the requirements page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements testWidth",
+        "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements testWidth'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements testWidth'"
+      },
+      "11": {
+       "props": {
+        "documentation": "The conflict message of the requirements page (host to page).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements conflict",
+        "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements conflict'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages::'requirements conflict'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "Messages the extension sends to the requirements page.",
+   "geometry": {
+    "h": 298,
+    "w": 280,
+    "x": 1624,
+    "y": 470
+   },
+   "id": "n8",
+   "keyword": "«item def»",
+   "label": "RequirementsHostToPageMessages",
+   "props": {
+    "documentation": "Messages the extension sends to the requirements page.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "RequirementsHostToPageMessages",
+    "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "requirements ready : WebviewMessage",
+      "requirements announced : WebviewMessage",
+      "requirements selected : WebviewMessage",
+      "requirements intent : WebviewMessage",
+      "requirements viewChanged : WebviewMessage",
+      "requirements error : WebviewMessage",
+      "requirements metricsResult : WebviewMessage",
+      "requirements pngResult : WebviewMessage",
+      "requirements gestureResult : WebviewMessage"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The ready message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements ready",
+        "qualifiedName": "SurfaceWebview::RequirementsPageToHostMessages::'requirements ready'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsPageToHostMessages::'requirements ready'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The announced message of the requirements page (page to host). The host only keeps the last announcement, which sysml_ui_state reports.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements announced",
+        "qualifiedName": "SurfaceWebview::RequirementsPageToHostMessages::'requirements announced'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsPageToHostMessages::'requirements announced'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The selected message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements selected",
+        "qualifiedName": "SurfaceWebview::RequirementsPageToHostMessages::'requirements selected'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsPageToHostMessages::'requirements selected'"
+      },
+      "3": {
+       "props": {
+        "documentation": "The intent message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements intent",
+        "qualifiedName": "SurfaceWebview::RequirementsPageToHostMessages::'requirements intent'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsPageToHostMessages::'requirements intent'"
+      },
+      "4": {
+       "props": {
+        "documentation": "The viewChanged message of the requirements page (page to host). The host only keeps the view, which the agent UI driver reads.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements viewChanged",
+        "qualifiedName": "SurfaceWebview::RequirementsPageToHostMessages::'requirements viewChanged'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsPageToHostMessages::'requirements viewChanged'"
+      },
+      "5": {
+       "props": {
+        "documentation": "The error message of the requirements page (page to host). The host only keeps the error, to explain a timeout of an agent request.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements error",
+        "qualifiedName": "SurfaceWebview::RequirementsPageToHostMessages::'requirements error'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsPageToHostMessages::'requirements error'"
+      },
+      "6": {
+       "props": {
+        "documentation": "The metricsResult message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements metricsResult",
+        "qualifiedName": "SurfaceWebview::RequirementsPageToHostMessages::'requirements metricsResult'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsPageToHostMessages::'requirements metricsResult'"
+      },
+      "7": {
+       "props": {
+        "documentation": "The pngResult message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements pngResult",
+        "qualifiedName": "SurfaceWebview::RequirementsPageToHostMessages::'requirements pngResult'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsPageToHostMessages::'requirements pngResult'"
+      },
+      "8": {
+       "props": {
+        "documentation": "The gestureResult message of the requirements page (page to host).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "requirements gestureResult",
+        "qualifiedName": "SurfaceWebview::RequirementsPageToHostMessages::'requirements gestureResult'",
+        "type": "WebviewMessage"
+       },
+       "qualifiedName": "SurfaceWebview::RequirementsPageToHostMessages::'requirements gestureResult'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "Messages the requirements page sends to the extension.",
+   "geometry": {
+    "h": 250,
+    "w": 275,
+    "x": 20,
+    "y": 936
+   },
+   "id": "n9",
+   "keyword": "«item def»",
+   "label": "RequirementsPageToHostMessages",
+   "props": {
+    "documentation": "Messages the requirements page sends to the extension.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "RequirementsPageToHostMessages",
+    "qualifiedName": "SurfaceWebview::RequirementsPageToHostMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "SurfaceWebview"
+}

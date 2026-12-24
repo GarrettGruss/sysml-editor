@@ -1,0 +1,480 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowAgentSessions::TutorGuidesUserFlow",
+  "sources": [
+    "logical/flows/agent-sessions.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1993,
+      "h": 1112
+    },
+    {
+      "id": "n10",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow::extensionHost::sendHighlight",
+      "x": 927,
+      "y": 444,
+      "w": 235,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow::extensionHost::takeUserIntent",
+      "x": 926,
+      "y": 595,
+      "w": 238,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow::diagramWebview::drawHighlight",
+      "x": 1315,
+      "y": 436,
+      "w": 258,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow::diagramWebview::takeUserClick",
+      "x": 1318,
+      "y": 592,
+      "w": 252,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow::modeler::clickHighlightedNode",
+      "x": 1688,
+      "y": 444,
+      "w": 241,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "FlowAgentSessions::TutorGuidesUserFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 216,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "locator": {
+        "owner": "FlowAgentSessions::TutorGuidesUserFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 989,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow::gate",
+      "x": 617,
+      "y": 340,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow::aiAgent::callHighlightTool",
+      "x": 129,
+      "y": 184,
+      "w": 247,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow::aiAgent::readEvent",
+      "x": 127,
+      "y": 952,
+      "w": 251,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow::mcpServer::checkGate",
+      "x": 511,
+      "y": 152,
+      "w": 251,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow::mcpServer::sayWhichSettingToChange",
+      "x": 503,
+      "y": 936,
+      "w": 267,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow::mcpServer::askForHighlight",
+      "x": 519,
+      "y": 420,
+      "w": 235,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow::mcpServer::noteUserAction",
+      "x": 510,
+      "y": 608,
+      "w": 254,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow::mcpServer::endWait",
+      "x": 509,
+      "y": 764,
+      "w": 255,
+      "h": 132,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowAgentSessions::TutorGuidesUserFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "aiAgent.callHighlightTool"
+        ]
+      },
+      "source": "n15",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 246
+        },
+        {
+          "x": 149,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow::userIntent",
+      "source": "n13",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1338,
+          "y": 678
+        },
+        {
+          "x": 1184,
+          "y": 678
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow::userActed",
+      "source": "n11",
+      "target": "n8",
+      "points": [
+        {
+          "x": 946,
+          "y": 678
+        },
+        {
+          "x": 784,
+          "y": 678
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowAgentSessions::TutorGuidesUserFlow",
+        "kind": "succession",
+        "ends": [
+          "mcpServer.noteUserAction",
+          "mcpServer.endWait"
+        ]
+      },
+      "source": "n8",
+      "target": "n9",
+      "points": [
+        {
+          "x": 656.5,
+          "y": 728
+        },
+        {
+          "x": 656.5,
+          "y": 784
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow::eventToAgent",
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 529,
+          "y": 850
+        },
+        {
+          "x": 273,
+          "y": 850
+        },
+        {
+          "x": 273,
+          "y": 972
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow::refusalToAgent",
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 523,
+          "y": 1022
+        },
+        {
+          "x": 398,
+          "y": 1022
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowAgentSessions::TutorGuidesUserFlow",
+        "kind": "succession",
+        "ends": [
+          "aiAgent.readEvent",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n16",
+      "points": [
+        {
+          "x": 147,
+          "y": 1022
+        },
+        {
+          "x": 66,
+          "y": 1022
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow::highlightCall",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 396,
+          "y": 246
+        },
+        {
+          "x": 531,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowAgentSessions::TutorGuidesUserFlow",
+        "kind": "succession",
+        "ends": [
+          "mcpServer.checkGate",
+          "gate"
+        ]
+      },
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 656.5,
+          "y": 320
+        },
+        {
+          "x": 656.5,
+          "y": 360
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowAgentSessions::TutorGuidesUserFlow",
+        "kind": "succession",
+        "ends": [
+          "gate",
+          "mcpServer.askForHighlight"
+        ]
+      },
+      "source": "n2",
+      "target": "n7",
+      "points": [
+        {
+          "x": 637,
+          "y": 380
+        },
+        {
+          "x": 620,
+          "y": 380
+        },
+        {
+          "x": 620,
+          "y": 440
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowAgentSessions::TutorGuidesUserFlow",
+        "kind": "succession",
+        "ends": [
+          "gate",
+          "mcpServer.sayWhichSettingToChange"
+        ]
+      },
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 677,
+          "y": 380
+        },
+        {
+          "x": 812,
+          "y": 380
+        },
+        {
+          "x": 812,
+          "y": 972
+        },
+        {
+          "x": 790,
+          "y": 972
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow::highlightRequest",
+      "source": "n7",
+      "target": "n10",
+      "points": [
+        {
+          "x": 774,
+          "y": 506
+        },
+        {
+          "x": 947,
+          "y": 506
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow::showHighlight",
+      "source": "n10",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1182,
+          "y": 506
+        },
+        {
+          "x": 1335,
+          "y": 506
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowAgentSessions::TutorGuidesUserFlow",
+        "kind": "succession",
+        "ends": [
+          "diagramWebview.drawHighlight",
+          "modeler.clickHighlightedNode"
+        ]
+      },
+      "source": "n12",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1593,
+          "y": 506
+        },
+        {
+          "x": 1708,
+          "y": 506
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow::click",
+      "source": "n14",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1829,
+          "y": 548
+        },
+        {
+          "x": 1829,
+          "y": 678
+        },
+        {
+          "x": 1590,
+          "y": 678
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "An AI agent teaches the user by highlighting an element of the open diagram and waiting until the user acts on it.",
+    "title": "Flow: Tutor guides user"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

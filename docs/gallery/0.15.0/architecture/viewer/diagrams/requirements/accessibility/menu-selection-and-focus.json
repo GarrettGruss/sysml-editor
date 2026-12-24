@@ -1,0 +1,333 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 227
+    },
+    {
+     "x": 471,
+     "y": 227
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 316
+    },
+    {
+     "x": 594,
+     "y": 316
+    },
+    {
+     "x": 594,
+     "y": 293
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 176
+    },
+    {
+     "x": 603,
+     "y": 176
+    },
+    {
+     "x": 603,
+     "y": 137
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 70
+    },
+    {
+     "x": 471,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 490
+    },
+    {
+     "x": 599,
+     "y": 490
+    },
+    {
+     "x": 599,
+     "y": 433
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e17",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 367
+    },
+    {
+     "x": 471,
+     "y": 367
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n4"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about menu, selection and focus (accessibility), and which parts do it?\nACC: The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.",
+  "title": "Accessibility: menu, selection and focus"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Shift+F10 and the Menu key SHALL open the context menu of the selected node or line, also when several items are selected.",
+   "geometry": {
+    "h": 100,
+    "w": 246,
+    "x": 471,
+    "y": 193
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<ACC-09> ContextMenuByKeyboard",
+   "props": {
+    "documentation": "Shift+F10 and the Menu key SHALL open the context menu of the selected node or line, also when several items are selected.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ContextMenuByKeyboard",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::ContextMenuByKeyboard",
+    "shortName": "ACC-09"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Shift+Space SHALL let the user build a selection of several items: after it, Tab SHALL move to other items without changing the selection, and Shift+Space SHALL add or remove the item reached. A menu command SHALL do the same.",
+   "geometry": {
+    "h": 100,
+    "w": 264,
+    "x": 471,
+    "y": 37
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<ACC-10> AddToTheSelectionByKeyboard",
+   "props": {
+    "documentation": "Shift+Space SHALL let the user build a selection of several items: after it, Tab SHALL move to other items without changing the selection, and Shift+Space SHALL add or remove the item reached. A menu command SHALL do the same.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AddToTheSelectionByKeyboard",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::AddToTheSelectionByKeyboard",
+    "shortName": "ACC-10"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "While Tab moves without selecting, the item reached SHALL be marked with a focus ring that differs from the mark of a selected item (2.4.7).",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 471,
+    "y": 333
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<ACC-11> TheCurrentItemIsVisible",
+   "props": {
+    "documentation": "While Tab moves without selecting, the item reached SHALL be marked with a focus ring that differs from the mark of a selected item (2.4.7).",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TheCurrentItemIsVisible",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::TheCurrentItemIsVisible",
+    "shortName": "ACC-11"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 25,
+    "y": 300
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "Gestures",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Gestures",
+    "qualifiedName": "DiagramWebviewStructure::Gestures"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 160
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "Keyboard",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Keyboard",
+    "qualifiedName": "DiagramWebviewStructure::Keyboard"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The entry point of the diagram bundle: receives messages from the host, owns the page state, lays out on request, shows the toolbar and posts intents back.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 22,
+    "y": 440
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "PageEntry",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The entry point of the diagram bundle: receives messages from the host, owns the page state, lays out on request, shows the toolbar and posts intents back.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PageEntry",
+    "qualifiedName": "DiagramWebviewStructure::PageEntry"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 29,
+    "y": 20
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "Renderer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Renderer",
+    "qualifiedName": "DiagramWebviewStructure::Renderer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqAccessibility::AccessibilityCapability"
+}

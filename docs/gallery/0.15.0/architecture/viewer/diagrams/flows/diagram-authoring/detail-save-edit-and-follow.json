@@ -1,0 +1,467 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 219,
+     "y": 320
+    },
+    {
+     "x": 219,
+     "y": 371
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "diagramChange : DiagramChange",
+   "points": [
+    {
+     "x": 337,
+     "y": 434
+    },
+    {
+     "x": 455,
+     "y": 434
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 591.5,
+     "y": 508
+    },
+    {
+     "x": 591.5,
+     "y": 548
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 591.5,
+     "y": 642
+    },
+    {
+     "x": 591.5,
+     "y": 682
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "title": "Detail of a step: Save edit and follow"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Write the planned text to the files, bring the open diagrams along and draw again: the text is saved first, then the diagram follows, and one undo step takes both back.",
+   "geometry": {
+    "h": 838,
+    "w": 784,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "SaveEditAndFollowDetail",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Write the planned text to the files, bring the open diagrams along and draw again: the text is saved first, then the diagram follows, and one undo step takes both back.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "SaveEditAndFollowDetail",
+    "qualifiedName": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Apply the text edits as one workspace edit and save the files, at once.",
+   "geometry": {
+    "h": 132,
+    "w": 245,
+    "x": 77,
+    "y": 168
+   },
+   "id": "n2",
+   "keyword": "«perform»",
+   "label": "writeFiles : ApplyPlanToWorkspace",
+   "parent": "n1",
+   "performer": {
+    "id": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::modelEditing",
+    "path": "modelEditing",
+    "type": "ModelEditing"
+   },
+   "props": {
+    "documentation": "Apply the text edits as one workspace edit and save the files, at once.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "writeFiles",
+    "qualifiedName": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::modelEditing::writeFiles",
+    "type": "FnExtensionHost::Applying::ApplyPlanToWorkspace"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Add the node of a new element to open diagrams and drop the entries of deleted elements.",
+   "geometry": {
+    "h": 126,
+    "w": 236,
+    "x": 81,
+    "y": 351
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "bringAlong : UpdateDiagramsForEdit",
+   "parent": "n1",
+   "performer": {
+    "id": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::modelEditing",
+    "path": "modelEditing",
+    "type": "ModelEditing"
+   },
+   "props": {
+    "documentation": "Add the node of a new element to open diagrams and drop the entries of deleted elements.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "bringAlong",
+    "qualifiedName": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::modelEditing::bringAlong",
+    "type": "FnExtensionHost::Applying::UpdateDiagramsForEdit"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Take the nodes and lines the edit added or dropped into the open diagram, without its layout. When the diagram file was moved, the change is written to the file at its new path; when it was deleted, the change waits in memory and is written when the file comes back.",
+   "geometry": {
+    "h": 148,
+    "w": 273,
+    "x": 435,
+    "y": 340
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "followChange : FollowPlannedModelChange",
+   "parent": "n1",
+   "performer": {
+    "id": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::diagramEditor",
+    "path": "diagramEditor",
+    "type": "DiagramEditor"
+   },
+   "props": {
+    "documentation": "Take the nodes and lines the edit added or dropped into the open diagram, without its layout. When the diagram file was moved, the change is written to the file at its new path; when it was deleted, the change waits in memory and is written when the file comes back.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "followChange",
+    "qualifiedName": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::diagramEditor::followChange",
+    "type": "FnExtensionHostDiagram::State::FollowPlannedModelChange"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Make text and diagram one undo step.",
+   "geometry": {
+    "h": 94,
+    "w": 245,
+    "x": 449,
+    "y": 528
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "recordUndo : RecordDiagramUndoStep",
+   "parent": "n1",
+   "performer": {
+    "id": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::diagramEditor",
+    "path": "diagramEditor",
+    "type": "DiagramEditor"
+   },
+   "props": {
+    "documentation": "Make text and diagram one undo step.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "recordUndo",
+    "qualifiedName": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::diagramEditor::recordUndo",
+    "type": "FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Compute the view model of the diagram again.",
+   "geometry": {
+    "h": 132,
+    "w": 233,
+    "x": 455,
+    "y": 662
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "buildView : BuildViewModel",
+   "parent": "n1",
+   "performer": {
+    "id": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::diagramEditor",
+    "path": "diagramEditor",
+    "type": "DiagramEditor"
+   },
+   "props": {
+    "documentation": "Compute the view model of the diagram again.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "buildView",
+    "qualifiedName": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::diagramEditor::buildView",
+    "type": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n2",
+   "id": "pin:n2:planApplication",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::ApplyPlanToWorkspace"
+   },
+   "label": "planApplication",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planApplication",
+    "type": "PlanApplication"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planApplication",
+    "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planApplication",
+    "type": "PlanApplication"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in planApplication : PlanApplication (inherited from ApplyPlanToWorkspace)"
+  },
+  {
+   "attachedTo": "n2",
+   "id": "pin:n2:planOutcome",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::ApplyPlanToWorkspace"
+   },
+   "label": "planOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planOutcome",
+    "type": "PlanOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planOutcome",
+    "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planOutcome",
+    "type": "PlanOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out planOutcome : PlanOutcome (inherited from ApplyPlanToWorkspace)"
+  },
+  {
+   "attachedTo": "n3",
+   "id": "pin:n3:diagramChange",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::UpdateDiagramsForEdit"
+   },
+   "label": "diagramChange",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Applying::UpdateDiagramsForEdit::diagramChange",
+    "type": "DiagramChange"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramChange",
+    "qualifiedName": "FnExtensionHost::Applying::UpdateDiagramsForEdit::diagramChange",
+    "type": "DiagramChange"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramChange : DiagramChange (inherited from UpdateDiagramsForEdit)"
+  },
+  {
+   "attachedTo": "n4",
+   "id": "pin:n4:diagramDocumentContent",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::FollowPlannedModelChange"
+   },
+   "label": "diagramDocumentContent",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::State::FollowPlannedModelChange::diagramDocumentContent",
+    "type": "DiagramDocumentContent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramDocumentContent",
+    "qualifiedName": "FnExtensionHostDiagram::State::FollowPlannedModelChange::diagramDocumentContent",
+    "type": "DiagramDocumentContent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in diagramDocumentContent : DiagramDocumentContent (inherited from FollowPlannedModelChange)"
+  },
+  {
+   "attachedTo": "n4",
+   "id": "pin:n4:followedDocument",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::FollowPlannedModelChange"
+   },
+   "label": "followedDocument",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::State::FollowPlannedModelChange::followedDocument",
+    "type": "DiagramDocumentContent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "followedDocument",
+    "qualifiedName": "FnExtensionHostDiagram::State::FollowPlannedModelChange::followedDocument",
+    "type": "DiagramDocumentContent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out followedDocument : DiagramDocumentContent (inherited from FollowPlannedModelChange)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:layoutEdit",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep"
+   },
+   "label": "layoutEdit",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep::layoutEdit",
+    "type": "LayoutEdit"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutEdit",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep::layoutEdit",
+    "type": "LayoutEdit"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in layoutEdit : LayoutEdit (inherited from RecordDiagramUndoStep)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:viewModelRequest",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+   },
+   "label": "viewModelRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::viewModelRequest",
+    "type": "ViewModelRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "viewModelRequest",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::viewModelRequest",
+    "type": "ViewModelRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in viewModelRequest : ViewModelRequest (inherited from BuildViewModel)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:diagramViewModel",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+   },
+   "label": "diagramViewModel",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::diagramViewModel",
+    "shownType": "DiagramToDraw",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramViewModel",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::diagramViewModel",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramViewModel : InterfacesL1::DiagramToDraw (inherited from BuildViewModel)"
+  }
+ ],
+ "root": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail",
+ "swimlanes": true
+}

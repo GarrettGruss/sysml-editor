@@ -1,0 +1,454 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 261,
+     "y": 159
+    },
+    {
+     "x": 261,
+     "y": 910
+    },
+    {
+     "x": 479,
+     "y": 910
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 149,
+     "y": 159
+    },
+    {
+     "x": 149,
+     "y": 1050
+    },
+    {
+     "x": 479,
+     "y": 1050
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 149,
+     "y": 59
+    },
+    {
+     "x": 149,
+     "y": 41
+    },
+    {
+     "x": 479,
+     "y": 41
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 93
+    },
+    {
+     "x": 343,
+     "y": 93
+    },
+    {
+     "x": 343,
+     "y": 350
+    },
+    {
+     "x": 479,
+     "y": 350
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 126.33
+    },
+    {
+     "x": 323,
+     "y": 126.33
+    },
+    {
+     "x": 323,
+     "y": 630
+    },
+    {
+     "x": 479,
+     "y": 630
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 143
+    },
+    {
+     "x": 313,
+     "y": 143
+    },
+    {
+     "x": 313,
+     "y": 770
+    },
+    {
+     "x": 479,
+     "y": 770
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 109.67
+    },
+    {
+     "x": 333,
+     "y": 109.67
+    },
+    {
+     "x": 333,
+     "y": 490
+    },
+    {
+     "x": 479,
+     "y": 490
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 76.33
+    },
+    {
+     "x": 353,
+     "y": 76.33
+    },
+    {
+     "x": 353,
+     "y": 210
+    },
+    {
+     "x": 479,
+     "y": 210
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n9"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "Which capabilities does Rust core serve in the area text, model and project?\nRust core also helps to satisfy Accessibility, CLI, Planning through its leaves (see their requirement views).",
+  "title": "Rust core: the capabilities it serves (text, model and project)"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Rust library that holds everything about SysML text: it reads text into a syntax tree, keeps the model of all files, checks it, plans edits as text changes, formats, reads project manifests, handles diagram files and runs the agent tools. It reads the model, manifest and diagram files of a workspace itself and writes sysml.lock, the ID file and migrated diagram files. It has no user interface and knows nothing of VS Code or the language server protocol.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 59
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "RustCore",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Rust library that holds everything about SysML text: it reads text into a syntax tree, keeps the model of all files, checks it, plans edits as text changes, formats, reads project manifests, handles diagram files and runs the agent tools. It reads the model, manifest and diagram files of a workspace itself and writes sysml.lock, the ID file and migrated diagram files. It has no user interface and knows nothing of VS Code or the language server protocol.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RustCore",
+    "qualifiedName": "RustCoreStructure::RustCore"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning.",
+   "geometry": {
+    "h": 100,
+    "w": 241,
+    "x": 479,
+    "y": 860
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<FMT> FormatterCapability",
+   "props": {
+    "documentation": "The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FormatterCapability",
+    "qualifiedName": "ReqFormatter::FormatterCapability",
+    "shortName": "FMT"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Rust language server and core (`sysml server`): parsing, the model index, stable IDs, edit planning and diagnostics for the extension, the CLI and agents.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 479,
+    "y": 1000
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<LSP> LanguageServerCapability",
+   "props": {
+    "documentation": "The Rust language server and core (`sysml server`): parsing, the model index, stable IDs, edit planning and diagnostics for the extension, the CLI and agents.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LanguageServerCapability",
+    "qualifiedName": "ReqLanguageServer::LanguageServerCapability",
+    "shortName": "LSP"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Productivity editing operations on the model, such as redefining features and find and replace.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 479,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<MED> ModelEditingCapability",
+   "props": {
+    "documentation": "Productivity editing operations on the model, such as redefining features and find and replace.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ModelEditingCapability",
+    "qualifiedName": "ReqModelEditing::ModelEditingCapability",
+    "shortName": "MED"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Parsing the workspace and keeping the model index and edits in sync with the SysML text.",
+   "geometry": {
+    "h": 100,
+    "w": 249,
+    "x": 479,
+    "y": 300
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<MSY> ModelSynchronizationCapability",
+   "props": {
+    "documentation": "Parsing the workspace and keeping the model index and edits in sync with the SysML text.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ModelSynchronizationCapability",
+    "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability",
+    "shortName": "MSY"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Model tree view of the workspace: browsing, selecting, and acting on elements and files.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 479,
+    "y": 580
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<MTV> ModelTreeViewCapability",
+   "props": {
+    "documentation": "The Model tree view of the workspace: browsing, selecting, and acting on elements and files.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ModelTreeViewCapability",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability",
+    "shortName": "MTV"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The `sysml.toml` project manifest: project root discovery, scope, dependencies and library resolution for the editor, language server and CLI.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 479,
+    "y": 720
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<PMF> ProjectManifestCapability",
+   "props": {
+    "documentation": "The `sysml.toml` project manifest: project root discovery, scope, dependencies and library resolution for the editor, language server and CLI.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ProjectManifestCapability",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability",
+    "shortName": "PMF"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 479,
+    "y": 440
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<PSV> ProjectServersCapability",
+   "props": {
+    "documentation": "Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ProjectServersCapability",
+    "qualifiedName": "ReqProjectServers::ProjectServersCapability",
+    "shortName": "PSV"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "How agents write new model content as SysML text and verify it with `sysml check` and `sysml apply`, with the tools kept for refactors.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 479,
+    "y": 160
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<TFA> TextFirstAuthoringCapability",
+   "props": {
+    "documentation": "How agents write new model content as SysML text and verify it with `sysml check` and `sysml apply`, with the tools kept for refactors.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TextFirstAuthoringCapability",
+    "qualifiedName": "ReqTextFirstAuthoring::TextFirstAuthoringCapability",
+    "shortName": "TFA"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "RustCoreStructure::RustCore"
+}

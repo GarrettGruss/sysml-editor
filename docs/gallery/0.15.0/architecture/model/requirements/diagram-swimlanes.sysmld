@@ -1,0 +1,793 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDiagramSwimlanes::DiagramSwimlanesCapability",
+  "sources": [
+    "logical/requirements/diagram-swimlanes.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::VariantsAreTiedToTheirVariation",
+      "x": 566,
+      "y": 32,
+      "w": 268,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::TimeSlicesAndSnapshotsAreTiedToTheirOccurrence",
+      "x": 508,
+      "y": 196,
+      "w": 384,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::DerivedLinesAreReportedNotStored",
+      "x": 556,
+      "y": 1344,
+      "w": 288,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::AStepThatBelongsToTheRootIsAddedInsideTheRootSFrame",
+      "x": 486,
+      "y": 1016,
+      "w": 427,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "DiagramWebviewStructure::EdgeRouting",
+      "x": 572,
+      "y": 1672,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "DiagramWebviewStructure::Gestures",
+      "x": 573,
+      "y": 1836,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 61,
+      "y": 524,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "ExtensionHostDiagramStructure::DiagramState",
+      "x": 56,
+      "y": 852,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n18",
+      "ref": "ExtensionHostDiagramStructure::DiagramViewModel",
+      "x": 58,
+      "y": 688,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n19",
+      "ref": "RustCoreEditStructure::DiagramTools",
+      "x": 57,
+      "y": 1016,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::OneLanePerPerformer",
+      "x": 572,
+      "y": 360,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::NodesWithoutAPerformer",
+      "x": 572,
+      "y": 524,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::LanesComeFromTheModel",
+      "x": 570,
+      "y": 688,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::FlowOrderInLanes",
+      "x": 58,
+      "y": 1180,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::DraggingDoesNotChangeThePerformer",
+      "x": 32,
+      "y": 1344,
+      "w": 308,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::SwimlaneSetting",
+      "x": 573,
+      "y": 852,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::DefaultOfTheSetting",
+      "x": 581,
+      "y": 1180,
+      "w": 238,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::FlowsWithManyPerformers",
+      "x": 573,
+      "y": 1508,
+      "w": 254,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqDiagramSwimlanes",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramSwimlanesCapability::OneLanePerPerformer",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n16",
+      "target": "n2",
+      "points": [
+        {
+          "x": 311,
+          "y": 580
+        },
+        {
+          "x": 351,
+          "y": 580
+        },
+        {
+          "x": 351,
+          "y": 440
+        },
+        {
+          "x": 572,
+          "y": 440
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqDiagramSwimlanes",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramSwimlanesCapability::DefaultOfTheSetting",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n17",
+      "target": "n8",
+      "points": [
+        {
+          "x": 316,
+          "y": 936
+        },
+        {
+          "x": 552,
+          "y": 936
+        },
+        {
+          "x": 552,
+          "y": 1000
+        },
+        {
+          "x": 928,
+          "y": 1000
+        },
+        {
+          "x": 928,
+          "y": 1128
+        },
+        {
+          "x": 912,
+          "y": 1128
+        },
+        {
+          "x": 912,
+          "y": 1200
+        },
+        {
+          "x": 819,
+          "y": 1200
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqDiagramSwimlanes",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramSwimlanesCapability::DefaultOfTheSetting",
+          "RustCoreEditStructure::DiagramTools"
+        ]
+      },
+      "source": "n19",
+      "target": "n8",
+      "points": [
+        {
+          "x": 316,
+          "y": 1096
+        },
+        {
+          "x": 472,
+          "y": 1096
+        },
+        {
+          "x": 472,
+          "y": 1200
+        },
+        {
+          "x": 581,
+          "y": 1200
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqDiagramSwimlanes",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramSwimlanesCapability::FlowsWithManyPerformers",
+          "RustCoreEditStructure::DiagramTools"
+        ]
+      },
+      "source": "n19",
+      "target": "n9",
+      "points": [
+        {
+          "x": 300,
+          "y": 1116
+        },
+        {
+          "x": 300,
+          "y": 1168
+        },
+        {
+          "x": 328,
+          "y": 1168
+        },
+        {
+          "x": 328,
+          "y": 1176
+        },
+        {
+          "x": 440,
+          "y": 1176
+        },
+        {
+          "x": 440,
+          "y": 1528
+        },
+        {
+          "x": 573,
+          "y": 1528
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqDiagramSwimlanes",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramSwimlanesCapability::VariantsAreTiedToTheirVariation",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n18",
+      "target": "n10",
+      "points": [
+        {
+          "x": 314,
+          "y": 710
+        },
+        {
+          "x": 552,
+          "y": 710
+        },
+        {
+          "x": 552,
+          "y": 672
+        },
+        {
+          "x": 912,
+          "y": 672
+        },
+        {
+          "x": 912,
+          "y": 112
+        },
+        {
+          "x": 834,
+          "y": 112
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqDiagramSwimlanes",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramSwimlanesCapability::VariantsAreTiedToTheirVariation",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n16",
+      "target": "n10",
+      "points": [
+        {
+          "x": 311,
+          "y": 540
+        },
+        {
+          "x": 327,
+          "y": 540
+        },
+        {
+          "x": 327,
+          "y": 82
+        },
+        {
+          "x": 566,
+          "y": 82
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqDiagramSwimlanes",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramSwimlanesCapability::TimeSlicesAndSnapshotsAreTiedToTheirOccurrence",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n18",
+      "target": "n11",
+      "points": [
+        {
+          "x": 58,
+          "y": 704
+        },
+        {
+          "x": 40,
+          "y": 704
+        },
+        {
+          "x": 40,
+          "y": 280
+        },
+        {
+          "x": 508,
+          "y": 280
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqDiagramSwimlanes",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramSwimlanesCapability::TimeSlicesAndSnapshotsAreTiedToTheirOccurrence",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n16",
+      "target": "n11",
+      "points": [
+        {
+          "x": 311,
+          "y": 560
+        },
+        {
+          "x": 339,
+          "y": 560
+        },
+        {
+          "x": 339,
+          "y": 246
+        },
+        {
+          "x": 508,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "ReqDiagramSwimlanes",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramSwimlanesCapability::DerivedLinesAreReportedNotStored",
+          "RustCoreEditStructure::DiagramTools"
+        ]
+      },
+      "source": "n19",
+      "target": "n12",
+      "points": [
+        {
+          "x": 268,
+          "y": 1116
+        },
+        {
+          "x": 268,
+          "y": 1152
+        },
+        {
+          "x": 456,
+          "y": 1152
+        },
+        {
+          "x": 456,
+          "y": 1360
+        },
+        {
+          "x": 556,
+          "y": 1360
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "ReqDiagramSwimlanes",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramSwimlanesCapability::AStepThatBelongsToTheRootIsAddedInsideTheRootSFrame",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n17",
+      "target": "n13",
+      "points": [
+        {
+          "x": 186,
+          "y": 952
+        },
+        {
+          "x": 186,
+          "y": 984
+        },
+        {
+          "x": 502,
+          "y": 984
+        },
+        {
+          "x": 502,
+          "y": 1016
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "ReqDiagramSwimlanes",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramSwimlanesCapability::AStepThatBelongsToTheRootIsAddedInsideTheRootSFrame",
+          "RustCoreEditStructure::DiagramTools"
+        ]
+      },
+      "source": "n19",
+      "target": "n13",
+      "points": [
+        {
+          "x": 316,
+          "y": 1066
+        },
+        {
+          "x": 486,
+          "y": 1066
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqDiagramSwimlanes",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramSwimlanesCapability::OneLanePerPerformer",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n18",
+      "target": "n2",
+      "points": [
+        {
+          "x": 314,
+          "y": 735
+        },
+        {
+          "x": 336,
+          "y": 735
+        },
+        {
+          "x": 336,
+          "y": 640
+        },
+        {
+          "x": 848,
+          "y": 640
+        },
+        {
+          "x": 848,
+          "y": 440
+        },
+        {
+          "x": 828,
+          "y": 440
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqDiagramSwimlanes",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramSwimlanesCapability::NodesWithoutAPerformer",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n18",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 688
+        },
+        {
+          "x": 280,
+          "y": 632
+        },
+        {
+          "x": 320,
+          "y": 632
+        },
+        {
+          "x": 320,
+          "y": 608
+        },
+        {
+          "x": 572,
+          "y": 608
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqDiagramSwimlanes",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramSwimlanesCapability::NodesWithoutAPerformer",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n16",
+      "target": "n3",
+      "points": [
+        {
+          "x": 311,
+          "y": 600
+        },
+        {
+          "x": 363,
+          "y": 600
+        },
+        {
+          "x": 363,
+          "y": 574
+        },
+        {
+          "x": 572,
+          "y": 574
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqDiagramSwimlanes",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramSwimlanesCapability::LanesComeFromTheModel",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n18",
+      "target": "n4",
+      "points": [
+        {
+          "x": 314,
+          "y": 760
+        },
+        {
+          "x": 442,
+          "y": 760
+        },
+        {
+          "x": 442,
+          "y": 744
+        },
+        {
+          "x": 570,
+          "y": 744
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqDiagramSwimlanes",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramSwimlanesCapability::LanesComeFromTheModel",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n17",
+      "target": "n4",
+      "points": [
+        {
+          "x": 316,
+          "y": 872
+        },
+        {
+          "x": 552,
+          "y": 872
+        },
+        {
+          "x": 552,
+          "y": 768
+        },
+        {
+          "x": 570,
+          "y": 768
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqDiagramSwimlanes",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramSwimlanesCapability::FlowOrderInLanes",
+          "DiagramWebviewStructure::EdgeRouting"
+        ]
+      },
+      "source": "n14",
+      "target": "n5",
+      "points": [
+        {
+          "x": 572,
+          "y": 1688
+        },
+        {
+          "x": 424,
+          "y": 1688
+        },
+        {
+          "x": 424,
+          "y": 1368
+        },
+        {
+          "x": 360,
+          "y": 1368
+        },
+        {
+          "x": 360,
+          "y": 1264
+        },
+        {
+          "x": 315,
+          "y": 1264
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqDiagramSwimlanes",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramSwimlanesCapability::DraggingDoesNotChangeThePerformer",
+          "DiagramWebviewStructure::Gestures"
+        ]
+      },
+      "source": "n15",
+      "target": "n6",
+      "points": [
+        {
+          "x": 573,
+          "y": 1886
+        },
+        {
+          "x": 186,
+          "y": 1886
+        },
+        {
+          "x": 186,
+          "y": 1444
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqDiagramSwimlanes",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramSwimlanesCapability::SwimlaneSetting",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n17",
+      "target": "n7",
+      "points": [
+        {
+          "x": 316,
+          "y": 902
+        },
+        {
+          "x": 573,
+          "y": 902
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about diagram swimlanes, and which parts do it?\nDSW: Swimlanes in action diagrams: how actions are grouped into lanes by the part that performs them, and how lanes are drawn, edited and stored.\nLeft out because they only share the work: Auto layout, Diagram commands",
+    "title": "Diagram swimlanes"
+  }
+}

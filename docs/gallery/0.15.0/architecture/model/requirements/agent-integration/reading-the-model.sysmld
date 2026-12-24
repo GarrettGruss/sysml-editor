@@ -1,0 +1,266 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure",
+  "sources": [
+    "logical/requirements/agent-integration.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/language-server.sysml",
+    "logical/structure/rust-core-edit.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure",
+      "x": 472,
+      "y": 688,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::ElementReadReportsRelationshipsAndInheritedFeatures",
+      "x": 472,
+      "y": 564,
+      "w": 401,
+      "h": 84
+    },
+    {
+      "id": "n11",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::FeatureDirectionInReadTools",
+      "x": 472,
+      "y": 440,
+      "w": 253,
+      "h": 84
+    },
+    {
+      "id": "n12",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::ReadRequirementsDocument",
+      "x": 472,
+      "y": 160,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::ReadVerificationMatrixTool",
+      "x": 472,
+      "y": 20,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::MetadataAndAttributeValuesInElementDetails",
+      "x": 472,
+      "y": 300,
+      "w": 337,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "RustCoreEditStructure::RequirementsTools",
+      "x": 20,
+      "y": 45,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "RustCoreEditStructure::ToolDispatch",
+      "x": 23,
+      "y": 347,
+      "w": 257,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::ReadModelStructure",
+          "RustCoreEditStructure::ToolDispatch"
+        ]
+      },
+      "source": "n7",
+      "target": "n1",
+      "points": [
+        {
+          "x": 152,
+          "y": 447
+        },
+        {
+          "x": 152,
+          "y": 738
+        },
+        {
+          "x": 472,
+          "y": 738
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::MetadataAndAttributeValuesInElementDetails",
+          "RustCoreEditStructure::RequirementsTools"
+        ]
+      },
+      "source": "n6",
+      "target": "n17",
+      "points": [
+        {
+          "x": 150,
+          "y": 145
+        },
+        {
+          "x": 150,
+          "y": 316
+        },
+        {
+          "x": 472,
+          "y": 316
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::MetadataAndAttributeValuesInElementDetails",
+          "RustCoreEditStructure::ToolDispatch"
+        ]
+      },
+      "source": "n7",
+      "target": "n17",
+      "points": [
+        {
+          "x": 280,
+          "y": 367
+        },
+        {
+          "x": 472,
+          "y": 367
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::ElementReadReportsRelationshipsAndInheritedFeatures",
+          "RustCoreEditStructure::ToolDispatch"
+        ]
+      },
+      "source": "n7",
+      "target": "n10",
+      "points": [
+        {
+          "x": 264,
+          "y": 447
+        },
+        {
+          "x": 264,
+          "y": 585
+        },
+        {
+          "x": 472,
+          "y": 585
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::FeatureDirectionInReadTools",
+          "RustCoreEditStructure::ToolDispatch"
+        ]
+      },
+      "source": "n7",
+      "target": "n11",
+      "points": [
+        {
+          "x": 280,
+          "y": 422
+        },
+        {
+          "x": 599,
+          "y": 422
+        },
+        {
+          "x": 599,
+          "y": 440
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::ReadRequirementsDocument",
+          "RustCoreEditStructure::RequirementsTools"
+        ]
+      },
+      "source": "n6",
+      "target": "n12",
+      "points": [
+        {
+          "x": 264,
+          "y": 145
+        },
+        {
+          "x": 264,
+          "y": 210
+        },
+        {
+          "x": 472,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::ReadVerificationMatrixTool",
+          "RustCoreEditStructure::RequirementsTools"
+        ]
+      },
+      "source": "n6",
+      "target": "n13",
+      "points": [
+        {
+          "x": 280,
+          "y": 70
+        },
+        {
+          "x": 472,
+          "y": 70
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about reading the model (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+    "title": "Agent integration: reading the model"
+  }
+}

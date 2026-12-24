@@ -1,0 +1,265 @@
+{
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-13> StoredViewState"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SharedFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-13> StoredViewState"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-14> StoredLineEndSnapPoint"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SharedFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-14> StoredLineEndSnapPoint"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-15> HopsAndViewOptionsAreNotStored"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-05> UnresolvedReferences"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-05> UnresolvedReferences"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The diagram file format in TypeScript: types, a validating parser, a canonical writer, layout groups, stable keys of element references, the shorthand label grammar and small helpers that the host and the pages share.",
+  "kind": "part def",
+  "name": "SharedFormat",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::SharedFormat",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-13> StoredViewState"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-14> StoredLineEndSnapPoint"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "When a diagram reference cannot be resolved to a model element (e.g. the element was deleted or renamed by an external text edit), the diagram SHALL keep the stored view state, render the item as an \"unresolved\" placeholder, and offer to remove it or re-link it to an existing element. Unresolved items SHALL NOT be silently dropped from the file.",
+  "kind": "requirement",
+  "name": "UnresolvedReferences",
+  "owner": "ReqDiagramFiles::DiagramFilesCapability",
+  "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::UnresolvedReferences",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "A diagram file SHALL store hide, fade, pin, expose, frame, banner and node style, written only when the user saves.",
+  "kind": "requirement",
+  "name": "StoredViewState",
+  "owner": "ReqDiagramFiles::DiagramFilesCapability",
+  "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::StoredViewState",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SharedFormat"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "A diagram file SHALL store, for a line end the user moved, the side and index of its snap point as layout, written only when the user saves the diagram. A file without it SHALL route automatically.",
+  "kind": "requirement",
+  "name": "StoredLineEndSnapPoint",
+  "owner": "ReqDiagramFiles::DiagramFilesCapability",
+  "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::StoredLineEndSnapPoint",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SharedFormat"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Line hops SHALL NOT be written to the diagram file or the model.",
+  "kind": "requirement",
+  "name": "HopsAndViewOptionsAreNotStored",
+  "owner": "ReqDiagramFiles::DiagramFilesCapability",
+  "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::HopsAndViewOptionsAreNotStored",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+  "kind": "part def",
+  "name": "EdgeRouting",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::EdgeRouting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-14> StoredLineEndSnapPoint"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+  "kind": "part def",
+  "name": "Renderer",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-15> HopsAndViewOptionsAreNotStored"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+  "kind": "part def",
+  "name": "DiagramState",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramState",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-05> UnresolvedReferences"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-13> StoredViewState"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+  "kind": "part def",
+  "name": "DiagramViewModel",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-05> UnresolvedReferences"
+   }
+  ]
+ }
+}

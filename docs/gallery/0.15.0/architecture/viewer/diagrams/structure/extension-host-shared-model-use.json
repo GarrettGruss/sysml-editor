@@ -1,0 +1,308 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "sharedModelUseModelEditing",
+   "points": [
+    {
+     "x": 307,
+     "y": 235
+    },
+    {
+     "x": 549,
+     "y": 235
+    },
+    {
+     "x": 549,
+     "y": 298
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "sharedModelUseModelTree",
+   "points": [
+    {
+     "x": 307,
+     "y": 321
+    },
+    {
+     "x": 533,
+     "y": 321
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "sharedModelUseRequirementsEditor",
+   "points": [
+    {
+     "x": 307,
+     "y": 407
+    },
+    {
+     "x": 549,
+     "y": 407
+    },
+    {
+     "x": 549,
+     "y": 344
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e4",
+   "label": "sharedModelUseDodafGenerator",
+   "points": [
+    {
+     "x": 307,
+     "y": 493
+    },
+    {
+     "x": 624,
+     "y": 493
+    },
+    {
+     "x": 624,
+     "y": 344
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e5",
+   "label": "sharedModelUseDiagramEditor",
+   "points": [
+    {
+     "x": 307,
+     "y": 149
+    },
+    {
+     "x": 624,
+     "y": 149
+    },
+    {
+     "x": 624,
+     "y": 298
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "interface",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "Which components use the code that the host and the pages share?\n11 more interfaces between these parts are drawn in: Extension host: Editing the model from the host; Extension host: The diagram editor and the other components.",
+  "title": "Extension host: Who uses the shared model code"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The VS Code extension host: the Node program that starts and supervises the language server, owns the Model tree, the diagram and requirements editors, the DoDAF generator and the model-editing commands, and passes work to the Rust server. The extension is the only user interface.",
+   "geometry": {
+    "h": 506,
+    "w": 724,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "ExtensionHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The VS Code extension host: the Node program that starts and supervises the language server, owns the Model tree, the diagram and requirements editors, the DoDAF generator and the model-editing commands, and passes work to the Rust server. The extension is the only user interface.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ExtensionHost",
+    "qualifiedName": "ExtensionHostStructure::ExtensionHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 182,
+    "x": 105,
+    "y": 192
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "modelEditing : ModelEditing",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "modelEditing",
+    "qualifiedName": "ExtensionHostStructure::ExtensionHost::modelEditing",
+    "type": "ModelEditing"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 151,
+    "x": 136,
+    "y": 278
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "modelTree : ModelTree",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "modelTree",
+    "qualifiedName": "ExtensionHostStructure::ExtensionHost::modelTree",
+    "type": "ModelTree"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 257,
+    "x": 30,
+    "y": 364
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "requirementsEditor : RequirementsEditor",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "requirementsEditor",
+    "qualifiedName": "ExtensionHostStructure::ExtensionHost::requirementsEditor",
+    "type": "RequirementsEditor"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 213,
+    "x": 74,
+    "y": 450
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "dodafGenerator : DodafGenerator",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "dodafGenerator",
+    "qualifiedName": "ExtensionHostStructure::ExtensionHost::dodafGenerator",
+    "type": "DodafGenerator"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 181,
+    "x": 513,
+    "y": 278
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "sharedModel : SharedModel",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "sharedModel",
+    "qualifiedName": "ExtensionHostStructure::ExtensionHost::sharedModel",
+    "type": "SharedModel"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 195,
+    "x": 92,
+    "y": 106
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "diagramEditor : DiagramEditor",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramEditor",
+    "qualifiedName": "ExtensionHostStructure::ExtensionHost::diagramEditor",
+    "type": "DiagramEditor"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "ExtensionHostStructure::ExtensionHost"
+}

@@ -1,0 +1,30 @@
+{
+ "n2": {
+  "documentation": "The extension finds the sysml program and checks that it reports the version of the extension; a missing or foreign program is not started and the user gets a message. Otherwise it starts sysml server --stdio with the settings the server reads once; the server answers initialize, opens its local socket at once and the command publishes the discovery record, and only then loads the workspace, so that a command that comes in meanwhile finds the server and waits for it; the extension watches the server: when it stops by itself the extension starts it again with growing delays (see LanguageServerLifecycle).",
+  "kind": "action def",
+  "name": "StartAndSuperviseLanguageServerFlow",
+  "owner": "FlowActivation",
+  "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow"
+ },
+ "n3": {
+  "documentation": "The order of the messages from the start of the extension to a server that answers: initialize is answered first; the socket opens and its record is published before the files are loaded.",
+  "kind": "part def",
+  "name": "StartAndSuperviseLanguageServerSequence",
+  "owner": "FlowActivation",
+  "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerSequence"
+ },
+ "n4": {
+  "documentation": "The editor starts a loopback server with a secret token and writes a record that names its port. The bridge reads the records of the workspace itself, drops the ones whose process is gone, and connects to the live server; with no live server it says that VS Code must be open, and with several editor windows (not folders: one window with several folders counts once) it asks for --workspace.",
+  "kind": "action def",
+  "name": "DiscoverMcpBridgeFlow",
+  "owner": "FlowActivation",
+  "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow"
+ },
+ "n5": {
+  "documentation": "The order of the steps: the editor publishes the record before the bridge looks for it, and the bridge connects only to a record that is alive.",
+  "kind": "part def",
+  "name": "DiscoverMcpBridgeSequence",
+  "owner": "FlowActivation",
+  "qualifiedName": "FlowActivation::DiscoverMcpBridgeSequence"
+ }
+}

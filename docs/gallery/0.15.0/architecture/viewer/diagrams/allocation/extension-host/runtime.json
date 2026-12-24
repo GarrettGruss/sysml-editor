@@ -1,0 +1,594 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n11",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 675
+    },
+    {
+     "x": 149,
+     "y": 639
+    },
+    {
+     "x": 475,
+     "y": 639
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n11"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n14",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 725
+    },
+    {
+     "x": 475,
+     "y": 725
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n14"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 775
+    },
+    {
+     "x": 149,
+     "y": 811
+    },
+    {
+     "x": 475,
+     "y": 811
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n8"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n15",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 274,
+     "y": 70
+    },
+    {
+     "x": 472,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n15"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n12",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 199
+    },
+    {
+     "x": 149,
+     "y": 163
+    },
+    {
+     "x": 475,
+     "y": 163
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n12"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n13",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 249
+    },
+    {
+     "x": 475,
+     "y": 249
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n13"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 299
+    },
+    {
+     "x": 149,
+     "y": 335
+    },
+    {
+     "x": 475,
+     "y": 335
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n10",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 487
+    },
+    {
+     "x": 475,
+     "y": 487
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n10"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 537
+    },
+    {
+     "x": 149,
+     "y": 573
+    },
+    {
+     "x": 475,
+     "y": 573
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n9",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 437
+    },
+    {
+     "x": 149,
+     "y": 401
+    },
+    {
+     "x": 475,
+     "y": 401
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n9"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Runtime own?\nServer link owns 8 modules; the 3 with most entry points are shown, 5 more are in src/client (5).\nModel mirror owns 5 modules; the 3 with most entry points are shown, 2 more are in src/client (2).\nEdit requests owns 7 modules; the 3 with most entry points are shown, 4 more are in src/client (4).",
+  "title": "Code ownership: Runtime"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 175,
+    "x": 475,
+    "y": 464
+   },
+   "id": "n10",
+   "keyword": "«part»",
+   "label": "src_client_model_requests",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_client_model_requests",
+    "qualifiedName": "PhysicalModel::src_client_model_requests"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 165,
+    "x": 475,
+    "y": 616
+   },
+   "id": "n11",
+   "keyword": "«part»",
+   "label": "src_client_plan_requests",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_client_plan_requests",
+    "qualifiedName": "PhysicalModel::src_client_plan_requests"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 155,
+    "x": 475,
+    "y": 140
+   },
+   "id": "n12",
+   "keyword": "«part»",
+   "label": "src_client_project_gate",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_client_project_gate",
+    "qualifiedName": "PhysicalModel::src_client_project_gate"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 173,
+    "x": 475,
+    "y": 226
+   },
+   "id": "n13",
+   "keyword": "«part»",
+   "label": "src_client_project_options",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_client_project_options",
+    "qualifiedName": "PhysicalModel::src_client_project_options"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 159,
+    "x": 475,
+    "y": 702
+   },
+   "id": "n14",
+   "keyword": "«part»",
+   "label": "src_client_rename_save",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_client_rename_save",
+    "qualifiedName": "PhysicalModel::src_client_rename_save"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 101,
+    "x": 472,
+    "y": 47
+   },
+   "id": "n15",
+   "keyword": "«part»",
+   "label": "src_extension",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_extension",
+    "qualifiedName": "PhysicalModel::src_extension"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 20,
+    "y": 20
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "Activation",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Activation",
+    "qualifiedName": "ExtensionHostStructure::Activation"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Sends edit intents to the server as plan requests, saves renamed files, formats the project, brings open documents up to date with disk, tells the user about changes on disk and says which workspace files belong to the model.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 675
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "EditRequests",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Sends edit intents to the server as plan requests, saves renamed files, formats the project, brings open documents up to date with disk, tells the user about changes on disk and says which workspace files belong to the model.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EditRequests",
+    "qualifiedName": "ExtensionHostStructure::EditRequests"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The client's copy of the server's element model, one index per project, read by the tree, the Properties panel and the diagram, requirements and DoDAF code. It also holds the request adapters for model/tree, model/element and model/validate, which only tests use.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 437
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "ModelMirror",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The client's copy of the server's element model, one index per project, read by the tree, the Properties panel and the diagram, requirements and DoDAF code. It also holds the request adapters for model/tree, model/element and model/validate, which only tests use.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelMirror",
+    "qualifiedName": "ExtensionHostStructure::ModelMirror"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Finds and starts the sysml server binary, runs the language client over it, supervises it with a restart policy, passes the project settings, answers the server's requests for the editor and decides which project a tool call acts on.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 199
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "ServerLink",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Finds and starts the sysml server binary, runs the language client over it, supervises it with a restart policy, passes the project settings, answers the server's requests for the editor and decides which project a tool call acts on.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ServerLink",
+    "qualifiedName": "ExtensionHostStructure::ServerLink"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 155,
+    "x": 475,
+    "y": 312
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "src_client_core_setting",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_client_core_setting",
+    "qualifiedName": "PhysicalModel::src_client_core_setting"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 185,
+    "x": 475,
+    "y": 550
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "src_client_documents_index",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_client_documents_index",
+    "qualifiedName": "PhysicalModel::src_client_documents_index"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 191,
+    "x": 475,
+    "y": 788
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "src_client_format_commands",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_client_format_commands",
+    "qualifiedName": "PhysicalModel::src_client_format_commands"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 169,
+    "x": 475,
+    "y": 378
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "src_client_model_readers",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_client_model_readers",
+    "qualifiedName": "PhysicalModel::src_client_model_readers"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "ExtensionHostStructure::Runtime"
+}

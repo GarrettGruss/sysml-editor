@@ -1,0 +1,265 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanningScript"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-07> ArchitectureDecisionRecords"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanningScript"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-08> ErrorsInDecisionRecords"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-09> ScenariosAreVerificationCases"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-09> ScenariosAreVerificationCases"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanningScript"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-10> EvidenceForDone"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanningScript"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-11> ErrorsInTheWordsOfPlanning"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentGuides"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-07> ArchitectureDecisionRecords"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing, and planning, which holds the rules for proposing, building, finishing and dropping a change of a requirement), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them.",
+  "kind": "part def",
+  "name": "AgentGuides",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::AgentGuides",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-07> ArchitectureDecisionRecords"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "A change in which an alternative was rejected SHALL have an ADR: one Markdown file in `docs/adr`, named by its issue, with status, context, decisions with their number, reason and what was rejected, and consequences. After the merge only its status SHALL change, except for corrections while the work of the same issue runs. A requirement that follows from a decision SHALL name its number in its `Rationale`.",
+  "kind": "requirement",
+  "name": "ArchitectureDecisionRecords",
+  "owner": "ReqPlanning::PlanningCapability",
+  "qualifiedName": "ReqPlanning::PlanningCapability::ArchitectureDecisionRecords",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentGuides"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanningScript"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The planning check SHALL report as errors: an ADR without a status or without the number of an issue in its name, a decision number that is used twice, and a decision number in a `Rationale` that neither an ADR nor an archived design has.",
+  "kind": "requirement",
+  "name": "ErrorsInDecisionRecords",
+  "owner": "ReqPlanning::PlanningCapability",
+  "qualifiedName": "ReqPlanning::PlanningCapability::ErrorsInDecisionRecords",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanningScript"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Each scenario of a requirement SHALL be a verification case inside the requirement, with a number, the text WHEN ... THEN ... in `doc` and an objective that verifies the requirement. When it is built it SHALL name its method in `VerificationMethod`, and with the method `test` also the file and the test in `CodeRef`.",
+  "kind": "requirement",
+  "name": "ScenariosAreVerificationCases",
+  "owner": "ReqPlanning::PlanningCapability",
+  "qualifiedName": "ReqPlanning::PlanningCapability::ScenariosAreVerificationCases",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsTools"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The planning check SHALL report an error for a requirement with the status `done` that no element satisfies, that has no scenario, or that has a scenario without a method, or with the method `test` and a file or a test that does not exist. With a base revision it SHALL also report a requirement that is new or whose `doc` changed since then and whose status is neither `open` nor `done`.",
+  "kind": "requirement",
+  "name": "EvidenceForDone",
+  "owner": "ReqPlanning::PlanningCapability",
+  "qualifiedName": "ReqPlanning::PlanningCapability::EvidenceForDone",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanningScript"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The planning check SHALL report as an error a status word, a role or an attribute that the libraries do not define.",
+  "kind": "requirement",
+  "name": "ErrorsInTheWordsOfPlanning",
+  "owner": "ReqPlanning::PlanningCapability",
+  "qualifiedName": "ReqPlanning::PlanningCapability::ErrorsInTheWordsOfPlanning",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanningScript"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The planning script plan.py and the library of planned work. The script lists the open requirements and scenarios by issue and the decision records that are proposed, and checks the rules of planned work on a temporary copy of the model with the released sysml. CI runs the check; a person or an agent runs the list.",
+  "kind": "part def",
+  "name": "PlanningScript",
+  "owner": "BuildReleaseStructure",
+  "qualifiedName": "BuildReleaseStructure::PlanningScript",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-07> ArchitectureDecisionRecords"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-08> ErrorsInDecisionRecords"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-10> EvidenceForDone"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-11> ErrorsInTheWordsOfPlanning"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+  "kind": "part def",
+  "name": "RequirementsModel",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::RequirementsModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-09> ScenariosAreVerificationCases"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The requirements tools and the requirements model they read: a package as a specification document, creating a requirement, the verification matrix and the Markdown export of a requirements package.",
+  "kind": "part def",
+  "name": "RequirementsTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RequirementsTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-09> ScenariosAreVerificationCases"
+   }
+  ]
+ }
+}

@@ -1,0 +1,577 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 262
+    },
+    {
+     "x": 151,
+     "y": 262
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "runWorkflow : WorkflowRun",
+   "points": [
+    {
+     "x": 396,
+     "y": 262
+    },
+    {
+     "x": 528,
+     "y": 262
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "galleryRequest : GalleryRequest",
+   "points": [
+    {
+     "x": 771,
+     "y": 262
+    },
+    {
+     "x": 904,
+     "y": 262
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 1033,
+     "y": 336
+    },
+    {
+     "x": 1033,
+     "y": 422
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "label": "[siteWasBuilt]",
+   "points": [
+    {
+     "x": 1053,
+     "y": 442
+    },
+    {
+     "x": 1069,
+     "y": 442
+    },
+    {
+     "x": 1069,
+     "y": 475
+    },
+    {
+     "x": 775,
+     "y": 475
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "label": "[not siteWasBuilt]",
+   "points": [
+    {
+     "x": 1013,
+     "y": 442
+    },
+    {
+     "x": 804,
+     "y": 442
+    },
+    {
+     "x": 804,
+     "y": 356
+    },
+    {
+     "x": 53,
+     "y": 356
+    },
+    {
+     "x": 53,
+     "y": 429
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e8",
+   "label": "publishedSite : GallerySite",
+   "points": [
+    {
+     "x": 524,
+     "y": 442
+    },
+    {
+     "x": 401,
+     "y": 442
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e9",
+   "points": [
+    {
+     "x": 146,
+     "y": 442
+    },
+    {
+     "x": 66,
+     "y": 442
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n9"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The gallery of acceptance runs is built and published to GitHub Pages when a version is tagged.",
+  "title": "Flow: Publish gallery site"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The gallery job starts with the tag at the same time as the release job and does not wait for it. It builds the site from the committed gallery folder; when the folder is empty it does nothing, else it uploads the site and deploys it to GitHub Pages, which then serves it.",
+   "geometry": {
+    "h": 532,
+    "w": 1217,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "PublishGallerySiteFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The gallery job starts with the tag at the same time as the release job and does not wait for it. It builds the site from the committed gallery folder; when the folder is empty it does nothing, else it uploads the site and deploys it to GitHub Pages, which then serves it.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "PublishGallerySiteFlow",
+    "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 993,
+    "y": 402
+   },
+   "id": "n2",
+   "label": "siteCheck",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "siteCheck",
+    "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::siteCheck"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "GitHub starts the gallery job of the release workflow for the tag.",
+   "geometry": {
+    "h": 84,
+    "w": 245,
+    "x": 131,
+    "y": 200
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "startGalleryJob",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::PublishGallerySiteFlow::gitHub",
+    "path": "gitHub",
+    "type": "GitHub"
+   },
+   "props": {
+    "documentation": "GitHub starts the gallery job of the release workflow for the tag.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "startGalleryJob",
+    "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::gitHub::startGalleryJob"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "GitHub Pages serves the site at the address of the repository.",
+   "geometry": {
+    "h": 84,
+    "w": 255,
+    "x": 126,
+    "y": 380
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "servePages",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::PublishGallerySiteFlow::gitHub",
+    "path": "gitHub",
+    "type": "GitHub"
+   },
+   "props": {
+    "documentation": "GitHub Pages serves the site at the address of the repository.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "servePages",
+    "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::gitHub::servePages"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The job runs the site builder of the gallery.",
+   "geometry": {
+    "h": 116,
+    "w": 243,
+    "x": 508,
+    "y": 184
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "runGalleryJob : PublishGalleryPages",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::PublishGallerySiteFlow::workflows",
+    "path": "workflows",
+    "type": "Workflows"
+   },
+   "props": {
+    "documentation": "The job runs the site builder of the gallery.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "runGalleryJob",
+    "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::workflows::runGalleryJob",
+    "type": "FnBuildRelease::Pipelines::PublishGalleryPages"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The job configures Pages, uploads the built site and deploys it.",
+   "geometry": {
+    "h": 132,
+    "w": 251,
+    "x": 504,
+    "y": 356
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "deployToPages : PublishGalleryPages",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::PublishGallerySiteFlow::workflows",
+    "path": "workflows",
+    "type": "Workflows"
+   },
+   "props": {
+    "documentation": "The job configures Pages, uploads the built site and deploys it.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "deployToPages",
+    "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::workflows::deployToPages",
+    "type": "FnBuildRelease::Pipelines::PublishGalleryPages"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The builder writes the page of each case with its report, downloads and viewer link, an index and the score trend, and copies the viewer of each version as it is.",
+   "geometry": {
+    "h": 148,
+    "w": 259,
+    "x": 884,
+    "y": 168
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "buildSite : BuildGallery",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::PublishGallerySiteFlow::webViewer",
+    "path": "webViewer",
+    "type": "WebViewer"
+   },
+   "props": {
+    "documentation": "The builder writes the page of each case with its report, downloads and viewer link, an index and the score trend, and copies the viewer of each version as it is.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "buildSite",
+    "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::webViewer::buildSite",
+    "type": "FnWebViewer::Build::BuildGallery"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 232
+   },
+   "id": "n8",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 409
+   },
+   "id": "n9",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:galleryRequest",
+   "inherited": {
+    "from": "FnBuildRelease::Pipelines::PublishGalleryPages"
+   },
+   "label": "galleryRequest",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnBuildRelease::Pipelines::PublishGalleryPages::galleryRequest",
+    "type": "GalleryRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "galleryRequest",
+    "qualifiedName": "FnBuildRelease::Pipelines::PublishGalleryPages::galleryRequest",
+    "type": "GalleryRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out galleryRequest : GalleryRequest (inherited from PublishGalleryPages)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:galleryPages",
+   "inherited": {
+    "from": "FnBuildRelease::Pipelines::PublishGalleryPages"
+   },
+   "label": "galleryPages",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnBuildRelease::Pipelines::PublishGalleryPages::galleryPages",
+    "type": "GalleryPages"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "galleryPages",
+    "qualifiedName": "FnBuildRelease::Pipelines::PublishGalleryPages::galleryPages",
+    "type": "GalleryPages"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in galleryPages : GalleryPages (inherited from PublishGalleryPages)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:galleryRequest",
+   "inherited": {
+    "from": "FnBuildRelease::Pipelines::PublishGalleryPages"
+   },
+   "label": "galleryRequest",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnBuildRelease::Pipelines::PublishGalleryPages::galleryRequest",
+    "type": "GalleryRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "galleryRequest",
+    "qualifiedName": "FnBuildRelease::Pipelines::PublishGalleryPages::galleryRequest",
+    "type": "GalleryRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out galleryRequest : GalleryRequest (inherited from PublishGalleryPages)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:galleryPages",
+   "inherited": {
+    "from": "FnBuildRelease::Pipelines::PublishGalleryPages"
+   },
+   "label": "galleryPages",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnBuildRelease::Pipelines::PublishGalleryPages::galleryPages",
+    "type": "GalleryPages"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "galleryPages",
+    "qualifiedName": "FnBuildRelease::Pipelines::PublishGalleryPages::galleryPages",
+    "type": "GalleryPages"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in galleryPages : GalleryPages (inherited from PublishGalleryPages)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:galleryRequest",
+   "inherited": {
+    "from": "FnWebViewer::Build::BuildGallery"
+   },
+   "label": "galleryRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnWebViewer::Build::BuildGallery::galleryRequest",
+    "type": "GalleryRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "galleryRequest",
+    "qualifiedName": "FnWebViewer::Build::BuildGallery::galleryRequest",
+    "type": "GalleryRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in galleryRequest : GalleryRequest (inherited from BuildGallery)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:galleryPages",
+   "inherited": {
+    "from": "FnWebViewer::Build::BuildGallery"
+   },
+   "label": "galleryPages",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnWebViewer::Build::BuildGallery::galleryPages",
+    "type": "GalleryPages"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "galleryPages",
+    "qualifiedName": "FnWebViewer::Build::BuildGallery::galleryPages",
+    "type": "GalleryPages"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out galleryPages : GalleryPages (inherited from BuildGallery)"
+  }
+ ],
+ "root": "FlowReleaseAndGallery::PublishGallerySiteFlow",
+ "swimlanes": true
+}

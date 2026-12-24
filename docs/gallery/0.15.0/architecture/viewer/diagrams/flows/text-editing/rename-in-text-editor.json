@@ -1,0 +1,1082 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 246
+    },
+    {
+     "x": 148,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "workspaceEdit : LspReply",
+   "points": [
+    {
+     "x": 966,
+     "y": 606
+    },
+    {
+     "x": 661,
+     "y": 606
+    },
+    {
+     "x": 661,
+     "y": 704
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e12",
+   "label": "renameError : LspReply",
+   "points": [
+    {
+     "x": 964,
+     "y": 778
+    },
+    {
+     "x": 787,
+     "y": 778
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e13",
+   "points": [
+    {
+     "x": 660.5,
+     "y": 852
+    },
+    {
+     "x": 660.5,
+     "y": 892
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e14",
+   "label": "[editsWereApplied]",
+   "points": [
+    {
+     "x": 681,
+     "y": 912
+    },
+    {
+     "x": 700,
+     "y": 912
+    },
+    {
+     "x": 700,
+     "y": 972
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e15",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 641,
+     "y": 912
+    },
+    {
+     "x": 276,
+     "y": 912
+    },
+    {
+     "x": 276,
+     "y": 972
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e17",
+   "label": "newNames : ScreenUpdate",
+   "points": [
+    {
+     "x": 531,
+     "y": 1022
+    },
+    {
+     "x": 400,
+     "y": 1022
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e18",
+   "points": [
+    {
+     "x": 152,
+     "y": 1022
+    },
+    {
+     "x": 66,
+     "y": 1022
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "newName : UserAction",
+   "points": [
+    {
+     "x": 404,
+     "y": 246
+    },
+    {
+     "x": 542,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "renameRequest : LspMessage",
+   "points": [
+    {
+     "x": 779,
+     "y": 246
+    },
+    {
+     "x": 978,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e4",
+   "label": "namePosition : CoreRequest",
+   "points": [
+    {
+     "x": 1210,
+     "y": 246
+    },
+    {
+     "x": 1405,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "points": [
+    {
+     "x": 1532.5,
+     "y": 320
+    },
+    {
+     "x": 1532.5,
+     "y": 360
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "points": [
+    {
+     "x": 1532.5,
+     "y": 508
+    },
+    {
+     "x": 1532.5,
+     "y": 586
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "label": "[referencesStayTheSame]",
+   "points": [
+    {
+     "x": 1513,
+     "y": 606
+    },
+    {
+     "x": 1222,
+     "y": 606
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 1553,
+     "y": 606
+    },
+    {
+     "x": 1572,
+     "y": 606
+    },
+    {
+     "x": 1572,
+     "y": 732
+    },
+    {
+     "x": 1224,
+     "y": 732
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n11"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler presses F2 on a name in the text, types the new name, and the element and every reference to it are renamed in all files, which are saved.  A rename that would change what a reference means is refused with a message.",
+  "title": "Flow: Rename in text editor"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "VS Code first asks whether the name can be renamed and lets the modeler type the new name, then asks for the edits; the core refuses when a reference would resolve to something else afterwards; the extension saves the renamed files.",
+   "geometry": {
+    "h": 1096,
+    "w": 1743,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "RenameInTextEditorFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "VS Code first asks whether the name can be renamed and lets the modeler type the new name, then asks for the edits; the core refuses when a reference would resolve to something else afterwards; the extension saves the renamed files.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "RenameInTextEditorFlow",
+    "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server answers with the edits of all files.",
+   "geometry": {
+    "h": 116,
+    "w": 256,
+    "x": 946,
+    "y": 528
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "sendEdits : RenameSymbol",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::RenameInTextEditorFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server answers with the edits of all files.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendEdits",
+    "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::server::sendEdits",
+    "type": "FnLanguageServer::Serving::RenameSymbol"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server answers with an error that names the reference that would change its meaning.",
+   "geometry": {
+    "h": 132,
+    "w": 260,
+    "x": 944,
+    "y": 692
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "refuse : RenameSymbol",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::RenameInTextEditorFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server answers with an error that names the reference that would change its meaning.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "refuse",
+    "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::server::refuse",
+    "type": "FnLanguageServer::Serving::RenameSymbol"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core says whether the name under the cursor can be renamed and which range the new name replaces.",
+   "geometry": {
+    "h": 148,
+    "w": 255,
+    "x": 1385,
+    "y": 152
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "checkName : PrepareRename",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::RenameInTextEditorFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core says whether the name under the cursor can be renamed and which range the new name replaces.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkName",
+    "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::core::checkName",
+    "type": "FnRustCore::Navigating::PrepareRename"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core computes the text edits of every reference and refuses when one would resolve to something else afterwards.",
+   "geometry": {
+    "h": 148,
+    "w": 241,
+    "x": 1392,
+    "y": 340
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "planEdits : ComputeRenameEdits",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::RenameInTextEditorFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core computes the text edits of every reference and refuses when one would resolve to something else afterwards.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "planEdits",
+    "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::core::planEdits",
+    "type": "FnRustCore::Navigating::ComputeRenameEdits"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 216
+   },
+   "id": "n14",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 989
+   },
+   "id": "n15",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1493,
+    "y": 566
+   },
+   "id": "n2",
+   "label": "renameAllowed",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "renameAllowed",
+    "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::renameAllowed"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 621,
+    "y": 872
+   },
+   "id": "n3",
+   "label": "renameWasDone",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "renameWasDone",
+    "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::renameWasDone"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler presses F2 on a name; VS Code asks the server if it can be renamed (prepareRename) and the modeler types the new name.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 128,
+    "y": 176
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "typeNewName",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::RenameInTextEditorFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler presses F2 on a name; VS Code asks the server if it can be renamed (prepareRename) and the modeler types the new name.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "typeNewName",
+    "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::modeler::typeNewName"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the new name everywhere, or the message that says why nothing changed.",
+   "geometry": {
+    "h": 100,
+    "w": 248,
+    "x": 132,
+    "y": 952
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "seeResult",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::RenameInTextEditorFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the new name everywhere, or the message that says why nothing changed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeResult",
+    "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::modeler::seeResult"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The language client sends the rename request with the new name, through the extension that saves the files afterwards.",
+   "geometry": {
+    "h": 148,
+    "w": 237,
+    "x": 522,
+    "y": 152
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "askRename : ForwardEditorRequests",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::RenameInTextEditorFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The language client sends the rename request with the new name, through the extension that saves the files afterwards.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askRename",
+    "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::host::askRename",
+    "type": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The language client hands the edits or the error to VS Code, which applies the edits or shows the error.",
+   "geometry": {
+    "h": 148,
+    "w": 252,
+    "x": 515,
+    "y": 684
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "bringBack : ForwardEditorRequests",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::RenameInTextEditorFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The language client hands the edits or the error to VS Code, which applies the edits or shows the error.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "bringBack",
+    "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::host::bringBack",
+    "type": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension saves the files the rename changed, as every other model edit is saved, and leaves files that had unsaved edits unsaved.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 511,
+    "y": 952
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "saveFiles : SaveRenamedFiles",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::RenameInTextEditorFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension saves the files the rename changed, as every other model edit is saved, and leaves files that had unsaved edits unsaved.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "saveFiles",
+    "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::host::saveFiles",
+    "type": "FnExtensionHost::Requests::SaveRenamedFiles"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server refuses library elements and takes the position and the new name.",
+   "geometry": {
+    "h": 132,
+    "w": 232,
+    "x": 958,
+    "y": 160
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "takeRename : RenameSymbol",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::RenameInTextEditorFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server refuses library elements and takes the position and the new name.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takeRename",
+    "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::server::takeRename",
+    "type": "FnLanguageServer::Serving::RenameSymbol"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:lspMessage",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RenameSymbol"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspMessage : LspMessage (inherited from RenameSymbol)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:lspReply",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RenameSymbol"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspReply : LspReply (inherited from RenameSymbol)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:lspMessage",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RenameSymbol"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspMessage : LspMessage (inherited from RenameSymbol)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:lspReply",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RenameSymbol"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspReply : LspReply (inherited from RenameSymbol)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:textPosition",
+   "inherited": {
+    "from": "FnRustCore::Navigating::PrepareRename"
+   },
+   "label": "textPosition",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Navigating::PrepareRename::textPosition",
+    "type": "TextPosition"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "textPosition",
+    "qualifiedName": "FnRustCore::Navigating::PrepareRename::textPosition",
+    "type": "TextPosition"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in textPosition : TextPosition (inherited from PrepareRename)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:definitionLocation",
+   "inherited": {
+    "from": "FnRustCore::Navigating::PrepareRename"
+   },
+   "label": "definitionLocation",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Navigating::PrepareRename::definitionLocation",
+    "type": "DefinitionLocation"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "definitionLocation",
+    "qualifiedName": "FnRustCore::Navigating::PrepareRename::definitionLocation",
+    "type": "DefinitionLocation"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out definitionLocation : DefinitionLocation (inherited from PrepareRename)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:textPosition",
+   "inherited": {
+    "from": "FnRustCore::Navigating::ComputeRenameEdits"
+   },
+   "label": "textPosition",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Navigating::ComputeRenameEdits::textPosition",
+    "type": "TextPosition"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "textPosition",
+    "qualifiedName": "FnRustCore::Navigating::ComputeRenameEdits::textPosition",
+    "type": "TextPosition"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in textPosition : TextPosition (inherited from ComputeRenameEdits)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:renameEdits",
+   "inherited": {
+    "from": "FnRustCore::Navigating::ComputeRenameEdits"
+   },
+   "label": "renameEdits",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Navigating::ComputeRenameEdits::renameEdits",
+    "type": "RenameEdits"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "renameEdits",
+    "qualifiedName": "FnRustCore::Navigating::ComputeRenameEdits::renameEdits",
+    "type": "RenameEdits"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out renameEdits : RenameEdits (inherited from ComputeRenameEdits)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:lspMessage",
+   "inherited": {
+    "from": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspMessage : LspMessage (inherited from ForwardEditorRequests)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:lspReply",
+   "inherited": {
+    "from": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspReply : LspReply (inherited from ForwardEditorRequests)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:lspMessage",
+   "inherited": {
+    "from": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspMessage : LspMessage (inherited from ForwardEditorRequests)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:lspReply",
+   "inherited": {
+    "from": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspReply : LspReply (inherited from ForwardEditorRequests)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:lspMessage",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RenameSymbol"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspMessage : LspMessage (inherited from RenameSymbol)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:lspReply",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RenameSymbol"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspReply : LspReply (inherited from RenameSymbol)"
+  }
+ ],
+ "root": "FlowTextEditing::RenameInTextEditorFlow",
+ "swimlanes": true
+}

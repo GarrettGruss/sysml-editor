@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqPhysicalModel::PhysicalModelCapability",
+  "sources": [
+    "logical/requirements/physical-model.sysml",
+    "logical/structure/cli.sysml",
+    "logical/structure/physical.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqPhysicalModel::PhysicalModelCapability::PhysicalInit",
+      "x": 463,
+      "y": 37,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqPhysicalModel::PhysicalModelCapability::PhysicalTableToComplete",
+      "x": 463,
+      "y": 186,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "CliStructure::ManifestCommands",
+      "x": 23,
+      "y": 20,
+      "w": 248,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "SysmlPhysicalStructure::PhysicalConfig",
+      "x": 23,
+      "y": 284,
+      "w": 248,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "SysmlPhysicalStructure::PhysicalRun",
+      "x": 20,
+      "y": 160,
+      "w": 251,
+      "h": 84
+    }
+  ],
+  "edges": [
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::PhysicalInit",
+          "SysmlPhysicalStructure::PhysicalRun"
+        ]
+      },
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 271,
+          "y": 176
+        },
+        {
+          "x": 591,
+          "y": 176
+        },
+        {
+          "x": 591,
+          "y": 137
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::PhysicalInit",
+          "CliStructure::ManifestCommands"
+        ]
+      },
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 271,
+          "y": 70
+        },
+        {
+          "x": 463,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::PhysicalTableToComplete",
+          "SysmlPhysicalStructure::PhysicalRun"
+        ]
+      },
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 271,
+          "y": 210
+        },
+        {
+          "x": 463,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::PhysicalTableToComplete",
+          "SysmlPhysicalStructure::PhysicalConfig"
+        ]
+      },
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 271,
+          "y": 334
+        },
+        {
+          "x": 590,
+          "y": 334
+        },
+        {
+          "x": 590,
+          "y": 286
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about init and commands (physical model), and which parts do it?\nPHM: The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model.",
+    "title": "Physical model: init and commands"
+  }
+}

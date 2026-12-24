@@ -1,0 +1,536 @@
+{
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-08> DocumentViewOfRequirements"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-09> DocumentSectionsAreSysMLPackages"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-10> DocumentMetadataAnnotations"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-10> DocumentMetadataAnnotations"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-11> GeneratedNumberingAndTableOfContents"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-11> GeneratedNumberingAndTableOfContents"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-12> DocumentEditsProduceValidSysMLV2"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-12> DocumentEditsProduceValidSysMLV2"
+   }
+  ]
+ },
+ "e22": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-13> CommentTerminatorInParagraphs"
+   }
+  ]
+ },
+ "e23": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-14> SectionReorderAndDelete"
+   }
+  ]
+ },
+ "e24": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-14> SectionReorderAndDelete"
+   }
+  ]
+ },
+ "e25": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-15> ProseFormatting"
+   }
+  ]
+ },
+ "e26": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-16> DocumentLayoutDefault"
+   }
+  ]
+ },
+ "e27": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-16> DocumentLayoutDefault"
+   }
+  ]
+ },
+ "e36": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SharedFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-13> CommentTerminatorInParagraphs"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The requirements editor SHALL open a package or requirement definition as a document: the owner as a heading, each requirement as a sub-heading `<id> : <name>`, its text as a paragraph, and its satisfy and verify status as a tint and a trace line. Every part SHALL be editable in place with the same model edits and conflict detection as before. A plain package with no annotations SHALL render this way.",
+  "kind": "requirement",
+  "name": "DocumentLayoutDefault",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::DocumentLayoutDefault",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsHost"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsPage"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "The editor panel: opens the Table, Document and Configurations views, checks and runs every request of the page through the model service, exports the document and the matrix and copies the document annotations library.",
+  "kind": "part def",
+  "name": "RequirementsHost",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::RequirementsHost",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-10> DocumentMetadataAnnotations"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-12> DocumentEditsProduceValidSysMLV2"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-14> SectionReorderAndDelete"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-16> DocumentLayoutDefault"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+  "kind": "part def",
+  "name": "RequirementsModel",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::RequirementsModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-08> DocumentViewOfRequirements"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-09> DocumentSectionsAreSysMLPackages"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-10> DocumentMetadataAnnotations"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-11> GeneratedNumberingAndTableOfContents"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+  "kind": "part def",
+  "name": "RequirementsPage",
+  "owner": "RequirementsWebviewStructure",
+  "qualifiedName": "RequirementsWebviewStructure::RequirementsPage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-11> GeneratedNumberingAndTableOfContents"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-15> ProseFormatting"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-16> DocumentLayoutDefault"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments.",
+  "kind": "part def",
+  "name": "PlanCore",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::PlanCore",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-13> CommentTerminatorInParagraphs"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+  "kind": "part def",
+  "name": "RenameMove",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RenameMove",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-14> SectionReorderAndDelete"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "Plans for the requirements editor: verify and derivation links, sections and paragraphs of a requirements document, and the parts of a requirement.",
+  "kind": "part def",
+  "name": "RequirementEdits",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RequirementEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-12> DocumentEditsProduceValidSysMLV2"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The requirements editor SHALL offer a document view, alongside the verification matrix, that renders a package as a structured specification document: title block, generated table of contents, numbered sections and subsections, prose paragraphs, requirement items, and appendices. The document SHALL be a projection of SysML v2 text only; no separate document file SHALL be stored.",
+  "kind": "requirement",
+  "name": "DocumentViewOfRequirements",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::DocumentViewOfRequirements",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsModel"
+   }
+  ]
+ },
+ "n21": {
+  "documentation": "The diagram file format in TypeScript: types, a validating parser, a canonical writer, layout groups, stable keys of element references, the shorthand label grammar and small helpers that the host and the pages share.",
+  "kind": "part def",
+  "name": "SharedFormat",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::SharedFormat",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-13> CommentTerminatorInParagraphs"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "In the document view, each nested package of the root package SHALL be a section whose heading is the package's name, with nesting depth setting the heading level. The `doc` and `comment` elements owned by a package SHALL be its prose paragraphs in source order, requirement definitions and usages SHALL be requirement items (short-name id, name, documentation text), and other owned elements SHALL appear as a compact model-elements listing.",
+  "kind": "requirement",
+  "name": "DocumentSectionsAreSysMLPackages",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::DocumentSectionsAreSysMLPackages",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsModel"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Document-only information SHALL be expressed with SysML v2 metadata from a library package shipped with the extension: `DocumentRoot` (title, version) on the root package, and `Appendix` on packages that render as appendices after all sections. Without `DocumentRoot`, the title SHALL default to the package name.",
+  "kind": "requirement",
+  "name": "DocumentMetadataAnnotations",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::DocumentMetadataAnnotations",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsHost"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsModel"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Section numbers (1, 1.1, …), appendix letters (A, B, …), and the table of contents SHALL be computed from package nesting and source order and SHALL NOT be written into the SysML text. Selecting a table of contents entry SHALL scroll to that section.",
+  "kind": "requirement",
+  "name": "GeneratedNumberingAndTableOfContents",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::GeneratedNumberingAndTableOfContents",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsPage"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Edits in the document view SHALL be applied as SysML text edits under the model-synchronization rules. Editing a heading SHALL rename the package (using a quoted name when needed), editing a paragraph SHALL edit the `doc` or `comment` body, and adding a section, appendix, paragraph, or requirement SHALL insert the corresponding SysML declaration. Adding document metadata SHALL also insert the library import if it is missing.",
+  "kind": "requirement",
+  "name": "DocumentEditsProduceValidSysMLV2",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::DocumentEditsProduceValidSysMLV2",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsHost"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "SysML v2 comments cannot contain `star-slash` and define no escape for it. Paragraph text containing `star-slash` SHALL be stored as `star-backslash-slash`, a convention of this extension, and SHALL be shown as `star-slash` in the document view. The stored text SHALL remain valid SysML v2.",
+  "kind": "requirement",
+  "name": "CommentTerminatorInParagraphs",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::CommentTerminatorInParagraphs",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanCore"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SharedFormat"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Reordering sections in the table of contents SHALL move the package declaration in the text, and deleting a section SHALL delete its package after confirmation.",
+  "kind": "requirement",
+  "name": "SectionReorderAndDelete",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::SectionReorderAndDelete",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsHost"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Paragraph bodies SHALL support a limited Markdown subset (emphasis, inline code, bulleted and numbered lists, links) for rendering in the document view, while being stored as plain SysML comment text.",
+  "kind": "requirement",
+  "name": "ProseFormatting",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::ProseFormatting",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsPage"
+   }
+  ]
+ }
+}

@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "RustCoreStructure::Model",
+  "sources": [
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "RustCoreStructure::Model",
+      "x": 20,
+      "y": 20,
+      "w": 774,
+      "h": 374
+    },
+    {
+      "id": "n2",
+      "ref": "RustCoreStructure::Model::elementModel",
+      "x": 491,
+      "y": 212,
+      "w": 193,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "RustCoreStructure::Model::nameResolution",
+      "x": 30,
+      "y": 106,
+      "w": 219,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "RustCoreStructure::Model::workspaceIndex",
+      "x": 30,
+      "y": 212,
+      "w": 220,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "RustCoreStructure::Model::librarySnapshot",
+      "x": 31,
+      "y": 318,
+      "w": 218,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "RustCoreStructure::Model::elementIds",
+      "x": 508,
+      "y": 106,
+      "w": 158,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "RustCoreStructure::Model::elementIdsElementModelCalls",
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 607,
+          "y": 172
+        },
+        {
+          "x": 607,
+          "y": 232
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "RustCoreStructure::Model::librarySnapshotElementModelCalls",
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 269,
+          "y": 361
+        },
+        {
+          "x": 607.5,
+          "y": 361
+        },
+        {
+          "x": 607.5,
+          "y": 278
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "RustCoreStructure::Model::nameResolutionElementModelCalls",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 269,
+          "y": 149
+        },
+        {
+          "x": 390,
+          "y": 149
+        },
+        {
+          "x": 390,
+          "y": 234
+        },
+        {
+          "x": 511,
+          "y": 234
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "RustCoreStructure::Model::workspaceIndexElementModelCalls",
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 270,
+          "y": 250
+        },
+        {
+          "x": 511,
+          "y": 250
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "RustCoreStructure::Model::nameResolutionWorkspaceIndexCalls",
+      "source": "n3",
+      "target": "n4",
+      "points": [
+        {
+          "x": 159.5,
+          "y": 172
+        },
+        {
+          "x": 159.5,
+          "y": 232
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "RustCoreStructure::Model::workspaceIndexLibrarySnapshotCalls",
+      "source": "n4",
+      "target": "n5",
+      "points": [
+        {
+          "x": 160,
+          "y": 278
+        },
+        {
+          "x": 160,
+          "y": 338
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do the parts of Model work together?\nThe code of the leaves is in: Code ownership: Model.",
+    "title": "Model: structure"
+  }
+}

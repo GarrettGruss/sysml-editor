@@ -1,0 +1,517 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "openMatrix"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "exportChoice : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "chooseExport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendExport : SendRequirementIntent"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "exportRequest : RequirementsIntent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendExport : SendRequirementIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "exportMatrix : ExportVerificationMatrix"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession flow",
+  "name": "exportedFile : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "exportMatrix : ExportVerificationMatrix"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeMatrix"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeMatrix"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "matrixCommand : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "openMatrix"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "openEditor : OpenRequirementsEditor"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "openEditor : OpenRequirementsEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readLinks : ReadRequirementLinks"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readLinks : ReadRequirementLinks"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "buildMatrix : BuildVerificationMatrix"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "buildMatrix : BuildVerificationMatrix"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "publishState : PublishRequirementsState"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession flow",
+  "name": "matrix : RequirementsViewModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "publishState : PublishRequirementsState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "drawMatrix : DrawVerificationMatrix"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession flow",
+  "name": "matrixView : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "drawMatrix : DrawVerificationMatrix"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "chooseFilter"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession flow",
+  "name": "filterChoice : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "chooseFilter"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "filterGaps : FilterVerificationMatrix"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "filteredRows : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "filterGaps : FilterVerificationMatrix"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "chooseExport"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The extension derives one row for each requirement from the trace relations and sends it to the page, which draws it and filters it; the extension writes the export to the file the modeler chose.",
+  "kind": "action def",
+  "name": "ReadVerificationMatrixFlow",
+  "owner": "FlowRequirementsAndBehaviour",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow"
+ },
+ "n10": {
+  "documentation": "The extension reads which requirements are satisfied, verified or derived, by what and with which method.",
+  "kind": "perform",
+  "name": "readLinks",
+  "owner": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host::readLinks",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "buildMatrix : BuildVerificationMatrix"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "openEditor : OpenRequirementsEditor"
+   }
+  ],
+  "type": "FnExtensionHost::Derivation::ReadRequirementLinks"
+ },
+ "n11": {
+  "documentation": "The extension computes a row for each requirement: satisfied by, method, verified by, status and the attribute columns. The status is open (not counted as a gap), not satisfied, partly satisfied, no verification, no method (a case names no method) or covered; a usage counts the verification of its definition unless it claims something of its own.",
+  "kind": "perform",
+  "name": "buildMatrix",
+  "owner": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host::buildMatrix",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "publishState : PublishRequirementsState"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readLinks : ReadRequirementLinks"
+   }
+  ],
+  "type": "FnExtensionHost::Derivation::BuildVerificationMatrix"
+ },
+ "n12": {
+  "documentation": "The extension sends the matrix to the page, and again when the model changes.",
+  "kind": "perform",
+  "name": "publishState",
+  "owner": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host::publishState",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "buildMatrix : BuildVerificationMatrix"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "drawMatrix : DrawVerificationMatrix"
+   }
+  ],
+  "type": "FnExtensionHost::Editor::PublishRequirementsState"
+ },
+ "n13": {
+  "documentation": "The extension asks for the file when it was not picked and writes the matrix to it; the page does not wait for the write.",
+  "kind": "perform",
+  "name": "exportMatrix",
+  "owner": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host::exportMatrix",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeMatrix"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendExport : SendRequirementIntent"
+   }
+  ],
+  "type": "FnExtensionHost::Editor::ExportVerificationMatrix"
+ },
+ "n14": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "openMatrix"
+   }
+  ]
+ },
+ "n15": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeMatrix"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The modeler runs Open Requirements Editor on a package and chooses the Matrix view.",
+  "kind": "perform",
+  "name": "openMatrix",
+  "owner": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler::openMatrix",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "openEditor : OpenRequirementsEditor"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler shows only the gaps or one status, for example no method or open.",
+  "kind": "perform",
+  "name": "chooseFilter",
+  "owner": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler::chooseFilter",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "drawMatrix : DrawVerificationMatrix"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "filterGaps : FilterVerificationMatrix"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler asks for CSV or Markdown with the chosen attribute columns and picks the file.",
+  "kind": "perform",
+  "name": "chooseExport",
+  "owner": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler::chooseExport",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "filterGaps : FilterVerificationMatrix"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendExport : SendRequirementIntent"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The modeler sees the matrix with its summary line, and the exported file.",
+  "kind": "perform",
+  "name": "seeMatrix",
+  "owner": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler::seeMatrix",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "exportMatrix : ExportVerificationMatrix"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The page draws a row for each requirement, with cells that link to the declarations that satisfy and verify it.",
+  "kind": "perform",
+  "name": "drawMatrix",
+  "owner": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::page",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::page::drawMatrix",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "chooseFilter"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "publishState : PublishRequirementsState"
+   }
+  ],
+  "type": "FnRequirementsWebview::Tables::DrawVerificationMatrix"
+ },
+ "n7": {
+  "documentation": "The page keeps the matching rows and says how many requirements are left, with the count of each status in the summary line.",
+  "kind": "perform",
+  "name": "filterGaps",
+  "owner": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::page",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::page::filterGaps",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "chooseExport"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "chooseFilter"
+   }
+  ],
+  "type": "FnRequirementsWebview::Tables::FilterVerificationMatrix"
+ },
+ "n8": {
+  "documentation": "The page posts the export request.",
+  "kind": "perform",
+  "name": "sendExport",
+  "owner": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::page",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::page::sendExport",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "chooseExport"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "exportMatrix : ExportVerificationMatrix"
+   }
+  ],
+  "type": "FnRequirementsWebview::Page::SendRequirementIntent"
+ },
+ "n9": {
+  "documentation": "The extension opens the requirements editor on the package, with the Matrix view.",
+  "kind": "perform",
+  "name": "openEditor",
+  "owner": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host::openEditor",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "readLinks : ReadRequirementLinks"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "openMatrix"
+   }
+  ],
+  "type": "FnExtensionHost::Editor::OpenRequirementsEditor"
+ },
+ "pin:n11:elementFacts": {
+  "kind": "item",
+  "name": "elementFacts",
+  "owner": "FnExtensionHost::Derivation::BuildVerificationMatrix",
+  "qualifiedName": "FnExtensionHost::Derivation::BuildVerificationMatrix::elementFacts",
+  "type": "ElementFacts"
+ },
+ "pin:n12:requirementsViewModel": {
+  "kind": "item",
+  "name": "requirementsViewModel",
+  "owner": "FnExtensionHost::Editor::PublishRequirementsState",
+  "qualifiedName": "FnExtensionHost::Editor::PublishRequirementsState::requirementsViewModel",
+  "type": "RequirementsViewModel"
+ },
+ "pin:n6:drawnTable": {
+  "kind": "item",
+  "name": "drawnTable",
+  "owner": "FnRequirementsWebview::Tables::DrawVerificationMatrix",
+  "qualifiedName": "FnRequirementsWebview::Tables::DrawVerificationMatrix::drawnTable",
+  "type": "DrawnTable"
+ },
+ "pin:n6:tableViewModel": {
+  "kind": "item",
+  "name": "tableViewModel",
+  "owner": "FnRequirementsWebview::Tables::DrawVerificationMatrix",
+  "qualifiedName": "FnRequirementsWebview::Tables::DrawVerificationMatrix::tableViewModel",
+  "type": "RequirementsViewModel"
+ },
+ "pin:n7:tableViewModel": {
+  "kind": "item",
+  "name": "tableViewModel",
+  "owner": "FnRequirementsWebview::Tables::FilterVerificationMatrix",
+  "qualifiedName": "FnRequirementsWebview::Tables::FilterVerificationMatrix::tableViewModel",
+  "type": "RequirementsViewModel"
+ },
+ "pin:n8:requirementsIntent": {
+  "kind": "item",
+  "name": "requirementsIntent",
+  "owner": "FnRequirementsWebview::Page::SendRequirementIntent",
+  "qualifiedName": "FnRequirementsWebview::Page::SendRequirementIntent::requirementsIntent",
+  "type": "RequirementsIntent"
+ },
+ "pin:n9:requirementsScope": {
+  "kind": "item",
+  "name": "requirementsScope",
+  "owner": "FnExtensionHost::Editor::OpenRequirementsEditor",
+  "qualifiedName": "FnExtensionHost::Editor::OpenRequirementsEditor::requirementsScope",
+  "type": "RequirementsScope"
+ }
+}

@@ -1,0 +1,408 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "The SysML Editor lets people and AI agents write, check and draw SysML v2 models as text, diagrams and requirements tables, inside VS Code or from a command line. A change of the model made in a diagram is written to the SysML text at once, so the text and the diagrams never disagree; layout and style are kept when the diagram is saved.\nOpen the editor for its parts, the context box for the interfaces and the requirements, the modeler for what the editor does.",
+  "title": "What the SysML Editor is"
+ },
+ "groups": [
+  {
+   "hull": "dashed",
+   "id": "g1",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6"
+   ],
+   "title": "People and programs that use it"
+  },
+  {
+   "hull": "dashed",
+   "id": "g2",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n11"
+   ],
+   "title": "The product"
+  },
+  {
+   "hull": "dashed",
+   "id": "g3",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n7",
+    "n8",
+    "n9"
+   ],
+   "title": "What it depends on"
+  },
+  {
+   "hull": "dashed",
+   "id": "g4",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n10"
+   ],
+   "title": "Interfaces and requirements"
+  },
+  {
+   "id": "c2",
+   "layout": {
+    "algorithm": "column",
+    "order": "given"
+   },
+   "members": [
+    "g2",
+    "g3",
+    "g4"
+   ]
+  },
+  {
+   "id": "g0",
+   "layout": {
+    "algorithm": "row",
+    "order": "given"
+   },
+   "members": [
+    "g1",
+    "c2"
+   ]
+  }
+ ],
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "parts"
+   ],
+   "geometry": {
+    "h": 46,
+    "w": 188,
+    "x": 828,
+    "y": 548
+   },
+   "hiddenCompartments": [
+    "parts"
+   ],
+   "id": "n10",
+   "keyword": "«part»",
+   "label": "editorContext : EditorContext",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "editorContext",
+    "qualifiedName": "Context::editorContext",
+    "type": "EditorContext"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "ports"
+   ],
+   "doc": "The SysML Editor lets people and AI agents write, check and draw SysML v2 models in VS Code or from a command line. SysML v2 is the modelling language of systems engineering; a model is shown as text, diagrams and requirements tables. One principle governs every change to a model: the server plans it as text edits, the editor applies them (without an editor, the server, the command line or the bridge write the files themselves) and the text is saved at once, so the text and the graphical editors never disagree; only the layout and style of a diagram stay in memory until the diagram is saved. It is made of eleven subsystems that run in a few programs. Five parts are one program, the binary sysml: the core library, the language server, the command line, the physical tool and the Rust bridge of the agent server. VS Code's extension starts it as the language server, once for each VS Code window; a person, script, pipeline or agent starts it for one command, or an agent starts it as the bridge (sysml mcp). The extension host and most of the agent server are one Node.js program in each VS Code window. The pages run in sandboxed windows: the host opens four (the diagram and requirements pages, which are subsystems, and the Properties and Search views, which belong to the host), VS Code itself opens the Markdown preview and loads the plugin and script that the extension adds, and the gallery viewer is a page in a browser. The Node bridge (dist/mcp-bridge.js) is a small separate program that an agent starts. Building and releasing run on GitHub and on a developer's computer.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 795,
+    "y": 48
+   },
+   "hiddenCompartments": [
+    "parts",
+    "ports"
+   ],
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "SysMLEditor",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The SysML Editor lets people and AI agents write, check and draw SysML v2 models in VS Code or from a command line. SysML v2 is the modelling language of systems engineering; a model is shown as text, diagrams and requirements tables. One principle governs every change to a model: the server plans it as text edits, the editor applies them (without an editor, the server, the command line or the bridge write the files themselves) and the text is saved at once, so the text and the graphical editors never disagree; only the layout and style of a diagram stay in memory until the diagram is saved. It is made of eleven subsystems that run in a few programs. Five parts are one program, the binary sysml: the core library, the language server, the command line, the physical tool and the Rust bridge of the agent server. VS Code's extension starts it as the language server, once for each VS Code window; a person, script, pipeline or agent starts it for one command, or an agent starts it as the bridge (sysml mcp). The extension host and most of the agent server are one Node.js program in each VS Code window. The pages run in sandboxed windows: the host opens four (the diagram and requirements pages, which are subsystems, and the Properties and Search views, which belong to the host), VS Code itself opens the Markdown preview and loads the plugin and script that the extension adds, and the gallery viewer is a page in a browser. The Node bridge (dist/mcp-bridge.js) is a small separate program that an agent starts. Building and releasing run on GitHub and on a developer's computer.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SysMLEditor",
+    "qualifiedName": "SystemStructure::SysMLEditor"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports"
+   ],
+   "doc": "A person who writes and checks SysML models in VS Code, as text, diagrams and requirements. The modeler works with the model tree, too, and may run the sysml command at a terminal. The same person reads the gallery in a browser.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 32,
+    "y": 131
+   },
+   "hiddenCompartments": [
+    "ports"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "Modeler",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "A person who writes and checks SysML models in VS Code, as text, diagrams and requirements. The modeler works with the model tree, too, and may run the sysml command at a terminal. The same person reads the gallery in a browser.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Modeler",
+    "qualifiedName": "Context::Modeler"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports"
+   ],
+   "doc": "An AI agent such as Claude Code that reads and changes models with the editor's tools or the command line. The tools are offered over MCP; the agent follows the skills (instruction files for agents) that come with the editor.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 328,
+    "y": 131
+   },
+   "hiddenCompartments": [
+    "ports"
+   ],
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "AiAgent",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "An AI agent such as Claude Code that reads and changes models with the editor's tools or the command line. The tools are offered over MCP; the agent follows the skills (instruction files for agents) that come with the editor.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AiAgent",
+    "qualifiedName": "Context::AiAgent"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports"
+   ],
+   "doc": "A user's own automated job that checks the user's models with the sysml command line. It runs on GitHub Actions or another service, installs a release first and acts on the exit code of the command. It is not one of this repository's workflows; those are inside the system, in BuildRelease.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 32,
+    "y": 271
+   },
+   "hiddenCompartments": [
+    "ports"
+   ],
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "CiPipeline",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "A user's own automated job that checks the user's models with the sysml command line. It runs on GitHub Actions or another service, installs a release first and acts on the exit code of the command. It is not one of this repository's workflows; those are inside the system, in BuildRelease.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "CiPipeline",
+    "qualifiedName": "Context::CiPipeline"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports"
+   ],
+   "doc": "A person who puts a released version on a computer by running its install script. They do it before using the editor for the first time or to update it.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 331,
+    "y": 271
+   },
+   "hiddenCompartments": [
+    "ports"
+   ],
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "ReleaseInstaller",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "A person who puts a released version on a computer by running its install script. They do it before using the editor for the first time or to update it.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ReleaseInstaller",
+    "qualifiedName": "Context::ReleaseInstaller"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports"
+   ],
+   "doc": "The person who owns the repository, decides what is released and adds acceptance results to the gallery. The maintainer merges the deploy pull request (from the branch deploy/v<version> into main, which only a human merges) and pushes the version tag.",
+   "geometry": {
+    "h": 100,
+    "w": 231,
+    "x": 32,
+    "y": 411
+   },
+   "hiddenCompartments": [
+    "ports"
+   ],
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "Maintainer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The person who owns the repository, decides what is released and adds acceptance results to the gallery. The maintainer merges the deploy pull request (from the branch deploy/v<version> into main, which only a human merges) and pushes the version tag.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Maintainer",
+    "qualifiedName": "Context::Maintainer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports"
+   ],
+   "doc": "The editor that hosts the extension; it is not part of the product. It supplies the window, the text editor, the web views, the Markdown preview and the workspace API, and installs extension packages.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 652,
+    "y": 228
+   },
+   "hiddenCompartments": [
+    "ports"
+   ],
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "VsCode",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The editor that hosts the extension; it is not part of the product. It supplies the window, the text editor, the web views, the Markdown preview and the workspace API, and installs extension packages.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "VsCode",
+    "qualifiedName": "Context::VsCode"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports"
+   ],
+   "doc": "The user's folder with the model files, the diagrams and the project files, usually a git repository. The project files are the manifests, the lock file, the ID files and the server discovery records. Seven subsystems touch them and each has its own port that says what it does; the Markdown preview only reads. In an open editor the extension host applies text edits through VS Code, so that undo works; every other subsystem writes to disk directly. The build and release tooling writes only files of this project's own repository (dist, docs/gallery), not the user's workspace.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 945,
+    "y": 228
+   },
+   "hiddenCompartments": [
+    "ports"
+   ],
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "WorkspaceFiles",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The user's folder with the model files, the diagrams and the project files, usually a git repository. The project files are the manifests, the lock file, the ID files and the server discovery records. Seven subsystems touch them and each has its own port that says what it does; the Markdown preview only reads. In an open editor the extension host applies text edits through VS Code, so that undo works; every other subsystem writes to disk directly. The build and release tooling writes only files of this project's own repository (dist, docs/gallery), not the user's workspace.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "WorkspaceFiles",
+    "qualifiedName": "Context::WorkspaceFiles"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports"
+   ],
+   "doc": "GitHub as this project uses it: it runs the workflows, holds the releases and serves the gallery. Actions run the repository's workflows, Releases hold the published versions, Pages serves the gallery, and pull requests and tags are where the maintainer decides.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 652,
+    "y": 368
+   },
+   "hiddenCompartments": [
+    "ports"
+   ],
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "GitHub",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "GitHub as this project uses it: it runs the workflows, holds the releases and serves the gallery. Actions run the repository's workflows, Releases hold the published versions, Pages serves the gallery, and pull requests and tags are where the maintainer decides.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "GitHub",
+    "qualifiedName": "Context::GitHub"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "Context"
+}

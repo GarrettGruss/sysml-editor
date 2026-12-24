@@ -1,0 +1,212 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n2",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 265,
+     "y": 173
+    },
+    {
+     "x": 463,
+     "y": 173
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n2"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n3",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 143,
+     "y": 240
+    },
+    {
+     "x": 143,
+     "y": 259
+    },
+    {
+     "x": 463,
+     "y": 259
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n3"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n6:n4",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 270,
+     "y": 70
+    },
+    {
+     "x": 468,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "allocation",
+   "target": "n4"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Mapping own?",
+  "title": "Code ownership: Mapping"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 199,
+    "x": 463,
+    "y": 150
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "crates__sysml_physical__alloc",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_physical__alloc",
+    "qualifiedName": "PhysicalModel::crates__sysml_physical__alloc"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 216,
+    "x": 463,
+    "y": 236
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "crates__sysml_physical__allocate",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_physical__allocate",
+    "qualifiedName": "PhysicalModel::crates__sysml_physical__allocate"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 205,
+    "x": 468,
+    "y": 47
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "crates__sysml_physical__check",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_physical__check",
+    "qualifiedName": "PhysicalModel::crates__sysml_physical__check"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The allocation file: add and remove allocations of logical elements to modules, entry points or globs, by ID.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 20,
+    "y": 140
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "AllocationRecords",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The allocation file: add and remove allocations of logical elements to modules, entry points or globs, by ID.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AllocationRecords",
+    "qualifiedName": "SysmlPhysicalStructure::AllocationRecords"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Reports logical functions without allocation, code that traces to no logical element, allocations to removed symbols and, optionally, code dependencies between components that have no interface.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 20,
+    "y": 20
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "DriftCheck",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reports logical functions without allocation, code that traces to no logical element, allocations to removed symbols and, optionally, code dependencies between components that have no interface.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DriftCheck",
+    "qualifiedName": "SysmlPhysicalStructure::DriftCheck"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "SysmlPhysicalStructure::Mapping"
+}

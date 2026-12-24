@@ -1,0 +1,616 @@
+{
+  "version": 1,
+  "kind": "stateTransition",
+  "root": "StateServerAndBridge::LanguageServerLifecycle",
+  "sources": [
+    "logical/states/server-and-bridge.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle",
+      "x": 20,
+      "y": 20,
+      "w": 1531,
+      "h": 1274,
+      "style": {
+        "hiddenCompartments": [
+          "transitions"
+        ]
+      }
+    },
+    {
+      "id": "n2",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::checkingProgram",
+      "x": 1161,
+      "y": 226,
+      "w": 247,
+      "h": 138,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::starting",
+      "x": 669,
+      "y": 879,
+      "w": 260,
+      "h": 122,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::running",
+      "x": 565,
+      "y": 214,
+      "w": 260,
+      "h": 154,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::restarting",
+      "x": 541,
+      "y": 542,
+      "w": 258,
+      "h": 122,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::failed",
+      "x": 839,
+      "y": 542,
+      "w": 252,
+      "h": 122,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::stopping",
+      "x": 30,
+      "y": 542,
+      "w": 274,
+      "h": 122,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::stopped",
+      "x": 754,
+      "y": 1158,
+      "w": 258,
+      "h": 106,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "locator": {
+        "owner": "StateServerAndBridge::LanguageServerLifecycle",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 1275,
+      "y": 124,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "StateServerAndBridge::LanguageServerLifecycle",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "checkingProgram"
+        ]
+      },
+      "source": "n9",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1304.5,
+          "y": 164
+        },
+        {
+          "x": 1304.5,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::delayElapsed",
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 716,
+          "y": 684
+        },
+        {
+          "x": 716,
+          "y": 844
+        },
+        {
+          "x": 740,
+          "y": 844
+        },
+        {
+          "x": 740,
+          "y": 899
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::userRestarts",
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 951,
+          "y": 684
+        },
+        {
+          "x": 951,
+          "y": 791.5
+        },
+        {
+          "x": 933,
+          "y": 791.5
+        },
+        {
+          "x": 933,
+          "y": 899
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::settingChangedWhileStarting",
+      "source": "n3",
+      "target": "n3",
+      "points": [
+        {
+          "x": 949,
+          "y": 905
+        },
+        {
+          "x": 973,
+          "y": 905
+        },
+        {
+          "x": 973,
+          "y": 1015
+        },
+        {
+          "x": 949,
+          "y": 1015
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::settingChangedWhileRunning",
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 620,
+          "y": 388
+        },
+        {
+          "x": 620,
+          "y": 548
+        },
+        {
+          "x": 532,
+          "y": 548
+        },
+        {
+          "x": 532,
+          "y": 916
+        },
+        {
+          "x": 689,
+          "y": 916
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::settingChangedWhileRestarting",
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 700,
+          "y": 684
+        },
+        {
+          "x": 700,
+          "y": 860
+        },
+        {
+          "x": 724,
+          "y": 860
+        },
+        {
+          "x": 724,
+          "y": 899
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::settingChangedWhileFailed",
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 919,
+          "y": 684
+        },
+        {
+          "x": 919,
+          "y": 791.5
+        },
+        {
+          "x": 901,
+          "y": 791.5
+        },
+        {
+          "x": 901,
+          "y": 899
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::closeWhileChecking",
+      "source": "n2",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1428,
+          "y": 294
+        },
+        {
+          "x": 1476,
+          "y": 294
+        },
+        {
+          "x": 1476,
+          "y": 1194
+        },
+        {
+          "x": 1032,
+          "y": 1194
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::closeWhileStarting",
+      "source": "n3",
+      "target": "n8",
+      "points": [
+        {
+          "x": 819,
+          "y": 1021
+        },
+        {
+          "x": 819,
+          "y": 1178
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::closeWhileRunning",
+      "source": "n4",
+      "target": "n7",
+      "points": [
+        {
+          "x": 585,
+          "y": 282
+        },
+        {
+          "x": 340,
+          "y": 282
+        },
+        {
+          "x": 340,
+          "y": 580
+        },
+        {
+          "x": 324,
+          "y": 580
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::closeWhileRestarting",
+      "source": "n5",
+      "target": "n8",
+      "points": [
+        {
+          "x": 561,
+          "y": 610
+        },
+        {
+          "x": 492,
+          "y": 610
+        },
+        {
+          "x": 492,
+          "y": 1194
+        },
+        {
+          "x": 774,
+          "y": 1194
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::programFits",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1324,
+          "y": 384
+        },
+        {
+          "x": 1324,
+          "y": 1060
+        },
+        {
+          "x": 916,
+          "y": 1060
+        },
+        {
+          "x": 916,
+          "y": 1021
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::closeWhileFailed",
+      "source": "n6",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1111,
+          "y": 610
+        },
+        {
+          "x": 1132,
+          "y": 610
+        },
+        {
+          "x": 1132,
+          "y": 1226
+        },
+        {
+          "x": 1032,
+          "y": 1226
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::serverEnded",
+      "source": "n7",
+      "target": "n8",
+      "points": [
+        {
+          "x": 324,
+          "y": 610
+        },
+        {
+          "x": 340,
+          "y": 610
+        },
+        {
+          "x": 340,
+          "y": 1226
+        },
+        {
+          "x": 774,
+          "y": 1226
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::settingChangedWhileChecking",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1308,
+          "y": 384
+        },
+        {
+          "x": 1308,
+          "y": 1044
+        },
+        {
+          "x": 932,
+          "y": 1044
+        },
+        {
+          "x": 932,
+          "y": 1021
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::noProgram",
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 1181,
+          "y": 294
+        },
+        {
+          "x": 1148,
+          "y": 294
+        },
+        {
+          "x": 1148,
+          "y": 596
+        },
+        {
+          "x": 1111,
+          "y": 596
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::wrongVersion",
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 1181,
+          "y": 302
+        },
+        {
+          "x": 1132,
+          "y": 302
+        },
+        {
+          "x": 1132,
+          "y": 580
+        },
+        {
+          "x": 1111,
+          "y": 580
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::clientStarted",
+      "source": "n3",
+      "target": "n4",
+      "points": [
+        {
+          "x": 689,
+          "y": 932
+        },
+        {
+          "x": 516,
+          "y": 932
+        },
+        {
+          "x": 516,
+          "y": 532
+        },
+        {
+          "x": 604,
+          "y": 532
+        },
+        {
+          "x": 604,
+          "y": 388
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::startFailsAgain",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 708,
+          "y": 899
+        },
+        {
+          "x": 708,
+          "y": 684
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::startFailsForGood",
+      "source": "n3",
+      "target": "n6",
+      "points": [
+        {
+          "x": 869,
+          "y": 899
+        },
+        {
+          "x": 869,
+          "y": 791.5
+        },
+        {
+          "x": 887,
+          "y": 791.5
+        },
+        {
+          "x": 887,
+          "y": 684
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::crash",
+      "source": "n4",
+      "target": "n5",
+      "points": [
+        {
+          "x": 690,
+          "y": 388
+        },
+        {
+          "x": 690,
+          "y": 562
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle::crashesTooOften",
+      "source": "n4",
+      "target": "n6",
+      "points": [
+        {
+          "x": 845,
+          "y": 282
+        },
+        {
+          "x": 908,
+          "y": 282
+        },
+        {
+          "x": 908,
+          "y": 562
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "stm",
+    "legend": "Which states does Language server lifecycle go through, and what moves it from one to the next?",
+    "title": "States: Language server lifecycle"
+  },
+  "style": {
+    "layoutDirection": "down"
+  }
+}

@@ -1,0 +1,648 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkingProgram"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "transition",
+  "name": "delayElapsed: delayEnded",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "restarting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "starting"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "transition",
+  "name": "userRestarts: restartChosen",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "failed"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "starting"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "transition",
+  "name": "settingChangedWhileStarting: serverOptionChanged",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "starting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "starting"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "transition",
+  "name": "settingChangedWhileRunning: serverOptionChanged",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "running"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "starting"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "transition",
+  "name": "settingChangedWhileRestarting: serverOptionChanged",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "restarting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "starting"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "transition",
+  "name": "settingChangedWhileFailed: serverOptionChanged [programWasFound]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "failed"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "starting"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "transition",
+  "name": "closeWhileChecking: windowClosed",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkingProgram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "stopped"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "transition",
+  "name": "closeWhileStarting: windowClosed",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "starting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "stopped"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "transition",
+  "name": "closeWhileRunning: windowClosed",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "running"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "stopping"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "transition",
+  "name": "closeWhileRestarting: windowClosed",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "restarting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "stopped"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "transition",
+  "name": "programFits: versionMatches",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkingProgram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "starting"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "transition",
+  "name": "closeWhileFailed: windowClosed",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "failed"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "stopped"
+   }
+  ]
+ },
+ "e21": {
+  "kind": "transition",
+  "name": "serverEnded: exitNotice",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "stopping"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "stopped"
+   }
+  ]
+ },
+ "e22": {
+  "kind": "transition",
+  "name": "settingChangedWhileChecking: serverOptionChanged",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkingProgram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "starting"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "transition",
+  "name": "noProgram: programNotFound",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkingProgram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "failed"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "transition",
+  "name": "wrongVersion: versionMismatch",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkingProgram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "failed"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "transition",
+  "name": "clientStarted: initializeAnswered",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "starting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "running"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "transition",
+  "name": "startFailsAgain: serverExited [crashesInWindow <= 3]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "starting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "restarting"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "transition",
+  "name": "startFailsForGood: serverExited [crashesInWindow > 3]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "starting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "failed"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "transition",
+  "name": "crash: serverExited [crashesInWindow <= 3]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "running"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "restarting"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "transition",
+  "name": "crashesTooOften: serverExited [crashesInWindow > 3]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "running"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "failed"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The life of the language server in a window: the extension looks for the program and checks its version, starts the server, the server loads the workspace and answers, a crash starts it again with growing delays up to three times in 60 seconds, and the fourth crash leaves plain text editing until the user chooses Restart. A change of a setting that the server reads once restarts it, without the version check, and forgets the counted crashes, as Restart does; this holds in every state except stopping and stopped, and except the failed state after no program was found, where the extension has stopped its start-up and nothing listens for settings.",
+  "kind": "state def",
+  "name": "LanguageServerLifecycle",
+  "owner": "StateServerAndBridge",
+  "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle"
+ },
+ "n2": {
+  "documentation": "The extension looks for the sysml program and runs it with --version; the status bar already says starting.",
+  "kind": "state",
+  "name": "checkingProgram",
+  "owner": "StateServerAndBridge::LanguageServerLifecycle",
+  "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::checkingProgram",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "failed"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "failed"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "starting"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "starting"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "stopped"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The program is the right one; the extension has spawned sysml server --stdio, and the language client has not finished its start-up exchange yet.",
+  "kind": "state",
+  "name": "starting",
+  "owner": "StateServerAndBridge::LanguageServerLifecycle",
+  "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::starting",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "checkingProgram"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "checkingProgram"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "failed"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "failed"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "failed"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "restarting"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "restarting"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "restarting"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "running"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "running"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "starting"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "starting"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "stopped"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The server answers the editor. It first loads the workspace and publishes the first problems, then serves requests; the ID files are saved a short moment after a change.",
+  "kind": "state",
+  "name": "running",
+  "owner": "StateServerAndBridge::LanguageServerLifecycle",
+  "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::running",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "failed"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "restarting"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "starting"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "starting"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "stopping"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The server has exited by itself; the extension waits 0.5 s, 1 s or 2 s and then starts a new one, which receives the open text again.",
+  "kind": "state",
+  "name": "restarting",
+  "owner": "StateServerAndBridge::LanguageServerLifecycle",
+  "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::restarting",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "running"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "starting"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "starting"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "starting"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "stopped"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The extension does not run a server: no program was found, the program reports another version than the extension and is not started, or the server crashed four times within 60 seconds and is not restarted. The user gets the install link or Open log, and after crashes also Restart, and edits plain text without the model features.",
+  "kind": "state",
+  "name": "failed",
+  "owner": "StateServerAndBridge::LanguageServerLifecycle",
+  "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::failed",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "checkingProgram"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "checkingProgram"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "running"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "starting"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "starting"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "starting"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "stopped"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The window is closing; the extension has sent shutdown and exit, and the server saves its ID files before it ends.",
+  "kind": "state",
+  "name": "stopping",
+  "owner": "StateServerAndBridge::LanguageServerLifecycle",
+  "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::stopping",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "running"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "stopped"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The server has ended and the extension has released everything it owns.",
+  "kind": "state",
+  "name": "stopped",
+  "owner": "StateServerAndBridge::LanguageServerLifecycle",
+  "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::stopped",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "checkingProgram"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "failed"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "restarting"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "starting"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "stopping"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "checkingProgram"
+   }
+  ]
+ }
+}

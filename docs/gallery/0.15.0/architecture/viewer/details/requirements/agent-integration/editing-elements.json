@@ -1,0 +1,369 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelEditTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-14> EditTheModel"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-39> ToolsForParityFeatures"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-39> ToolsForParityFeatures"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-14> EditTheModel"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-14> EditTheModel"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelEditTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-36> FindAndReplaceTool"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-36> FindAndReplaceTool"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelEditTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-37> RedefineTool"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-37> RedefineTool"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelEditTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-39> ToolsForParityFeatures"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-39> ToolsForParityFeatures"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Agent tools SHALL include tools to create elements (optionally placing them on a diagram), delete elements from the model, rename elements, set element properties, and create connections and satisfy relationships.",
+  "kind": "requirement",
+  "name": "EditTheModel",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::EditTheModel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelEditTools"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RenameMove"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+  "kind": "part def",
+  "name": "DiagramTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::DiagramTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-39> ToolsForParityFeatures"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The write tools: create, set properties, relationships, repair, redefine, duplicate, transitions, state actions, case members, variations, requirement parts, expressions, package export and find and replace.",
+  "kind": "part def",
+  "name": "ModelEditTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::ModelEditTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-14> EditTheModel"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-36> FindAndReplaceTool"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-37> RedefineTool"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-39> ToolsForParityFeatures"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+  "kind": "part def",
+  "name": "RelationEdits",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RelationEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-14> EditTheModel"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-37> RedefineTool"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+  "kind": "part def",
+  "name": "RenameMove",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RenameMove",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-14> EditTheModel"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-36> FindAndReplaceTool"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-39> ToolsForParityFeatures"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan.",
+  "kind": "part def",
+  "name": "ToolDispatch",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::ToolDispatch",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-39> ToolsForParityFeatures"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "`sysml_find_replace` SHALL return a preview by default and apply the replace as one edit when `apply` is true. It SHALL refuse a replace that creates a name clash.",
+  "kind": "requirement",
+  "name": "FindAndReplaceTool",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::FindAndReplaceTool",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelEditTools"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RenameMove"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "`sysml_redefine_feature` SHALL insert a redefinition in a usage and SHALL NOT modify the definition.",
+  "kind": "requirement",
+  "name": "RedefineTool",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::RedefineTool",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelEditTools"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RelationEdits"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Agent tools SHALL cover duplicate, delete impact, expressions, visibility, diagram view state, timeslices, variations, requirement parts, package export, related elements and shown-in, each reporting a refusal reason.",
+  "kind": "requirement",
+  "name": "ToolsForParityFeatures",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ToolsForParityFeatures",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelEditTools"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ToolDispatch"
+   }
+  ]
+ }
+}

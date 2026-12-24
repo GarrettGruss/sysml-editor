@@ -1,0 +1,651 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "pressDelete"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "confirmed"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession flow",
+  "name": "editIntent : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "deleteElement : DeleteModelElement"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takePlan : PlanEditIntent"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "operation : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takePlan : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planDelete : PlanDelete"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession flow",
+  "name": "plan : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planDelete : PlanDelete"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendPlan : PlanEditIntent"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession flow",
+  "name": "planAnswer : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendPlan : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "saveText : SaveEditAndFollowDetail"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "saveText : SaveEditAndFollowDetail"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "deleteCommand : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "pressDelete"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askImpact : DeleteElementCommand"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "previewRequest : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askImpact : DeleteElementCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takePreview : PreviewEditIntent"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession flow",
+  "name": "impactRequest : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takePreview : PreviewEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "listImpact : ListDeleteImpact"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession flow",
+  "name": "impact : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "listImpact : ListDeleteImpact"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendPreview : PreviewEditIntent"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession flow",
+  "name": "impactReport : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendPreview : PreviewEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askConfirm : AskEditQuestion"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession flow",
+  "name": "impactQuestion : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askConfirm : AskEditQuestion"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "answerConfirm"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "answerConfirm"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "confirmed"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "name": "[deleteConfirmed]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "confirmed"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "deleteElement : DeleteModelElement"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The extension asks the server what a delete would remove or break, shows it and asks; only after the modeler agrees it asks for the plan, and the text is saved at once and the diagrams that show the element follow.",
+  "kind": "action def",
+  "name": "DeleteElementWithImpactFlow",
+  "owner": "FlowWorkspaceAndTree",
+  "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow"
+ },
+ "n10": {
+  "documentation": "The server answers with the report.",
+  "kind": "perform",
+  "name": "sendPreview",
+  "owner": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::server",
+  "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::server::sendPreview",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "askConfirm : AskEditQuestion"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "listImpact : ListDeleteImpact"
+   }
+  ],
+  "type": "FnLanguageServer::Planning::PreviewEditIntent"
+ },
+ "n11": {
+  "documentation": "The server takes the edit intent.",
+  "kind": "perform",
+  "name": "takePlan",
+  "owner": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::server",
+  "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::server::takePlan",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "deleteElement : DeleteModelElement"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "planDelete : PlanDelete"
+   }
+  ],
+  "type": "FnLanguageServer::Planning::PlanEditIntent"
+ },
+ "n12": {
+  "documentation": "The server answers with the plan.",
+  "kind": "perform",
+  "name": "sendPlan",
+  "owner": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::server",
+  "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::server::sendPlan",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "planDelete : PlanDelete"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "saveText : SaveEditAndFollowDetail"
+   }
+  ],
+  "type": "FnLanguageServer::Planning::PlanEditIntent"
+ },
+ "n13": {
+  "documentation": "The core lists the elements that go with the element, the references that would break and the diagram nodes that would lose their element.",
+  "kind": "perform",
+  "name": "listImpact",
+  "owner": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::core",
+  "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::core::listImpact",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendPreview : PreviewEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takePreview : PreviewEditIntent"
+   }
+  ],
+  "type": "FnRustCoreEdit::Refactoring::ListDeleteImpact"
+ },
+ "n14": {
+  "documentation": "The core removes the declaration with its attached comments and the imports and statements that point at it.",
+  "kind": "perform",
+  "name": "planDelete",
+  "owner": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::core",
+  "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::core::planDelete",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendPlan : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takePlan : PlanEditIntent"
+   }
+  ],
+  "type": "FnRustCoreEdit::Refactoring::PlanDelete"
+ },
+ "n15": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "pressDelete"
+   }
+  ]
+ },
+ "n16": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "confirmed"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "saveText : SaveEditAndFollowDetail"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "confirmed",
+  "owner": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow",
+  "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::confirmed",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "answerConfirm"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "deleteElement : DeleteModelElement"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler chooses Delete on an element in the Model view.",
+  "kind": "perform",
+  "name": "pressDelete",
+  "owner": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::modeler",
+  "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::modeler::pressDelete",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "askImpact : DeleteElementCommand"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler confirms the delete, or cancels.",
+  "kind": "perform",
+  "name": "answerConfirm",
+  "owner": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::modeler",
+  "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::modeler::answerConfirm",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "confirmed"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askConfirm : AskEditQuestion"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The extension asks the server for the impact of deleting the element: what goes with it, which references break, which diagrams show it.",
+  "kind": "perform",
+  "name": "askImpact",
+  "owner": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::host",
+  "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::host::askImpact",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "pressDelete"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takePreview : PreviewEditIntent"
+   }
+  ],
+  "type": "FnExtensionHost::Applying::DeleteElementCommand"
+ },
+ "n6": {
+  "documentation": "The extension shows the impact and asks the modeler to confirm.",
+  "kind": "perform",
+  "name": "askConfirm",
+  "owner": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::host",
+  "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::host::askConfirm",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "answerConfirm"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendPreview : PreviewEditIntent"
+   }
+  ],
+  "type": "FnExtensionHost::Applying::AskEditQuestion"
+ },
+ "n7": {
+  "documentation": "The model service asks the server for the plan of the delete.",
+  "kind": "perform",
+  "name": "deleteElement",
+  "owner": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::host",
+  "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::host::deleteElement",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "confirmed"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takePlan : PlanEditIntent"
+   }
+  ],
+  "type": "FnExtensionHost::Editing::DeleteModelElement"
+ },
+ "n8": {
+  "documentation": "The extension saves the text and drops the entries of open diagrams that showed the element, as one undo step; the Model view then no longer lists the element and the modeler sees the result there, with no message of its own.",
+  "kind": "perform",
+  "name": "saveText",
+  "owner": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::host",
+  "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::host::saveText",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendPlan : PlanEditIntent"
+   }
+  ],
+  "type": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail"
+ },
+ "n9": {
+  "documentation": "The server takes the preview request; it plans nothing that the client applies.",
+  "kind": "perform",
+  "name": "takePreview",
+  "owner": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::server",
+  "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::server::takePreview",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askImpact : DeleteElementCommand"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "listImpact : ListDeleteImpact"
+   }
+  ],
+  "type": "FnLanguageServer::Planning::PreviewEditIntent"
+ },
+ "pin:n10:serverPlan": {
+  "kind": "item",
+  "name": "serverPlan",
+  "owner": "FnLanguageServer::Planning::PreviewEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PreviewEditIntent::serverPlan",
+  "type": "ServerPlanAnswer"
+ },
+ "pin:n10:serverPlanRequest": {
+  "kind": "item",
+  "name": "serverPlanRequest",
+  "owner": "FnLanguageServer::Planning::PreviewEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PreviewEditIntent::serverPlanRequest",
+  "type": "ServerPlanRequest"
+ },
+ "pin:n11:serverPlan": {
+  "kind": "item",
+  "name": "serverPlan",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+  "type": "ServerPlanAnswer"
+ },
+ "pin:n11:serverPlanRequest": {
+  "kind": "item",
+  "name": "serverPlanRequest",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+  "type": "ServerPlanRequest"
+ },
+ "pin:n12:serverPlan": {
+  "kind": "item",
+  "name": "serverPlan",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+  "type": "ServerPlanAnswer"
+ },
+ "pin:n12:serverPlanRequest": {
+  "kind": "item",
+  "name": "serverPlanRequest",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+  "type": "ServerPlanRequest"
+ },
+ "pin:n13:refactoringRequest": {
+  "kind": "item",
+  "name": "refactoringRequest",
+  "owner": "FnRustCoreEdit::Refactoring::ListDeleteImpact",
+  "qualifiedName": "FnRustCoreEdit::Refactoring::ListDeleteImpact::refactoringRequest",
+  "type": "RefactoringRequest"
+ },
+ "pin:n14:operation": {
+  "kind": "item",
+  "name": "operation",
+  "owner": "FnRustCoreEdit::Refactoring::PlanDelete",
+  "qualifiedName": "FnRustCoreEdit::Refactoring::PlanDelete::operation",
+  "type": "EditOperation"
+ },
+ "pin:n14:plan": {
+  "kind": "item",
+  "name": "plan",
+  "owner": "FnRustCoreEdit::Refactoring::PlanDelete",
+  "qualifiedName": "FnRustCoreEdit::Refactoring::PlanDelete::plan",
+  "type": "EditPlan"
+ },
+ "pin:n5:modelEditRequest": {
+  "kind": "item",
+  "name": "modelEditRequest",
+  "owner": "FnExtensionHost::Applying::DeleteElementCommand",
+  "qualifiedName": "FnExtensionHost::Applying::DeleteElementCommand::modelEditRequest",
+  "type": "ModelEditRequest"
+ },
+ "pin:n5:node": {
+  "kind": "item",
+  "name": "node",
+  "owner": "FnExtensionHost::Applying::DeleteElementCommand",
+  "qualifiedName": "FnExtensionHost::Applying::DeleteElementCommand::node",
+  "type": "TreeNodeHandle"
+ },
+ "pin:n6:userAnswer": {
+  "kind": "item",
+  "name": "userAnswer",
+  "owner": "FnExtensionHost::Applying::AskEditQuestion",
+  "qualifiedName": "FnExtensionHost::Applying::AskEditQuestion::userAnswer",
+  "type": "UserAnswer"
+ },
+ "pin:n6:userQuestion": {
+  "kind": "item",
+  "name": "userQuestion",
+  "owner": "FnExtensionHost::Applying::AskEditQuestion",
+  "qualifiedName": "FnExtensionHost::Applying::AskEditQuestion::userQuestion",
+  "type": "UserQuestion"
+ },
+ "pin:n7:editOutcome": {
+  "kind": "item",
+  "name": "editOutcome",
+  "owner": "FnExtensionHost::Editing::DeleteModelElement",
+  "qualifiedName": "FnExtensionHost::Editing::DeleteModelElement::editOutcome",
+  "type": "EditOutcome"
+ },
+ "pin:n7:modelEditRequest": {
+  "kind": "item",
+  "name": "modelEditRequest",
+  "owner": "FnExtensionHost::Editing::DeleteModelElement",
+  "qualifiedName": "FnExtensionHost::Editing::DeleteModelElement::modelEditRequest",
+  "type": "ModelEditRequest"
+ },
+ "pin:n9:serverPlan": {
+  "kind": "item",
+  "name": "serverPlan",
+  "owner": "FnLanguageServer::Planning::PreviewEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PreviewEditIntent::serverPlan",
+  "type": "ServerPlanAnswer"
+ },
+ "pin:n9:serverPlanRequest": {
+  "kind": "item",
+  "name": "serverPlanRequest",
+  "owner": "FnLanguageServer::Planning::PreviewEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PreviewEditIntent::serverPlanRequest",
+  "type": "ServerPlanRequest"
+ }
+}

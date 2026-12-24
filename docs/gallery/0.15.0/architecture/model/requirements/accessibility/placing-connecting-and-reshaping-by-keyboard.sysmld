@@ -1,0 +1,352 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqAccessibility::AccessibilityCapability",
+  "sources": [
+    "logical/requirements/accessibility.sysml",
+    "logical/structure/diagram-webview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "DiagramWebviewStructure::PaletteAndProperties",
+      "x": 22,
+      "y": 523,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 29,
+      "y": 383,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqAccessibility::AccessibilityCapability::PlaceAnElementByKeyboard",
+      "x": 471,
+      "y": 506,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqAccessibility::AccessibilityCapability::ConnectTwoNodesByKeyboard",
+      "x": 471,
+      "y": 646,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqAccessibility::AccessibilityCapability::AlternativesToDragging",
+      "x": 471,
+      "y": 345,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqAccessibility::AccessibilityCapability::ReconnectALineWithoutDragging",
+      "x": 471,
+      "y": 205,
+      "w": 273,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqAccessibility::AccessibilityCapability::ResizeBendAndMoveLabelsWithoutDragging",
+      "x": 471,
+      "y": 65,
+      "w": 338,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "DiagramWebviewStructure::EdgeRouting",
+      "x": 23,
+      "y": 20,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "DiagramWebviewStructure::Gestures",
+      "x": 25,
+      "y": 663,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "DiagramWebviewStructure::Keyboard",
+      "x": 20,
+      "y": 160,
+      "w": 259,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::PlaceAnElementByKeyboard",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n11",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 458
+        },
+        {
+          "x": 601,
+          "y": 458
+        },
+        {
+          "x": 601,
+          "y": 506
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::PlaceAnElementByKeyboard",
+          "DiagramWebviewStructure::PaletteAndProperties"
+        ]
+      },
+      "source": "n10",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 573
+        },
+        {
+          "x": 471,
+          "y": 573
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::ConnectTwoNodesByKeyboard",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n11",
+      "target": "n3",
+      "points": [
+        {
+          "x": 279,
+          "y": 467
+        },
+        {
+          "x": 295,
+          "y": 467
+        },
+        {
+          "x": 295,
+          "y": 680
+        },
+        {
+          "x": 471,
+          "y": 680
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::ConnectTwoNodesByKeyboard",
+          "DiagramWebviewStructure::Gestures"
+        ]
+      },
+      "source": "n8",
+      "target": "n3",
+      "points": [
+        {
+          "x": 279,
+          "y": 713
+        },
+        {
+          "x": 471,
+          "y": 713
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::AlternativesToDragging",
+          "DiagramWebviewStructure::Keyboard"
+        ]
+      },
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 150,
+          "y": 260
+        },
+        {
+          "x": 150,
+          "y": 361
+        },
+        {
+          "x": 471,
+          "y": 361
+        }
+      ]
+    },
+    {
+      "id": "e23",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::AlternativesToDragging",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n11",
+      "target": "n4",
+      "points": [
+        {
+          "x": 279,
+          "y": 417
+        },
+        {
+          "x": 471,
+          "y": 417
+        }
+      ]
+    },
+    {
+      "id": "e24",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::ReconnectALineWithoutDragging",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n11",
+      "target": "n5",
+      "points": [
+        {
+          "x": 263,
+          "y": 383
+        },
+        {
+          "x": 263,
+          "y": 289
+        },
+        {
+          "x": 471,
+          "y": 289
+        }
+      ]
+    },
+    {
+      "id": "e25",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::ReconnectALineWithoutDragging",
+          "DiagramWebviewStructure::Keyboard"
+        ]
+      },
+      "source": "n9",
+      "target": "n5",
+      "points": [
+        {
+          "x": 279,
+          "y": 235
+        },
+        {
+          "x": 471,
+          "y": 235
+        }
+      ]
+    },
+    {
+      "id": "e26",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::ResizeBendAndMoveLabelsWithoutDragging",
+          "DiagramWebviewStructure::Keyboard"
+        ]
+      },
+      "source": "n9",
+      "target": "n6",
+      "points": [
+        {
+          "x": 150,
+          "y": 160
+        },
+        {
+          "x": 150,
+          "y": 140
+        },
+        {
+          "x": 471,
+          "y": 140
+        }
+      ]
+    },
+    {
+      "id": "e27",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::ResizeBendAndMoveLabelsWithoutDragging",
+          "DiagramWebviewStructure::EdgeRouting"
+        ]
+      },
+      "source": "n7",
+      "target": "n6",
+      "points": [
+        {
+          "x": 279,
+          "y": 95
+        },
+        {
+          "x": 471,
+          "y": 95
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about placing, connecting and reshaping by keyboard (accessibility), and which parts do it?\nACC: The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.",
+    "title": "Accessibility: placing, connecting and reshaping by keyboard"
+  }
+}

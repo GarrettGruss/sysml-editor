@@ -1,0 +1,958 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 243
+    },
+    {
+     "x": 156,
+     "y": 243
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e12",
+   "points": [
+    {
+     "x": 278,
+     "y": 604
+    },
+    {
+     "x": 278,
+     "y": 687
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e13",
+   "label": "[existingPicked]",
+   "points": [
+    {
+     "x": 278,
+     "y": 727
+    },
+    {
+     "x": 278,
+     "y": 828
+    },
+    {
+     "x": 938,
+     "y": 828
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e14",
+   "label": "[newPicked]",
+   "points": [
+    {
+     "x": 298,
+     "y": 707
+    },
+    {
+     "x": 925,
+     "y": 707
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e15",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 258,
+     "y": 707
+    },
+    {
+     "x": 236,
+     "y": 707
+    },
+    {
+     "x": 236,
+     "y": 973
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e18",
+   "points": [
+    {
+     "x": 1061,
+     "y": 770
+    },
+    {
+     "x": 1061,
+     "y": 810
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e19",
+   "points": [
+    {
+     "x": 1061,
+     "y": 920
+    },
+    {
+     "x": 1061,
+     "y": 960
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "openInside : UserAction",
+   "points": [
+    {
+     "x": 400,
+     "y": 243
+    },
+    {
+     "x": 538,
+     "y": 243
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e20",
+   "label": "pathAndMarks : DiagramToDraw",
+   "points": [
+    {
+     "x": 941,
+     "y": 1023
+    },
+    {
+     "x": 791,
+     "y": 1023
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e21",
+   "label": "insideDiagram : ScreenUpdate",
+   "points": [
+    {
+     "x": 539,
+     "y": 1023
+    },
+    {
+     "x": 407,
+     "y": 1023
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e22",
+   "points": [
+    {
+     "x": 149,
+     "y": 1023
+    },
+    {
+     "x": 66,
+     "y": 1023
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "openInsideIntent : DiagramIntent",
+   "points": [
+    {
+     "x": 791,
+     "y": 243
+    },
+    {
+     "x": 945,
+     "y": 243
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 1061,
+     "y": 293
+    },
+    {
+     "x": 1061,
+     "y": 338
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "points": [
+    {
+     "x": 1061,
+     "y": 464
+    },
+    {
+     "x": 1061,
+     "y": 534
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "label": "[nothingInside]",
+   "points": [
+    {
+     "x": 1041,
+     "y": 554
+    },
+    {
+     "x": 1020,
+     "y": 554
+    },
+    {
+     "x": 1020,
+     "y": 628
+    },
+    {
+     "x": 220,
+     "y": 628
+    },
+    {
+     "x": 220,
+     "y": 973
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "label": "[severalDiagrams]",
+   "points": [
+    {
+     "x": 1041,
+     "y": 554
+    },
+    {
+     "x": 408,
+     "y": 554
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "label": "[oneDiagram]",
+   "points": [
+    {
+     "x": 1081,
+     "y": 554
+    },
+    {
+     "x": 1212,
+     "y": 554
+    },
+    {
+     "x": 1212,
+     "y": 828
+    },
+    {
+     "x": 1185,
+     "y": 828
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e9",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 1061,
+     "y": 574
+    },
+    {
+     "x": 1061,
+     "y": 644
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n12"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler clicks the mark on a node, or runs Open Inside, and the diagram of what is inside the element opens with a path that leads back up.  With several diagrams the modeler chooses; with none and something inside, a new unsaved one is made; with nothing inside the modeler is told.",
+  "title": "Flow: Drill down"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page sends Open Inside, the extension finds the diagrams rooted at the element (or its definition) and opens one, asks which when there are several, makes one when something is inside but nothing is drawn, or says that nothing is inside; the page shows the path.",
+   "geometry": {
+    "h": 1110,
+    "w": 1253,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "DrillDownFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page sends Open Inside, the extension finds the diagrams rooted at the element (or its definition) and opens one, asks which when there are several, makes one when something is inside but nothing is drawn, or says that nothing is inside; the page shows the path.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "DrillDownFlow",
+    "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension finds the diagrams whose root is the element, or its definition when it has none of its own.",
+   "geometry": {
+    "h": 126,
+    "w": 259,
+    "x": 912,
+    "y": 318
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "findInside : FindDiagramsInside",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::DrillDownFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension finds the diagrams whose root is the element, or its definition when it has none of its own.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "findInside",
+    "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::host::findInside",
+    "type": "FnExtensionHostDiagram::State::FindDiagramsInside"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension opens the diagram in a new tab and records the origin of the tab.",
+   "geometry": {
+    "h": 110,
+    "w": 247,
+    "x": 918,
+    "y": 790
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "openDiagram : OpenDiagramEditor",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::DrillDownFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension opens the diagram in a new tab and records the origin of the tab.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "openDiagram",
+    "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::host::openDiagram",
+    "type": "FnExtensionHostDiagram::DiagramEditing::OpenDiagramEditor"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Something is inside but no diagram shows it: the extension makes a new unsaved diagram rooted at the element.",
+   "geometry": {
+    "h": 126,
+    "w": 272,
+    "x": 905,
+    "y": 624
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "makeDiagram : CreateDiagramFromModel",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::DrillDownFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "Something is inside but no diagram shows it: the extension makes a new unsaved diagram rooted at the element.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "makeDiagram",
+    "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::host::makeDiagram",
+    "type": "FnExtensionHostDiagram::State::CreateDiagramFromModel"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension tells the page which nodes have a diagram, the path of the open diagram and the rows of Properties.",
+   "geometry": {
+    "h": 126,
+    "w": 241,
+    "x": 921,
+    "y": 940
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "sendPath : SendDrillDownState",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::DrillDownFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension tells the page which nodes have a diagram, the path of the open diagram and the rows of Properties.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendPath",
+    "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::host::sendPath",
+    "type": "FnExtensionHostDiagram::DiagramEditing::SendDrillDownState"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 213
+   },
+   "id": "n14",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 990
+   },
+   "id": "n15",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1021,
+    "y": 514
+   },
+   "id": "n2",
+   "label": "whatIsInside",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "whatIsInside",
+    "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::whatIsInside"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 238,
+    "y": 667
+   },
+   "id": "n3",
+   "label": "pickedDiagram",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "pickedDiagram",
+    "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::pickedDiagram"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler clicks the small mark on a node, or runs Open Inside on the selected node.",
+   "geometry": {
+    "h": 100,
+    "w": 244,
+    "x": 136,
+    "y": 173
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "clickMark",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::DrillDownFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler clicks the small mark on a node, or runs Open Inside on the selected node.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "clickMark",
+    "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::modeler::clickMark"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "With several diagrams the modeler picks one in a list, or picks New diagram and a kind, or dismisses the list.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 128,
+    "y": 484
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "chooseDiagram",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::DrillDownFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "With several diagrams the modeler picks one in a list, or picks New diagram and a kind, or dismisses the list.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "chooseDiagram",
+    "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::modeler::chooseDiagram"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the inside diagram with its path, or the message \"Nothing is inside\" or \"This diagram already shows the inside\".",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 129,
+    "y": 953
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "seeResult",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::DrillDownFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the inside diagram with its path, or the message \"Nothing is inside\" or \"This diagram already shows the inside\".",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeResult",
+    "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::modeler::seeResult"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page sends Open Inside with the node, after its guards on focus and selection.",
+   "geometry": {
+    "h": 110,
+    "w": 253,
+    "x": 518,
+    "y": 168
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "sendOpenInside : PostIntentToHost",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::DrillDownFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page sends Open Inside with the node, after its guards on focus and selection.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendOpenInside",
+    "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::page::sendOpenInside",
+    "type": "FnDiagramWebview::Page::PostIntentToHost"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page shows the path with Go Up and Open Inside, shortened when it does not fit.",
+   "geometry": {
+    "h": 110,
+    "w": 252,
+    "x": 519,
+    "y": 948
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "showPath : ShowDrillDownPath",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::DrillDownFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page shows the path with Go Up and Open Inside, shortened when it does not fit.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "showPath",
+    "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::page::showPath",
+    "type": "FnDiagramWebview::PanelContent::ShowDrillDownPath"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension resolves the node to its element and remembers where the user came from.",
+   "geometry": {
+    "h": 100,
+    "w": 233,
+    "x": 925,
+    "y": 173
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "takeOpenInside : NavigateDrillDown",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::DrillDownFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension resolves the node to its element and remembers where the user came from.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takeOpenInside",
+    "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::host::takeOpenInside",
+    "type": "FnExtensionHostDiagram::DiagramEditing::NavigateDrillDown"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:diagramHits",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::FindDiagramsInside"
+   },
+   "label": "diagramHits",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::State::FindDiagramsInside::diagramHits",
+    "type": "DiagramHits"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramHits",
+    "qualifiedName": "FnExtensionHostDiagram::State::FindDiagramsInside::diagramHits",
+    "type": "DiagramHits"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramHits : DiagramHits (inherited from FindDiagramsInside)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:diagramViewModel",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::OpenDiagramEditor"
+   },
+   "label": "diagramViewModel",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::OpenDiagramEditor::diagramViewModel",
+    "shownType": "DiagramToDraw",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramViewModel",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::OpenDiagramEditor::diagramViewModel",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramViewModel : InterfacesL1::DiagramToDraw (inherited from OpenDiagramEditor)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:diagramDocumentContent",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::CreateDiagramFromModel"
+   },
+   "label": "diagramDocumentContent",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::State::CreateDiagramFromModel::diagramDocumentContent",
+    "type": "DiagramDocumentContent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramDocumentContent",
+    "qualifiedName": "FnExtensionHostDiagram::State::CreateDiagramFromModel::diagramDocumentContent",
+    "type": "DiagramDocumentContent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramDocumentContent : DiagramDocumentContent (inherited from CreateDiagramFromModel)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:diagramViewModel",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::SendDrillDownState"
+   },
+   "label": "diagramViewModel",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::SendDrillDownState::diagramViewModel",
+    "shownType": "DiagramToDraw",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramViewModel",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::SendDrillDownState::diagramViewModel",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramViewModel : InterfacesL1::DiagramToDraw (inherited from SendDrillDownState)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:diagramIntent",
+   "inherited": {
+    "from": "FnDiagramWebview::Page::PostIntentToHost"
+   },
+   "label": "diagramIntent",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+    "shownType": "DiagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramIntent",
+    "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramIntent : InterfacesL1::DiagramIntent (inherited from PostIntentToHost)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:panelState",
+   "inherited": {
+    "from": "FnDiagramWebview::PanelContent::ShowDrillDownPath"
+   },
+   "label": "panelState",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::PanelContent::ShowDrillDownPath::panelState",
+    "type": "PanelState"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "panelState",
+    "qualifiedName": "FnDiagramWebview::PanelContent::ShowDrillDownPath::panelState",
+    "type": "PanelState"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in panelState : PanelState (inherited from ShowDrillDownPath)"
+  }
+ ],
+ "root": "FlowDiagramAuthoring::DrillDownFlow",
+ "swimlanes": true
+}

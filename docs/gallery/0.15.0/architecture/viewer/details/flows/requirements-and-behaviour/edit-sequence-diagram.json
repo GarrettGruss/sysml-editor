@@ -1,0 +1,593 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "dragMessage"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "operation : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takeIntent : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planMessage : PlanMessage"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "plan : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planMessage : PlanMessage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendPlan : PlanEditIntent"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession flow",
+  "name": "planAnswer : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendPlan : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "saveText : SaveEditAndFollowDetail"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "viewModel : DiagramToDraw",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "saveText : SaveEditAndFollowDetail"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "layOutSequence : LayoutSequenceView"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession flow",
+  "name": "newMessage : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "layOutSequence : LayoutSequenceView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeMessage"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeMessage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "drag : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "dragMessage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "connectLifelines : ConnectNodes"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "messageIntent : DiagramIntent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "connectLifelines : ConnectNodes"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askName : AskEditQuestion"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession flow",
+  "name": "nameQuestion : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askName : AskEditQuestion"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "typeName"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "typeName"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "nameGiven"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "name": "[nameTyped]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "nameGiven"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "makeMessage : EditBehaviour"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "nameGiven"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "editIntent : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "makeMessage : EditBehaviour"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takeIntent : PlanEditIntent"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The page connects the lifelines, the extension asks for the name of the message, the core writes the message in time order, and the page lays out only the lifeline columns and widths, never the order of the messages.",
+  "kind": "action def",
+  "name": "EditSequenceDiagramFlow",
+  "owner": "FlowRequirementsAndBehaviour",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow"
+ },
+ "n10": {
+  "documentation": "The extension saves the text, brings the diagram along and records one undo step.",
+  "kind": "perform",
+  "name": "saveText",
+  "owner": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::host::saveText",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "layOutSequence : LayoutSequenceView"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendPlan : PlanEditIntent"
+   }
+  ],
+  "type": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail"
+ },
+ "n11": {
+  "documentation": "The server takes the edit intent.",
+  "kind": "perform",
+  "name": "takeIntent",
+  "owner": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::server",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::server::takeIntent",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "makeMessage : EditBehaviour"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "planMessage : PlanMessage"
+   }
+  ],
+  "type": "FnLanguageServer::Planning::PlanEditIntent"
+ },
+ "n12": {
+  "documentation": "The server answers with the plan.",
+  "kind": "perform",
+  "name": "sendPlan",
+  "owner": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::server",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::server::sendPlan",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "planMessage : PlanMessage"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "saveText : SaveEditAndFollowDetail"
+   }
+  ],
+  "type": "FnLanguageServer::Planning::PlanEditIntent"
+ },
+ "n13": {
+  "documentation": "The core writes the message at the place in time order that matches the height where its line was started, with a new part for the receiver when it has none.",
+  "kind": "perform",
+  "name": "planMessage",
+  "owner": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::core",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::core::planMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendPlan : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takeIntent : PlanEditIntent"
+   }
+  ],
+  "type": "FnRustCoreEdit::Behaviour::PlanMessage"
+ },
+ "n14": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "dragMessage"
+   }
+  ]
+ },
+ "n15": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "nameGiven"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeMessage"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "nameGiven",
+  "owner": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::nameGiven",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "makeMessage : EditBehaviour"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "typeName"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler drags a line from one lifeline to another; the height at which the line starts decides the place of the message in time order.",
+  "kind": "perform",
+  "name": "dragMessage",
+  "owner": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::modeler",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::modeler::dragMessage",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "connectLifelines : ConnectNodes"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler types the name, or cancels; an empty name is allowed and gives an unnamed message.",
+  "kind": "perform",
+  "name": "typeName",
+  "owner": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::modeler",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::modeler::typeName",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "nameGiven"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askName : AskEditQuestion"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The modeler sees the message as an arrow between the two lifelines, at that place in time order.",
+  "kind": "perform",
+  "name": "seeMessage",
+  "owner": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::modeler",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::modeler::seeMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "layOutSequence : LayoutSequenceView"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The page draws the ghost line between the lifelines and posts the intent.",
+  "kind": "perform",
+  "name": "connectLifelines",
+  "owner": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::page",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::page::connectLifelines",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "askName : AskEditQuestion"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "dragMessage"
+   }
+  ],
+  "type": "FnDiagramWebview::PointerGestures::ConnectNodes"
+ },
+ "n7": {
+  "documentation": "The page places the lifelines in columns and the messages down the page in time order; only column order and widths are stored.",
+  "kind": "perform",
+  "name": "layOutSequence",
+  "owner": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::page",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::page::layOutSequence",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "saveText : SaveEditAndFollowDetail"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeMessage"
+   }
+  ],
+  "type": "FnDiagramWebview::Placement::LayoutSequenceView"
+ },
+ "n8": {
+  "documentation": "The extension asks for the name of the message.",
+  "kind": "perform",
+  "name": "askName",
+  "owner": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::host::askName",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "connectLifelines : ConnectNodes"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "typeName"
+   }
+  ],
+  "type": "FnExtensionHost::Applying::AskEditQuestion"
+ },
+ "n9": {
+  "documentation": "The extension turns it into the edit of a message in the interaction, and asks the server for the plan.",
+  "kind": "perform",
+  "name": "makeMessage",
+  "owner": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::host::makeMessage",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "nameGiven"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takeIntent : PlanEditIntent"
+   }
+  ],
+  "type": "FnExtensionHost::Editing::EditBehaviour"
+ },
+ "pin:n11:serverPlan": {
+  "kind": "item",
+  "name": "serverPlan",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+  "type": "ServerPlanAnswer"
+ },
+ "pin:n11:serverPlanRequest": {
+  "kind": "item",
+  "name": "serverPlanRequest",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+  "type": "ServerPlanRequest"
+ },
+ "pin:n12:serverPlan": {
+  "kind": "item",
+  "name": "serverPlan",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+  "type": "ServerPlanAnswer"
+ },
+ "pin:n12:serverPlanRequest": {
+  "kind": "item",
+  "name": "serverPlanRequest",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+  "type": "ServerPlanRequest"
+ },
+ "pin:n13:operation": {
+  "kind": "item",
+  "name": "operation",
+  "owner": "FnRustCoreEdit::Behaviour::PlanMessage",
+  "qualifiedName": "FnRustCoreEdit::Behaviour::PlanMessage::operation",
+  "type": "EditOperation"
+ },
+ "pin:n13:plan": {
+  "kind": "item",
+  "name": "plan",
+  "owner": "FnRustCoreEdit::Behaviour::PlanMessage",
+  "qualifiedName": "FnRustCoreEdit::Behaviour::PlanMessage::plan",
+  "type": "EditPlan"
+ },
+ "pin:n6:gesturePlan": {
+  "kind": "item",
+  "name": "gesturePlan",
+  "owner": "FnDiagramWebview::PointerGestures::ConnectNodes",
+  "qualifiedName": "FnDiagramWebview::PointerGestures::ConnectNodes::gesturePlan",
+  "type": "GesturePlan"
+ },
+ "pin:n6:pointerInput": {
+  "kind": "item",
+  "name": "pointerInput",
+  "owner": "FnDiagramWebview::PointerGestures::ConnectNodes",
+  "qualifiedName": "FnDiagramWebview::PointerGestures::ConnectNodes::pointerInput",
+  "type": "PointerInput"
+ },
+ "pin:n7:layoutRequest": {
+  "kind": "item",
+  "name": "layoutRequest",
+  "owner": "FnDiagramWebview::Placement::LayoutSequenceView",
+  "qualifiedName": "FnDiagramWebview::Placement::LayoutSequenceView::layoutRequest",
+  "type": "LayoutRequest"
+ },
+ "pin:n7:layoutResult": {
+  "kind": "item",
+  "name": "layoutResult",
+  "owner": "FnDiagramWebview::Placement::LayoutSequenceView",
+  "qualifiedName": "FnDiagramWebview::Placement::LayoutSequenceView::layoutResult",
+  "type": "LayoutResult"
+ },
+ "pin:n8:userAnswer": {
+  "kind": "item",
+  "name": "userAnswer",
+  "owner": "FnExtensionHost::Applying::AskEditQuestion",
+  "qualifiedName": "FnExtensionHost::Applying::AskEditQuestion::userAnswer",
+  "type": "UserAnswer"
+ },
+ "pin:n8:userQuestion": {
+  "kind": "item",
+  "name": "userQuestion",
+  "owner": "FnExtensionHost::Applying::AskEditQuestion",
+  "qualifiedName": "FnExtensionHost::Applying::AskEditQuestion::userQuestion",
+  "type": "UserQuestion"
+ },
+ "pin:n9:editOutcome": {
+  "kind": "item",
+  "name": "editOutcome",
+  "owner": "FnExtensionHost::Editing::EditBehaviour",
+  "qualifiedName": "FnExtensionHost::Editing::EditBehaviour::editOutcome",
+  "type": "EditOutcome"
+ },
+ "pin:n9:modelEditRequest": {
+  "kind": "item",
+  "name": "modelEditRequest",
+  "owner": "FnExtensionHost::Editing::EditBehaviour",
+  "qualifiedName": "FnExtensionHost::Editing::EditBehaviour::modelEditRequest",
+  "type": "ModelEditRequest"
+ }
+}

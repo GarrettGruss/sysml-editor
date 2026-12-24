@@ -1,0 +1,350 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 150,
+     "y": 317
+    },
+    {
+     "x": 150,
+     "y": 281
+    },
+    {
+     "x": 477,
+     "y": 281
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 279,
+     "y": 367
+    },
+    {
+     "x": 477,
+     "y": 367
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n9",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 150,
+     "y": 417
+    },
+    {
+     "x": 150,
+     "y": 453
+    },
+    {
+     "x": 477,
+     "y": 453
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n9"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n4",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 274,
+     "y": 129
+    },
+    {
+     "x": 472,
+     "y": 129
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n4"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 147,
+     "y": 179
+    },
+    {
+     "x": 147,
+     "y": 215
+    },
+    {
+     "x": 472,
+     "y": 215
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 147,
+     "y": 79
+    },
+    {
+     "x": 147,
+     "y": 43
+    },
+    {
+     "x": 472,
+     "y": 43
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n8"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Interaction own?\nGestures owns 7 modules; the 3 with most entry points are shown, 4 more are in src/webview/diagram (4).\nKeyboard owns 7 modules; the 3 with most entry points are shown, 4 more are in src/webview/diagram (4).",
+  "title": "Code ownership: Interaction"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 20,
+    "y": 79
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "Gestures",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Gestures",
+    "qualifiedName": "DiagramWebviewStructure::Gestures"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 317
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "Keyboard",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Keyboard",
+    "qualifiedName": "DiagramWebviewStructure::Keyboard"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 201,
+    "x": 472,
+    "y": 106
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "src_webview_diagram_connect",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_diagram_connect",
+    "qualifiedName": "PhysicalModel::src_webview_diagram_connect"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 177,
+    "x": 477,
+    "y": 258
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "src_webview_diagram_find",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_diagram_find",
+    "qualifiedName": "PhysicalModel::src_webview_diagram_find"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 216,
+    "x": 472,
+    "y": 192
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "src_webview_diagram_interaction",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_diagram_interaction",
+    "qualifiedName": "PhysicalModel::src_webview_diagram_interaction"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 220,
+    "x": 477,
+    "y": 344
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "src_webview_diagram_key_modes",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_diagram_key_modes",
+    "qualifiedName": "PhysicalModel::src_webview_diagram_key_modes"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 185,
+    "x": 472,
+    "y": 20
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "src_webview_diagram_lasso",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_diagram_lasso",
+    "qualifiedName": "PhysicalModel::src_webview_diagram_lasso"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 187,
+    "x": 477,
+    "y": 430
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "src_webview_diagram_menu",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_diagram_menu",
+    "qualifiedName": "PhysicalModel::src_webview_diagram_menu"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "DiagramWebviewStructure::Interaction"
+}

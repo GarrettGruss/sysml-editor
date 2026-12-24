@@ -1,0 +1,282 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramWebview"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC> AccessibilityCapability"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramWebview"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC> AccessibilityCapability"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramWebview"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI> AgentIntegrationCapability"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramWebview"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED> DiagramEditorCapability"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramWebview"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI> DiagramFilesCapability"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramWebview"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY> DiagramLayoutCapability"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramWebview"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DSW> DiagramSwimlanesCapability"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramWebview"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW> WebViewerCapability"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The browser page of a diagram: it lays out nodes, routes lines, draws the SysML notation as SVG and turns pointer and keyboard input into intents for the extension host. It never reads the model itself and runs in a sandbox that talks to the host only by messages.",
+  "kind": "part def",
+  "name": "DiagramWebview",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::DiagramWebview",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC> AccessibilityCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC> AccessibilityCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI> AgentIntegrationCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED> DiagramEditorCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI> DiagramFilesCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY> DiagramLayoutCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DSW> DiagramSwimlanesCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW> WebViewerCapability"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.",
+  "kind": "requirement",
+  "name": "AccessibilityCapability",
+  "owner": "ReqAccessibility",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramWebview"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramWebview"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+  "kind": "requirement",
+  "name": "AgentIntegrationCapability",
+  "owner": "ReqAgentIntegration",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramWebview"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+  "kind": "requirement",
+  "name": "DiagramEditorCapability",
+  "owner": "ReqDiagramEditor",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramWebview"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The .sysmld diagram file format and how diagram files are stored, loaded, and saved.",
+  "kind": "requirement",
+  "name": "DiagramFilesCapability",
+  "owner": "ReqDiagramFiles",
+  "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramWebview"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The goal is 80% less agent effort on layout. The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.",
+  "kind": "requirement",
+  "name": "DiagramLayoutCapability",
+  "owner": "ReqDiagramLayout",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramWebview"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Swimlanes in action diagrams: how actions are grouped into lanes by the part that performs them, and how lanes are drawn, edited and stored.",
+  "kind": "requirement",
+  "name": "DiagramSwimlanesCapability",
+  "owner": "ReqDiagramSwimlanes",
+  "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramWebview"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "A read-only web page in the gallery that draws a release's diagrams in a browser, without VS Code or a language server.",
+  "kind": "requirement",
+  "name": "WebViewerCapability",
+  "owner": "ReqWebViewer",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramWebview"
+   }
+  ]
+ }
+}

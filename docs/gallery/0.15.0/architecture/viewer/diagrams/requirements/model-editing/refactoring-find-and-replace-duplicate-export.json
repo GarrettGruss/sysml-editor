@@ -1,0 +1,349 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 350
+    },
+    {
+     "x": 296,
+     "y": 350
+    },
+    {
+     "x": 296,
+     "y": 356
+    },
+    {
+     "x": 426,
+     "y": 356
+    },
+    {
+     "x": 426,
+     "y": 243
+    },
+    {
+     "x": 472,
+     "y": 243
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 210
+    },
+    {
+     "x": 472,
+     "y": 210
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 375
+    },
+    {
+     "x": 472,
+     "y": 375
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 490
+    },
+    {
+     "x": 599,
+     "y": 490
+    },
+    {
+     "x": 599,
+     "y": 454
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 325
+    },
+    {
+     "x": 418,
+     "y": 325
+    },
+    {
+     "x": 418,
+     "y": 103
+    },
+    {
+     "x": 472,
+     "y": 103
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 70
+    },
+    {
+     "x": 472,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n4"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about refactoring: find and replace, duplicate, export (model editing), and which parts do it?\nMED: Productivity editing operations on the model, such as redefining features and find and replace.",
+  "title": "Model editing: refactoring: find and replace, duplicate, export"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Find and replace over names and documentation SHALL first list every planned edit. Name replacement SHALL reuse the rename planner and update references. Documentation replacement SHALL edit only documentation text. All edits SHALL be applied as one edit, saved at once and undone in one step. A replace that would create a name clash SHALL be refused.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 472,
+    "y": 177
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<MED-04> FindAndReplaceWithPreview",
+   "props": {
+    "documentation": "Find and replace over names and documentation SHALL first list every planned edit. Name replacement SHALL reuse the rename planner and update references. Documentation replacement SHALL edit only documentation text. All edits SHALL be applied as one edit, saved at once and undone in one step. A replace that would create a name clash SHALL be refused.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FindAndReplaceWithPreview",
+    "qualifiedName": "ReqModelEditing::ModelEditingCapability::FindAndReplaceWithPreview",
+    "shortName": "MED-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor SHALL duplicate an element into a chosen owner with a unique name, copying owned members and keeping its own outgoing references (type, redefinitions, targets) but not connections to outside elements, and SHALL refuse a duplicate that breaks a rule. Duplicating SHALL NOT copy connections to elements outside the copy.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 472,
+    "y": 354
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<MED-05> DuplicateAnElement",
+   "props": {
+    "documentation": "The editor SHALL duplicate an element into a chosen owner with a unique name, copying owned members and keeping its own outgoing references (type, redefinitions, targets) but not connections to outside elements, and SHALL refuse a duplicate that breaks a rule. Duplicating SHALL NOT copy connections to elements outside the copy.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DuplicateAnElement",
+    "qualifiedName": "ReqModelEditing::ModelEditingCapability::DuplicateAnElement",
+    "shortName": "MED-05"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor SHALL move or copy a package to its own file with references valid, and create a file from a template.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 472,
+    "y": 37
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<MED-10> ExportAPackage",
+   "props": {
+    "documentation": "The editor SHALL move or copy a package to its own file with references valid, and create a file from a template.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ExportAPackage",
+    "qualifiedName": "ReqModelEditing::ModelEditingCapability::ExportAPackage",
+    "shortName": "MED-10"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 23,
+    "y": 160
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "ModelEditHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelEditHost",
+    "qualifiedName": "ExtensionHostStructure::ModelEditHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 35,
+    "y": 440
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "ModelService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelService",
+    "qualifiedName": "ExtensionHostStructure::ModelService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "New file and folder typed in place in the tree, bundled file templates, create relationship from a tree item, add library folder and the helper of workspace symbol search.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 23,
+    "y": 20
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "TreeActions",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "New file and folder typed in place in the tree, bundled file templates, create relationship from a tree item, add library folder and the helper of workspace symbol search.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "TreeActions",
+    "qualifiedName": "ExtensionHostStructure::TreeActions"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 300
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "RenameMove",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RenameMove",
+    "qualifiedName": "RustCoreEditStructure::RenameMove"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqModelEditing::ModelEditingCapability"
+}

@@ -1,0 +1,426 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n10:n4",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 266,
+     "y": 53
+    },
+    {
+     "x": 464,
+     "y": 53
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "allocation",
+   "target": "n4"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n10:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 143,
+     "y": 120
+    },
+    {
+     "x": 143,
+     "y": 139
+    },
+    {
+     "x": 464,
+     "y": 139
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n9:n2",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 133,
+     "y": 404
+    },
+    {
+     "x": 133,
+     "y": 368
+    },
+    {
+     "x": 443,
+     "y": 368
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "allocation",
+   "target": "n2"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n9:n3",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 245,
+     "y": 454
+    },
+    {
+     "x": 443,
+     "y": 454
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "allocation",
+   "target": "n3"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n9:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 133,
+     "y": 504
+    },
+    {
+     "x": 133,
+     "y": 540
+    },
+    {
+     "x": 443,
+     "y": 540
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "allocation",
+   "target": "n8"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n11:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 279,
+     "y": 216
+    },
+    {
+     "x": 477,
+     "y": 216
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n11:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 150,
+     "y": 282
+    },
+    {
+     "x": 150,
+     "y": 302
+    },
+    {
+     "x": 477,
+     "y": 302
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "allocation",
+   "target": "n7"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Edit planner own?\nBehaviour edits owns 4 modules; the 3 with most entry points are shown, 1 more are in crates/sysml-core/src/edit (1).",
+  "title": "Code ownership: Edit planner: Behaviour edits, Requirement edits and Diagram sync"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Keeps diagram files and diagrams.toml in step with model edits such as renames, moves and deletes, and records the text each plan was made from.",
+   "geometry": {
+    "h": 100,
+    "w": 246,
+    "x": 20,
+    "y": 20
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "DiagramSync",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Keeps diagram files and diagrams.toml in step with model edits such as renames, moves and deletes, and records the text each plan was made from.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramSync",
+    "qualifiedName": "RustCoreEditStructure::DiagramSync"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Plans for the requirements editor: verify and derivation links, sections and paragraphs of a requirements document, and the parts of a requirement.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 182
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "RequirementEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans for the requirements editor: verify and derivation links, sections and paragraphs of a requirements document, and the parts of a requirement.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementEdits",
+    "qualifiedName": "RustCoreEditStructure::RequirementEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 233,
+    "x": 443,
+    "y": 345
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__edit__behavior",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__edit__behavior",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__edit__behavior"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 275,
+    "x": 443,
+    "y": 431
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__edit__behavior_model",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__edit__behavior_model",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__edit__behavior_model"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 237,
+    "x": 464,
+    "y": 30
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__edit__diagrams",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__edit__diagrams",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__edit__diagrams"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 245,
+    "x": 464,
+    "y": 116
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__edit__list_names",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__edit__list_names",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__edit__list_names"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 289,
+    "x": 477,
+    "y": 193
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__edit__requirement_parts",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__edit__requirement_parts",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__edit__requirement_parts"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 259,
+    "x": 477,
+    "y": 279
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__edit__requirements",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__edit__requirements",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__edit__requirements"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 239,
+    "x": 443,
+    "y": 517
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__edit__variability",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__edit__variability",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__edit__variability"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Plans and reading for behaviour: successions, transitions, state actions, messages, use cases and variability.",
+   "geometry": {
+    "h": 100,
+    "w": 225,
+    "x": 20,
+    "y": 404
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "BehaviourEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans and reading for behaviour: successions, transitions, state actions, messages, use cases and variability.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "BehaviourEdits",
+    "qualifiedName": "RustCoreEditStructure::BehaviourEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "RustCoreEditStructure::EditPlanner"
+}

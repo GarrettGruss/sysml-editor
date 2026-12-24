@@ -1,0 +1,265 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "ExtensionHostStructure::ModelTree",
+  "sources": [
+    "logical/structure/extension-host.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "PhysicalModel::src_tree_templates",
+      "x": 475,
+      "y": 344,
+      "w": 130,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "PhysicalModel::src_tree_tree_model",
+      "x": 473,
+      "y": 20,
+      "w": 138,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "PhysicalModel::src_tree_tree_provider",
+      "x": 473,
+      "y": 106,
+      "w": 151,
+      "h": 46
+    },
+    {
+      "id": "n13",
+      "ref": "PhysicalModel::src_webview_properties_render",
+      "x": 476,
+      "y": 496,
+      "w": 204,
+      "h": 46
+    },
+    {
+      "id": "n2",
+      "ref": "ExtensionHostStructure::ModelTreeView",
+      "x": 20,
+      "y": 79,
+      "w": 255,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "ExtensionHostStructure::SidebarViews",
+      "x": 20,
+      "y": 555,
+      "w": 258,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "ExtensionHostStructure::TreeActions",
+      "x": 20,
+      "y": 317,
+      "w": 257,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::src_tree_create_relationship",
+      "x": 475,
+      "y": 430,
+      "w": 184,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::src_tree_filters",
+      "x": 473,
+      "y": 192,
+      "w": 107,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::src_tree_new_entry",
+      "x": 475,
+      "y": 258,
+      "w": 133,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "PhysicalModel::src_tree_outline_view",
+      "x": 476,
+      "y": 582,
+      "w": 146,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "PhysicalModel::src_tree_properties_view",
+      "x": 476,
+      "y": 668,
+      "w": 165,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n2:n11": {
+      "points": [
+        {
+          "x": 148,
+          "y": 79
+        },
+        {
+          "x": 148,
+          "y": 43
+        },
+        {
+          "x": 473,
+          "y": 43
+        }
+      ]
+    },
+    "d:allocation:n2:n12": {
+      "points": [
+        {
+          "x": 275,
+          "y": 129
+        },
+        {
+          "x": 473,
+          "y": 129
+        }
+      ]
+    },
+    "d:allocation:n2:n6": {
+      "points": [
+        {
+          "x": 148,
+          "y": 179
+        },
+        {
+          "x": 148,
+          "y": 215
+        },
+        {
+          "x": 473,
+          "y": 215
+        }
+      ]
+    },
+    "d:allocation:n3:n13": {
+      "points": [
+        {
+          "x": 149,
+          "y": 555
+        },
+        {
+          "x": 149,
+          "y": 519
+        },
+        {
+          "x": 476,
+          "y": 519
+        }
+      ]
+    },
+    "d:allocation:n3:n8": {
+      "points": [
+        {
+          "x": 278,
+          "y": 605
+        },
+        {
+          "x": 476,
+          "y": 605
+        }
+      ]
+    },
+    "d:allocation:n3:n9": {
+      "points": [
+        {
+          "x": 149,
+          "y": 655
+        },
+        {
+          "x": 149,
+          "y": 691
+        },
+        {
+          "x": 476,
+          "y": 691
+        }
+      ]
+    },
+    "d:allocation:n4:n10": {
+      "points": [
+        {
+          "x": 277,
+          "y": 367
+        },
+        {
+          "x": 475,
+          "y": 367
+        }
+      ]
+    },
+    "d:allocation:n4:n5": {
+      "points": [
+        {
+          "x": 149,
+          "y": 417
+        },
+        {
+          "x": 149,
+          "y": 453
+        },
+        {
+          "x": 475,
+          "y": 453
+        }
+      ]
+    },
+    "d:allocation:n4:n7": {
+      "points": [
+        {
+          "x": 149,
+          "y": 317
+        },
+        {
+          "x": 149,
+          "y": 281
+        },
+        {
+          "x": 475,
+          "y": 281
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Model tree own?\nModel tree view owns 9 modules; the 3 with most entry points are shown, 6 more are in src/tree (6).\nTree actions owns 6 modules; the 3 with most entry points are shown, 3 more are in src/tree (3).\nSidebar views owns 6 modules; the 3 with most entry points are shown, 3 more are in src/tree (1), src/webview/properties (1), src/webview/search (1).",
+    "title": "Code ownership: Model tree"
+  }
+}

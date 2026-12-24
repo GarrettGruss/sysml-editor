@@ -1,0 +1,327 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "modelCommandRuns",
+   "points": [
+    {
+     "x": 249,
+     "y": 170
+    },
+    {
+     "x": 390.5,
+     "y": 170
+    },
+    {
+     "x": 390.5,
+     "y": 234
+    },
+    {
+     "x": 532,
+     "y": 234
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "projectCommandRuns",
+   "points": [
+    {
+     "x": 149,
+     "y": 149
+    },
+    {
+     "x": 38,
+     "y": 149
+    },
+    {
+     "x": 38,
+     "y": 361
+    },
+    {
+     "x": 70,
+     "y": 361
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "diagramCommandRuns",
+   "points": [
+    {
+     "x": 199,
+     "y": 172
+    },
+    {
+     "x": 199,
+     "y": 232
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e4",
+   "label": "toolingCommandRuns",
+   "points": [
+    {
+     "x": 249,
+     "y": 137.5
+    },
+    {
+     "x": 526,
+     "y": 137.5
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e5",
+   "label": "projectErrorOutcomes",
+   "points": [
+    {
+     "x": 330,
+     "y": 361
+    },
+    {
+     "x": 648,
+     "y": 361
+    },
+    {
+     "x": 648,
+     "y": 278
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e6",
+   "label": "diagramErrorOutcomes",
+   "points": [
+    {
+     "x": 349,
+     "y": 250
+    },
+    {
+     "x": 532,
+     "y": 250
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e7",
+   "label": "toolingErrorOutcomes",
+   "points": [
+    {
+     "x": 648,
+     "y": 172
+    },
+    {
+     "x": 648,
+     "y": 232
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "interface",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the parts of CLI work together?\nThe code of the leaves is in: Code ownership: CLI: Manifest commands and Diagram list commands.",
+  "title": "CLI: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The sysml command line: the same model operations as the editor, for scripts, CI and agents, with a JSON envelope and fixed exit codes.",
+   "geometry": {
+    "h": 374,
+    "w": 780,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "Cli",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The sysml command line: the same model operations as the editor, for scripts, CI and agents, with a JSON envelope and fixed exit codes.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Cli",
+    "qualifiedName": "CliStructure::Cli"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 100,
+    "x": 129,
+    "y": 106
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "frame : Frame",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "frame",
+    "qualifiedName": "CliStructure::Cli::'frame'",
+    "type": "Frame"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 232,
+    "x": 512,
+    "y": 212
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "modelCommands : ModelCommands",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "modelCommands",
+    "qualifiedName": "CliStructure::Cli::modelCommands",
+    "type": "ModelCommands"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 260,
+    "x": 50,
+    "y": 318
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "manifestCommands : ManifestCommands",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "manifestCommands",
+    "qualifiedName": "CliStructure::Cli::manifestCommands",
+    "type": "ManifestCommands"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 299,
+    "x": 30,
+    "y": 212
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "diagramListCommands : DiagramListCommands",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramListCommands",
+    "qualifiedName": "CliStructure::Cli::diagramListCommands",
+    "type": "DiagramListCommands"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 244,
+    "x": 506,
+    "y": 106
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "toolingCommands : ToolingCommands",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "toolingCommands",
+    "qualifiedName": "CliStructure::Cli::toolingCommands",
+    "type": "ToolingCommands"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "CliStructure::Cli"
+}

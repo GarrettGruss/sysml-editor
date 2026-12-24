@@ -1,0 +1,274 @@
+{
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DriftCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PHM-07> PlannedFunctions"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PhysicalRun"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PHM-03> StructuralDriftCheck"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PhysicalCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PHM-03> StructuralDriftCheck"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AllocationRecords"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PHM-04> AllocationLink"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DriftCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PHM-05> DriftChecks"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PHM-05> DriftChecks"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PhysicalConfig"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PHM-05> DriftChecks"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The [physical] table of sysml.toml, the embedded metadata library and the crate's module list.",
+  "kind": "part def",
+  "name": "PhysicalConfig",
+  "owner": "SysmlPhysicalStructure",
+  "qualifiedName": "SysmlPhysicalStructure::PhysicalConfig",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PHM-05> DriftChecks"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "The operations behind extract, allocate and check and the matching agent tools.",
+  "kind": "part def",
+  "name": "PhysicalRun",
+  "owner": "SysmlPhysicalStructure",
+  "qualifiedName": "SysmlPhysicalStructure::PhysicalRun",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PHM-03> StructuralDriftCheck"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "`sysml physical extract --check` SHALL regenerate the model in memory, write nothing, and exit 1 only on structural differences (elements added, removed, renamed or moved, `@CodeRef` changes, call edges, IDs of existing elements), listing them. Differences in symbol hashes alone SHALL pass, with one summary line giving their count. CI SHALL use this command instead of a diff of the regenerated files.",
+  "kind": "requirement",
+  "name": "StructuralDriftCheck",
+  "owner": "ReqPhysicalModel::PhysicalModelCapability",
+  "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::StructuralDriftCheck",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PhysicalCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PhysicalRun"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Logical functions and components SHALL be linked to physical elements by SysML `allocate` in a separate reviewed file, referencing elements by ID.",
+  "kind": "requirement",
+  "name": "AllocationLink",
+  "owner": "ReqPhysicalModel::PhysicalModelCapability",
+  "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::AllocationLink",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AllocationRecords"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "`sysml validate` and `sysml physical check` SHALL report logical functions with no allocation, significant physical elements that trace to no logical element and are not marked infrastructure, and allocations to removed symbols, naming the symbol.",
+  "kind": "requirement",
+  "name": "DriftChecks",
+  "owner": "ReqPhysicalModel::PhysicalModelCapability",
+  "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::DriftChecks",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DriftCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PhysicalConfig"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "A logical function whose `StatusInfo` says `open` SHALL NOT be reported as unallocated. When such a function is allocated to code, `sysml physical check` and `sysml validate` SHALL report a warning that the function is built and its status is out of date.",
+  "kind": "requirement",
+  "name": "PlannedFunctions",
+  "owner": "ReqPhysicalModel::PhysicalModelCapability",
+  "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::PlannedFunctions",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DriftCheck"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+  "kind": "part def",
+  "name": "Dispatch",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::Dispatch",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PHM-05> DriftChecks"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "physical extract, allocate and check on the command line.",
+  "kind": "part def",
+  "name": "PhysicalCommands",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::PhysicalCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PHM-03> StructuralDriftCheck"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The allocation file: add and remove allocations of logical elements to modules, entry points or globs, by ID.",
+  "kind": "part def",
+  "name": "AllocationRecords",
+  "owner": "SysmlPhysicalStructure",
+  "qualifiedName": "SysmlPhysicalStructure::AllocationRecords",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PHM-04> AllocationLink"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Reports logical functions without allocation, code that traces to no logical element, allocations to removed symbols and, optionally, code dependencies between components that have no interface.",
+  "kind": "part def",
+  "name": "DriftCheck",
+  "owner": "SysmlPhysicalStructure",
+  "qualifiedName": "SysmlPhysicalStructure::DriftCheck",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PHM-05> DriftChecks"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PHM-07> PlannedFunctions"
+   }
+  ]
+ }
+}

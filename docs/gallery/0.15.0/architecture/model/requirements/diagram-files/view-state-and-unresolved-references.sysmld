@@ -1,0 +1,265 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDiagramFiles::DiagramFilesCapability",
+  "sources": [
+    "logical/requirements/diagram-files.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/extension-host.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "ExtensionHostStructure::SharedFormat",
+      "x": 21,
+      "y": 420,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqDiagramFiles::DiagramFilesCapability::UnresolvedReferences",
+      "x": 472,
+      "y": 157,
+      "w": 240,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqDiagramFiles::DiagramFilesCapability::StoredViewState",
+      "x": 472,
+      "y": 313,
+      "w": 247,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqDiagramFiles::DiagramFilesCapability::StoredLineEndSnapPoint",
+      "x": 472,
+      "y": 453,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqDiagramFiles::DiagramFilesCapability::HopsAndViewOptionsAreNotStored",
+      "x": 462,
+      "y": 28,
+      "w": 278,
+      "h": 84
+    },
+    {
+      "id": "n6",
+      "ref": "DiagramWebviewStructure::EdgeRouting",
+      "x": 24,
+      "y": 560,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 20,
+      "y": 20,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ExtensionHostDiagramStructure::DiagramState",
+      "x": 20,
+      "y": 280,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ExtensionHostDiagramStructure::DiagramViewModel",
+      "x": 24,
+      "y": 140,
+      "w": 256,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqDiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramFilesCapability::StoredViewState",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n8",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 347
+        },
+        {
+          "x": 472,
+          "y": 347
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqDiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramFilesCapability::StoredViewState",
+          "ExtensionHostStructure::SharedFormat"
+        ]
+      },
+      "source": "n10",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 436
+        },
+        {
+          "x": 596,
+          "y": 436
+        },
+        {
+          "x": 596,
+          "y": 413
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqDiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramFilesCapability::StoredLineEndSnapPoint",
+          "DiagramWebviewStructure::EdgeRouting"
+        ]
+      },
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 610
+        },
+        {
+          "x": 602,
+          "y": 610
+        },
+        {
+          "x": 602,
+          "y": 553
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqDiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramFilesCapability::StoredLineEndSnapPoint",
+          "ExtensionHostStructure::SharedFormat"
+        ]
+      },
+      "source": "n10",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 487
+        },
+        {
+          "x": 472,
+          "y": 487
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqDiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramFilesCapability::HopsAndViewOptionsAreNotStored",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n7",
+      "target": "n5",
+      "points": [
+        {
+          "x": 270,
+          "y": 49
+        },
+        {
+          "x": 462,
+          "y": 49
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqDiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramFilesCapability::UnresolvedReferences",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 296
+        },
+        {
+          "x": 592,
+          "y": 296
+        },
+        {
+          "x": 592,
+          "y": 257
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqDiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramFilesCapability::UnresolvedReferences",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n9",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 190
+        },
+        {
+          "x": 472,
+          "y": 190
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about view state and unresolved references (diagram files), and which parts do it?\nDFI: The .sysmld diagram file format and how diagram files are stored, loaded, and saved.",
+    "title": "Diagram files: view state and unresolved references"
+  }
+}

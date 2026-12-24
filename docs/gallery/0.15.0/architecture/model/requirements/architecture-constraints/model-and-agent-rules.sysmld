@@ -1,0 +1,383 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+  "sources": [
+    "logical/requirements/architecture-constraints.sysml",
+    "logical/structure/build-release.sysml",
+    "logical/structure/cli.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/language-server.sysml",
+    "logical/structure/mcp-server.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "BuildReleaseStructure::Workflows",
+      "x": 20,
+      "y": 140,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "CliStructure::CheckAndFormat",
+      "x": 741,
+      "y": 400,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "ExtensionHostDiagramStructure::DiagramFileIo",
+      "x": 773,
+      "y": 280,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "ExtensionHostDiagramStructure::DiagramState",
+      "x": 772,
+      "y": 140,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "ExtensionHostStructure::ModelEditHost",
+      "x": 22,
+      "y": 400,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "ExtensionHostStructure::ModelService",
+      "x": 20,
+      "y": 660,
+      "w": 245,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "LanguageServerStructure::PlanService",
+      "x": 20,
+      "y": 540,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "McpServerStructure::AgentGuides",
+      "x": 737,
+      "y": 540,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n18",
+      "ref": "RustCoreEditStructure::RelationEdits",
+      "x": 33,
+      "y": 800,
+      "w": 232,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::PlanningInOpenspec",
+      "x": 565,
+      "y": 20,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::EditsAreSavedAtOnce",
+      "x": 471,
+      "y": 417,
+      "w": 246,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::TextFirstForAgents",
+      "x": 1188,
+      "y": 417,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::LayoutStaysInMemory",
+      "x": 1224,
+      "y": 157,
+      "w": 240,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::InheritedFeaturesAreNotChanged",
+      "x": 457,
+      "y": 682,
+      "w": 273,
+      "h": 84
+    },
+    {
+      "id": "n7",
+      "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::MergeOnlyThroughDeployBranches",
+      "x": 465,
+      "y": 140,
+      "w": 287,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::CheapestAgents",
+      "x": 296,
+      "y": 20,
+      "w": 249,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::OrderOfChanges",
+      "x": 20,
+      "y": 20,
+      "w": 256,
+      "h": 84
+    }
+  ],
+  "edges": [
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::InheritedFeaturesAreNotChanged",
+          "RustCoreEditStructure::RelationEdits"
+        ]
+      },
+      "source": "n18",
+      "target": "n6",
+      "points": [
+        {
+          "x": 265,
+          "y": 850
+        },
+        {
+          "x": 594,
+          "y": 850
+        },
+        {
+          "x": 594,
+          "y": 766
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::MergeOnlyThroughDeployBranches",
+          "BuildReleaseStructure::Workflows"
+        ]
+      },
+      "source": "n10",
+      "target": "n7",
+      "points": [
+        {
+          "x": 273,
+          "y": 190
+        },
+        {
+          "x": 465,
+          "y": 190
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::EditsAreSavedAtOnce",
+          "LanguageServerStructure::PlanService"
+        ]
+      },
+      "source": "n16",
+      "target": "n3",
+      "points": [
+        {
+          "x": 279,
+          "y": 590
+        },
+        {
+          "x": 594,
+          "y": 590
+        },
+        {
+          "x": 594,
+          "y": 517
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::EditsAreSavedAtOnce",
+          "ExtensionHostStructure::ModelEditHost"
+        ]
+      },
+      "source": "n14",
+      "target": "n3",
+      "points": [
+        {
+          "x": 279,
+          "y": 450
+        },
+        {
+          "x": 471,
+          "y": 450
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::TextFirstForAgents",
+          "McpServerStructure::AgentGuides"
+        ]
+      },
+      "source": "n17",
+      "target": "n4",
+      "points": [
+        {
+          "x": 996,
+          "y": 590
+        },
+        {
+          "x": 1317,
+          "y": 590
+        },
+        {
+          "x": 1317,
+          "y": 517
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::TextFirstForAgents",
+          "CliStructure::CheckAndFormat"
+        ]
+      },
+      "source": "n11",
+      "target": "n4",
+      "points": [
+        {
+          "x": 996,
+          "y": 450
+        },
+        {
+          "x": 1188,
+          "y": 450
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::LayoutStaysInMemory",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n13",
+      "target": "n5",
+      "points": [
+        {
+          "x": 1032,
+          "y": 190
+        },
+        {
+          "x": 1224,
+          "y": 190
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::LayoutStaysInMemory",
+          "ExtensionHostDiagramStructure::DiagramFileIo"
+        ]
+      },
+      "source": "n12",
+      "target": "n5",
+      "points": [
+        {
+          "x": 1032,
+          "y": 330
+        },
+        {
+          "x": 1344,
+          "y": 330
+        },
+        {
+          "x": 1344,
+          "y": 257
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::InheritedFeaturesAreNotChanged",
+          "ExtensionHostStructure::ModelService"
+        ]
+      },
+      "source": "n15",
+      "target": "n6",
+      "points": [
+        {
+          "x": 265,
+          "y": 710
+        },
+        {
+          "x": 457,
+          "y": 710
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about model and agent rules (architecture constraints), and which parts do it?\nARC: The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.\nARC-15 Planning in openspec: not satisfied by a part (out of scope: Process rule: where planning documents live; no shipped code.).\nARC-22 Cheapest agents: not satisfied by a part (out of scope: Process rule: how agents and models are chosen; no shipped code.).\nARC-23 Order of changes: not satisfied by a part (out of scope: Process rule: the order in which planned changes are started; no shipped code.).",
+    "title": "Architecture constraints: model and agent rules"
+  }
+}

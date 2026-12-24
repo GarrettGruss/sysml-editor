@@ -1,0 +1,420 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqModelTreeView::ModelTreeViewCapability",
+  "sources": [
+    "logical/requirements/model-tree-view.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/extension-host.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditorPanel",
+      "x": 749,
+      "y": 20,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ExtensionHostDiagramStructure::DiagramState",
+      "x": 749,
+      "y": 300,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "ExtensionHostStructure::Activation",
+      "x": 23,
+      "y": 857,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "ExtensionHostStructure::ModelEditHost",
+      "x": 20,
+      "y": 20,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "ExtensionHostStructure::ModelService",
+      "x": 32,
+      "y": 160,
+      "w": 245,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "ExtensionHostStructure::TreeActions",
+      "x": 20,
+      "y": 450,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::DeleteASysMLFileFromTheTree",
+      "x": 469,
+      "y": 37,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::DiagramActionsFromTree",
+      "x": 1201,
+      "y": 37,
+      "w": 239,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::NewDiagramOnAFile",
+      "x": 1201,
+      "y": 193,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::TitleBarActions",
+      "x": 469,
+      "y": 840,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::NewFileAndNewFolderTarget",
+      "x": 469,
+      "y": 700,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::PlaceholderRowWithLiveName",
+      "x": 469,
+      "y": 560,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::NameValidation",
+      "x": 469,
+      "y": 420,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ExtensionHostDiagramStructure::DiagramCommands",
+      "x": 752,
+      "y": 160,
+      "w": 257,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::DeleteASysMLFileFromTheTree",
+          "ExtensionHostStructure::ModelService"
+        ]
+      },
+      "source": "n14",
+      "target": "n2",
+      "points": [
+        {
+          "x": 277,
+          "y": 210
+        },
+        {
+          "x": 599,
+          "y": 210
+        },
+        {
+          "x": 599,
+          "y": 137
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::TitleBarActions",
+          "ExtensionHostStructure::TreeActions"
+        ]
+      },
+      "source": "n15",
+      "target": "n5",
+      "points": [
+        {
+          "x": 277,
+          "y": 530
+        },
+        {
+          "x": 293,
+          "y": 530
+        },
+        {
+          "x": 293,
+          "y": 873
+        },
+        {
+          "x": 469,
+          "y": 873
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::NewFileAndNewFolderTarget",
+          "ExtensionHostStructure::TreeActions"
+        ]
+      },
+      "source": "n15",
+      "target": "n6",
+      "points": [
+        {
+          "x": 277,
+          "y": 510
+        },
+        {
+          "x": 303,
+          "y": 510
+        },
+        {
+          "x": 303,
+          "y": 750
+        },
+        {
+          "x": 469,
+          "y": 750
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::PlaceholderRowWithLiveName",
+          "ExtensionHostStructure::TreeActions"
+        ]
+      },
+      "source": "n15",
+      "target": "n7",
+      "points": [
+        {
+          "x": 277,
+          "y": 490
+        },
+        {
+          "x": 313,
+          "y": 490
+        },
+        {
+          "x": 313,
+          "y": 610
+        },
+        {
+          "x": 469,
+          "y": 610
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::NameValidation",
+          "ExtensionHostStructure::TreeActions"
+        ]
+      },
+      "source": "n15",
+      "target": "n8",
+      "points": [
+        {
+          "x": 277,
+          "y": 470
+        },
+        {
+          "x": 469,
+          "y": 470
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::DeleteASysMLFileFromTheTree",
+          "ExtensionHostStructure::ModelEditHost"
+        ]
+      },
+      "source": "n13",
+      "target": "n2",
+      "points": [
+        {
+          "x": 277,
+          "y": 70
+        },
+        {
+          "x": 469,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::DiagramActionsFromTree",
+          "ExtensionHostDiagramStructure::DiagramCommands"
+        ]
+      },
+      "source": "n9",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1009,
+          "y": 176
+        },
+        {
+          "x": 1321,
+          "y": 176
+        },
+        {
+          "x": 1321,
+          "y": 137
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::DiagramActionsFromTree",
+          "ExtensionHostDiagramStructure::DiagramEditorPanel"
+        ]
+      },
+      "source": "n10",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1009,
+          "y": 70
+        },
+        {
+          "x": 1201,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::NewDiagramOnAFile",
+          "ExtensionHostDiagramStructure::DiagramCommands"
+        ]
+      },
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 1009,
+          "y": 227
+        },
+        {
+          "x": 1201,
+          "y": 227
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::NewDiagramOnAFile",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n11",
+      "target": "n4",
+      "points": [
+        {
+          "x": 1009,
+          "y": 350
+        },
+        {
+          "x": 1331,
+          "y": 350
+        },
+        {
+          "x": 1331,
+          "y": 293
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::TitleBarActions",
+          "ExtensionHostStructure::Activation"
+        ]
+      },
+      "source": "n12",
+      "target": "n5",
+      "points": [
+        {
+          "x": 277,
+          "y": 907
+        },
+        {
+          "x": 469,
+          "y": 907
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about actions on files and diagrams (model tree view), and which parts do it?\nMTV: The Model tree view of the workspace: browsing, selecting, and acting on elements and files.",
+    "title": "Model tree view: actions on files and diagrams"
+  }
+}

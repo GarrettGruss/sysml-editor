@@ -1,0 +1,236 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 271,
+     "y": 176
+    },
+    {
+     "x": 591,
+     "y": 176
+    },
+    {
+     "x": 591,
+     "y": 137
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 271,
+     "y": 70
+    },
+    {
+     "x": 463,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 271,
+     "y": 210
+    },
+    {
+     "x": 463,
+     "y": 210
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 271,
+     "y": 334
+    },
+    {
+     "x": 590,
+     "y": 334
+    },
+    {
+     "x": 590,
+     "y": 286
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about init and commands (physical model), and which parts do it?\nPHM: The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model.",
+  "title": "Physical model: init and commands"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml physical init` SHALL write `[physical]` with the languages (Rust, TypeScript, Python) and the source folders found in the git repository of the project, and the library `physical/Physical.sysml`, so that `sysml physical extract` works without editing the table.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 463,
+    "y": 37
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<PHM-08> PhysicalInit",
+   "props": {
+    "documentation": "`sysml physical init` SHALL write `[physical]` with the languages (Rust, TypeScript, Python) and the source folders found in the git repository of the project, and the library `physical/Physical.sysml`, so that `sysml physical extract` works without editing the table.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "PhysicalInit",
+    "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::PhysicalInit",
+    "shortName": "PHM-08"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Where no source code is found, `sysml physical init` and `sysml init --with physical` SHALL write a valid `[physical]` table with `languages = []` and comments that say so, what the settings mean and how to fill them in later. The home folder, and a folder without git that has more than 50,000 entries (TBR), SHALL NOT be searched. With such a table `sysml check` SHALL give a hint, and `sysml physical extract` SHALL exit 2 and name `languages`.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 463,
+    "y": 186
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<PHM-09> PhysicalTableToComplete",
+   "props": {
+    "documentation": "Where no source code is found, `sysml physical init` and `sysml init --with physical` SHALL write a valid `[physical]` table with `languages = []` and comments that say so, what the settings mean and how to fill them in later. The home folder, and a folder without git that has more than 50,000 entries (TBR), SHALL NOT be searched. With such a table `sysml check` SHALL give a hint, and `sysml physical extract` SHALL exit 2 and name `languages`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "PhysicalTableToComplete",
+    "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::PhysicalTableToComplete",
+    "shortName": "PHM-09"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "init (of a project and of an extension), add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project.",
+   "geometry": {
+    "h": 100,
+    "w": 248,
+    "x": 23,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "ManifestCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "init (of a project and of an extension), add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ManifestCommands",
+    "qualifiedName": "CliStructure::ManifestCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The [physical] table of sysml.toml, the embedded metadata library and the crate's module list.",
+   "geometry": {
+    "h": 100,
+    "w": 248,
+    "x": 23,
+    "y": 284
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "PhysicalConfig",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The [physical] table of sysml.toml, the embedded metadata library and the crate's module list.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PhysicalConfig",
+    "qualifiedName": "SysmlPhysicalStructure::PhysicalConfig"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The operations behind extract, allocate and check and the matching agent tools.",
+   "geometry": {
+    "h": 84,
+    "w": 251,
+    "x": 20,
+    "y": 160
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "PhysicalRun",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The operations behind extract, allocate and check and the matching agent tools.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PhysicalRun",
+    "qualifiedName": "SysmlPhysicalStructure::PhysicalRun"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqPhysicalModel::PhysicalModelCapability"
+}

@@ -1,0 +1,361 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-14> RequirementRelationshipsOnDiagrams"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-61> InterfaceEdges"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-14> RequirementRelationshipsOnDiagrams"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-59> ActorDefinitionAssociation"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-59> ActorDefinitionAssociation"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-61> InterfaceEdges"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-61> InterfaceEdges"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-61> InterfaceEdges"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-60> RequirementContainmentEdges"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-60> RequirementContainmentEdges"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The Requirements View palette SHALL offer satisfy, verify, and derivation relationships, and drawing one SHALL produce the same text as the requirements editor.",
+  "kind": "requirement",
+  "name": "RequirementRelationshipsOnDiagrams",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::RequirementRelationshipsOnDiagrams",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementEdits"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The Requirements View SHALL accept the style `containment: true`. With it, an owned requirement usage shown as its own node (not nested) SHALL be joined to its owner by a derived `composition` edge drawn with the containment symbol.",
+  "kind": "requirement",
+  "name": "RequirementContainmentEdges",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::RequirementContainmentEdges",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+  "kind": "part def",
+  "name": "EdgeRouting",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::EdgeRouting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-61> InterfaceEdges"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+  "kind": "part def",
+  "name": "AutoLayout",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::AutoLayout",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-61> InterfaceEdges"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+  "kind": "part def",
+  "name": "Renderer",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-61> InterfaceEdges"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+  "kind": "part def",
+  "name": "DiagramState",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramState",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-60> RequirementContainmentEdges"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+  "kind": "part def",
+  "name": "DiagramViewModel",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-14> RequirementRelationshipsOnDiagrams"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-59> ActorDefinitionAssociation"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-60> RequirementContainmentEdges"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-61> InterfaceEdges"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+  "kind": "part def",
+  "name": "DiagramTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::DiagramTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-59> ActorDefinitionAssociation"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Plans for the requirements editor: verify and derivation links, sections and paragraphs of a requirements document, and the parts of a requirement.",
+  "kind": "part def",
+  "name": "RequirementEdits",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RequirementEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-14> RequirementRelationshipsOnDiagrams"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "In the General View, when a use case has an `actor` usage that is typed by a definition shown on the diagram and the usage is not shown, an `association` edge SHALL be drawn from the use case to that definition. Several use cases SHALL share one actor node.",
+  "kind": "requirement",
+  "name": "ActorDefinitionAssociation",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ActorDefinitionAssociation",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "An interface usage SHALL be drawn with the `connection` edge style and its name as the label. Edges between the same two ends SHALL be routed apart and their labels SHALL NOT overlap after Auto-layout.",
+  "kind": "requirement",
+  "name": "InterfaceEdges",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::InterfaceEdges",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ }
+}

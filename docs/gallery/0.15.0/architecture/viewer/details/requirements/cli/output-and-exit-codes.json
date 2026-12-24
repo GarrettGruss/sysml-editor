@@ -1,0 +1,502 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-01> CLICommands"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-10> HelpWithExamples"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "CheckAndFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-11> CheckCommand"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "CheckReport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-11> CheckCommand"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelVerbs"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-12> ApplyCommand"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "BatchApply"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-12> ApplyCommand"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DocumentsSnapshot"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-01> CLICommands"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-02> MachineReadableOutput"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-03> DiagnosticObject"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Facade"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-03> DiagnosticObject"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-04> ExitCodes"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SysmlMcpCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-05> MCPAndSkillsCommands"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SkillsInstall"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-05> MCPAndSkillsCommands"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "check, the problem list after writing text, and fmt, which formats the project's own files. Its error helpers are shared by the other command groups.",
+  "kind": "part def",
+  "name": "CheckAndFormat",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::CheckAndFormat",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-11> CheckCommand"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "The sysml command line: the same model operations as the editor, for scripts, CI and agents, with a JSON envelope and fixed exit codes.",
+  "kind": "part def",
+  "name": "Cli",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::Cli",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-01> CLICommands"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+  "kind": "part def",
+  "name": "Dispatch",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::Dispatch",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-02> MachineReadableOutput"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-03> DiagnosticObject"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-04> ExitCodes"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-10> HelpWithExamples"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "create, rename, delete, set, relate and tool, each composed from one agent tool, plus query, index and apply. They send the call to a running server when there is one, so the edit sees unsaved text, and otherwise plan and write on disk.",
+  "kind": "part def",
+  "name": "ModelVerbs",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::ModelVerbs",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-12> ApplyCommand"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "Installs the agent skills embedded in the binary into the user or project skills folder (sysml skills), and plans the write of the skill sysml-planning to the repository of the project, which is the init of the extension planning (crate sysml-planning).",
+  "kind": "part def",
+  "name": "SkillsInstall",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::SkillsInstall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-05> MCPAndSkillsCommands"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "Produces the model/documents answer for a folder without a running server.",
+  "kind": "part def",
+  "name": "DocumentsSnapshot",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::DocumentsSnapshot",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-01> CLICommands"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "The sysml mcp command, written in Rust: it answers an agent on standard input as an MCP server, sends tool calls to the live language server over its socket or runs them on the files, writes the entry for itself into the agent configuration and shows whether a server is live. The command line verbs use its socket calls to reach a running server.",
+  "kind": "part def",
+  "name": "SysmlMcpCommand",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::SysmlMcpCommand",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-05> MCPAndSkillsCommands"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "Runs many tool operations as one all-or-nothing transaction over one snapshot.",
+  "kind": "part def",
+  "name": "BatchApply",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::BatchApply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-12> ApplyCommand"
+   }
+  ]
+ },
+ "n18": {
+  "documentation": "The crate root: the list of its public modules and the small shared types for a position, a severity and a diagnostic.",
+  "kind": "part def",
+  "name": "Facade",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::Facade",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-03> DiagnosticObject"
+   }
+  ]
+ },
+ "n19": {
+  "documentation": "Builds the one problem list an author reads after writing text: validation, the rule that a usage must not change an inherited feature, duplicate and shadowed names across files, DoDAF plan gaps, rename hints and layout drift, each problem with a fix hint.",
+  "kind": "part def",
+  "name": "CheckReport",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::CheckReport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-11> CheckCommand"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The `sysml` CLI SHALL provide `parse`, `validate`, `check`, `apply`, `create`, `fmt` (alias `format`), `index`, `query`, `rename`, `delete`, `set`, `relate`, `tool`, `diagram check`, `diagram migrate`, `diagrams`, `physical`, `model`, `server`, `mcp`, `skills` and the project commands `init`, `add`, `remove`, `lock`, `sync`, `tree`, `export`, `import` and `project check`, built on the same core as the language server, and SHALL run without VS Code.",
+  "kind": "requirement",
+  "name": "CLICommands",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::CLICommands",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DocumentsSnapshot"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "With `--format json` each command SHALL print exactly one JSON object on stdout that validates against the CLI schema, and SHALL print logs only to stderr.",
+  "kind": "requirement",
+  "name": "MachineReadableOutput",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::MachineReadableOutput",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Dispatch"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Every diagnostic SHALL carry file, range, severity, code and message, with 0-based line and character positions.",
+  "kind": "requirement",
+  "name": "DiagnosticObject",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::DiagnosticObject",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Facade"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The CLI SHALL exit 0 on success, 1 when diagnostics reach the `--fail-on` severity, 2 on a usage error, 3 on an IO or internal error and 4 when a required server is unavailable.",
+  "kind": "requirement",
+  "name": "ExitCodes",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::ExitCodes",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Dispatch"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "`sysml mcp` SHALL run the MCP server on stdio, `sysml mcp install` SHALL register it with the agent configuration and `sysml mcp status` SHALL list the live servers. `sysml skills` SHALL install the bundled skills into `~/.claude/skills`, into `./.claude/skills` with `-p` (`--local`) or into the folder of `-d`, and SHALL overwrite a skill that differs only with `-f`.",
+  "kind": "requirement",
+  "name": "MCPAndSkillsCommands",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::MCPAndSkillsCommands",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SkillsInstall"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SysmlMcpCommand"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Every command and subcommand's `-h`/`--help` output SHALL end with an `Examples` section of two or three runnable examples, in the style of the Azure CLI. Each example has a one-line description followed by the command. Examples SHALL use only the documented flags and SHALL include at least one `--format json` example where the command produces data. The examples SHALL also be published in the CLI schema, so agents can read them without running the CLI.",
+  "kind": "requirement",
+  "name": "HelpWithExamples",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::HelpWithExamples",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Dispatch"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The `sysml` CLI SHALL provide `check [files...] [--dodaf] [--strict] [--format json|text]` that parses, resolves and runs the semantic rules, prints one problem list with file:line:col, code, message and fix hint, and exits 0 with no errors, 1 with errors (with `--strict` also with warnings), 2 on a usage error, 3 on an I/O error.",
+  "kind": "requirement",
+  "name": "CheckCommand",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::CheckCommand",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "CheckAndFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "CheckReport"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The `sysml` CLI SHALL provide `apply --ops <file.json|->` running tool operations in one transaction, through the live workspace server when there is one (`--pid`, `--prefer-dev`).",
+  "kind": "requirement",
+  "name": "ApplyCommand",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::ApplyCommand",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "BatchApply"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelVerbs"
+   }
+  ]
+ }
+}

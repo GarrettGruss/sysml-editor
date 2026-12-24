@@ -1,0 +1,86 @@
+{
+ "n10": {
+  "documentation": "The kinds of intent a requirements page sends to edit the sections and paragraphs of the document view.",
+  "kind": "item def",
+  "name": "RequirementsDocumentIntentKinds",
+  "owner": "SurfaceWebview",
+  "qualifiedName": "SurfaceWebview::RequirementsDocumentIntentKinds"
+ },
+ "n11": {
+  "documentation": "The kinds of intent a requirements page sends to edit requirements, their relations and parts, and to export the matrix; the host checks each one and changes the model through the model service.",
+  "kind": "item def",
+  "name": "RequirementsTableIntentKinds",
+  "owner": "SurfaceWebview",
+  "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds"
+ },
+ "n12": {
+  "documentation": "Messages of the Properties panel and the search box of the sidebar, in both directions.",
+  "kind": "item def",
+  "name": "PropertiesAndSearchMessages",
+  "owner": "SurfaceWebview",
+  "qualifiedName": "SurfaceWebview::PropertiesAndSearchMessages"
+ },
+ "n13": {
+  "documentation": "The Markdown preview page and the viewer page: how they get their input, as they post no messages.",
+  "kind": "item def",
+  "name": "PagesWithoutMessages",
+  "owner": "SurfaceWebview",
+  "qualifiedName": "SurfaceWebview::PagesWithoutMessages"
+ },
+ "n2": {
+  "documentation": "Messages the extension sends to the diagram page to draw, select, lay out and run a command.",
+  "kind": "item def",
+  "name": "DiagramHostToPageDrawMessages",
+  "owner": "SurfaceWebview",
+  "qualifiedName": "SurfaceWebview::DiagramHostToPageDrawMessages"
+ },
+ "n3": {
+  "documentation": "Messages the extension sends to the diagram page to ask for images, metrics and test gestures, to answer its questions and to tell it the result of an edit.",
+  "kind": "item def",
+  "name": "DiagramHostToPageReplyMessages",
+  "owner": "SurfaceWebview",
+  "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages"
+ },
+ "n4": {
+  "documentation": "Messages the diagram page sends to the extension to open, navigate, save and report what it drew and what the user selected.",
+  "kind": "item def",
+  "name": "DiagramPageToHostReportMessages",
+  "owner": "SurfaceWebview",
+  "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages"
+ },
+ "n5": {
+  "documentation": "Messages the diagram page sends to the extension to ask for an edit, a name check, suggestions, a dropped element and the results of image and test requests.",
+  "kind": "item def",
+  "name": "DiagramPageToHostRequestMessages",
+  "owner": "SurfaceWebview",
+  "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages"
+ },
+ "n6": {
+  "documentation": "The kinds of layout edit a diagram page sends in an edit message; each one changes the diagram file only, never the model.",
+  "kind": "item def",
+  "name": "DiagramEditKinds",
+  "owner": "SurfaceWebview",
+  "qualifiedName": "SurfaceWebview::DiagramEditKinds"
+ },
+ "n7": {
+  "documentation": "The kinds of model edit a diagram page asks for in a model message; the host asks for missing values, runs the edit and saves the text at once.",
+  "kind": "item def",
+  "name": "DiagramModelIntentKinds",
+  "owner": "SurfaceWebview",
+  "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds"
+ },
+ "n8": {
+  "documentation": "Messages the extension sends to the requirements page.",
+  "kind": "item def",
+  "name": "RequirementsHostToPageMessages",
+  "owner": "SurfaceWebview",
+  "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages"
+ },
+ "n9": {
+  "documentation": "Messages the requirements page sends to the extension.",
+  "kind": "item def",
+  "name": "RequirementsPageToHostMessages",
+  "owner": "SurfaceWebview",
+  "qualifiedName": "SurfaceWebview::RequirementsPageToHostMessages"
+ }
+}

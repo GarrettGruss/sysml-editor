@@ -1,0 +1,116 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "ibd",
+  "legend": "The code of the leaves is in: Code ownership: Diagrams.",
+  "title": "Diagrams: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Reads, checks and migrates diagram files and the committed diagram list.",
+   "geometry": {
+    "h": 318,
+    "w": 258,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "Diagrams",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reads, checks and migrates diagram files and the committed diagram list.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Diagrams",
+    "qualifiedName": "RustCoreStructure::Diagrams"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 167,
+    "x": 30,
+    "y": 90
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "diagramFile : DiagramFile",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramFile",
+    "qualifiedName": "RustCoreStructure::Diagrams::diagramFile",
+    "type": "DiagramFile"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 198,
+    "x": 30,
+    "y": 176
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "diagramCheck : DiagramCheck",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramCheck",
+    "qualifiedName": "RustCoreStructure::Diagrams::diagramCheck",
+    "type": "DiagramCheck"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 169,
+    "x": 30,
+    "y": 262
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "diagramList : DiagramList",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramList",
+    "qualifiedName": "RustCoreStructure::Diagrams::diagramList",
+    "type": "DiagramList"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "RustCoreStructure::Diagrams"
+}

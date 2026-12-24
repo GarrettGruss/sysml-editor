@@ -1,0 +1,60 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "modelHostCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "modelEditHost : ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "modelService : ModelService"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The one set of model-changing operations and the commands that run them. The model tree, the diagram editor, the requirements editor and the agent tools all change the model through it, so that every edit is saved at once and can be undone.",
+  "kind": "part def",
+  "name": "ModelEditing",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelEditing"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "modelService",
+  "owner": "ExtensionHostStructure::ModelEditing",
+  "qualifiedName": "ExtensionHostStructure::ModelEditing::modelService",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "modelEditHost : ModelEditHost"
+   }
+  ],
+  "type": "ModelService"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "modelEditHost",
+  "owner": "ExtensionHostStructure::ModelEditing",
+  "qualifiedName": "ExtensionHostStructure::ModelEditing::modelEditHost",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "modelService : ModelService"
+   }
+  ],
+  "type": "ModelEditHost"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "propertiesState",
+  "owner": "ExtensionHostStructure::ModelEditing",
+  "qualifiedName": "ExtensionHostStructure::ModelEditing::propertiesState",
+  "type": "PropertiesState"
+ }
+}

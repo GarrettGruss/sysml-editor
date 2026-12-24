@@ -1,0 +1,203 @@
+{
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerData"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-10> OneLevelPerView"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-10> OneLevelPerView"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerData"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-11> Breadcrumb"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-11> Breadcrumb"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerData"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-08> BackAndForward"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-08> BackAndForward"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Opening another diagram SHALL add one step to the browser history. Selecting an item SHALL change the address without adding a step.",
+  "kind": "requirement",
+  "name": "BackAndForward",
+  "owner": "ReqWebViewer::WebViewerCapability",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability::BackAndForward",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerData"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerPage"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The viewer SHALL show one diagram at a time, mark each node that has a diagram of its own, open that diagram on Enter, and go up on Shift+Enter with the node the reader came from selected.",
+  "kind": "requirement",
+  "name": "OneLevelPerView",
+  "owner": "ReqWebViewer::WebViewerCapability",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability::OneLevelPerView",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerData"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerPage"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The viewer SHALL show the owners of the open diagram's root, with a link for each that has a diagram.",
+  "kind": "requirement",
+  "name": "Breadcrumb",
+  "owner": "ReqWebViewer::WebViewerCapability",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability::Breadcrumb",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerData"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerPage"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The data the page reads and where it lives, the addresses and history, what Open Inside, Go Up and the path do, and the format of the data files.",
+  "kind": "part def",
+  "name": "ViewerData",
+  "owner": "WebViewerStructure",
+  "qualifiedName": "WebViewerStructure::ViewerData",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-08> BackAndForward"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-10> OneLevelPerView"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-11> Breadcrumb"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The page: the drawing with pan and zoom, the details panel, the outline beside the drawing, the list of diagrams, search, and the choice of a level to open.",
+  "kind": "part def",
+  "name": "ViewerPage",
+  "owner": "WebViewerStructure",
+  "qualifiedName": "WebViewerStructure::ViewerPage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-08> BackAndForward"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-10> OneLevelPerView"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-11> Breadcrumb"
+   }
+  ]
+ }
+}

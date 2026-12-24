@@ -1,0 +1,116 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "ibd",
+  "legend": "The code of the leaves is in: Code ownership: Tooling commands.",
+  "title": "Tooling commands: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Commands about the tools around the model.",
+   "geometry": {
+    "h": 318,
+    "w": 319,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "ToolingCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Commands about the tools around the model.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ToolingCommands",
+    "qualifiedName": "CliStructure::ToolingCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 259,
+    "x": 30,
+    "y": 90
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "physicalCommands : PhysicalCommands",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "physicalCommands",
+    "qualifiedName": "CliStructure::ToolingCommands::physicalCommands",
+    "type": "PhysicalCommands"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 235,
+    "x": 30,
+    "y": 176
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "serverCommands : ServerCommands",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "serverCommands",
+    "qualifiedName": "CliStructure::ToolingCommands::serverCommands",
+    "type": "ServerCommands"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 162,
+    "x": 30,
+    "y": 262
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "skillsInstall : SkillsInstall",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "skillsInstall",
+    "qualifiedName": "CliStructure::ToolingCommands::skillsInstall",
+    "type": "SkillsInstall"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "CliStructure::ToolingCommands"
+}

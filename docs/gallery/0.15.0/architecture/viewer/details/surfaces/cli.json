@@ -1,0 +1,37 @@
+{
+ "n2": {
+  "documentation": "The commands that read, check, format and query a model without changing its meaning.",
+  "kind": "item def",
+  "name": "CliReadCommands",
+  "owner": "SurfaceCli",
+  "qualifiedName": "SurfaceCli::CliReadCommands"
+ },
+ "n3": {
+  "documentation": "The commands that change the model: the edit verbs, operation lists and model tools.",
+  "kind": "item def",
+  "name": "CliEditCommands",
+  "owner": "SurfaceCli",
+  "qualifiedName": "SurfaceCli::CliEditCommands"
+ },
+ "n4": {
+  "documentation": "The commands that manage the project manifest, its dependencies and archives.",
+  "kind": "item def",
+  "name": "CliProjectCommands",
+  "owner": "SurfaceCli",
+  "qualifiedName": "SurfaceCli::CliProjectCommands"
+ },
+ "n5": {
+  "documentation": "The commands that check, migrate and build diagram files.",
+  "kind": "item def",
+  "name": "CliDiagramCommands",
+  "owner": "SurfaceCli",
+  "qualifiedName": "SurfaceCli::CliDiagramCommands"
+ },
+ "n6": {
+  "documentation": "The commands that run servers, install skills and agent registration, check the physical model and set up planning.",
+  "kind": "item def",
+  "name": "CliServiceCommands",
+  "owner": "SurfaceCli",
+  "qualifiedName": "SurfaceCli::CliServiceCommands"
+ }
+}

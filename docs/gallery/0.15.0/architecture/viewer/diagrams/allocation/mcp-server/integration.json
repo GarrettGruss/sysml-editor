@@ -1,0 +1,380 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n10",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 276,
+     "y": 216
+    },
+    {
+     "x": 474,
+     "y": 216
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n10"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 148,
+     "y": 282
+    },
+    {
+     "x": 148,
+     "y": 302
+    },
+    {
+     "x": 474,
+     "y": 302
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n8"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n9",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 271,
+     "y": 378
+    },
+    {
+     "x": 469,
+     "y": 378
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n9"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 146,
+     "y": 445
+    },
+    {
+     "x": 146,
+     "y": 464
+    },
+    {
+     "x": 469,
+     "y": 464
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 272,
+     "y": 53
+    },
+    {
+     "x": 470,
+     "y": 53
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 146,
+     "y": 120
+    },
+    {
+     "x": 146,
+     "y": 139
+    },
+    {
+     "x": 470,
+     "y": 139
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Integration own?",
+  "title": "Code ownership: Integration"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 147,
+    "x": 474,
+    "y": 193
+   },
+   "id": "n10",
+   "keyword": "«part»",
+   "label": "src_command_events",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_command_events",
+    "qualifiedName": "PhysicalModel::src_command_events"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Registers the language model tools and the hosted MCP server with VS Code, and switches them on or off by the sysml.agent.channels setting. It also builds the tool context from the workspace and the editor services and runs the tools that the extension answers itself (the diagram tools, DoDAF generation and the UI tools).",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 20,
+    "y": 20
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "AgentChannelHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Registers the language model tools and the hosted MCP server with VS Code, and switches them on or off by the sysml.agent.channels setting. It also builds the tool context from the workspace and the editor services and runs the tools that the extension answers itself (the diagram tools, DoDAF generation and the UI tools).",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AgentChannelHost",
+    "qualifiedName": "McpServerStructure::AgentChannelHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Runs the commands and gestures of the UI tools in the editor behind the gate and writes the audit line. It also owns command-events.ts, through which the commands of eight leaves of the extension are registered so that wait-for-user can see what the user did; a command registered with VS Code directly would be invisible to the tutor.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 20,
+    "y": 182
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "EditorUiDriver",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Runs the commands and gestures of the UI tools in the editor behind the gate and writes the audit line. It also owns command-events.ts, through which the commands of eight leaves of the extension are registered so that wait-for-user can see what the user did; a command registered with VS Code directly would be invisible to the tutor.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EditorUiDriver",
+    "qualifiedName": "McpServerStructure::EditorUiDriver"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Decides for each tool call whether the Rust server or a TypeScript handler of the extension answers it, applies a write plan through the editor, and maps the paths agents see to workspace files.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 20,
+    "y": 345
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "ToolCallRouter",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Decides for each tool call whether the Rust server or a TypeScript handler of the extension answers it, applies a write plan through the editor, and maps the paths agents see to workspace files.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ToolCallRouter",
+    "qualifiedName": "McpServerStructure::ToolCallRouter"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 136,
+    "x": 470,
+    "y": 30
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "src_agent_channels",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_agent_channels",
+    "qualifiedName": "PhysicalModel::src_agent_channels"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 146,
+    "x": 470,
+    "y": 116
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "src_agent_integration",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_agent_integration",
+    "qualifiedName": "PhysicalModel::src_agent_integration"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 116,
+    "x": 469,
+    "y": 441
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "src_agent_paths",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_agent_paths",
+    "qualifiedName": "PhysicalModel::src_agent_paths"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 135,
+    "x": 474,
+    "y": 279
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "src_agent_ui_driver",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_agent_ui_driver",
+    "qualifiedName": "PhysicalModel::src_agent_ui_driver"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 153,
+    "x": 469,
+    "y": 355
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "src_client_tool_routing",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_client_tool_routing",
+    "qualifiedName": "PhysicalModel::src_client_tool_routing"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "McpServerStructure::Integration"
+}

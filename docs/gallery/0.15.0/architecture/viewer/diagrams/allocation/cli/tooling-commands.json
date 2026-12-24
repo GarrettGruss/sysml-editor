@@ -1,0 +1,334 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 256,
+     "y": 174
+    },
+    {
+     "x": 454,
+     "y": 174
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 266,
+     "y": 41
+    },
+    {
+     "x": 464,
+     "y": 41
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 237,
+     "y": 330
+    },
+    {
+     "x": 237,
+     "y": 353
+    },
+    {
+     "x": 451,
+     "y": 353
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n8"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n9",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 253,
+     "y": 267
+    },
+    {
+     "x": 451,
+     "y": 267
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n9"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 137,
+     "y": 330
+    },
+    {
+     "x": 137,
+     "y": 439
+    },
+    {
+     "x": 451,
+     "y": 439
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n7"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Tooling commands own?",
+  "title": "Code ownership: Tooling commands"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "physical extract, allocate and check on the command line.",
+   "geometry": {
+    "h": 84,
+    "w": 246,
+    "x": 20,
+    "y": 20
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "PhysicalCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "physical extract, allocate and check on the command line.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PhysicalCommands",
+    "qualifiedName": "CliStructure::PhysicalCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "server --stdio, which runs the language server in this process, and server status, which lists the running ones.",
+   "geometry": {
+    "h": 100,
+    "w": 236,
+    "x": 20,
+    "y": 124
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "ServerCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "server --stdio, which runs the language server in this process, and server status, which lists the running ones.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ServerCommands",
+    "qualifiedName": "CliStructure::ServerCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Installs the agent skills embedded in the binary into the user or project skills folder (sysml skills), and plans the write of the skill sysml-planning to the repository of the project, which is the init of the extension planning (crate sysml-planning).",
+   "geometry": {
+    "h": 84,
+    "w": 233,
+    "x": 20,
+    "y": 246
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "SkillsInstall",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Installs the agent skills embedded in the binary into the user or project skills folder (sysml skills), and plans the write of the skill sysml-planning to the repository of the project, which is the init of the extension planning (crate sysml-planning).",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SkillsInstall",
+    "qualifiedName": "CliStructure::SkillsInstall"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 216,
+    "x": 464,
+    "y": 39
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "crates__sysml_cli__physical_cmd",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_cli__physical_cmd",
+    "qualifiedName": "PhysicalModel::crates__sysml_cli__physical_cmd"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 204,
+    "x": 454,
+    "y": 151
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "crates__sysml_cli__server_cmd",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_cli__server_cmd",
+    "qualifiedName": "PhysicalModel::crates__sysml_cli__server_cmd"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 198,
+    "x": 451,
+    "y": 416
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "crates__sysml_cli__skills_cmd",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_cli__skills_cmd",
+    "qualifiedName": "PhysicalModel::crates__sysml_cli__skills_cmd"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 160,
+    "x": 451,
+    "y": 330
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "crates__sysml_planning",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_planning",
+    "qualifiedName": "PhysicalModel::crates__sysml_planning"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 191,
+    "x": 451,
+    "y": 244
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "crates__sysml_planning__init",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_planning__init",
+    "qualifiedName": "PhysicalModel::crates__sysml_planning__init"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "CliStructure::ToolingCommands"
+}

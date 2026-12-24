@@ -1,0 +1,1022 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 488,
+     "y": 720
+    },
+    {
+     "x": 488,
+     "y": 700
+    },
+    {
+     "x": 718,
+     "y": 700
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 614,
+     "y": 244
+    },
+    {
+     "x": 692,
+     "y": 244
+    },
+    {
+     "x": 692,
+     "y": 356
+    },
+    {
+     "x": 1020,
+     "y": 356
+    },
+    {
+     "x": 1020,
+     "y": 532
+    },
+    {
+     "x": 972,
+     "y": 532
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 617,
+     "y": 380
+    },
+    {
+     "x": 660,
+     "y": 380
+    },
+    {
+     "x": 660,
+     "y": 532
+    },
+    {
+     "x": 721,
+     "y": 532
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 596,
+     "y": 260
+    },
+    {
+     "x": 596,
+     "y": 284
+    },
+    {
+     "x": 676,
+     "y": 284
+    },
+    {
+     "x": 676,
+     "y": 388
+    },
+    {
+     "x": 693,
+     "y": 388
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 488,
+     "y": 20
+    },
+    {
+     "x": 488,
+     "y": 4
+    },
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 4,
+     "y": 350
+    },
+    {
+     "x": 20,
+     "y": 350
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 361,
+     "y": 220
+    },
+    {
+     "x": 300,
+     "y": 220
+    },
+    {
+     "x": 300,
+     "y": 316
+    },
+    {
+     "x": 282,
+     "y": 316
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 361,
+     "y": 244
+    },
+    {
+     "x": 332,
+     "y": 244
+    },
+    {
+     "x": 332,
+     "y": 460
+    },
+    {
+     "x": 277,
+     "y": 460
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 616,
+     "y": 660
+    },
+    {
+     "x": 700,
+     "y": 660
+    },
+    {
+     "x": 700,
+     "y": 668
+    },
+    {
+     "x": 718,
+     "y": 668
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e24",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 373,
+     "y": 70
+    },
+    {
+     "x": 279,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e25",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 363,
+     "y": 524
+    },
+    {
+     "x": 308,
+     "y": 524
+    },
+    {
+     "x": 308,
+     "y": 596
+    },
+    {
+     "x": 281,
+     "y": 596
+    }
+   ],
+   "resolved": true,
+   "source": "n19",
+   "style": "satisfy",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e26",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 404,
+     "y": 260
+    },
+    {
+     "x": 404,
+     "y": 276
+    },
+    {
+     "x": 396,
+     "y": 276
+    },
+    {
+     "x": 396,
+     "y": 268
+    },
+    {
+     "x": 348,
+     "y": 268
+    },
+    {
+     "x": 348,
+     "y": 508
+    },
+    {
+     "x": 292,
+     "y": 508
+    },
+    {
+     "x": 292,
+     "y": 564
+    },
+    {
+     "x": 260,
+     "y": 564
+    },
+    {
+     "x": 260,
+     "y": 580
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e27",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 586,
+     "y": 120
+    },
+    {
+     "x": 586,
+     "y": 140
+    },
+    {
+     "x": 719,
+     "y": 140
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 612,
+     "y": 524
+    },
+    {
+     "x": 644,
+     "y": 524
+    },
+    {
+     "x": 644,
+     "y": 630
+    },
+    {
+     "x": 740,
+     "y": 630
+    },
+    {
+     "x": 740,
+     "y": 650
+    }
+   ],
+   "resolved": true,
+   "source": "n19",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 360,
+     "y": 660
+    },
+    {
+     "x": 300,
+     "y": 660
+    },
+    {
+     "x": 300,
+     "y": 740
+    },
+    {
+     "x": 280,
+     "y": 740
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 372,
+     "y": 770
+    },
+    {
+     "x": 280,
+     "y": 770
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 488,
+     "y": 120
+    },
+    {
+     "x": 488,
+     "y": 140
+    },
+    {
+     "x": 151,
+     "y": 140
+    },
+    {
+     "x": 151,
+     "y": 160
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 361,
+     "y": 196
+    },
+    {
+     "x": 281,
+     "y": 196
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 602,
+     "y": 70
+    },
+    {
+     "x": 990,
+     "y": 70
+    },
+    {
+     "x": 990,
+     "y": 280
+    },
+    {
+     "x": 974,
+     "y": 280
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 614,
+     "y": 210
+    },
+    {
+     "x": 847,
+     "y": 210
+    },
+    {
+     "x": 847,
+     "y": 230
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about layout quality (diagram layout), and which parts do it?\nDLY: The goal is 80% less agent effort on layout.  The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.\nDLY-20 Layout benchmark: not satisfied by a part (out of scope: Test tooling: the benchmark of 30 diagrams is test/benchmark/layout, outside the shipped code.).\nLeft out because they only share the work: Diagram editor panel, Diagram layout commands, Diagram lint",
+  "title": "Diagram layout: layout quality"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A user and an agent SHALL be able to choose the layout of a diagram or a group: `layered`, `columns`, `tree`, `radial`, `stress` or `grid`. No algorithm SHALL leave nodes overlapping. When the chosen algorithm cannot lay out the nodes, the system SHALL use `layered` and say so.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 24,
+    "y": 20
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<DLY-17> ChoiceOfAlgorithm",
+   "props": {
+    "documentation": "A user and an agent SHALL be able to choose the layout of a diagram or a group: `layered`, `columns`, `tree`, `radial`, `stress` or `grid`. No algorithm SHALL leave nodes overlapping. When the chosen algorithm cannot lay out the nodes, the system SHALL use `layered` and say so.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ChoiceOfAlgorithm",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::ChoiceOfAlgorithm",
+    "shortName": "DLY-17"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The layout answer, the build and the check SHALL warn when a diagram shows more elements than the limit, 20 by default (TBR), and SHALL name containers or groups that could become a diagram of their own. The limit SHALL NOT prevent a layout.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 22,
+    "y": 580
+   },
+   "id": "n11",
+   "keyword": "«requirement»",
+   "label": "<DLY-18> SizeLimit",
+   "props": {
+    "documentation": "The layout answer, the build and the check SHALL warn when a diagram shows more elements than the limit, 20 by default (TBR), and SHALL name containers or groups that could become a diagram of their own. The limit SHALL NOT prevent a layout.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SizeLimit",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::SizeLimit",
+    "shortName": "DLY-18"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Automatic layout SHALL make a node large enough that line ends on one side are at least 16 px apart (TBR), up to 2.5 times the size its content needs (TBR). It SHALL NOT make a node smaller than the size a user gave it.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 719,
+    "y": 90
+   },
+   "id": "n12",
+   "keyword": "«requirement»",
+   "label": "<DLY-19> NodeSizeFollowsItsLines",
+   "props": {
+    "documentation": "Automatic layout SHALL make a node large enough that line ends on one side are at least 16 px apart (TBR), up to 2.5 times the size its content needs (TBR). It SHALL NOT make a node smaller than the size a user gave it.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "NodeSizeFollowsItsLines",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::NodeSizeFollowsItsLines",
+    "shortName": "DLY-19"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The repository SHALL hold a benchmark that measures the tool calls, tokens and time an agent needs to build and to refresh 30 fixed diagrams, and grades the result by script. The same files SHALL run on v0.13.0 and on later versions.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 1040,
+    "y": 370
+   },
+   "id": "n13",
+   "keyword": "«requirement»",
+   "label": "<DLY-20> LayoutBenchmark",
+   "props": {
+    "documentation": "The repository SHALL hold a benchmark that measures the tool calls, tokens and time an agent needs to build and to refresh 30 fixed diagrams, and grades the result by script. The same files SHALL run on v0.13.0 and on later versions.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LayoutBenchmark",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::LayoutBenchmark",
+    "shortName": "DLY-20"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+   "geometry": {
+    "h": 100,
+    "w": 229,
+    "x": 373,
+    "y": 20
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "AutoLayout",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AutoLayout",
+    "qualifiedName": "DiagramWebviewStructure::AutoLayout"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 360,
+    "y": 580
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "EdgeRouting",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EdgeRouting",
+    "qualifiedName": "DiagramWebviewStructure::EdgeRouting"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram service for the agent tools in the open editor: the diagram tools that need the open editor (writes, images, the editor context), the render queue, the image size cap, the descriptions of diagrams and the build steps.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 361,
+    "y": 160
+   },
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "DiagramAgentService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The diagram service for the agent tools in the open editor: the diagram tools that need the open editor (writes, images, the editor context), the render queue, the image size cap, the descriptions of diagrams and the build steps.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramAgentService",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramAgentService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 358,
+    "y": 300
+   },
+   "id": "n17",
+   "keyword": "«part def»",
+   "label": "DiagramTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramTools",
+    "qualifiedName": "RustCoreEditStructure::DiagramTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Measures saved diagram files for stale references, stale routes, crossings and overlaps, and against the bar that the diagram list sets for each diagram.",
+   "geometry": {
+    "h": 100,
+    "w": 231,
+    "x": 372,
+    "y": 720
+   },
+   "id": "n18",
+   "keyword": "«part def»",
+   "label": "DiagramCheck",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Measures saved diagram files for stale references, stale routes, crossings and overlaps, and against the bar that the diagram list sets for each diagram.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramCheck",
+    "qualifiedName": "RustCoreStructure::DiagramCheck"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Reads, validates and writes diagrams.toml, the committed list of a project's diagrams and the bar each must meet.",
+   "geometry": {
+    "h": 100,
+    "w": 249,
+    "x": 363,
+    "y": 440
+   },
+   "id": "n19",
+   "keyword": "«part def»",
+   "label": "DiagramList",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reads, validates and writes diagrams.toml, the committed list of a project's diagrams and the bar each must meet.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramList",
+    "qualifiedName": "RustCoreStructure::DiagramList"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The system SHALL judge a laid-out diagram by one set of rules: every node and line resolves, at most 10 line crossings, no line through a node it does not end on, no overlapping nodes, no label over a node, and no line or label outside the drawing. The crossing limit SHALL be adjustable per project.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 718,
+    "y": 650
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<DLY-01> ReadabilityBar",
+   "props": {
+    "documentation": "The system SHALL judge a laid-out diagram by one set of rules: every node and line resolves, at most 10 line crossings, no line through a node it does not end on, no overlapping nodes, no label over a node, and no line or label outside the drawing. The crossing limit SHALL be adjustable per project.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ReadabilityBar",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::ReadabilityBar",
+    "shortName": "DLY-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Line crossings SHALL be counted on every line the diagram draws, including lines derived from the model.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 23,
+    "y": 720
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<DLY-02> CrossingsAreCountedAsDrawn",
+   "props": {
+    "documentation": "Line crossings SHALL be counted on every line the diagram draws, including lines derived from the model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CrossingsAreCountedAsDrawn",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::CrossingsAreCountedAsDrawn",
+    "shortName": "DLY-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A layout request that names only the diagram SHALL choose the layout from the diagram's kind and shape and SHALL apply the best of the layouts it tried. The choice SHALL NOT be stored in the diagram.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 21,
+    "y": 160
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<DLY-03> LayoutWithoutOptions",
+   "props": {
+    "documentation": "A layout request that names only the diagram SHALL choose the layout from the diagram's kind and shape and SHALL apply the best of the layouts it tried. The choice SHALL NOT be stored in the diagram.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LayoutWithoutOptions",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::LayoutWithoutOptions",
+    "shortName": "DLY-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "When every new layout is worse than the current one, the system SHALL keep the current layout and say so, unless the request forces the new one.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 719,
+    "y": 230
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<DLY-04> AWorseLayoutIsNotApplied",
+   "props": {
+    "documentation": "When every new layout is worse than the current one, the system SHALL keep the current layout and say so, unless the request forces the new one.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AWorseLayoutIsNotApplied",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::AWorseLayoutIsNotApplied",
+    "shortName": "DLY-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "With the editor running, a layout request for a diagram that is not open SHALL lay it out and save it. Without an editor the request SHALL be refused and change nothing.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 721,
+    "y": 510
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<DLY-05> LayoutOfAClosedDiagram",
+   "props": {
+    "documentation": "With the editor running, a layout request for a diagram that is not open SHALL lay it out and save it. Without an editor the request SHALL be refused and change nothing.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LayoutOfAClosedDiagram",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::LayoutOfAClosedDiagram",
+    "shortName": "DLY-05"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A layout request for a diagram that is open in an editor SHALL change only the open diagram, as one undoable step. The file SHALL NOT change until the user saves.",
+   "geometry": {
+    "h": 100,
+    "w": 307,
+    "x": 693,
+    "y": 370
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<DLY-06> LayoutOfAnOpenDiagramStaysUnsaved",
+   "props": {
+    "documentation": "A layout request for a diagram that is open in an editor SHALL change only the open diagram, as one undoable step. The file SHALL NOT change until the user saves.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LayoutOfAnOpenDiagramStaysUnsaved",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::LayoutOfAnOpenDiagramStaysUnsaved",
+    "shortName": "DLY-06"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A layout request from an agent and a build SHALL keep the position and size of every node that the user placed by hand, unless the caller asks to replace them. The answer SHALL say how many were kept.",
+   "geometry": {
+    "h": 100,
+    "w": 262,
+    "x": 20,
+    "y": 300
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<DLY-07> PositionsPlacedByHandAreKept",
+   "props": {
+    "documentation": "A layout request from an agent and a build SHALL keep the position and size of every node that the user placed by hand, unless the caller asks to replace them. The answer SHALL say how many were kept.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "PositionsPlacedByHandAreKept",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::PositionsPlacedByHandAreKept",
+    "shortName": "DLY-07"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The answer to a layout request SHALL say whether the diagram meets the bar, list its problems, give the number of turns of the lines, and name the layout used. It SHALL NOT include the lists of nodes and lines unless asked for.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 26,
+    "y": 440
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<DLY-08> LayoutAnswer",
+   "props": {
+    "documentation": "The answer to a layout request SHALL say whether the diagram meets the bar, list its problems, give the number of turns of the lines, and name the layout used. It SHALL NOT include the lists of nodes and lines unless asked for.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LayoutAnswer",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::LayoutAnswer",
+    "shortName": "DLY-08"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqDiagramLayout::DiagramLayoutCapability"
+}

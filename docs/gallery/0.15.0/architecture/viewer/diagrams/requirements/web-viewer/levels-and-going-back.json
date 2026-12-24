@@ -1,0 +1,289 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 150,
+     "y": 268
+    },
+    {
+     "x": 150,
+     "y": 394
+    },
+    {
+     "x": 472,
+     "y": 394
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 103
+    },
+    {
+     "x": 310,
+     "y": 103
+    },
+    {
+     "x": 310,
+     "y": 364
+    },
+    {
+     "x": 472,
+     "y": 364
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 184
+    },
+    {
+     "x": 600,
+     "y": 184
+    },
+    {
+     "x": 600,
+     "y": 120
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 53
+    },
+    {
+     "x": 472,
+     "y": 53
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 243
+    },
+    {
+     "x": 472,
+     "y": 243
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 78
+    },
+    {
+     "x": 320,
+     "y": 78
+    },
+    {
+     "x": 320,
+     "y": 224
+    },
+    {
+     "x": 472,
+     "y": 224
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n2"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about levels and going back (web viewer), and which parts do it?\nWVW: A read-only web page in the gallery that draws a release's diagrams in a browser, without VS Code or a language server.",
+  "title": "Web viewer: levels and going back"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Opening another diagram SHALL add one step to the browser history. Selecting an item SHALL change the address without adding a step.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 472,
+    "y": 191
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<WVW-08> BackAndForward",
+   "props": {
+    "documentation": "Opening another diagram SHALL add one step to the browser history. Selecting an item SHALL change the address without adding a step.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "BackAndForward",
+    "qualifiedName": "ReqWebViewer::WebViewerCapability::BackAndForward",
+    "shortName": "WVW-08"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The viewer SHALL show one diagram at a time, mark each node that has a diagram of its own, open that diagram on Enter, and go up on Shift+Enter with the node the reader came from selected.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 472,
+    "y": 331
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<WVW-10> OneLevelPerView",
+   "props": {
+    "documentation": "The viewer SHALL show one diagram at a time, mark each node that has a diagram of its own, open that diagram on Enter, and go up on Shift+Enter with the node the reader came from selected.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "OneLevelPerView",
+    "qualifiedName": "ReqWebViewer::WebViewerCapability::OneLevelPerView",
+    "shortName": "WVW-10"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The viewer SHALL show the owners of the open diagram's root, with a link for each that has a diagram.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 472,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<WVW-11> Breadcrumb",
+   "props": {
+    "documentation": "The viewer SHALL show the owners of the open diagram's root, with a link for each that has a diagram.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "Breadcrumb",
+    "qualifiedName": "ReqWebViewer::WebViewerCapability::Breadcrumb",
+    "shortName": "WVW-11"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The data the page reads and where it lives, the addresses and history, what Open Inside, Go Up and the path do, and the format of the data files.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 168
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "ViewerData",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The data the page reads and where it lives, the addresses and history, what Open Inside, Go Up and the path do, and the format of the data files.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ViewerData",
+    "qualifiedName": "WebViewerStructure::ViewerData"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page: the drawing with pan and zoom, the details panel, the outline beside the drawing, the list of diagrams, search, and the choice of a level to open.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 22,
+    "y": 28
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "ViewerPage",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page: the drawing with pan and zoom, the details panel, the outline beside the drawing, the list of diagrams, search, and the choice of a level to open.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ViewerPage",
+    "qualifiedName": "WebViewerStructure::ViewerPage"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqWebViewer::WebViewerCapability"
+}

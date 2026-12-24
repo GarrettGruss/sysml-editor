@@ -1,0 +1,482 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow",
+  "sources": [
+    "logical/flows/workspace-and-tree.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1610,
+      "h": 1320
+    },
+    {
+      "id": "n10",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::host::tellRefusal",
+      "x": 541,
+      "y": 1166,
+      "w": 225,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::host::saveText",
+      "x": 527,
+      "y": 1018,
+      "w": 253,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::server::takeIntent",
+      "x": 935,
+      "y": 830,
+      "w": 230,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::server::sendPlan",
+      "x": 946,
+      "y": 1010,
+      "w": 209,
+      "h": 116,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::core::planProperties",
+      "x": 1284,
+      "y": 822,
+      "w": 257,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 205,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "locator": {
+        "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 1208,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::editAllowed",
+      "x": 633,
+      "y": 876,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::modeler::selectElement",
+      "x": 128,
+      "y": 173,
+      "w": 260,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::modeler::editField",
+      "x": 138,
+      "y": 339,
+      "w": 241,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::modeler::seeResult",
+      "x": 130,
+      "y": 1171,
+      "w": 256,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::host::showProperties",
+      "x": 531,
+      "y": 152,
+      "w": 245,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::host::applyEdit",
+      "x": 523,
+      "y": 318,
+      "w": 260,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::host::changeProperties",
+      "x": 512,
+      "y": 484,
+      "w": 283,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::host::checkAllowed",
+      "x": 529,
+      "y": 656,
+      "w": 249,
+      "h": 126,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.selectElement"
+        ]
+      },
+      "source": "n15",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 235
+        },
+        {
+          "x": 148,
+          "y": 235
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::refusal",
+      "source": "n10",
+      "target": "n5",
+      "points": [
+        {
+          "x": 561,
+          "y": 1241
+        },
+        {
+          "x": 406,
+          "y": 1241
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::operation",
+      "source": "n12",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1185,
+          "y": 916
+        },
+        {
+          "x": 1304,
+          "y": 916
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::plan",
+      "source": "n14",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1433,
+          "y": 990
+        },
+        {
+          "x": 1433,
+          "y": 1088
+        },
+        {
+          "x": 1175,
+          "y": 1088
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::planAnswer",
+      "source": "n13",
+      "target": "n11",
+      "points": [
+        {
+          "x": 966,
+          "y": 1088
+        },
+        {
+          "x": 800,
+          "y": 1088
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::newValue",
+      "source": "n11",
+      "target": "n5",
+      "points": [
+        {
+          "x": 547,
+          "y": 1088
+        },
+        {
+          "x": 278,
+          "y": 1088
+        },
+        {
+          "x": 278,
+          "y": 1191
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeResult",
+          "done"
+        ]
+      },
+      "source": "n5",
+      "target": "n16",
+      "points": [
+        {
+          "x": 150,
+          "y": 1241
+        },
+        {
+          "x": 66,
+          "y": 1241
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::selection",
+      "source": "n3",
+      "target": "n6",
+      "points": [
+        {
+          "x": 408,
+          "y": 235
+        },
+        {
+          "x": 551,
+          "y": 235
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::fields",
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 551,
+          "y": 276
+        },
+        {
+          "x": 428,
+          "y": 276
+        },
+        {
+          "x": 428,
+          "y": 380
+        },
+        {
+          "x": 399,
+          "y": 380
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::fieldEdit",
+      "source": "n4",
+      "target": "n7",
+      "points": [
+        {
+          "x": 399,
+          "y": 401
+        },
+        {
+          "x": 543,
+          "y": 401
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow",
+        "kind": "succession",
+        "ends": [
+          "host.applyEdit",
+          "host.changeProperties"
+        ]
+      },
+      "source": "n7",
+      "target": "n8",
+      "points": [
+        {
+          "x": 673,
+          "y": 464
+        },
+        {
+          "x": 673,
+          "y": 504
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow",
+        "kind": "succession",
+        "ends": [
+          "host.changeProperties",
+          "host.checkAllowed"
+        ]
+      },
+      "source": "n8",
+      "target": "n9",
+      "points": [
+        {
+          "x": 673,
+          "y": 636
+        },
+        {
+          "x": 673,
+          "y": 676
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow",
+        "kind": "succession",
+        "ends": [
+          "host.checkAllowed",
+          "editAllowed"
+        ]
+      },
+      "source": "n9",
+      "target": "n2",
+      "points": [
+        {
+          "x": 673,
+          "y": 802
+        },
+        {
+          "x": 673,
+          "y": 896
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow",
+        "kind": "succession",
+        "ends": [
+          "server.takeIntent"
+        ]
+      },
+      "source": "n2",
+      "target": "n12",
+      "points": [
+        {
+          "x": 693,
+          "y": 916
+        },
+        {
+          "x": 955,
+          "y": 916
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow",
+        "kind": "succession",
+        "ends": [
+          "host.tellRefusal"
+        ]
+      },
+      "source": "n2",
+      "target": "n10",
+      "points": [
+        {
+          "x": 653,
+          "y": 916
+        },
+        {
+          "x": 532,
+          "y": 916
+        },
+        {
+          "x": 532,
+          "y": 1204
+        },
+        {
+          "x": 561,
+          "y": 1204
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler selects an element and changes its name, type, multiplicity, direction, visibility or documentation in the Properties panel; the change is written to the model text and saved at once.  A feature that a usage only inherits is read-only and offers Redefine instead.",
+    "title": "Flow: Change element in properties panel"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

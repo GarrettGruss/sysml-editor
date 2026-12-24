@@ -1,0 +1,380 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e48",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 58
+    },
+    {
+     "x": 602,
+     "y": 58
+    },
+    {
+     "x": 602,
+     "y": 153
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e49",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 504
+    },
+    {
+     "x": 432,
+     "y": 504
+    },
+    {
+     "x": 432,
+     "y": 233
+    },
+    {
+     "x": 472,
+     "y": 233
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e50",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 364
+    },
+    {
+     "x": 422,
+     "y": 364
+    },
+    {
+     "x": 422,
+     "y": 213
+    },
+    {
+     "x": 472,
+     "y": 213
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e51",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 182
+    },
+    {
+     "x": 472,
+     "y": 182
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e52",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 87
+    },
+    {
+     "x": 412,
+     "y": 87
+    },
+    {
+     "x": 412,
+     "y": 319
+    },
+    {
+     "x": 472,
+     "y": 319
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e53",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 534
+    },
+    {
+     "x": 610,
+     "y": 534
+    },
+    {
+     "x": 610,
+     "y": 393
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e54",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 227
+    },
+    {
+     "x": 296,
+     "y": 227
+    },
+    {
+     "x": 296,
+     "y": 339
+    },
+    {
+     "x": 472,
+     "y": 339
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e55",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 415
+    },
+    {
+     "x": 488,
+     "y": 415
+    },
+    {
+     "x": 488,
+     "y": 393
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about scenarios and status in the document (requirements editor), and which parts do it?\nRQE: The requirements document and verification matrix editor.",
+  "title": "Requirements editor: scenarios and status in the document"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The document view and its Markdown export SHALL show each verification case that stands inside a requirement below that requirement, with its number, name, text, method and the test that it names. In the editor its text SHALL be editable. A verification case that stands elsewhere SHALL be named under \"Verified by\", as before, and one that is shown as a scenario SHALL NOT be named there again.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 472,
+    "y": 153
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<RQE-35> ScenariosInTheDocument",
+   "props": {
+    "documentation": "The document view and its Markdown export SHALL show each verification case that stands inside a requirement below that requirement, with its number, name, text, method and the test that it names. In the editor its text SHALL be editable. A verification case that stands elsewhere SHALL be named under \"Verified by\", as before, and one that is shown as a scenario SHALL NOT be named there again.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ScenariosInTheDocument",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::ScenariosInTheDocument",
+    "shortName": "RQE-35"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The document view and its Markdown export SHALL show, for each requirement that has them, the status of its `StatusInfo`, the text of its `Rationale` and `Issue`, and the values of the attributes that its type declares. A requirement that has none of them SHALL look as before.",
+   "geometry": {
+    "h": 100,
+    "w": 275,
+    "x": 472,
+    "y": 293
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<RQE-36> StatusAndReasonInTheDocument",
+   "props": {
+    "documentation": "The document view and its Markdown export SHALL show, for each requirement that has them, the status of its `StatusInfo`, the text of its `Rationale` and `Issue`, and the values of the attributes that its type declares. A requirement that has none of them SHALL look as before.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "StatusAndReasonInTheDocument",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::StatusAndReasonInTheDocument",
+    "shortName": "RQE-36"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor panel: opens the Table, Document and Configurations views, checks and runs every request of the page through the model service, exports the document and the matrix and copies the document annotations library.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 471
+   },
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "RequirementsHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The editor panel: opens the Table, Document and Configurations views, checks and runs every request of the page through the model service, exports the document and the matrix and copies the document annotations library.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsHost",
+    "qualifiedName": "ExtensionHostStructure::RequirementsHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 23,
+    "y": 20
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "RequirementsModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsModel",
+    "qualifiedName": "ExtensionHostStructure::RequirementsModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 28,
+    "y": 331
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "RequirementsPage",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsPage",
+    "qualifiedName": "RequirementsWebviewStructure::RequirementsPage"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The requirements tools and the requirements model they read: a package as a specification document, creating a requirement, the verification matrix and the Markdown export of a requirements package.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 160
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "RequirementsTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The requirements tools and the requirements model they read: a package as a specification document, creating a requirement, the verification matrix and the Markdown export of a requirements package.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsTools",
+    "qualifiedName": "RustCoreEditStructure::RequirementsTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqRequirementsEditor::RequirementsEditorCapability"
+}

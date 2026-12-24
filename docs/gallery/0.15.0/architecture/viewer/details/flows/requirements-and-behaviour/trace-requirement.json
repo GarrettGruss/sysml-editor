@@ -1,0 +1,694 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "chooseTrace"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takeIntent : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "linkKind"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "name": "[linkIsSatisfy]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "linkKind"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planSatisfy : PlanRelationship"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "linkKind"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planVerify : PlanRequirementLink"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession flow",
+  "name": "satisfyPlan : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planSatisfy : PlanRelationship"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendPlan : PlanEditIntent"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "succession flow",
+  "name": "verifyPlan : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planVerify : PlanRequirementLink"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendPlan : PlanEditIntent"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "succession flow",
+  "name": "planAnswer : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendPlan : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "saveText : ApplyPlanToWorkspace"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "saveText : ApplyPlanToWorkspace"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "publishState : PublishRequirementsState"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "succession flow",
+  "name": "traceStatus : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "publishState : PublishRequirementsState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeStatus"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "traceAction : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "chooseTrace"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendLink : SendRequirementIntent"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeStatus"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "linkIntent : RequirementsIntent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendLink : SendRequirementIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askTarget : AskForTraceTarget"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession flow",
+  "name": "targetList : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askTarget : AskForTraceTarget"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "pickTarget"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "pickTarget"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "targetPicked"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "name": "[targetChosen]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "targetPicked"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "makeLink : ConnectModelElements"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "targetPicked"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "editIntent : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "makeLink : ConnectModelElements"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takeIntent : PlanEditIntent"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The page sends only the requirement; the extension asks the user for the other end, the server and the core write a satisfy statement or a verify or derivation link, and the document is built again with its trace status.",
+  "kind": "action def",
+  "name": "TraceRequirementFlow",
+  "owner": "FlowRequirementsAndBehaviour",
+  "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow"
+ },
+ "n10": {
+  "documentation": "The extension applies the plan and saves the file.",
+  "kind": "perform",
+  "name": "saveText",
+  "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host::saveText",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "publishState : PublishRequirementsState"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendPlan : PlanEditIntent"
+   }
+  ],
+  "type": "FnExtensionHost::Applying::ApplyPlanToWorkspace"
+ },
+ "n11": {
+  "documentation": "The extension reads the trace relations again and sends the view models with the trace status of each requirement; the page draws each requirement coloured by it, and an open requirement with a calm mark instead of a gap.",
+  "kind": "perform",
+  "name": "publishState",
+  "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host::publishState",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "saveText : ApplyPlanToWorkspace"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeStatus"
+   }
+  ],
+  "type": "FnExtensionHost::Editor::PublishRequirementsState"
+ },
+ "n12": {
+  "documentation": "The server takes the edit intent with the two ends.",
+  "kind": "perform",
+  "name": "takeIntent",
+  "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow::server",
+  "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::server::takeIntent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "linkKind"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "makeLink : ConnectModelElements"
+   }
+  ],
+  "type": "FnLanguageServer::Planning::PlanEditIntent"
+ },
+ "n13": {
+  "documentation": "The server answers with the plan.",
+  "kind": "perform",
+  "name": "sendPlan",
+  "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow::server",
+  "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::server::sendPlan",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "planSatisfy : PlanRelationship"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "planVerify : PlanRequirementLink"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "saveText : ApplyPlanToWorkspace"
+   }
+  ],
+  "type": "FnLanguageServer::Planning::PlanEditIntent"
+ },
+ "n14": {
+  "documentation": "The core writes a satisfy statement.",
+  "kind": "perform",
+  "name": "planSatisfy",
+  "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow::core",
+  "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::core::planSatisfy",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "linkKind"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendPlan : PlanEditIntent"
+   }
+  ],
+  "type": "FnRustCoreEdit::Relationships::PlanRelationship"
+ },
+ "n15": {
+  "documentation": "The core writes a verify or derivation link.",
+  "kind": "perform",
+  "name": "planVerify",
+  "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow::core",
+  "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::core::planVerify",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "linkKind"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendPlan : PlanEditIntent"
+   }
+  ],
+  "type": "FnRustCoreEdit::Requirements::PlanRequirementLink"
+ },
+ "n16": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "chooseTrace"
+   }
+  ]
+ },
+ "n17": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeStatus"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "targetPicked"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "targetPicked",
+  "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow",
+  "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::targetPicked",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "makeLink : ConnectModelElements"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "pickTarget"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "decide",
+  "name": "linkKind",
+  "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow",
+  "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::linkKind",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "planSatisfy : PlanRelationship"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "planVerify : PlanRequirementLink"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "takeIntent : PlanEditIntent"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler opens the action menu of a requirement and chooses a trace action, for example Satisfy by.",
+  "kind": "perform",
+  "name": "chooseTrace",
+  "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow::modeler",
+  "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::modeler::chooseTrace",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendLink : SendRequirementIntent"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The modeler picks the other end in the list, names a new verification case, or cancels.",
+  "kind": "perform",
+  "name": "pickTarget",
+  "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow::modeler",
+  "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::modeler::pickTarget",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "targetPicked"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askTarget : AskForTraceTarget"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The modeler sees the requirement with its new trace status; after Cancel nothing changed.",
+  "kind": "perform",
+  "name": "seeStatus",
+  "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow::modeler",
+  "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::modeler::seeStatus",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "publishState : PublishRequirementsState"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The page posts the request with the requirement only; the other end is not known yet.",
+  "kind": "perform",
+  "name": "sendLink",
+  "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow::page",
+  "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::page::sendLink",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "askTarget : AskForTraceTarget"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "chooseTrace"
+   }
+  ],
+  "type": "FnRequirementsWebview::Page::SendRequirementIntent"
+ },
+ "n8": {
+  "documentation": "The extension checks the message, then asks for the element that satisfies, the verification case (or the name of a new one) or the original it derives from.",
+  "kind": "perform",
+  "name": "askTarget",
+  "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host::askTarget",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "pickTarget"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendLink : SendRequirementIntent"
+   }
+  ],
+  "type": "FnExtensionHost::Editor::AskForTraceTarget"
+ },
+ "n9": {
+  "documentation": "The model service turns the choice into the edit of a satisfy, verify or derivation link between the two elements and asks the server for the plan.",
+  "kind": "perform",
+  "name": "makeLink",
+  "owner": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host::makeLink",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "targetPicked"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takeIntent : PlanEditIntent"
+   }
+  ],
+  "type": "FnExtensionHost::Editing::ConnectModelElements"
+ },
+ "pin:n10:planApplication": {
+  "kind": "item",
+  "name": "planApplication",
+  "owner": "FnExtensionHost::Applying::ApplyPlanToWorkspace",
+  "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planApplication",
+  "type": "PlanApplication"
+ },
+ "pin:n10:planOutcome": {
+  "kind": "item",
+  "name": "planOutcome",
+  "owner": "FnExtensionHost::Applying::ApplyPlanToWorkspace",
+  "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planOutcome",
+  "type": "PlanOutcome"
+ },
+ "pin:n11:requirementsViewModel": {
+  "kind": "item",
+  "name": "requirementsViewModel",
+  "owner": "FnExtensionHost::Editor::PublishRequirementsState",
+  "qualifiedName": "FnExtensionHost::Editor::PublishRequirementsState::requirementsViewModel",
+  "type": "RequirementsViewModel"
+ },
+ "pin:n12:serverPlan": {
+  "kind": "item",
+  "name": "serverPlan",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+  "type": "ServerPlanAnswer"
+ },
+ "pin:n12:serverPlanRequest": {
+  "kind": "item",
+  "name": "serverPlanRequest",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+  "type": "ServerPlanRequest"
+ },
+ "pin:n13:serverPlan": {
+  "kind": "item",
+  "name": "serverPlan",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+  "type": "ServerPlanAnswer"
+ },
+ "pin:n13:serverPlanRequest": {
+  "kind": "item",
+  "name": "serverPlanRequest",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+  "type": "ServerPlanRequest"
+ },
+ "pin:n14:editFragment": {
+  "kind": "item",
+  "name": "editFragment",
+  "owner": "FnRustCoreEdit::Relationships::PlanRelationship",
+  "qualifiedName": "FnRustCoreEdit::Relationships::PlanRelationship::editFragment",
+  "type": "EditFragment"
+ },
+ "pin:n14:statementRequest": {
+  "kind": "item",
+  "name": "statementRequest",
+  "owner": "FnRustCoreEdit::Relationships::PlanRelationship",
+  "qualifiedName": "FnRustCoreEdit::Relationships::PlanRelationship::statementRequest",
+  "type": "StatementRequest"
+ },
+ "pin:n15:operation": {
+  "kind": "item",
+  "name": "operation",
+  "owner": "FnRustCoreEdit::Requirements::PlanRequirementLink",
+  "qualifiedName": "FnRustCoreEdit::Requirements::PlanRequirementLink::operation",
+  "type": "EditOperation"
+ },
+ "pin:n15:plan": {
+  "kind": "item",
+  "name": "plan",
+  "owner": "FnRustCoreEdit::Requirements::PlanRequirementLink",
+  "qualifiedName": "FnRustCoreEdit::Requirements::PlanRequirementLink::plan",
+  "type": "EditPlan"
+ },
+ "pin:n7:requirementsIntent": {
+  "kind": "item",
+  "name": "requirementsIntent",
+  "owner": "FnRequirementsWebview::Page::SendRequirementIntent",
+  "qualifiedName": "FnRequirementsWebview::Page::SendRequirementIntent::requirementsIntent",
+  "type": "RequirementsIntent"
+ },
+ "pin:n8:requirementsScope": {
+  "kind": "item",
+  "name": "requirementsScope",
+  "owner": "FnExtensionHost::Editor::AskForTraceTarget",
+  "qualifiedName": "FnExtensionHost::Editor::AskForTraceTarget::requirementsScope",
+  "type": "RequirementsScope"
+ },
+ "pin:n9:editOutcome": {
+  "kind": "item",
+  "name": "editOutcome",
+  "owner": "FnExtensionHost::Editing::ConnectModelElements",
+  "qualifiedName": "FnExtensionHost::Editing::ConnectModelElements::editOutcome",
+  "type": "EditOutcome"
+ },
+ "pin:n9:modelEditRequest": {
+  "kind": "item",
+  "name": "modelEditRequest",
+  "owner": "FnExtensionHost::Editing::ConnectModelElements",
+  "qualifiedName": "FnExtensionHost::Editing::ConnectModelElements::modelEditRequest",
+  "type": "ModelEditRequest"
+ }
+}

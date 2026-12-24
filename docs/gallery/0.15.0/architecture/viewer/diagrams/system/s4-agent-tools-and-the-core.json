@@ -1,0 +1,346 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "cliCoreCalls",
+   "points": [
+    {
+     "x": 176,
+     "y": 226
+    },
+    {
+     "x": 176,
+     "y": 286
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "cliPhysicalCalls",
+   "points": [
+    {
+     "x": 297,
+     "y": 210
+    },
+    {
+     "x": 392,
+     "y": 210
+    },
+    {
+     "x": 392,
+     "y": 336
+    },
+    {
+     "x": 500,
+     "y": 336
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "bridgeCommandHosting",
+   "points": [
+    {
+     "x": 297,
+     "y": 150
+    },
+    {
+     "x": 498,
+     "y": 150
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e4",
+   "label": "physicalCoreCalls",
+   "points": [
+    {
+     "x": 500,
+     "y": 352
+    },
+    {
+     "x": 302,
+     "y": 352
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e5",
+   "label": "bridgeCoreCalls",
+   "points": [
+    {
+     "x": 498,
+     "y": 190
+    },
+    {
+     "x": 400,
+     "y": 190
+    },
+    {
+     "x": 400,
+     "y": 302
+    },
+    {
+     "x": 302,
+     "y": 302
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e6",
+   "label": "bridgePhysicalCalls",
+   "points": [
+    {
+     "x": 625.5,
+     "y": 226
+    },
+    {
+     "x": 625.5,
+     "y": 286
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e7",
+   "label": "agentGuideEmbeddingCore",
+   "points": [
+    {
+     "x": 302,
+     "y": 327
+    },
+    {
+     "x": 416,
+     "y": 327
+    },
+    {
+     "x": 416,
+     "y": 210
+    },
+    {
+     "x": 498,
+     "y": 210
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e8",
+   "label": "agentGuideEmbeddingCli",
+   "points": [
+    {
+     "x": 297,
+     "y": 176
+    },
+    {
+     "x": 498,
+     "y": 176
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do agent tools reach the model without an open editor?",
+  "title": "Agent tools and the core"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The SysML Editor lets people and AI agents write, check and draw SysML v2 models in VS Code or from a command line. SysML v2 is the modelling language of systems engineering; a model is shown as text, diagrams and requirements tables. One principle governs every change to a model: the server plans it as text edits, the editor applies them (without an editor, the server, the command line or the bridge write the files themselves) and the text is saved at once, so the text and the graphical editors never disagree; only the layout and style of a diagram stay in memory until the diagram is saved. It is made of eleven subsystems that run in a few programs. Five parts are one program, the binary sysml: the core library, the language server, the command line, the physical tool and the Rust bridge of the agent server. VS Code's extension starts it as the language server, once for each VS Code window; a person, script, pipeline or agent starts it for one command, or an agent starts it as the bridge (sysml mcp). The extension host and most of the agent server are one Node.js program in each VS Code window. The pages run in sandboxed windows: the host opens four (the diagram and requirements pages, which are subsystems, and the Properties and Search views, which belong to the host), VS Code itself opens the Markdown preview and loads the plugin and script that the extension adds, and the gallery viewer is a page in a browser. The Node bridge (dist/mcp-bridge.js) is a small separate program that an agent starts. Building and releasing run on GitHub and on a developer's computer.",
+   "geometry": {
+    "h": 376,
+    "w": 763,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "SysMLEditor",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The SysML Editor lets people and AI agents write, check and draw SysML v2 models in VS Code or from a command line. SysML v2 is the modelling language of systems engineering; a model is shown as text, diagrams and requirements tables. One principle governs every change to a model: the server plans it as text edits, the editor applies them (without an editor, the server, the command line or the bridge write the files themselves) and the text is saved at once, so the text and the graphical editors never disagree; only the layout and style of a diagram stay in memory until the diagram is saved. It is made of eleven subsystems that run in a few programs. Five parts are one program, the binary sysml: the core library, the language server, the command line, the physical tool and the Rust bridge of the agent server. VS Code's extension starts it as the language server, once for each VS Code window; a person, script, pipeline or agent starts it for one command, or an agent starts it as the bridge (sysml mcp). The extension host and most of the agent server are one Node.js program in each VS Code window. The pages run in sandboxed windows: the host opens four (the diagram and requirements pages, which are subsystems, and the Properties and Search views, which belong to the host), VS Code itself opens the Markdown preview and loads the plugin and script that the extension adds, and the gallery viewer is a page in a browser. The Node bridge (dist/mcp-bridge.js) is a small separate program that an agent starts. Building and releasing run on GitHub and on a developer's computer.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SysMLEditor",
+    "qualifiedName": "SystemStructure::SysMLEditor"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core: the Rust library that reads SysML text, holds the model, checks it, plans edits and runs the agent tools. It has no user interface.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 30,
+    "y": 266
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "rustCore : RustCore",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The core: the Rust library that reads SysML text, holds the model, checks it, plans edits and runs the agent tools. It has no user interface.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "rustCore",
+    "qualifiedName": "SystemStructure::SysMLEditor::rustCore",
+    "type": "RustCore"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command line: the same model operations as the editor, as the program sysml, for people, scripts, pipelines and agents.",
+   "geometry": {
+    "h": 100,
+    "w": 242,
+    "x": 35,
+    "y": 106
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "cli : Cli",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The command line: the same model operations as the editor, as the program sysml, for people, scripts, pipelines and agents.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "cli",
+    "qualifiedName": "SystemStructure::SysMLEditor::cli",
+    "type": "Cli"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The physical tool: it reads the source code into a physical model, that is a model of the code as modules and dependencies, and links the logical model to it.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 480,
+    "y": 266
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "sysmlPhysical : SysmlPhysical",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The physical tool: it reads the source code into a physical model, that is a model of the code as modules and dependencies, and links the logical model to it.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "sysmlPhysical",
+    "qualifiedName": "SystemStructure::SysMLEditor::sysmlPhysical",
+    "type": "SysmlPhysical"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent server: it offers the model tools to AI agents over MCP, through a bridge or over HTTP (see AgentToolBridge and AgentToolHttp in Context), registers its tools with VS Code's own agent features, and also holds the tools that drive the editor's own pages for tests and the tutor. The extension host creates this server, and the commands of the whole extension register through its file src/command-events.ts.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 478,
+    "y": 106
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "mcpServer : McpServer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The agent server: it offers the model tools to AI agents over MCP, through a bridge or over HTTP (see AgentToolBridge and AgentToolHttp in Context), registers its tools with VS Code's own agent features, and also holds the tools that drive the editor's own pages for tests and the tutor. The extension host creates this server, and the commands of the whole extension register through its file src/command-events.ts.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "mcpServer",
+    "qualifiedName": "SystemStructure::SysMLEditor::mcpServer",
+    "type": "McpServer"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "SystemStructure::SysMLEditor"
+}

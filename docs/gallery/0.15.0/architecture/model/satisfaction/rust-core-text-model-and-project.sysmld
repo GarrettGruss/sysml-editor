@@ -1,0 +1,333 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "RustCoreStructure::RustCore",
+  "sources": [
+    "logical/requirements/formatter.sysml",
+    "logical/requirements/language-server.sysml",
+    "logical/requirements/model-editing.sysml",
+    "logical/requirements/model-synchronization.sysml",
+    "logical/requirements/model-tree-view.sysml",
+    "logical/requirements/project-manifest.sysml",
+    "logical/requirements/project-servers.sysml",
+    "logical/requirements/text-first-authoring.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "RustCoreStructure::RustCore",
+      "x": 20,
+      "y": 59,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqFormatter::FormatterCapability",
+      "x": 479,
+      "y": 860,
+      "w": 241,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqLanguageServer::LanguageServerCapability",
+      "x": 479,
+      "y": 1000,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqModelEditing::ModelEditingCapability",
+      "x": 479,
+      "y": 20,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqModelSynchronization::ModelSynchronizationCapability",
+      "x": 479,
+      "y": 300,
+      "w": 249,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability",
+      "x": 479,
+      "y": 580,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqProjectManifest::ProjectManifestCapability",
+      "x": 479,
+      "y": 720,
+      "w": 247,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqProjectServers::ProjectServersCapability",
+      "x": 479,
+      "y": 440,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqTextFirstAuthoring::TextFirstAuthoringCapability",
+      "x": 479,
+      "y": 160,
+      "w": 247,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability",
+          "RustCoreStructure::RustCore"
+        ]
+      },
+      "source": "n1",
+      "target": "n2",
+      "points": [
+        {
+          "x": 261,
+          "y": 159
+        },
+        {
+          "x": 261,
+          "y": 910
+        },
+        {
+          "x": 479,
+          "y": 910
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqLanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "LanguageServerCapability",
+          "RustCoreStructure::RustCore"
+        ]
+      },
+      "source": "n1",
+      "target": "n3",
+      "points": [
+        {
+          "x": 149,
+          "y": 159
+        },
+        {
+          "x": 149,
+          "y": 1050
+        },
+        {
+          "x": 479,
+          "y": 1050
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqModelEditing",
+        "kind": "satisfy",
+        "ends": [
+          "ModelEditingCapability",
+          "RustCoreStructure::RustCore"
+        ]
+      },
+      "source": "n1",
+      "target": "n4",
+      "points": [
+        {
+          "x": 149,
+          "y": 59
+        },
+        {
+          "x": 149,
+          "y": 41
+        },
+        {
+          "x": 479,
+          "y": 41
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability",
+          "RustCoreStructure::RustCore"
+        ]
+      },
+      "source": "n1",
+      "target": "n5",
+      "points": [
+        {
+          "x": 277,
+          "y": 93
+        },
+        {
+          "x": 343,
+          "y": 93
+        },
+        {
+          "x": 343,
+          "y": 350
+        },
+        {
+          "x": 479,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability",
+          "RustCoreStructure::RustCore"
+        ]
+      },
+      "source": "n1",
+      "target": "n6",
+      "points": [
+        {
+          "x": 277,
+          "y": 126.33
+        },
+        {
+          "x": 323,
+          "y": 126.33
+        },
+        {
+          "x": 323,
+          "y": 630
+        },
+        {
+          "x": 479,
+          "y": 630
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability",
+          "RustCoreStructure::RustCore"
+        ]
+      },
+      "source": "n1",
+      "target": "n7",
+      "points": [
+        {
+          "x": 277,
+          "y": 143
+        },
+        {
+          "x": 313,
+          "y": 143
+        },
+        {
+          "x": 313,
+          "y": 770
+        },
+        {
+          "x": 479,
+          "y": 770
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability",
+          "RustCoreStructure::RustCore"
+        ]
+      },
+      "source": "n1",
+      "target": "n8",
+      "points": [
+        {
+          "x": 277,
+          "y": 109.67
+        },
+        {
+          "x": 333,
+          "y": 109.67
+        },
+        {
+          "x": 333,
+          "y": 490
+        },
+        {
+          "x": 479,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqTextFirstAuthoring",
+        "kind": "satisfy",
+        "ends": [
+          "TextFirstAuthoringCapability",
+          "RustCoreStructure::RustCore"
+        ]
+      },
+      "source": "n1",
+      "target": "n9",
+      "points": [
+        {
+          "x": 277,
+          "y": 76.33
+        },
+        {
+          "x": 353,
+          "y": 76.33
+        },
+        {
+          "x": 353,
+          "y": 210
+        },
+        {
+          "x": 479,
+          "y": 210
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "Which capabilities does Rust core serve in the area text, model and project?\nRust core also helps to satisfy Accessibility, CLI, Planning through its leaves (see their requirement views).",
+    "title": "Rust core: the capabilities it serves (text, model and project)"
+  }
+}

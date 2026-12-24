@@ -1,0 +1,386 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 150,
+     "y": 471
+    },
+    {
+     "x": 150,
+     "y": 384
+    },
+    {
+     "x": 471,
+     "y": 384
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 279
+    },
+    {
+     "x": 601,
+     "y": 279
+    },
+    {
+     "x": 601,
+     "y": 300
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 53
+    },
+    {
+     "x": 471,
+     "y": 53
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 220
+    },
+    {
+     "x": 295,
+     "y": 220
+    },
+    {
+     "x": 295,
+     "y": 95
+    },
+    {
+     "x": 471,
+     "y": 95
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 507
+    },
+    {
+     "x": 471,
+     "y": 507
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 263,
+     "y": 304
+    },
+    {
+     "x": 263,
+     "y": 456
+    },
+    {
+     "x": 471,
+     "y": 456
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 104
+    },
+    {
+     "x": 309,
+     "y": 104
+    },
+    {
+     "x": 309,
+     "y": 176
+    },
+    {
+     "x": 471,
+     "y": 176
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 240
+    },
+    {
+     "x": 471,
+     "y": 240
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about dodaf library, and which parts do it?\nDLB: The library of SysML v2 definitions used to tag model elements for DoDAF views.",
+  "title": "DoDAF library"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension SHALL ship `DoDAF.sysml`, a package of `metadata def`s: `ArchitectureDescription`, `Vision`, `Capability`, `OperationalPerformer`, `OperationalActivity`, `OperationalExchange`, `Organization`, `System`, `SystemFunction`, `Standard`, `OV1Graphic`. The command `SysML: Add DoDAF Library` and the generator SHALL copy it into the workspace on request without overwriting an existing file.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 471,
+    "y": 300
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<DLB-01> ShippedMetadataLibrary",
+   "props": {
+    "documentation": "The extension SHALL ship `DoDAF.sysml`, a package of `metadata def`s: `ArchitectureDescription`, `Vision`, `Capability`, `OperationalPerformer`, `OperationalActivity`, `OperationalExchange`, `Organization`, `System`, `SystemFunction`, `Standard`, `OV1Graphic`. The command `SysML: Add DoDAF Library` and the generator SHALL copy it into the workspace on request without overwriting an existing file.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ShippedMetadataLibrary",
+    "qualifiedName": "ReqDodafLibrary::DodafLibraryCapability::ShippedMetadataLibrary",
+    "shortName": "DLB-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "For each DoDAF model the generator SHALL select elements by their DoDAF metadata annotation (`@OperationalPerformer`), and fall back to structure (an `action` owned by an annotated performer) where the mapping table says so. An element with no annotation that no such fallback selects SHALL NOT appear in a view, except in AV-2 and DIV-2.",
+   "geometry": {
+    "h": 100,
+    "w": 343,
+    "x": 471,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<DLB-02> ModelsAreFoundByMetadataThenByStructure",
+   "props": {
+    "documentation": "For each DoDAF model the generator SHALL select elements by their DoDAF metadata annotation (`@OperationalPerformer`), and fall back to structure (an `action` owned by an annotated performer) where the mapping table says so. An element with no annotation that no such fallback selects SHALL NOT appear in a view, except in AV-2 and DIV-2.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ModelsAreFoundByMetadataThenByStructure",
+    "qualifiedName": "ReqDodafLibrary::DodafLibraryCapability::ModelsAreFoundByMetadataThenByStructure",
+    "shortName": "DLB-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "AV-2 SHALL also list the untagged part, item and requirement definitions, requirements and system-level flows that a reader meets in the other views, and DIV-2 SHALL list item and attribute definitions with or without an annotation.",
+   "geometry": {
+    "h": 100,
+    "w": 272,
+    "x": 471,
+    "y": 440
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<DLB-03> UntaggedElementsInAV2AndDIV2",
+   "props": {
+    "documentation": "AV-2 SHALL also list the untagged part, item and requirement definitions, requirements and system-level flows that a reader meets in the other views, and DIV-2 SHALL list item and attribute definitions with or without an annotation.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "UntaggedElementsInAV2AndDIV2",
+    "qualifiedName": "ReqDodafLibrary::DodafLibraryCapability::UntaggedElementsInAV2AndDIV2",
+    "shortName": "DLB-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The mapping from each core model to SysML v2 constructs and to a diagram kind or table SHALL be documented in `docs/dodaf.md` and returned by `sysml_dodaf_generate` with `plan: true`.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 471,
+    "y": 160
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<DLB-04> MappingTable",
+   "props": {
+    "documentation": "The mapping from each core model to SysML v2 constructs and to a diagram kind or table SHALL be documented in `docs/dodaf.md` and returned by `sysml_dodaf_generate` with `plan: true`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "MappingTable",
+    "qualifiedName": "ReqDodafLibrary::DodafLibraryCapability::MappingTable",
+    "shortName": "DLB-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Generates the document: diagrams and their images, tables as Markdown and CSV, the document file and the library copies, and runs the commands and the agent tool that start it.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 471
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "DodafGenerate",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Generates the document: diagrams and their images, tables as Markdown and CSV, the document file and the library copies, and runs the commands and the agent tool that start it.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DodafGenerate",
+    "qualifiedName": "ExtensionHostStructure::DodafGenerate"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans which DoDAF views a model supports from its tags, lists the gaps, reads the tags and decides what each diagram view is drawn from.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 23,
+    "y": 20
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "DodafPlan",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans which DoDAF views a model supports from its tags, lists the gaps, reads the tags and decides what each diagram view is drawn from.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DodafPlan",
+    "qualifiedName": "ExtensionHostStructure::DodafPlan"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The DoDAF tool: the library copy, the plan with its checks and the generation of views, tables and the document.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 28,
+    "y": 204
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "DodafTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The DoDAF tool: the library copy, the plan with its checks and the generation of views, tables and the document.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DodafTools",
+    "qualifiedName": "RustCoreEditStructure::DodafTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqDodafLibrary::DodafLibraryCapability"
+}

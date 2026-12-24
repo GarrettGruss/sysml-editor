@@ -1,0 +1,526 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 522
+    },
+    {
+     "x": 472,
+     "y": 522
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 325
+    },
+    {
+     "x": 418,
+     "y": 325
+    },
+    {
+     "x": 418,
+     "y": 230
+    },
+    {
+     "x": 472,
+     "y": 230
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 191
+    },
+    {
+     "x": 472,
+     "y": 191
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 384
+    },
+    {
+     "x": 376,
+     "y": 384
+    },
+    {
+     "x": 376,
+     "y": 499
+    },
+    {
+     "x": 472,
+     "y": 499
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 164,
+     "y": 643
+    },
+    {
+     "x": 164,
+     "y": 556
+    },
+    {
+     "x": 472,
+     "y": 556
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 486
+    },
+    {
+     "x": 296,
+     "y": 486
+    },
+    {
+     "x": 296,
+     "y": 491
+    },
+    {
+     "x": 436,
+     "y": 491
+    },
+    {
+     "x": 436,
+     "y": 389
+    },
+    {
+     "x": 472,
+     "y": 389
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 350
+    },
+    {
+     "x": 472,
+     "y": 350
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 155,
+     "y": 540
+    },
+    {
+     "x": 155,
+     "y": 628
+    },
+    {
+     "x": 472,
+     "y": 628
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 693
+    },
+    {
+     "x": 472,
+     "y": 693
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 466
+    },
+    {
+     "x": 428,
+     "y": 466
+    },
+    {
+     "x": 428,
+     "y": 250
+    },
+    {
+     "x": 472,
+     "y": 250
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 70
+    },
+    {
+     "x": 598,
+     "y": 70
+    },
+    {
+     "x": 598,
+     "y": 170
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "satisfy",
+   "target": "n9"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about editing elements (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+  "title": "Agent integration: editing elements"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Agent tools SHALL include tools to create elements (optionally placing them on a diagram), delete elements from the model, rename elements, set element properties, and create connections and satisfy relationships.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 472,
+    "y": 472
+   },
+   "id": "n1",
+   "keyword": "«requirement»",
+   "label": "<AGI-14> EditTheModel",
+   "props": {
+    "documentation": "Agent tools SHALL include tools to create elements (optionally placing them on a diagram), delete elements from the model, rename elements, set element properties, and create connections and satisfy relationships.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "EditTheModel",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::EditTheModel",
+    "shortName": "AGI-14"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 21,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "DiagramTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramTools",
+    "qualifiedName": "RustCoreEditStructure::DiagramTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The write tools: create, set properties, relationships, repair, redefine, duplicate, transitions, state actions, case members, variations, requirement parts, expressions, package export and find and replace.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 30,
+    "y": 440
+   },
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "ModelEditTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The write tools: create, set properties, relationships, repair, redefine, duplicate, transitions, state actions, case members, variations, requirement parts, expressions, package export and find and replace.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelEditTools",
+    "qualifiedName": "RustCoreEditStructure::ModelEditTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+   "geometry": {
+    "h": 100,
+    "w": 232,
+    "x": 48,
+    "y": 643
+   },
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "RelationEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RelationEdits",
+    "qualifiedName": "RustCoreEditStructure::RelationEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 300
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "RenameMove",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RenameMove",
+    "qualifiedName": "RustCoreEditStructure::RenameMove"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 23,
+    "y": 160
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "ToolDispatch",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ToolDispatch",
+    "qualifiedName": "RustCoreEditStructure::ToolDispatch"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml_find_replace` SHALL return a preview by default and apply the replace as one edit when `apply` is true. It SHALL refuse a replace that creates a name clash.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 472,
+    "y": 323
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<AGI-36> FindAndReplaceTool",
+   "props": {
+    "documentation": "`sysml_find_replace` SHALL return a preview by default and apply the replace as one edit when `apply` is true. It SHALL refuse a replace that creates a name clash.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FindAndReplaceTool",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::FindAndReplaceTool",
+    "shortName": "AGI-36"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml_redefine_feature` SHALL insert a redefinition in a usage and SHALL NOT modify the definition.",
+   "geometry": {
+    "h": 100,
+    "w": 237,
+    "x": 472,
+    "y": 612
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<AGI-37> RedefineTool",
+   "props": {
+    "documentation": "`sysml_redefine_feature` SHALL insert a redefinition in a usage and SHALL NOT modify the definition.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RedefineTool",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::RedefineTool",
+    "shortName": "AGI-37"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Agent tools SHALL cover duplicate, delete impact, expressions, visibility, diagram view state, timeslices, variations, requirement parts, package export, related elements and shown-in, each reporting a refusal reason.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 472,
+    "y": 170
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<AGI-39> ToolsForParityFeatures",
+   "props": {
+    "documentation": "Agent tools SHALL cover duplicate, delete impact, expressions, visibility, diagram view state, timeslices, variations, requirement parts, package export, related elements and shown-in, each reporting a refusal reason.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ToolsForParityFeatures",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ToolsForParityFeatures",
+    "shortName": "AGI-39"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqAgentIntegration::AgentIntegrationCapability::EditTheModel"
+}

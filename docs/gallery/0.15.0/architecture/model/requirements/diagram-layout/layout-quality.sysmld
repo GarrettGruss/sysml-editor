@@ -1,0 +1,762 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDiagramLayout::DiagramLayoutCapability",
+  "sources": [
+    "logical/requirements/diagram-layout.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/rust-core-edit.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::ChoiceOfAlgorithm",
+      "x": 24,
+      "y": 20,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::SizeLimit",
+      "x": 22,
+      "y": 580,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::NodeSizeFollowsItsLines",
+      "x": 719,
+      "y": 90,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::LayoutBenchmark",
+      "x": 1040,
+      "y": 370,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "DiagramWebviewStructure::AutoLayout",
+      "x": 373,
+      "y": 20,
+      "w": 229,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "DiagramWebviewStructure::EdgeRouting",
+      "x": 360,
+      "y": 580,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "ExtensionHostDiagramStructure::DiagramAgentService",
+      "x": 361,
+      "y": 160,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "RustCoreEditStructure::DiagramTools",
+      "x": 358,
+      "y": 300,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n18",
+      "ref": "RustCoreStructure::DiagramCheck",
+      "x": 372,
+      "y": 720,
+      "w": 231,
+      "h": 100
+    },
+    {
+      "id": "n19",
+      "ref": "RustCoreStructure::DiagramList",
+      "x": 363,
+      "y": 440,
+      "w": 249,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::ReadabilityBar",
+      "x": 718,
+      "y": 650,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::CrossingsAreCountedAsDrawn",
+      "x": 23,
+      "y": 720,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::LayoutWithoutOptions",
+      "x": 21,
+      "y": 160,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::AWorseLayoutIsNotApplied",
+      "x": 719,
+      "y": 230,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::LayoutOfAClosedDiagram",
+      "x": 721,
+      "y": 510,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::LayoutOfAnOpenDiagramStaysUnsaved",
+      "x": 693,
+      "y": 370,
+      "w": 307,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::PositionsPlacedByHandAreKept",
+      "x": 20,
+      "y": 300,
+      "w": 262,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::LayoutAnswer",
+      "x": 26,
+      "y": 440,
+      "w": 251,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::ReadabilityBar",
+          "RustCoreStructure::DiagramCheck"
+        ]
+      },
+      "source": "n18",
+      "target": "n2",
+      "points": [
+        {
+          "x": 488,
+          "y": 720
+        },
+        {
+          "x": 488,
+          "y": 700
+        },
+        {
+          "x": 718,
+          "y": 700
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::LayoutOfAClosedDiagram",
+          "ExtensionHostDiagramStructure::DiagramAgentService"
+        ]
+      },
+      "source": "n16",
+      "target": "n6",
+      "points": [
+        {
+          "x": 614,
+          "y": 244
+        },
+        {
+          "x": 692,
+          "y": 244
+        },
+        {
+          "x": 692,
+          "y": 356
+        },
+        {
+          "x": 1020,
+          "y": 356
+        },
+        {
+          "x": 1020,
+          "y": 532
+        },
+        {
+          "x": 972,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::LayoutOfAClosedDiagram",
+          "RustCoreEditStructure::DiagramTools"
+        ]
+      },
+      "source": "n17",
+      "target": "n6",
+      "points": [
+        {
+          "x": 617,
+          "y": 380
+        },
+        {
+          "x": 660,
+          "y": 380
+        },
+        {
+          "x": 660,
+          "y": 532
+        },
+        {
+          "x": 721,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::LayoutOfAnOpenDiagramStaysUnsaved",
+          "ExtensionHostDiagramStructure::DiagramAgentService"
+        ]
+      },
+      "source": "n16",
+      "target": "n7",
+      "points": [
+        {
+          "x": 596,
+          "y": 260
+        },
+        {
+          "x": 596,
+          "y": 284
+        },
+        {
+          "x": 676,
+          "y": 284
+        },
+        {
+          "x": 676,
+          "y": 388
+        },
+        {
+          "x": 693,
+          "y": 388
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::PositionsPlacedByHandAreKept",
+          "DiagramWebviewStructure::AutoLayout"
+        ]
+      },
+      "source": "n14",
+      "target": "n8",
+      "points": [
+        {
+          "x": 488,
+          "y": 20
+        },
+        {
+          "x": 488,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 350
+        },
+        {
+          "x": 20,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::PositionsPlacedByHandAreKept",
+          "ExtensionHostDiagramStructure::DiagramAgentService"
+        ]
+      },
+      "source": "n16",
+      "target": "n8",
+      "points": [
+        {
+          "x": 361,
+          "y": 220
+        },
+        {
+          "x": 300,
+          "y": 220
+        },
+        {
+          "x": 300,
+          "y": 316
+        },
+        {
+          "x": 282,
+          "y": 316
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::LayoutAnswer",
+          "ExtensionHostDiagramStructure::DiagramAgentService"
+        ]
+      },
+      "source": "n16",
+      "target": "n9",
+      "points": [
+        {
+          "x": 361,
+          "y": 244
+        },
+        {
+          "x": 332,
+          "y": 244
+        },
+        {
+          "x": 332,
+          "y": 460
+        },
+        {
+          "x": 277,
+          "y": 460
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::ReadabilityBar",
+          "DiagramWebviewStructure::EdgeRouting"
+        ]
+      },
+      "source": "n15",
+      "target": "n2",
+      "points": [
+        {
+          "x": 616,
+          "y": 660
+        },
+        {
+          "x": 700,
+          "y": 660
+        },
+        {
+          "x": 700,
+          "y": 668
+        },
+        {
+          "x": 718,
+          "y": 668
+        }
+      ]
+    },
+    {
+      "id": "e24",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::ChoiceOfAlgorithm",
+          "DiagramWebviewStructure::AutoLayout"
+        ]
+      },
+      "source": "n14",
+      "target": "n10",
+      "points": [
+        {
+          "x": 373,
+          "y": 70
+        },
+        {
+          "x": 279,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e25",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::SizeLimit",
+          "RustCoreStructure::DiagramList"
+        ]
+      },
+      "source": "n19",
+      "target": "n11",
+      "points": [
+        {
+          "x": 363,
+          "y": 524
+        },
+        {
+          "x": 308,
+          "y": 524
+        },
+        {
+          "x": 308,
+          "y": 596
+        },
+        {
+          "x": 281,
+          "y": 596
+        }
+      ]
+    },
+    {
+      "id": "e26",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::SizeLimit",
+          "ExtensionHostDiagramStructure::DiagramAgentService"
+        ]
+      },
+      "source": "n16",
+      "target": "n11",
+      "points": [
+        {
+          "x": 404,
+          "y": 260
+        },
+        {
+          "x": 404,
+          "y": 276
+        },
+        {
+          "x": 396,
+          "y": 276
+        },
+        {
+          "x": 396,
+          "y": 268
+        },
+        {
+          "x": 348,
+          "y": 268
+        },
+        {
+          "x": 348,
+          "y": 508
+        },
+        {
+          "x": 292,
+          "y": 508
+        },
+        {
+          "x": 292,
+          "y": 564
+        },
+        {
+          "x": 260,
+          "y": 564
+        },
+        {
+          "x": 260,
+          "y": 580
+        }
+      ]
+    },
+    {
+      "id": "e27",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::NodeSizeFollowsItsLines",
+          "DiagramWebviewStructure::AutoLayout"
+        ]
+      },
+      "source": "n14",
+      "target": "n12",
+      "points": [
+        {
+          "x": 586,
+          "y": 120
+        },
+        {
+          "x": 586,
+          "y": 140
+        },
+        {
+          "x": 719,
+          "y": 140
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::ReadabilityBar",
+          "RustCoreStructure::DiagramList"
+        ]
+      },
+      "source": "n19",
+      "target": "n2",
+      "points": [
+        {
+          "x": 612,
+          "y": 524
+        },
+        {
+          "x": 644,
+          "y": 524
+        },
+        {
+          "x": 644,
+          "y": 630
+        },
+        {
+          "x": 740,
+          "y": 630
+        },
+        {
+          "x": 740,
+          "y": 650
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::CrossingsAreCountedAsDrawn",
+          "DiagramWebviewStructure::EdgeRouting"
+        ]
+      },
+      "source": "n15",
+      "target": "n3",
+      "points": [
+        {
+          "x": 360,
+          "y": 660
+        },
+        {
+          "x": 300,
+          "y": 660
+        },
+        {
+          "x": 300,
+          "y": 740
+        },
+        {
+          "x": 280,
+          "y": 740
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::CrossingsAreCountedAsDrawn",
+          "RustCoreStructure::DiagramCheck"
+        ]
+      },
+      "source": "n18",
+      "target": "n3",
+      "points": [
+        {
+          "x": 372,
+          "y": 770
+        },
+        {
+          "x": 280,
+          "y": 770
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::LayoutWithoutOptions",
+          "DiagramWebviewStructure::AutoLayout"
+        ]
+      },
+      "source": "n14",
+      "target": "n4",
+      "points": [
+        {
+          "x": 488,
+          "y": 120
+        },
+        {
+          "x": 488,
+          "y": 140
+        },
+        {
+          "x": 151,
+          "y": 140
+        },
+        {
+          "x": 151,
+          "y": 160
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::LayoutWithoutOptions",
+          "ExtensionHostDiagramStructure::DiagramAgentService"
+        ]
+      },
+      "source": "n16",
+      "target": "n4",
+      "points": [
+        {
+          "x": 361,
+          "y": 196
+        },
+        {
+          "x": 281,
+          "y": 196
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::AWorseLayoutIsNotApplied",
+          "DiagramWebviewStructure::AutoLayout"
+        ]
+      },
+      "source": "n14",
+      "target": "n5",
+      "points": [
+        {
+          "x": 602,
+          "y": 70
+        },
+        {
+          "x": 990,
+          "y": 70
+        },
+        {
+          "x": 990,
+          "y": 280
+        },
+        {
+          "x": 974,
+          "y": 280
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::AWorseLayoutIsNotApplied",
+          "ExtensionHostDiagramStructure::DiagramAgentService"
+        ]
+      },
+      "source": "n16",
+      "target": "n5",
+      "points": [
+        {
+          "x": 614,
+          "y": 210
+        },
+        {
+          "x": 847,
+          "y": 210
+        },
+        {
+          "x": 847,
+          "y": 230
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about layout quality (diagram layout), and which parts do it?\nDLY: The goal is 80% less agent effort on layout.  The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.\nDLY-20 Layout benchmark: not satisfied by a part (out of scope: Test tooling: the benchmark of 30 diagrams is test/benchmark/layout, outside the shipped code.).\nLeft out because they only share the work: Diagram editor panel, Diagram layout commands, Diagram lint",
+    "title": "Diagram layout: layout quality"
+  }
+}

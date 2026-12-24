@@ -1,0 +1,627 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "req",
+  "legend": "Which themes does diagram editor have?\nEach box stands for the theme named on its outline; open it to see the theme. The same list by number:\nDED-01: Opening a diagram and the kinds of view\nDED-03: Adding and removing elements\nDED-06: Keys, zoom and navigation\nDED-07: Nesting, aligning and selecting\nDED-08: Dragging and routing lines\nDED-09: Labels and line highlight\nDED-12: Editing in place and properties\nDED-14: What requirements, actors and interfaces look like\nDED-19: Behaviour diagrams: editing\nDED-36: Connecting elements\nDED-46: Showing related elements, copying and duplicating\nDED-50: Legend and display options\nDED-89: Open Inside\nDED-99: Go Up, markers and path\nDED-109: Drill-down in properties and for agents\nDED-120: Action Flow views: steps, flows, labels and types\nDED-126: Drawing: transitions, outlines and lines",
+  "title": "Diagram editor: the themes"
+ },
+ "groups": [
+  {
+   "hull": "dashed",
+   "id": "g1",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n2"
+   ],
+   "title": "Opening a diagram and the kinds of view"
+  },
+  {
+   "hull": "dashed",
+   "id": "g2",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n9"
+   ],
+   "title": "What requirements, actors and interfaces look like"
+  },
+  {
+   "hull": "dashed",
+   "id": "g3",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n11"
+   ],
+   "title": "Behaviour diagrams: editing"
+  },
+  {
+   "hull": "dashed",
+   "id": "g4",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n6"
+   ],
+   "title": "Dragging and routing lines"
+  },
+  {
+   "hull": "dashed",
+   "id": "g5",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n7"
+   ],
+   "title": "Labels and line highlight"
+  },
+  {
+   "hull": "dashed",
+   "id": "g6",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n14"
+   ],
+   "title": "Legend and display options"
+  },
+  {
+   "hull": "dashed",
+   "id": "g7",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n12"
+   ],
+   "title": "Connecting elements"
+  },
+  {
+   "hull": "dashed",
+   "id": "g8",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n3"
+   ],
+   "title": "Adding and removing elements"
+  },
+  {
+   "hull": "dashed",
+   "id": "g9",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n13"
+   ],
+   "title": "Showing related elements, copying and duplicating"
+  },
+  {
+   "hull": "dashed",
+   "id": "g10",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n8"
+   ],
+   "title": "Editing in place and properties"
+  },
+  {
+   "hull": "dashed",
+   "id": "g11",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n5"
+   ],
+   "title": "Nesting, aligning and selecting"
+  },
+  {
+   "hull": "dashed",
+   "id": "g12",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n4"
+   ],
+   "title": "Keys, zoom and navigation"
+  },
+  {
+   "hull": "dashed",
+   "id": "g13",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n15"
+   ],
+   "title": "Open Inside"
+  },
+  {
+   "hull": "dashed",
+   "id": "g14",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n16"
+   ],
+   "title": "Go Up, markers and path"
+  },
+  {
+   "hull": "dashed",
+   "id": "g15",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n17"
+   ],
+   "title": "Drill-down in properties and for agents"
+  },
+  {
+   "hull": "dashed",
+   "id": "g16",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n10"
+   ],
+   "title": "Action Flow views: steps, flows, labels and types"
+  },
+  {
+   "hull": "dashed",
+   "id": "g17",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n18"
+   ],
+   "title": "Drawing: transitions, outlines and lines"
+  }
+ ],
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A new Action Flow View SHALL hold, besides the actions that its root owns, the actions that part usages owned by the root perform, at any depth of part usages, and SHALL place them in the frame of the root with its control nodes, start and done. The same SHALL hold for each action shown in the view that has steps of its own. The performers may be parts, items, actors or occurrences, also as references. Actions performed by a part that the root does not own, and actions that are declared in the definition of a part, SHALL NOT be added by default, and SHALL stand outside the frame of the root when they are listed. An Action Flow View that the editor makes with inherited members SHALL also hold the actions that inherited part usages perform. Diagrams that are stored SHALL NOT get these actions by themselves.",
+   "geometry": {
+    "h": 100,
+    "w": 297,
+    "x": 32,
+    "y": 48
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<DED-120> StepsPerformedByPartsOfTheAction",
+   "props": {
+    "documentation": "A new Action Flow View SHALL hold, besides the actions that its root owns, the actions that part usages owned by the root perform, at any depth of part usages, and SHALL place them in the frame of the root with its control nodes, start and done. The same SHALL hold for each action shown in the view that has steps of its own. The performers may be parts, items, actors or occurrences, also as references. Actions performed by a part that the root does not own, and actions that are declared in the definition of a part, SHALL NOT be added by default, and SHALL stand outside the frame of the root when they are listed. An Action Flow View that the editor makes with inherited members SHALL also hold the actions that inherited part usages perform. Diagrams that are stored SHALL NOT get these actions by themselves.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "StepsPerformedByPartsOfTheAction",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::StepsPerformedByPartsOfTheAction",
+    "shortName": "DED-120"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Action Flow View SHALL provide a palette to add actions and control nodes and to draw successions between them, and SHALL allow deleting them from the model. Each edit SHALL be written to the SysML text under the model-synchronization rules.",
+   "geometry": {
+    "h": 100,
+    "w": 290,
+    "x": 393,
+    "y": 48
+   },
+   "id": "n11",
+   "keyword": "«requirement»",
+   "label": "<DED-19> EditActionsFromTheActionFlowView",
+   "props": {
+    "documentation": "The Action Flow View SHALL provide a palette to add actions and control nodes and to draw successions between them, and SHALL allow deleting them from the model. Each edit SHALL be written to the SysML text under the model-synchronization rules.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "EditActionsFromTheActionFlowView",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::EditActionsFromTheActionFlowView",
+    "shortName": "DED-19"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Every connection tool SHALL show a dashed orthogonal preview with an arrowhead from the source to the pointer, highlight a valid target and snap to its border, show the not-allowed cursor over an invalid target, and cancel on Escape or right-click. The preview is on screen only.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 747,
+    "y": 48
+   },
+   "id": "n12",
+   "keyword": "«requirement»",
+   "label": "<DED-36> GhostLineForConnectionTools",
+   "props": {
+    "documentation": "Every connection tool SHALL show a dashed orthogonal preview with an arrowhead from the source to the pointer, highlight a valid target and snap to its border, show the not-allowed cursor over an invalid target, and cancel on Escape or right-click. The preview is on screen only.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "GhostLineForConnectionTools",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::GhostLineForConnectionTools",
+    "shortName": "DED-36"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A node command SHALL list the direct parts and ports of the selected element, own and inherited, with a tick for each one drawn. Ticking adds the node and its lines; unticking removes only the node and its lines from the diagram. This is a layout edit; the model text SHALL NOT change.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 1067,
+    "y": 48
+   },
+   "id": "n13",
+   "keyword": "«requirement»",
+   "label": "<DED-46> ShowAndHidePartsAndPorts",
+   "props": {
+    "documentation": "A node command SHALL list the direct parts and ports of the selected element, own and inherited, with a tick for each one drawn. Ticking adds the node and its lines; unticking removes only the node and its lines from the diagram. This is a layout edit; the model text SHALL NOT change.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ShowAndHidePartsAndPorts",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ShowAndHidePartsAndPorts",
+    "shortName": "DED-46"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A node with attribute, port, part, or doc compartments SHALL offer a menu to show or hide each compartment. The choice is diagram style, held in memory until the diagram is saved; hidden compartments SHALL shrink the node. Inherited features follow the same rule.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 32,
+    "y": 228
+   },
+   "id": "n14",
+   "keyword": "«requirement»",
+   "label": "<DED-50> CompartmentVisibility",
+   "props": {
+    "documentation": "A node with attribute, port, part, or doc compartments SHALL offer a menu to show or hide each compartment. The choice is diagram style, held in memory until the diagram is saved; hidden compartments SHALL shrink the node. Inherited features follow the same rule.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CompartmentVisibility",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::CompartmentVisibility",
+    "shortName": "DED-50"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Open Inside SHALL open the diagram whose root is the selected element. When the element is a usage and no diagram has it as root, Open Inside SHALL open the diagram whose root is its definition.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 349,
+    "y": 228
+   },
+   "id": "n15",
+   "keyword": "«requirement»",
+   "label": "<DED-89> OpenInside",
+   "props": {
+    "documentation": "Open Inside SHALL open the diagram whose root is the selected element. When the element is a usage and no diagram has it as root, Open Inside SHALL open the diagram whose root is its definition.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "OpenInside",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::OpenInside",
+    "shortName": "DED-89"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Go Up SHALL open the parent diagram with the element the user came from selected and in view. The parent SHALL be the diagram from which Open Inside opened this one, and otherwise the diagram of the nearest owner of the root that has one.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 670,
+    "y": 228
+   },
+   "id": "n16",
+   "keyword": "«requirement»",
+   "label": "<DED-99> GoUp",
+   "props": {
+    "documentation": "Go Up SHALL open the parent diagram with the element the user came from selected and in view. The parent SHALL be the diagram from which Open Inside opened this one, and otherwise the diagram of the nearest owner of the root that has one.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "GoUp",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::GoUp",
+    "shortName": "DED-99"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram editor's Properties panel SHALL list the connections of the selected element under \"Connected to\" and its flows under \"Flows\". Each row SHALL name the other end and the connector or flow, and SHALL say \"outside this diagram\" when the other end is not on the diagram.",
+   "geometry": {
+    "h": 100,
+    "w": 290,
+    "x": 989,
+    "y": 228
+   },
+   "id": "n17",
+   "keyword": "«requirement»",
+   "label": "<DED-109> ConnectedToAndFlowsInProperties",
+   "props": {
+    "documentation": "The diagram editor's Properties panel SHALL list the connections of the selected element under \"Connected to\" and its flows under \"Flows\". Each row SHALL name the other end and the connector or flow, and SHALL say \"outside this diagram\" when the other end is not on the diagram.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ConnectedToAndFlowsInProperties",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ConnectedToAndFlowsInProperties",
+    "shortName": "DED-109"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A state machine SHALL NOT list in the `transitions` compartment of a state the transitions that the diagram draws as lines. A transition without a line in the diagram, also because its states are hidden, SHALL stay in the list.",
+   "geometry": {
+    "h": 100,
+    "w": 290,
+    "x": 32,
+    "y": 408
+   },
+   "id": "n18",
+   "keyword": "«requirement»",
+   "label": "<DED-126> ATransitionThatIsDrawnIsNotListed",
+   "props": {
+    "documentation": "A state machine SHALL NOT list in the `transitions` compartment of a state the transitions that the diagram draws as lines. A transition without a line in the diagram, also because its states are hidden, SHALL stay in the list.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ATransitionThatIsDrawnIsNotListed",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ATransitionThatIsDrawnIsNotListed",
+    "shortName": "DED-126"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Opening a `.sysmld` file SHALL open it in a graphical custom editor inside VS Code, which renders its referenced elements using live data from the SysML model. The editor SHALL participate in VS Code's dirty state, save, revert, undo, and redo.",
+   "geometry": {
+    "h": 100,
+    "w": 276,
+    "x": 386,
+    "y": 408
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<DED-01> DiagramEditorOpensDiagramFiles",
+   "props": {
+    "documentation": "Opening a `.sysmld` file SHALL open it in a graphical custom editor inside VS Code, which renders its referenced elements using live data from the SysML model. The editor SHALL participate in VS Code's dirty state, save, revert, undo, and redo.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramEditorOpensDiagramFiles",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::DiagramEditorOpensDiagramFiles",
+    "shortName": "DED-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The user SHALL be able to select (single and multi), move, resize, and auto-lay-out nodes, route edges, and pan and zoom. Layout edits SHALL modify only the diagram file.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 726,
+    "y": 408
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<DED-03> LayoutEditing",
+   "props": {
+    "documentation": "The user SHALL be able to select (single and multi), move, resize, and auto-lay-out nodes, route edges, and pan and zoom. Layout edits SHALL modify only the diagram file.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LayoutEditing",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::LayoutEditing",
+    "shortName": "DED-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor SHALL use VS Code theme colors, support light, dark, and high-contrast themes, and support keyboard operation for selection and removal. Accessibility requirements beyond these, including the WCAG 2.2 AA target, are in the `accessibility` capability.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 1035,
+    "y": 408
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<DED-06> ThemeAndAccessibility",
+   "props": {
+    "documentation": "The editor SHALL use VS Code theme colors, support light, dark, and high-contrast themes, and support keyboard operation for selection and removal. Accessibility requirements beyond these, including the WCAG 2.2 AA target, are in the `accessibility` capability.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ThemeAndAccessibility",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ThemeAndAccessibility",
+    "shortName": "DED-06"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "When nodes are selected, Auto-layout SHALL arrange only the selected nodes and the lines between them; unselected nodes SHALL keep their positions, and lines joining a selected and an unselected node SHALL be re-routed. With nothing selected, Auto-layout SHALL arrange the whole diagram.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 32,
+    "y": 588
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<DED-07> AutoLayoutOfTheSelection",
+   "props": {
+    "documentation": "When nodes are selected, Auto-layout SHALL arrange only the selected nodes and the lines between them; unselected nodes SHALL keep their positions, and lines joining a selected and an unselected node SHALL be re-routed. With nothing selected, Auto-layout SHALL arrange the whole diagram.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AutoLayoutOfTheSelection",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::AutoLayoutOfTheSelection",
+    "shortName": "DED-07"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Every drawn line with a stored route (for example transitions, successions, flows, connections, satisfy and verify), but not derived lines (composition, typing) or sequence messages, SHALL be adjustable as an orthogonal route, following draw.io conventions. Route changes are layout: they SHALL change only the diagram file and are saved when the user saves the diagram.",
+   "geometry": {
+    "h": 100,
+    "w": 240,
+    "x": 353,
+    "y": 588
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<DED-08> DraggingLines",
+   "props": {
+    "documentation": "Every drawn line with a stored route (for example transitions, successions, flows, connections, satisfy and verify), but not derived lines (composition, typing) or sequence messages, SHALL be adjustable as an orthogonal route, following draw.io conventions. Route changes are layout: they SHALL change only the diagram file and are saved when the user saves the diagram.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DraggingLines",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::DraggingLines",
+    "shortName": "DED-08"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Labels drawn on lines (names, guards, triggers, effects, keywords such as `«include»`) SHALL be movable and resizable by dragging a handle, and SHALL wrap their text within their width by default. Right-clicking a label handle SHALL offer \"Reset Position and Size\" and a \"Wrap Text\" check toggle.",
+   "geometry": {
+    "h": 100,
+    "w": 227,
+    "x": 657,
+    "y": 588
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<DED-09> AdjustableLabels",
+   "props": {
+    "documentation": "Labels drawn on lines (names, guards, triggers, effects, keywords such as `«include»`) SHALL be movable and resizable by dragging a handle, and SHALL wrap their text within their width by default. Right-clicking a label handle SHALL offer \"Reset Position and Size\" and a \"Wrap Text\" check toggle.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AdjustableLabels",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::AdjustableLabels",
+    "shortName": "DED-09"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The user SHALL be able to rename elements inline on the diagram and edit common properties (name, short name, type, multiplicity, documentation) in a properties panel; these edits SHALL modify the SysML text.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 948,
+    "y": 588
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<DED-12> InlineAndPropertyEditing",
+   "props": {
+    "documentation": "The user SHALL be able to rename elements inline on the diagram and edit common properties (name, short name, type, multiplicity, documentation) in a properties panel; these edits SHALL modify the SysML text.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "InlineAndPropertyEditing",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::InlineAndPropertyEditing",
+    "shortName": "DED-12"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Requirements View palette SHALL offer satisfy, verify, and derivation relationships, and drawing one SHALL produce the same text as the requirements editor.",
+   "geometry": {
+    "h": 100,
+    "w": 304,
+    "x": 32,
+    "y": 768
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<DED-14> RequirementRelationshipsOnDiagrams",
+   "props": {
+    "documentation": "The Requirements View palette SHALL offer satisfy, verify, and derivation relationships, and drawing one SHALL produce the same text as the requirements editor.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RequirementRelationshipsOnDiagrams",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::RequirementRelationshipsOnDiagrams",
+    "shortName": "DED-14"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqDiagramEditor::DiagramEditorCapability"
+}

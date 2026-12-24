@@ -1,0 +1,286 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 263,
+     "y": 260
+    },
+    {
+     "x": 263,
+     "y": 367
+    },
+    {
+     "x": 471,
+     "y": 367
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 150,
+     "y": 260
+    },
+    {
+     "x": 150,
+     "y": 507
+    },
+    {
+     "x": 471,
+     "y": 507
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 70
+    },
+    {
+     "x": 471,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 186
+    },
+    {
+     "x": 417,
+     "y": 186
+    },
+    {
+     "x": 417,
+     "y": 103
+    },
+    {
+     "x": 471,
+     "y": 103
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 210
+    },
+    {
+     "x": 471,
+     "y": 210
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about library, status and proposals (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.",
+  "title": "Planning: library, status and proposals"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The library package `Planning` SHALL define the item type `Artifact`. Status, reason and issue SHALL be the standard `StatusInfo`, `Rationale` and `Issue`. A requirement SHALL need no type of this library.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 471,
+    "y": 317
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<PLN-01> PlanningLibrary",
+   "props": {
+    "documentation": "The library package `Planning` SHALL define the item type `Artifact`. Status, reason and issue SHALL be the standard `StatusInfo`, `Rationale` and `Issue`. A requirement SHALL need no type of this library.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "PlanningLibrary",
+    "qualifiedName": "ReqPlanning::PlanningCapability::PlanningLibrary",
+    "shortName": "PLN-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The status `open` SHALL say that a requirement, new or with a new text, is not true yet. The status `done` on a requirement SHALL say that it is built and that its evidence is named. A requirement without a status SHALL be in force. A nested requirement without its own status SHALL have that of its owner.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 471,
+    "y": 457
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<PLN-02> StatusOfTheWorkOnAnElement",
+   "props": {
+    "documentation": "The status `open` SHALL say that a requirement, new or with a new text, is not true yet. The status `done` on a requirement SHALL say that it is built and that its evidence is named. A requirement without a status SHALL be in force. A nested requirement without its own status SHALL have that of its owner.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "StatusOfTheWorkOnAnElement",
+    "qualifiedName": "ReqPlanning::PlanningCapability::StatusOfTheWorkOnAnElement",
+    "shortName": "PLN-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A proposal SHALL be a pull request that changes the SysML in place: a new requirement at its final place, a new text in `doc`, a removed requirement deleted. What is not true yet SHALL have the status `open`. The model SHALL NOT hold an earlier or a later text beside the present one; earlier texts, differences and undoing SHALL come from git.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 471,
+    "y": 37
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<PLN-03> AProposalEditsTheModelItself",
+   "props": {
+    "documentation": "A proposal SHALL be a pull request that changes the SysML in place: a new requirement at its final place, a new text in `doc`, a removed requirement deleted. What is not true yet SHALL have the status `open`. The model SHALL NOT hold an earlier or a later text beside the present one; earlier texts, differences and undoing SHALL come from git.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AProposalEditsTheModelItself",
+    "qualifiedName": "ReqPlanning::PlanningCapability::AProposalEditsTheModelItself",
+    "shortName": "PLN-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The planning script SHALL list the open requirements by issue, and the ADRs that are not confirmed. The list SHALL be computed from the repository without a network and be available as Markdown.",
+   "geometry": {
+    "h": 100,
+    "w": 243,
+    "x": 471,
+    "y": 177
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<PLN-12> OpenWork",
+   "props": {
+    "documentation": "The planning script SHALL list the open requirements by issue, and the ADRs that are not confirmed. The list SHALL be computed from the repository without a network and be available as Markdown.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "OpenWork",
+    "qualifiedName": "ReqPlanning::PlanningCapability::OpenWork",
+    "shortName": "PLN-12"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The planning script plan.py and the library of planned work. The script lists the open requirements and scenarios by issue and the decision records that are proposed, and checks the rules of planned work on a temporary copy of the model with the released sysml. CI runs the check; a person or an agent runs the list.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 21,
+    "y": 160
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "PlanningScript",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The planning script plan.py and the library of planned work. The script lists the open requirements and scenarios by issue and the decision records that are proposed, and checks the rules of planned work on a temporary copy of the model with the released sysml. CI runs the check; a person or an agent runs the list.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PlanningScript",
+    "qualifiedName": "BuildReleaseStructure::PlanningScript"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing, and planning, which holds the rules for proposing, building, finishing and dropping a change of a requirement), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "AgentGuides",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing, and planning, which holds the rules for proposing, building, finishing and dropping a change of a requirement), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AgentGuides",
+    "qualifiedName": "McpServerStructure::AgentGuides"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqPlanning::PlanningCapability"
+}

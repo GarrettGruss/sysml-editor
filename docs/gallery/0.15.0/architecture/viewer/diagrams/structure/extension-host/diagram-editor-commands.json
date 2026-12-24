@@ -1,0 +1,368 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e12",
+   "label": "commandsNavigationCalls",
+   "points": [
+    {
+     "x": 51,
+     "y": 149
+    },
+    {
+     "x": 35,
+     "y": 149
+    },
+    {
+     "x": 35,
+     "y": 361
+    },
+    {
+     "x": 55,
+     "y": 361
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "commandsPanelCalls",
+   "points": [
+    {
+     "x": 179.5,
+     "y": 172
+    },
+    {
+     "x": 179.5,
+     "y": 232
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e4",
+   "label": "commandsStateCalls",
+   "points": [
+    {
+     "x": 308,
+     "y": 170
+    },
+    {
+     "x": 324,
+     "y": 170
+    },
+    {
+     "x": 324,
+     "y": 361
+    },
+    {
+     "x": 600,
+     "y": 361
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e5",
+   "label": "commandsViewModelCalls",
+   "points": [
+    {
+     "x": 308,
+     "y": 154
+    },
+    {
+     "x": 336,
+     "y": 154
+    },
+    {
+     "x": 336,
+     "y": 263
+    },
+    {
+     "x": 568,
+     "y": 263
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e7",
+   "label": "layoutCommandStateCalls",
+   "points": [
+    {
+     "x": 860,
+     "y": 149
+    },
+    {
+     "x": 876,
+     "y": 149
+    },
+    {
+     "x": 876,
+     "y": 361
+    },
+    {
+     "x": 785,
+     "y": 361
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e8",
+   "label": "panelLayoutCommandCalls",
+   "points": [
+    {
+     "x": 309,
+     "y": 255
+    },
+    {
+     "x": 541,
+     "y": 255
+    },
+    {
+     "x": 541,
+     "y": 172
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e9",
+   "label": "layoutCommandViewModelCalls",
+   "points": [
+    {
+     "x": 692.5,
+     "y": 172
+    },
+    {
+     "x": 692.5,
+     "y": 232
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n7"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "Which parts run the diagram commands the user chooses?\n5 more interfaces between these parts are drawn in: Diagram editor: Opening and drawing a diagram.\nThe code of the leaves is in: Code ownership: Diagram editor: Diagram editor panel, Diagram file IO, Diagram layout commands and Diagram navigation; Code ownership: Diagram editor: Diagram commands, Diagram state, Diagram view model and Diagram agent service.",
+  "title": "Diagram editor: The commands of a diagram"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The host side of the diagram editor: the custom editor for diagram files and its commands, the state of each open diagram, the view model sent to the page, the tools for agents and the diagram lint.",
+   "geometry": {
+    "h": 374,
+    "w": 870,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "DiagramEditor",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The host side of the diagram editor: the custom editor for diagram files and its commands, the state of each open diagram, the view model sent to the page, the tools for agents and the diagram lint.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramEditor",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 259,
+    "x": 30,
+    "y": 212
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "diagramEditorPanel : DiagramEditorPanel",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramEditorPanel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramEditorPanel",
+    "type": "DiagramEditorPanel"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 335,
+    "x": 505,
+    "y": 106
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "diagramLayoutCommands : DiagramLayoutCommands",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramLayoutCommands",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramLayoutCommands",
+    "type": "DiagramLayoutCommands"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 249,
+    "x": 35,
+    "y": 318
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "diagramNavigation : DiagramNavigation",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramNavigation",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramNavigation",
+    "type": "DiagramNavigation"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 257,
+    "x": 31,
+    "y": 106
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "diagramCommands : DiagramCommands",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramCommands",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramCommands",
+    "type": "DiagramCommands"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 185,
+    "x": 580,
+    "y": 318
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "diagramState : DiagramState",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramState",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramState",
+    "type": "DiagramState"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 249,
+    "x": 548,
+    "y": 212
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "diagramViewModel : DiagramViewModel",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramViewModel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramViewModel",
+    "type": "DiagramViewModel"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "ExtensionHostDiagramStructure::DiagramEditor"
+}

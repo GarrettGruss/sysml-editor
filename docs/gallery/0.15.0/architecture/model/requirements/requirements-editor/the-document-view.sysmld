@@ -1,0 +1,605 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "sources": [
+    "logical/requirements/requirements-editor.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/requirements-webview.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::DocumentLayoutDefault",
+      "x": 454,
+      "y": 580,
+      "w": 249,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ExtensionHostStructure::RequirementsHost",
+      "x": 28,
+      "y": 580,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "ExtensionHostStructure::RequirementsModel",
+      "x": 29,
+      "y": 300,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "RequirementsWebviewStructure::RequirementsPage",
+      "x": 32,
+      "y": 440,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "RustCoreEditStructure::PlanCore",
+      "x": 452,
+      "y": 1140,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "RustCoreEditStructure::RenameMove",
+      "x": 28,
+      "y": 720,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "RustCoreEditStructure::RequirementEdits",
+      "x": 28,
+      "y": 860,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::DocumentViewOfRequirements",
+      "x": 448,
+      "y": 20,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n21",
+      "ref": "ExtensionHostStructure::SharedFormat",
+      "x": 449,
+      "y": 1280,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::DocumentSectionsAreSysMLPackages",
+      "x": 426,
+      "y": 160,
+      "w": 304,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::DocumentMetadataAnnotations",
+      "x": 447,
+      "y": 300,
+      "w": 262,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::GeneratedNumberingAndTableOfContents",
+      "x": 417,
+      "y": 440,
+      "w": 322,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::DocumentEditsProduceValidSysMLV2",
+      "x": 429,
+      "y": 1000,
+      "w": 298,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::CommentTerminatorInParagraphs",
+      "x": 20,
+      "y": 1000,
+      "w": 275,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::SectionReorderAndDelete",
+      "x": 449,
+      "y": 720,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::ProseFormatting",
+      "x": 454,
+      "y": 860,
+      "w": 248,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::DocumentViewOfRequirements",
+          "ExtensionHostStructure::RequirementsModel"
+        ]
+      },
+      "source": "n12",
+      "target": "n2",
+      "points": [
+        {
+          "x": 268,
+          "y": 300
+        },
+        {
+          "x": 268,
+          "y": 100
+        },
+        {
+          "x": 448,
+          "y": 100
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::DocumentSectionsAreSysMLPackages",
+          "ExtensionHostStructure::RequirementsModel"
+        ]
+      },
+      "source": "n12",
+      "target": "n3",
+      "points": [
+        {
+          "x": 286,
+          "y": 316
+        },
+        {
+          "x": 404,
+          "y": 316
+        },
+        {
+          "x": 404,
+          "y": 244
+        },
+        {
+          "x": 426,
+          "y": 244
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::DocumentMetadataAnnotations",
+          "ExtensionHostStructure::RequirementsHost"
+        ]
+      },
+      "source": "n11",
+      "target": "n4",
+      "points": [
+        {
+          "x": 44,
+          "y": 580
+        },
+        {
+          "x": 44,
+          "y": 556
+        },
+        {
+          "x": 20,
+          "y": 556
+        },
+        {
+          "x": 20,
+          "y": 420
+        },
+        {
+          "x": 428,
+          "y": 420
+        },
+        {
+          "x": 428,
+          "y": 380
+        },
+        {
+          "x": 447,
+          "y": 380
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::DocumentMetadataAnnotations",
+          "ExtensionHostStructure::RequirementsModel"
+        ]
+      },
+      "source": "n12",
+      "target": "n4",
+      "points": [
+        {
+          "x": 286,
+          "y": 350
+        },
+        {
+          "x": 447,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::GeneratedNumberingAndTableOfContents",
+          "ExtensionHostStructure::RequirementsModel"
+        ]
+      },
+      "source": "n12",
+      "target": "n5",
+      "points": [
+        {
+          "x": 286,
+          "y": 380
+        },
+        {
+          "x": 396,
+          "y": 380
+        },
+        {
+          "x": 396,
+          "y": 460
+        },
+        {
+          "x": 417,
+          "y": 460
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::GeneratedNumberingAndTableOfContents",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n14",
+      "target": "n5",
+      "points": [
+        {
+          "x": 284,
+          "y": 490
+        },
+        {
+          "x": 417,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::DocumentEditsProduceValidSysMLV2",
+          "ExtensionHostStructure::RequirementsHost"
+        ]
+      },
+      "source": "n11",
+      "target": "n6",
+      "points": [
+        {
+          "x": 44,
+          "y": 680
+        },
+        {
+          "x": 44,
+          "y": 700
+        },
+        {
+          "x": 20,
+          "y": 700
+        },
+        {
+          "x": 20,
+          "y": 980
+        },
+        {
+          "x": 396,
+          "y": 980
+        },
+        {
+          "x": 396,
+          "y": 1016
+        },
+        {
+          "x": 429,
+          "y": 1016
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::DocumentEditsProduceValidSysMLV2",
+          "RustCoreEditStructure::RequirementEdits"
+        ]
+      },
+      "source": "n17",
+      "target": "n6",
+      "points": [
+        {
+          "x": 287,
+          "y": 910
+        },
+        {
+          "x": 445,
+          "y": 910
+        },
+        {
+          "x": 445,
+          "y": 1000
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::CommentTerminatorInParagraphs",
+          "RustCoreEditStructure::PlanCore"
+        ]
+      },
+      "source": "n15",
+      "target": "n7",
+      "points": [
+        {
+          "x": 452,
+          "y": 1156
+        },
+        {
+          "x": 316,
+          "y": 1156
+        },
+        {
+          "x": 316,
+          "y": 1084
+        },
+        {
+          "x": 295,
+          "y": 1084
+        }
+      ]
+    },
+    {
+      "id": "e23",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::SectionReorderAndDelete",
+          "ExtensionHostStructure::RequirementsHost"
+        ]
+      },
+      "source": "n11",
+      "target": "n8",
+      "points": [
+        {
+          "x": 288,
+          "y": 660
+        },
+        {
+          "x": 428,
+          "y": 660
+        },
+        {
+          "x": 428,
+          "y": 740
+        },
+        {
+          "x": 449,
+          "y": 740
+        }
+      ]
+    },
+    {
+      "id": "e24",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::SectionReorderAndDelete",
+          "RustCoreEditStructure::RenameMove"
+        ]
+      },
+      "source": "n16",
+      "target": "n8",
+      "points": [
+        {
+          "x": 288,
+          "y": 770
+        },
+        {
+          "x": 449,
+          "y": 770
+        }
+      ]
+    },
+    {
+      "id": "e25",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::ProseFormatting",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n14",
+      "target": "n9",
+      "points": [
+        {
+          "x": 284,
+          "y": 524
+        },
+        {
+          "x": 396,
+          "y": 524
+        },
+        {
+          "x": 396,
+          "y": 564
+        },
+        {
+          "x": 724,
+          "y": 564
+        },
+        {
+          "x": 724,
+          "y": 876
+        },
+        {
+          "x": 702,
+          "y": 876
+        }
+      ]
+    },
+    {
+      "id": "e26",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::DocumentLayoutDefault",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n14",
+      "target": "n10",
+      "points": [
+        {
+          "x": 252,
+          "y": 540
+        },
+        {
+          "x": 252,
+          "y": 572
+        },
+        {
+          "x": 300,
+          "y": 572
+        },
+        {
+          "x": 300,
+          "y": 596
+        },
+        {
+          "x": 454,
+          "y": 596
+        }
+      ]
+    },
+    {
+      "id": "e27",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::DocumentLayoutDefault",
+          "ExtensionHostStructure::RequirementsHost"
+        ]
+      },
+      "source": "n11",
+      "target": "n10",
+      "points": [
+        {
+          "x": 288,
+          "y": 630
+        },
+        {
+          "x": 454,
+          "y": 630
+        }
+      ]
+    },
+    {
+      "id": "e36",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::CommentTerminatorInParagraphs",
+          "ExtensionHostStructure::SharedFormat"
+        ]
+      },
+      "source": "n21",
+      "target": "n7",
+      "points": [
+        {
+          "x": 449,
+          "y": 1300
+        },
+        {
+          "x": 276,
+          "y": 1300
+        },
+        {
+          "x": 276,
+          "y": 1100
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about the Document view (requirements editor), and which parts do it?\nRQE: The requirements document and verification matrix editor.",
+    "title": "Requirements editor: the Document view"
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "ExtensionHostDiagramStructure::DiagramEditor",
+  "sources": [
+    "logical/structure/extension-host-diagram.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor",
+      "x": 20,
+      "y": 20,
+      "w": 736,
+      "h": 374
+    },
+    {
+      "id": "n2",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::diagramEditorPanel",
+      "x": 30,
+      "y": 106,
+      "w": 259,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::diagramFileIo",
+      "x": 65,
+      "y": 318,
+      "w": 189,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::diagramNavigation",
+      "x": 35,
+      "y": 212,
+      "w": 249,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::diagramState",
+      "x": 489,
+      "y": 106,
+      "w": 185,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::diagramViewModel",
+      "x": 457,
+      "y": 212,
+      "w": 249,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::panelStateCalls",
+      "source": "n2",
+      "target": "n5",
+      "points": [
+        {
+          "x": 309,
+          "y": 149
+        },
+        {
+          "x": 509,
+          "y": 149
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::panelViewModelCalls",
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 309,
+          "y": 162
+        },
+        {
+          "x": 493,
+          "y": 162
+        },
+        {
+          "x": 493,
+          "y": 232
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::stateViewModelCalls",
+      "source": "n5",
+      "target": "n6",
+      "points": [
+        {
+          "x": 647.75,
+          "y": 172
+        },
+        {
+          "x": 647.75,
+          "y": 232
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::panelNavigationCalls",
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 117.25,
+          "y": 172
+        },
+        {
+          "x": 117.25,
+          "y": 232
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::navigationStateCalls",
+      "source": "n4",
+      "target": "n5",
+      "points": [
+        {
+          "x": 304,
+          "y": 255
+        },
+        {
+          "x": 406.5,
+          "y": 255
+        },
+        {
+          "x": 406.5,
+          "y": 170
+        },
+        {
+          "x": 509,
+          "y": 170
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::panelFileIoCalls",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 50,
+          "y": 149
+        },
+        {
+          "x": 34,
+          "y": 149
+        },
+        {
+          "x": 34,
+          "y": 361
+        },
+        {
+          "x": 85,
+          "y": 361
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How does the editor panel open a diagram, keep its state and send the page what to draw?\nThe code of the leaves is in: Code ownership: Diagram editor: Diagram editor panel, Diagram file IO, Diagram layout commands and Diagram navigation; Code ownership: Diagram editor: Diagram commands, Diagram state, Diagram view model and Diagram agent service.",
+    "title": "Diagram editor: Opening and drawing a diagram"
+  }
+}

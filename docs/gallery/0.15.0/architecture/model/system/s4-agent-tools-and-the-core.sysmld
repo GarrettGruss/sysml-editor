@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SystemStructure::SysMLEditor",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SystemStructure::SysMLEditor",
+      "x": 20,
+      "y": 20,
+      "w": 763,
+      "h": 376
+    },
+    {
+      "id": "n2",
+      "ref": "SystemStructure::SysMLEditor::rustCore",
+      "x": 30,
+      "y": 266,
+      "w": 252,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SystemStructure::SysMLEditor::cli",
+      "x": 35,
+      "y": 106,
+      "w": 242,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SystemStructure::SysMLEditor::sysmlPhysical",
+      "x": 480,
+      "y": 266,
+      "w": 251,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SystemStructure::SysMLEditor::mcpServer",
+      "x": 478,
+      "y": 106,
+      "w": 255,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "SystemStructure::SysMLEditor::cliCoreCalls",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 176,
+          "y": 226
+        },
+        {
+          "x": 176,
+          "y": 286
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "SystemStructure::SysMLEditor::cliPhysicalCalls",
+      "source": "n3",
+      "target": "n4",
+      "points": [
+        {
+          "x": 297,
+          "y": 210
+        },
+        {
+          "x": 392,
+          "y": 210
+        },
+        {
+          "x": 392,
+          "y": 336
+        },
+        {
+          "x": 500,
+          "y": 336
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "SystemStructure::SysMLEditor::bridgeCommandHosting",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 297,
+          "y": 150
+        },
+        {
+          "x": 498,
+          "y": 150
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "SystemStructure::SysMLEditor::physicalCoreCalls",
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 500,
+          "y": 352
+        },
+        {
+          "x": 302,
+          "y": 352
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "SystemStructure::SysMLEditor::bridgeCoreCalls",
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 498,
+          "y": 190
+        },
+        {
+          "x": 400,
+          "y": 190
+        },
+        {
+          "x": 400,
+          "y": 302
+        },
+        {
+          "x": 302,
+          "y": 302
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "SystemStructure::SysMLEditor::bridgePhysicalCalls",
+      "source": "n5",
+      "target": "n4",
+      "points": [
+        {
+          "x": 625.5,
+          "y": 226
+        },
+        {
+          "x": 625.5,
+          "y": 286
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "SystemStructure::SysMLEditor::agentGuideEmbeddingCore",
+      "source": "n2",
+      "target": "n5",
+      "points": [
+        {
+          "x": 302,
+          "y": 327
+        },
+        {
+          "x": 416,
+          "y": 327
+        },
+        {
+          "x": 416,
+          "y": 210
+        },
+        {
+          "x": 498,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "SystemStructure::SysMLEditor::agentGuideEmbeddingCli",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 297,
+          "y": 176
+        },
+        {
+          "x": 498,
+          "y": 176
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do agent tools reach the model without an open editor?",
+    "title": "Agent tools and the core"
+  }
+}

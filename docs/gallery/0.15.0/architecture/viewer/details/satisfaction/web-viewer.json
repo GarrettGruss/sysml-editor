@@ -1,0 +1,46 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "WebViewer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW> WebViewerCapability"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The published gallery of acceptance results, which holds the report, the generated document and the diagrams of each acceptance run by version: a read-only diagram viewer page that runs in a browser without VS Code, and the scripts that write its data and build the gallery pages.",
+  "kind": "part def",
+  "name": "WebViewer",
+  "owner": "WebViewerStructure",
+  "qualifiedName": "WebViewerStructure::WebViewer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW> WebViewerCapability"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "A read-only web page in the gallery that draws a release's diagrams in a browser, without VS Code or a language server.",
+  "kind": "requirement",
+  "name": "WebViewerCapability",
+  "owner": "ReqWebViewer",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "WebViewer"
+   }
+  ]
+ }
+}

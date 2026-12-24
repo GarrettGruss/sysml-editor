@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDiagramLayout::DiagramLayoutCapability",
+  "sources": [
+    "logical/requirements/diagram-layout.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/extension-host-diagram.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::FewerTurnsInLaidOutLines",
+      "x": 468,
+      "y": 333,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::RoutesDrawnByHandStay",
+      "x": 468,
+      "y": 160,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "DiagramWebviewStructure::AutoLayout",
+      "x": 47,
+      "y": 300,
+      "w": 229,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "DiagramWebviewStructure::EdgeRouting",
+      "x": 20,
+      "y": 440,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 26,
+      "y": 20,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ExtensionHostDiagramStructure::DiagramAgentService",
+      "x": 23,
+      "y": 160,
+      "w": 253,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::FewerTurnsInLaidOutLines",
+          "DiagramWebviewStructure::AutoLayout"
+        ]
+      },
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 276,
+          "y": 367
+        },
+        {
+          "x": 468,
+          "y": 367
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::FewerTurnsInLaidOutLines",
+          "DiagramWebviewStructure::EdgeRouting"
+        ]
+      },
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 276,
+          "y": 490
+        },
+        {
+          "x": 597,
+          "y": 490
+        },
+        {
+          "x": 597,
+          "y": 433
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::RoutesDrawnByHandStay",
+          "DiagramWebviewStructure::AutoLayout"
+        ]
+      },
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 276,
+          "y": 316
+        },
+        {
+          "x": 597,
+          "y": 316
+        },
+        {
+          "x": 597,
+          "y": 260
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::RoutesDrawnByHandStay",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 276,
+          "y": 70
+        },
+        {
+          "x": 597,
+          "y": 70
+        },
+        {
+          "x": 597,
+          "y": 160
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::RoutesDrawnByHandStay",
+          "ExtensionHostDiagramStructure::DiagramAgentService"
+        ]
+      },
+      "source": "n7",
+      "target": "n3",
+      "points": [
+        {
+          "x": 276,
+          "y": 210
+        },
+        {
+          "x": 468,
+          "y": 210
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about turns and routes drawn by hand (diagram layout), and which parts do it?\nDLY: The goal is 80% less agent effort on layout.  The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.",
+    "title": "Diagram layout: turns and routes drawn by hand"
+  }
+}

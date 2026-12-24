@@ -1,0 +1,518 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n10",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 260,
+     "y": 129
+    },
+    {
+     "x": 458,
+     "y": 129
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n10"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n11",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 140,
+     "y": 179
+    },
+    {
+     "x": 140,
+     "y": 215
+    },
+    {
+     "x": 458,
+     "y": 215
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n11"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n12",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 140,
+     "y": 79
+    },
+    {
+     "x": 140,
+     "y": 43
+    },
+    {
+     "x": 458,
+     "y": 43
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n12"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n13",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 150,
+     "y": 555
+    },
+    {
+     "x": 150,
+     "y": 519
+    },
+    {
+     "x": 477,
+     "y": 519
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n13"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 279,
+     "y": 605
+    },
+    {
+     "x": 477,
+     "y": 605
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 150,
+     "y": 655
+    },
+    {
+     "x": 150,
+     "y": 691
+    },
+    {
+     "x": 477,
+     "y": 691
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 146,
+     "y": 317
+    },
+    {
+     "x": 146,
+     "y": 281
+    },
+    {
+     "x": 469,
+     "y": 281
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 271,
+     "y": 367
+    },
+    {
+     "x": 469,
+     "y": 367
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n8"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n9",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 146,
+     "y": 417
+    },
+    {
+     "x": 146,
+     "y": 453
+    },
+    {
+     "x": 469,
+     "y": 453
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n9"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Shared model own?\nShared format owns 8 modules; the 3 with most entry points are shown, 5 more are in src/shared (5).\nModel reader owns 9 modules; the 3 with most entry points are shown, 6 more are in src/shared/model (6).\nEdit support owns 25 modules; the 3 with most entry points are shown, 22 more are in src/shared/edit (22).",
+  "title": "Code ownership: Shared model"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 183,
+    "x": 458,
+    "y": 106
+   },
+   "id": "n10",
+   "keyword": "«part»",
+   "label": "src_shared_model_behavior",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_shared_model_behavior",
+    "qualifiedName": "PhysicalModel::src_shared_model_behavior"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 184,
+    "x": 458,
+    "y": 192
+   },
+   "id": "n11",
+   "keyword": "«part»",
+   "label": "src_shared_model_inherited",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_shared_model_inherited",
+    "qualifiedName": "PhysicalModel::src_shared_model_inherited"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 170,
+    "x": 458,
+    "y": 20
+   },
+   "id": "n12",
+   "keyword": "«part»",
+   "label": "src_shared_model_reader",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_shared_model_reader",
+    "qualifiedName": "PhysicalModel::src_shared_model_reader"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 172,
+    "x": 477,
+    "y": 496
+   },
+   "id": "n13",
+   "keyword": "«part»",
+   "label": "src_shared_reference_key",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_shared_reference_key",
+    "qualifiedName": "PhysicalModel::src_shared_reference_key"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Plan data and small checks that the edit commands, the Properties panel and the tree share: the shape of a plan, detection of a plan that is out of date, application of text edits and the checks that refuse a redefinition, specialisation, name clash or kind change before the server is asked. The planners themselves run in the Rust core; this is not a copy of them.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 20,
+    "y": 317
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "EditSupport",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plan data and small checks that the edit commands, the Properties panel and the tree share: the shape of a plan, detection of a plan that is out of date, application of text edits and the checks that refuse a redefinition, specialisation, name clash or kind change before the server is asked. The planners themselves run in the Rust core; this is not a copy of them.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EditSupport",
+    "qualifiedName": "ExtensionHostStructure::EditSupport"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The read side of the element model in TypeScript: the element types, the reader that the client's copy of the model implements, and facts derived from it: inherited features, behaviour (successions, transitions, messages), variability, names and tokens.",
+   "geometry": {
+    "h": 100,
+    "w": 240,
+    "x": 20,
+    "y": 79
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "ModelReader",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The read side of the element model in TypeScript: the element types, the reader that the client's copy of the model implements, and facts derived from it: inherited features, behaviour (successions, transitions, messages), variability, names and tokens.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelReader",
+    "qualifiedName": "ExtensionHostStructure::ModelReader"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The diagram file format in TypeScript: types, a validating parser, a canonical writer, layout groups, stable keys of element references, the shorthand label grammar and small helpers that the host and the pages share.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 555
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "SharedFormat",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The diagram file format in TypeScript: types, a validating parser, a canonical writer, layout groups, stable keys of element references, the shorthand label grammar and small helpers that the host and the pages share.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SharedFormat",
+    "qualifiedName": "ExtensionHostStructure::SharedFormat"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 182,
+    "x": 477,
+    "y": 582
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "src_shared_diagram_format",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_shared_diagram_format",
+    "qualifiedName": "PhysicalModel::src_shared_diagram_format"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 185,
+    "x": 477,
+    "y": 668
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "src_shared_diagram_groups",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_shared_diagram_groups",
+    "qualifiedName": "PhysicalModel::src_shared_diagram_groups"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 169,
+    "x": 469,
+    "y": 258
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "src_shared_edit_behavior",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_shared_edit_behavior",
+    "qualifiedName": "PhysicalModel::src_shared_edit_behavior"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 147,
+    "x": 469,
+    "y": 344
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "src_shared_edit_hash",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_shared_edit_hash",
+    "qualifiedName": "PhysicalModel::src_shared_edit_hash"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 175,
+    "x": 469,
+    "y": 430
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "src_shared_edit_variability",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_shared_edit_variability",
+    "qualifiedName": "PhysicalModel::src_shared_edit_variability"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "ExtensionHostStructure::SharedModel"
+}

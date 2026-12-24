@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowDiagramAuthoring::EditModelFromDiagramSequence",
+  "sources": [
+    "logical/flows/diagram-authoring.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramSequence"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramSequence::page"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramSequence::host"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramSequence::server"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramSequence::core"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramSequence::modelIntent",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramSequence::editIntent",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramSequence::operation",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramSequence::plan",
+      "source": "n5",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramSequence::planAnswer",
+      "source": "n4",
+      "target": "n3"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramSequence::viewModel",
+      "source": "n3",
+      "target": "n2"
+    }
+  ],
+  "frame": {
+    "kind": "sd",
+    "legend": "The modeler adds, connects, renames or deletes an element on a diagram.  The element is changed in the model and the text is saved at once; the diagram shows the result.  A refused edit changes nothing and says why.",
+    "title": "Sequence: Edit model from diagram"
+  }
+}

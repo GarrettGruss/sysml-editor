@@ -1,0 +1,213 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which capabilities does the editor need to have in the area text, model and project?\nOpen a capability to see its requirements and the parts that satisfy them.",
+  "title": "Map: what is required, text, model and project"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning.",
+   "geometry": {
+    "h": 100,
+    "w": 241,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<FMT> FormatterCapability",
+   "props": {
+    "documentation": "The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FormatterCapability",
+    "qualifiedName": "ReqFormatter::FormatterCapability",
+    "shortName": "FMT"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Rust language server and core (`sysml server`): parsing, the model index, stable IDs, edit planning and diagnostics for the extension, the CLI and agents.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 301,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<LSP> LanguageServerCapability",
+   "props": {
+    "documentation": "The Rust language server and core (`sysml server`): parsing, the model index, stable IDs, edit planning and diagnostics for the extension, the CLI and agents.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LanguageServerCapability",
+    "qualifiedName": "ReqLanguageServer::LanguageServerCapability",
+    "shortName": "LSP"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Productivity editing operations on the model, such as redefining features and find and replace.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 160
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<MED> ModelEditingCapability",
+   "props": {
+    "documentation": "Productivity editing operations on the model, such as redefining features and find and replace.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ModelEditingCapability",
+    "qualifiedName": "ReqModelEditing::ModelEditingCapability",
+    "shortName": "MED"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Parsing the workspace and keeping the model index and edits in sync with the SysML text.",
+   "geometry": {
+    "h": 100,
+    "w": 249,
+    "x": 317,
+    "y": 160
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<MSY> ModelSynchronizationCapability",
+   "props": {
+    "documentation": "Parsing the workspace and keeping the model index and edits in sync with the SysML text.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ModelSynchronizationCapability",
+    "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability",
+    "shortName": "MSY"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Model tree view of the workspace: browsing, selecting, and acting on elements and files.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 20,
+    "y": 300
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<MTV> ModelTreeViewCapability",
+   "props": {
+    "documentation": "The Model tree view of the workspace: browsing, selecting, and acting on elements and files.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ModelTreeViewCapability",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability",
+    "shortName": "MTV"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The `sysml.toml` project manifest: project root discovery, scope, dependencies and library resolution for the editor, language server and CLI.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 313,
+    "y": 300
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<PMF> ProjectManifestCapability",
+   "props": {
+    "documentation": "The `sysml.toml` project manifest: project root discovery, scope, dependencies and library resolution for the editor, language server and CLI.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ProjectManifestCapability",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability",
+    "shortName": "PMF"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 20,
+    "y": 440
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<PSV> ProjectServersCapability",
+   "props": {
+    "documentation": "Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ProjectServersCapability",
+    "qualifiedName": "ReqProjectServers::ProjectServersCapability",
+    "shortName": "PSV"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "How agents write new model content as SysML text and verify it with `sysml check` and `sysml apply`, with the tools kept for refactors.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 318,
+    "y": 440
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<TFA> TextFirstAuthoringCapability",
+   "props": {
+    "documentation": "How agents write new model content as SysML text and verify it with `sysml check` and `sysml apply`, with the tools kept for refactors.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TextFirstAuthoringCapability",
+    "qualifiedName": "ReqTextFirstAuthoring::TextFirstAuthoringCapability",
+    "shortName": "TFA"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "Context::EditorContext"
+}

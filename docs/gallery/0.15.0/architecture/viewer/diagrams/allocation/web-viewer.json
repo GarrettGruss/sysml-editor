@@ -1,0 +1,518 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n12:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 150,
+     "y": 317
+    },
+    {
+     "x": 150,
+     "y": 281
+    },
+    {
+     "x": 478,
+     "y": 281
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n12:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 280,
+     "y": 367
+    },
+    {
+     "x": 478,
+     "y": 367
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n12:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 150,
+     "y": 417
+    },
+    {
+     "x": 150,
+     "y": 453
+    },
+    {
+     "x": 478,
+     "y": 453
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "allocation",
+   "target": "n8"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n13:n10",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 278,
+     "y": 605
+    },
+    {
+     "x": 476,
+     "y": 605
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "allocation",
+   "target": "n10"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n13:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 655
+    },
+    {
+     "x": 149,
+     "y": 691
+    },
+    {
+     "x": 476,
+     "y": 691
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n13:n9",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 555
+    },
+    {
+     "x": 149,
+     "y": 519
+    },
+    {
+     "x": 476,
+     "y": 519
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "allocation",
+   "target": "n9"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n11:n2",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 143,
+     "y": 79
+    },
+    {
+     "x": 143,
+     "y": 43
+    },
+    {
+     "x": 464,
+     "y": 43
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "allocation",
+   "target": "n2"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n11:n3",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 266,
+     "y": 129
+    },
+    {
+     "x": 464,
+     "y": 129
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "allocation",
+   "target": "n3"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n11:n4",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 143,
+     "y": 179
+    },
+    {
+     "x": 143,
+     "y": 215
+    },
+    {
+     "x": 464,
+     "y": 215
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "allocation",
+   "target": "n4"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Web viewer own?\nViewer page owns 5 modules; the 3 with most entry points are shown, 2 more are in src/webview/viewer (2).\nViewer data owns 4 modules; the 3 with most entry points are shown, 1 more are in src/webview/viewer (1).\nGallery build owns 4 modules; the 3 with most entry points are shown, 1 more are in scripts (1).",
+  "title": "Code ownership: Web viewer"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 171,
+    "x": 476,
+    "y": 582
+   },
+   "id": "n10",
+   "keyword": "«part»",
+   "label": "src_webview_viewer_view",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_viewer_view",
+    "qualifiedName": "PhysicalModel::src_webview_viewer_view"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The scripts that export a model's diagrams and details as viewer data and build and extend the gallery.",
+   "geometry": {
+    "h": 100,
+    "w": 246,
+    "x": 20,
+    "y": 79
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "GalleryBuild",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The scripts that export a model's diagrams and details as viewer data and build and extend the gallery.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "GalleryBuild",
+    "qualifiedName": "WebViewerStructure::GalleryBuild"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The data the page reads and where it lives, the addresses and history, what Open Inside, Go Up and the path do, and the format of the data files.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 317
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "ViewerData",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The data the page reads and where it lives, the addresses and history, what Open Inside, Go Up and the path do, and the format of the data files.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ViewerData",
+    "qualifiedName": "WebViewerStructure::ViewerData"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The page: the drawing with pan and zoom, the details panel, the outline beside the drawing, the list of diagrams, search, and the choice of a level to open.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 20,
+    "y": 555
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "ViewerPage",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page: the drawing with pan and zoom, the details panel, the outline beside the drawing, the list of diagrams, search, and the choice of a level to open.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ViewerPage",
+    "qualifiedName": "WebViewerStructure::ViewerPage"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 141,
+    "x": 464,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "scripts_gallery_build",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "scripts_gallery_build",
+    "qualifiedName": "PhysicalModel::scripts_gallery_build"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 126,
+    "x": 464,
+    "y": 106
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "scripts_gallery_lib",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "scripts_gallery_lib",
+    "qualifiedName": "PhysicalModel::scripts_gallery_lib"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 135,
+    "x": 464,
+    "y": 192
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "scripts_viewer_data",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "scripts_viewer_data",
+    "qualifiedName": "PhysicalModel::scripts_viewer_data"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 183,
+    "x": 476,
+    "y": 668
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "src_webview_viewer_details",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_viewer_details",
+    "qualifiedName": "PhysicalModel::src_webview_viewer_details"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 179,
+    "x": 478,
+    "y": 258
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "src_webview_viewer_levels",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_viewer_levels",
+    "qualifiedName": "PhysicalModel::src_webview_viewer_levels"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 170,
+    "x": 478,
+    "y": 344
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "src_webview_viewer_load",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_viewer_load",
+    "qualifiedName": "PhysicalModel::src_webview_viewer_load"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 180,
+    "x": 478,
+    "y": 430
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "src_webview_viewer_router",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_viewer_router",
+    "qualifiedName": "PhysicalModel::src_webview_viewer_router"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 179,
+    "x": 476,
+    "y": 496
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "src_webview_viewer_select",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_viewer_select",
+    "qualifiedName": "PhysicalModel::src_webview_viewer_select"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "WebViewerStructure::WebViewer"
+}

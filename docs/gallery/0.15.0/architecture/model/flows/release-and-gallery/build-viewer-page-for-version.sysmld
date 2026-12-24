@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow",
+  "sources": [
+    "logical/flows/release-and-gallery.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow",
+      "x": 20,
+      "y": 20,
+      "w": 833,
+      "h": 446
+    },
+    {
+      "id": "n2",
+      "ref": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow::maintainer::runViewerBuild",
+      "x": 136,
+      "y": 173,
+      "w": 242,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow::maintainer::readReport",
+      "x": 137,
+      "y": 318,
+      "w": 240,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow::buildRelease::bundleViewerPage",
+      "x": 498,
+      "y": 152,
+      "w": 255,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 205,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 347,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "maintainer.runViewerBuild"
+        ]
+      },
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 63,
+          "y": 235
+        },
+        {
+          "x": 156,
+          "y": 235
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow::runScript",
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 398,
+          "y": 235
+        },
+        {
+          "x": 518,
+          "y": 235
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow::scriptReport",
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 646,
+          "y": 298
+        },
+        {
+          "x": 646,
+          "y": 380
+        },
+        {
+          "x": 397,
+          "y": 380
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow",
+        "kind": "succession",
+        "ends": [
+          "maintainer.readReport",
+          "done"
+        ]
+      },
+      "source": "n3",
+      "target": "n6",
+      "points": [
+        {
+          "x": 157,
+          "y": 380
+        },
+        {
+          "x": 66,
+          "y": 380
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The maintainer builds the viewer page of a version once; the gallery then keeps it and never rebuilds it.",
+    "title": "Flow: Build viewer page for version"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

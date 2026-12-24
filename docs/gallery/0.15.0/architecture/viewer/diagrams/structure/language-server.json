@@ -1,0 +1,112 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "serverSocketHandling",
+   "points": [
+    {
+     "x": 247,
+     "y": 149
+    },
+    {
+     "x": 397,
+     "y": 149
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the parts of Language server work together?",
+  "title": "Language server: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The language server (sysml server --stdio): one process per workspace that answers the editor over the language server protocol, keeps the model of every open project in step with the editor's unsaved text, plans edits, and serves local clients such as the MCP bridge on a socket.",
+   "geometry": {
+    "h": 162,
+    "w": 516,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "LanguageServer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The language server (sysml server --stdio): one process per workspace that answers the editor over the language server protocol, keeps the model of every open project in step with the editor's unsaved text, plans edits, and serves local clients such as the MCP bridge on a socket.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "LanguageServer",
+    "qualifiedName": "LanguageServerStructure::LanguageServer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 197,
+    "x": 30,
+    "y": 106
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "requestServer : RequestServer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "requestServer",
+    "qualifiedName": "LanguageServerStructure::LanguageServer::requestServer",
+    "type": "RequestServer"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 109,
+    "x": 377,
+    "y": 106
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "clients : Clients",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "clients",
+    "qualifiedName": "LanguageServerStructure::LanguageServer::clients",
+    "type": "Clients"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "LanguageServerStructure::LanguageServer"
+}

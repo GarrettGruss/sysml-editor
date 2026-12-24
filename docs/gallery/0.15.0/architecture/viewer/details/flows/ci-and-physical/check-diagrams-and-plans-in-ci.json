@@ -1,0 +1,477 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "goOnAfterDriftCheck : CheckArchitectureInCi"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkPlannedWork : CheckPlannedWork"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planVerdict"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "name": "[not plansAreInOrder]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "failTheChange : CheckArchitectureInCi"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession",
+  "name": "[plansAreInOrder]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "failTheChange : CheckArchitectureInCi"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "runDiagramCheck : CommandArguments",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "goOnAfterDriftCheck : CheckArchitectureInCi"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkDiagrams : CheckDiagramListCommand"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkDiagrams : CheckDiagramListCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramVerdict"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "name": "[not diagramsAreFine]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "failTheChange : CheckArchitectureInCi"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "name": "[diagramsAreFine]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "compareRequirementTexts : CheckArchitectureInCi"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "compareRequirementTexts : CheckArchitectureInCi"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "requirementVerdict"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[not requirementsMatch]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "requirementVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "failTheChange : CheckArchitectureInCi"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "name": "[requirementsMatch]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "requirementVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "runPlanningCheckInCi : RunPlanningCheckInCi"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runPlanningCheckInCi : RunPlanningCheckInCi"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkPlannedWork : CheckPlannedWork"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The job that found no drift goes on with three checks, and the first that fails ends it and fails the change: the listed diagrams, the word-for-word comparison of the requirement texts with OpenSpec (h_verify), and, in a step of its own with the released sysml, the rules of planned work.",
+  "kind": "action def",
+  "name": "CheckDiagramsAndPlansInCiFlow",
+  "owner": "FlowCiAndPhysical",
+  "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow"
+ },
+ "n10": {
+  "documentation": "sysml diagrams check tests the listed diagrams against the model and the layout bar.",
+  "kind": "perform",
+  "name": "checkDiagrams",
+  "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::cli",
+  "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::cli::checkDiagrams",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "diagramVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "goOnAfterDriftCheck : CheckArchitectureInCi"
+   }
+  ],
+  "type": "FnCli::Diagrams::CheckDiagramListCommand"
+ },
+ "n11": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "goOnAfterDriftCheck : CheckArchitectureInCi"
+   }
+  ]
+ },
+ "n12": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "failTheChange : CheckArchitectureInCi"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "planVerdict"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "diagramVerdict",
+  "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+  "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::diagramVerdict",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "checkDiagrams : CheckDiagramListCommand"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "compareRequirementTexts : CheckArchitectureInCi"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "failTheChange : CheckArchitectureInCi"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "decide",
+  "name": "requirementVerdict",
+  "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+  "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::requirementVerdict",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "compareRequirementTexts : CheckArchitectureInCi"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "failTheChange : CheckArchitectureInCi"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "runPlanningCheckInCi : RunPlanningCheckInCi"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "decide",
+  "name": "planVerdict",
+  "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+  "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::planVerdict",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "checkPlannedWork : CheckPlannedWork"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "failTheChange : CheckArchitectureInCi"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The job found no drift between the model and the code and goes on (CheckArchitectureDriftInCi).",
+  "kind": "perform",
+  "name": "goOnAfterDriftCheck",
+  "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease",
+  "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease::goOnAfterDriftCheck",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "checkDiagrams : CheckDiagramListCommand"
+   }
+  ],
+  "type": "FnBuildRelease::Pipelines::CheckArchitectureInCi"
+ },
+ "n6": {
+  "documentation": "The job runs h_verify, which reads the requirements of the model with sysml and compares their texts word for word with the OpenSpec specifications.",
+  "kind": "perform",
+  "name": "compareRequirementTexts",
+  "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease",
+  "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease::compareRequirementTexts",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "diagramVerdict"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "requirementVerdict"
+   }
+  ],
+  "type": "FnBuildRelease::Pipelines::CheckArchitectureInCi"
+ },
+ "n7": {
+  "documentation": "The next step of the job installs the release of sysml named in SYSML_VERSION, tests the planning script and starts it against the base of the change.",
+  "kind": "perform",
+  "name": "runPlanningCheckInCi",
+  "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease",
+  "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease::runPlanningCheckInCi",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "checkPlannedWork : CheckPlannedWork"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "requirementVerdict"
+   }
+  ],
+  "type": "FnBuildRelease::Pipelines::RunPlanningCheckInCi"
+ },
+ "n8": {
+  "documentation": "plan.py check reports each error of the rules of planned work with the line to correct.",
+  "kind": "perform",
+  "name": "checkPlannedWork",
+  "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease",
+  "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease::checkPlannedWork",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "planVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "runPlanningCheckInCi : RunPlanningCheckInCi"
+   }
+  ],
+  "type": "FnBuildRelease::Planning::CheckPlannedWork"
+ },
+ "n9": {
+  "documentation": "The job stops, prints what is wrong, and fails the change.",
+  "kind": "perform",
+  "name": "failTheChange",
+  "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease",
+  "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease::failTheChange",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "diagramVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "planVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "requirementVerdict"
+   }
+  ],
+  "type": "FnBuildRelease::Pipelines::CheckArchitectureInCi"
+ },
+ "pin:n10:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Diagrams::CheckDiagramListCommand",
+  "qualifiedName": "FnCli::Diagrams::CheckDiagramListCommand::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n10:commandArguments": {
+  "kind": "item",
+  "name": "commandArguments",
+  "owner": "FnCli::Diagrams::CheckDiagramListCommand",
+  "qualifiedName": "FnCli::Diagrams::CheckDiagramListCommand::commandArguments",
+  "type": "CommandArguments"
+ },
+ "pin:n7:planningRun": {
+  "kind": "item",
+  "name": "planningRun",
+  "owner": "FnBuildRelease::Pipelines::RunPlanningCheckInCi",
+  "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningRun",
+  "type": "PlanningRun"
+ },
+ "pin:n7:planningVerdict": {
+  "kind": "item",
+  "name": "planningVerdict",
+  "owner": "FnBuildRelease::Pipelines::RunPlanningCheckInCi",
+  "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningVerdict",
+  "type": "PlanningVerdict"
+ },
+ "pin:n8:planningRun": {
+  "kind": "item",
+  "name": "planningRun",
+  "owner": "FnBuildRelease::Planning::CheckPlannedWork",
+  "qualifiedName": "FnBuildRelease::Planning::CheckPlannedWork::planningRun",
+  "type": "PlanningRun"
+ },
+ "pin:n8:planningVerdict": {
+  "kind": "item",
+  "name": "planningVerdict",
+  "owner": "FnBuildRelease::Planning::CheckPlannedWork",
+  "qualifiedName": "FnBuildRelease::Planning::CheckPlannedWork::planningVerdict",
+  "type": "PlanningVerdict"
+ }
+}

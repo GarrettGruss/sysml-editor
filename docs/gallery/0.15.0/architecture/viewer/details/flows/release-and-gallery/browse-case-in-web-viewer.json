@@ -1,0 +1,605 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "openLink"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "workOutLevels : NavigateViewerLevels"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "insideCheck"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "name": "[elementHasDiagramInside]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "insideCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "openInside : OpenViewerLevel"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession",
+  "name": "[not elementHasDiagramInside]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "insideCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "drawInsideRequest : DiagramToDraw",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "openInside : OpenViewerLevel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "drawInsideDiagram : DrawDiagram"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession flow",
+  "name": "screenInside : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "drawInsideDiagram : DrawDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readInsideDiagram"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readInsideDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "openedLink : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "openLink"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readAddress : ResolveViewerAddress"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readAddress : ResolveViewerAddress"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "loadCase : LoadViewerData"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "loadCase : LoadViewerData"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "showDiagram : ViewDiagramReadOnly"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession flow",
+  "name": "drawRequest : DiagramToDraw",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "showDiagram : ViewDiagramReadOnly"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "drawDiagram : DrawDiagram"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession flow",
+  "name": "screenDiagram : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "drawDiagram : DrawDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeAndClickNode"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession flow",
+  "name": "clickedNode : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeAndClickNode"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "selectElement : SelectViewerItem"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession flow",
+  "name": "detailsShown : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "selectElement : SelectViewerItem"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "openMark"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "markClicked : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "openMark"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "workOutLevels : NavigateViewerLevels"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The page reads the address, loads the case's data files, draws the diagram with the editor's own drawing code, and on a click shows the details of the element and, when it has a diagram inside, opens it and writes the new address.",
+  "kind": "action def",
+  "name": "BrowseCaseInWebViewerFlow",
+  "owner": "FlowReleaseAndGallery",
+  "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow"
+ },
+ "n10": {
+  "documentation": "The page selects the node, says what it is and shows its details as text.",
+  "kind": "perform",
+  "name": "selectElement",
+  "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer",
+  "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer::selectElement",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "openMark"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "seeAndClickNode"
+   }
+  ],
+  "type": "FnWebViewer::Viewer::SelectViewerItem"
+ },
+ "n11": {
+  "documentation": "The page reads from the manifest which diagrams lie inside the node, and where the reader came from. With none it selects the node and says that no diagram is inside it; its details stay on the screen.",
+  "kind": "perform",
+  "name": "workOutLevels",
+  "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer",
+  "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer::workOutLevels",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "insideCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "openMark"
+   }
+  ],
+  "type": "FnWebViewer::Data::NavigateViewerLevels"
+ },
+ "n12": {
+  "documentation": "The page opens the diagram inside the node, with a chooser when there are several, writes the new address into the history and gives the view model of that diagram to the drawing code.",
+  "kind": "perform",
+  "name": "openInside",
+  "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer",
+  "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer::openInside",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "insideCheck"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "drawInsideDiagram : DrawDiagram"
+   }
+  ],
+  "type": "FnWebViewer::Viewer::OpenViewerLevel"
+ },
+ "n13": {
+  "documentation": "The drawing code lays out and draws the diagram as the editor does.",
+  "kind": "perform",
+  "name": "drawDiagram",
+  "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::diagramWebview",
+  "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::diagramWebview::drawDiagram",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeAndClickNode"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "showDiagram : ViewDiagramReadOnly"
+   }
+  ],
+  "type": "FnDiagramWebview::Drawing::DrawDiagram"
+ },
+ "n14": {
+  "documentation": "The drawing code draws the diagram inside.",
+  "kind": "perform",
+  "name": "drawInsideDiagram",
+  "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::diagramWebview",
+  "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::diagramWebview::drawInsideDiagram",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "openInside : OpenViewerLevel"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readInsideDiagram"
+   }
+  ],
+  "type": "FnDiagramWebview::Drawing::DrawDiagram"
+ },
+ "n15": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "openLink"
+   }
+  ]
+ },
+ "n16": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "insideCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readInsideDiagram"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "insideCheck",
+  "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow",
+  "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::insideCheck",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "openInside : OpenViewerLevel"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "workOutLevels : NavigateViewerLevels"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The reader follows a link to a case and a diagram of the gallery.",
+  "kind": "perform",
+  "name": "openLink",
+  "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler",
+  "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler::openLink",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readAddress : ResolveViewerAddress"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The reader sees the diagram and clicks a node: a plain click only selects it.",
+  "kind": "perform",
+  "name": "seeAndClickNode",
+  "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler",
+  "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler::seeAndClickNode",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "drawDiagram : DrawDiagram"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "selectElement : SelectViewerItem"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The reader clicks the small mark on the node, or presses Enter on the selected node, to open the diagram inside it.",
+  "kind": "perform",
+  "name": "openMark",
+  "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler",
+  "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler::openMark",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "selectElement : SelectViewerItem"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "workOutLevels : NavigateViewerLevels"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The reader sees the diagram inside the node, with the path above it.",
+  "kind": "perform",
+  "name": "readInsideDiagram",
+  "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler",
+  "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler::readInsideDiagram",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "drawInsideDiagram : DrawDiagram"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The page reads the case, the diagram and the item from the address.",
+  "kind": "perform",
+  "name": "readAddress",
+  "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer",
+  "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer::readAddress",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "loadCase : LoadViewerData"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "openLink"
+   }
+  ],
+  "type": "FnWebViewer::Data::ResolveViewerAddress"
+ },
+ "n8": {
+  "documentation": "The page reads the manifest of the case, which lists its diagrams, and the files of the diagram, from its own site.",
+  "kind": "perform",
+  "name": "loadCase",
+  "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer",
+  "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer::loadCase",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readAddress : ResolveViewerAddress"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "showDiagram : ViewDiagramReadOnly"
+   }
+  ],
+  "type": "FnWebViewer::Data::LoadViewerData"
+ },
+ "n9": {
+  "documentation": "The page gives the view model to the drawing code and lets the reader pan, zoom and select.",
+  "kind": "perform",
+  "name": "showDiagram",
+  "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer",
+  "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer::showDiagram",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "loadCase : LoadViewerData"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "drawDiagram : DrawDiagram"
+   }
+  ],
+  "type": "FnWebViewer::Viewer::ViewDiagramReadOnly"
+ },
+ "pin:n11:diagramLevels": {
+  "kind": "item",
+  "name": "diagramLevels",
+  "owner": "FnWebViewer::Data::NavigateViewerLevels",
+  "qualifiedName": "FnWebViewer::Data::NavigateViewerLevels::diagramLevels",
+  "type": "DiagramLevels"
+ },
+ "pin:n12:diagramLevels": {
+  "kind": "item",
+  "name": "diagramLevels",
+  "owner": "FnWebViewer::Viewer::OpenViewerLevel",
+  "qualifiedName": "FnWebViewer::Viewer::OpenViewerLevel::diagramLevels",
+  "type": "DiagramLevels"
+ },
+ "pin:n13:drawnDiagram": {
+  "kind": "item",
+  "name": "drawnDiagram",
+  "owner": "FnDiagramWebview::Drawing::DrawDiagram",
+  "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::drawnDiagram",
+  "type": "InterfacesL1::DrawnDiagram"
+ },
+ "pin:n13:renderRequest": {
+  "kind": "item",
+  "name": "renderRequest",
+  "owner": "FnDiagramWebview::Drawing::DrawDiagram",
+  "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::renderRequest",
+  "type": "RenderRequest"
+ },
+ "pin:n14:drawnDiagram": {
+  "kind": "item",
+  "name": "drawnDiagram",
+  "owner": "FnDiagramWebview::Drawing::DrawDiagram",
+  "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::drawnDiagram",
+  "type": "InterfacesL1::DrawnDiagram"
+ },
+ "pin:n14:renderRequest": {
+  "kind": "item",
+  "name": "renderRequest",
+  "owner": "FnDiagramWebview::Drawing::DrawDiagram",
+  "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::renderRequest",
+  "type": "RenderRequest"
+ },
+ "pin:n7:viewerAddress": {
+  "kind": "item",
+  "name": "viewerAddress",
+  "owner": "FnWebViewer::Data::ResolveViewerAddress",
+  "qualifiedName": "FnWebViewer::Data::ResolveViewerAddress::viewerAddress",
+  "type": "ViewerAddress"
+ },
+ "pin:n8:viewerAddress": {
+  "kind": "item",
+  "name": "viewerAddress",
+  "owner": "FnWebViewer::Data::LoadViewerData",
+  "qualifiedName": "FnWebViewer::Data::LoadViewerData::viewerAddress",
+  "type": "ViewerAddress"
+ },
+ "pin:n8:viewerData": {
+  "kind": "item",
+  "name": "viewerData",
+  "owner": "FnWebViewer::Data::LoadViewerData",
+  "qualifiedName": "FnWebViewer::Data::LoadViewerData::viewerData",
+  "type": "ViewerCaseFiles"
+ },
+ "pin:n9:diagramViewModel": {
+  "kind": "item",
+  "name": "diagramViewModel",
+  "owner": "FnWebViewer::Viewer::ViewDiagramReadOnly",
+  "qualifiedName": "FnWebViewer::Viewer::ViewDiagramReadOnly::diagramViewModel",
+  "type": "DiagramToDraw"
+ },
+ "pin:n9:drawnDiagram": {
+  "kind": "item",
+  "name": "drawnDiagram",
+  "owner": "FnWebViewer::Viewer::ViewDiagramReadOnly",
+  "qualifiedName": "FnWebViewer::Viewer::ViewDiagramReadOnly::drawnDiagram",
+  "type": "DrawnDiagram"
+ }
+}

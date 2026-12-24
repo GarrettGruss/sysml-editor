@@ -1,0 +1,919 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 1090
+    },
+    {
+     "x": 619,
+     "y": 1090
+    },
+    {
+     "x": 619,
+     "y": 1132
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 1199
+    },
+    {
+     "x": 492,
+     "y": 1199
+    }
+   ],
+   "resolved": true,
+   "source": "n19",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 1042
+    },
+    {
+     "x": 340,
+     "y": 1042
+    },
+    {
+     "x": 340,
+     "y": 890
+    },
+    {
+     "x": 492,
+     "y": 890
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 453
+    },
+    {
+     "x": 492,
+     "y": 453
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 994
+    },
+    {
+     "x": 310,
+     "y": 994
+    },
+    {
+     "x": 310,
+     "y": 487
+    },
+    {
+     "x": 492,
+     "y": 487
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 150,
+     "y": 387
+    },
+    {
+     "x": 150,
+     "y": 318
+    },
+    {
+     "x": 492,
+     "y": 318
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 577
+    },
+    {
+     "x": 300,
+     "y": 577
+    },
+    {
+     "x": 300,
+     "y": 347
+    },
+    {
+     "x": 492,
+     "y": 347
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e17",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 210
+    },
+    {
+     "x": 599,
+     "y": 210
+    },
+    {
+     "x": 599,
+     "y": 137
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e18",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 70
+    },
+    {
+     "x": 469,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e19",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1002,
+     "y": 210
+    },
+    {
+     "x": 1330,
+     "y": 210
+    },
+    {
+     "x": 1330,
+     "y": 137
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e20",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1002,
+     "y": 70
+    },
+    {
+     "x": 1194,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e21",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 733
+    },
+    {
+     "x": 492,
+     "y": 733
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e22",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 1026
+    },
+    {
+     "x": 330,
+     "y": 1026
+    },
+    {
+     "x": 330,
+     "y": 767
+    },
+    {
+     "x": 492,
+     "y": 767
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e23",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 700
+    },
+    {
+     "x": 296,
+     "y": 700
+    },
+    {
+     "x": 296,
+     "y": 596
+    },
+    {
+     "x": 432,
+     "y": 596
+    },
+    {
+     "x": 432,
+     "y": 593
+    },
+    {
+     "x": 492,
+     "y": 593
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e24",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 1010
+    },
+    {
+     "x": 320,
+     "y": 1010
+    },
+    {
+     "x": 320,
+     "y": 627
+    },
+    {
+     "x": 492,
+     "y": 627
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 1165
+    },
+    {
+     "x": 432,
+     "y": 1165
+    },
+    {
+     "x": 432,
+     "y": 1064
+    },
+    {
+     "x": 492,
+     "y": 1064
+    }
+   ],
+   "resolved": true,
+   "source": "n19",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 1058
+    },
+    {
+     "x": 386,
+     "y": 1058
+    },
+    {
+     "x": 386,
+     "y": 1032
+    },
+    {
+     "x": 492,
+     "y": 1032
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n2"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about lock file, runs and interchange (project manifest), and which parts do it?\nPMF: The `sysml.toml` project manifest: project root discovery, scope, dependencies and library resolution for the editor, language server and CLI.",
+  "title": "Project manifest: lock file, runs and interchange"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml import FILE.kpar` SHALL create a folder with the archive's `.sysml` and `.kerml` files and a `sysml.toml` converted from `.project.json`, and SHALL report what could not be mapped. Only `.sysml` and `.kerml` model files SHALL be imported; `.json` and `.xmi` SHALL be reported unsupported.",
+   "geometry": {
+    "h": 100,
+    "w": 264,
+    "x": 492,
+    "y": 560
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<PMF-14> KerMLProjectInterchangeImport",
+   "props": {
+    "documentation": "`sysml import FILE.kpar` SHALL create a folder with the archive's `.sysml` and `.kerml` files and a `sysml.toml` converted from `.project.json`, and SHALL report what could not be mapped. Only `.sysml` and `.kerml` model files SHALL be imported; `.json` and `.xmi` SHALL be reported unsupported.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "KerMLProjectInterchangeImport",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::KerMLProjectInterchangeImport",
+    "shortName": "PMF-14"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "check, the problem list after writing text, and fmt, which formats the project's own files. Its error helpers are shared by the other command groups.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 25,
+    "y": 527
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "CheckAndFormat",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "check, the problem list after writing text, and fmt, which formats the project's own files. Its error helpers are shared by the other command groups.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "CheckAndFormat",
+    "qualifiedName": "CliStructure::CheckAndFormat"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 387
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "Dispatch",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Dispatch",
+    "qualifiedName": "CliStructure::Dispatch"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "init (of a project and of an extension), add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project.",
+   "geometry": {
+    "h": 100,
+    "w": 248,
+    "x": 32,
+    "y": 992
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "ManifestCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "init (of a project and of an extension), add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ManifestCommands",
+    "qualifiedName": "CliStructure::ManifestCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 23,
+    "y": 20
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "Activation",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Activation",
+    "qualifiedName": "ExtensionHostStructure::Activation"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Finds and starts the sysml server binary, runs the language client over it, supervises it with a restart policy, passes the project settings, answers the server's requests for the editor and decides which project a tool call acts on.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 160
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "ServerLink",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Finds and starts the sysml server binary, runs the language client over it, supervises it with a restart policy, passes the project settings, answers the server's requests for the editor and decides which project a tool call acts on.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ServerLink",
+    "qualifiedName": "ExtensionHostStructure::ServerLink"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The state of one project: its engine, element IDs and bookkeeping, and the mapping of files to projects when a workspace holds several. It also decides which project answers a request and runs listing tools across all projects.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 748,
+    "y": 20
+   },
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "ProjectState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state of one project: its engine, element IDs and bookkeeping, and the mapping of files to projects when a workspace holds several. It also decides which project answers a request and runs listing tools across all projects.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ProjectState",
+    "qualifiedName": "LanguageServerStructure::ProjectState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Gives every element an ID that survives renames and moves and keeps the IDs in the project's ids file.",
+   "geometry": {
+    "h": 100,
+    "w": 242,
+    "x": 760,
+    "y": 160
+   },
+   "id": "n17",
+   "keyword": "«part def»",
+   "label": "ElementIds",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Gives every element an ID that survives renames and moves and keeps the IDs in the project's ids file.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ElementIds",
+    "qualifiedName": "RustCoreStructure::ElementIds"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Writes a project as a .kpar archive (a ZIP with its model files, project record and checksums) and reads one back into project files with a report of what was kept.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 22,
+    "y": 667
+   },
+   "id": "n18",
+   "keyword": "«part def»",
+   "label": "Kpar",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Writes a project as a .kpar archive (a ZIP with its model files, project record and checksums) and reads one back into project files with a report of what was kept.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Kpar",
+    "qualifiedName": "RustCoreStructure::Kpar"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Parses and checks sysml.toml, reads and writes sysml.lock with content hashes, and checks and writes what the init of an extension plans.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 33,
+    "y": 1132
+   },
+   "id": "n19",
+   "keyword": "«part def»",
+   "label": "Manifest",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Parses and checks sysml.toml, reads and writes sysml.lock with content hashes, and checks and writes what the init of an extension plans.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Manifest",
+    "qualifiedName": "RustCoreStructure::Manifest"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml lock` SHALL write `sysml.lock` with each resolved package's name, version and source, and its content hash, or for a bundled package the extension version. `sysml sync` SHALL resolve and verify the dependencies and write `sysml.lock`, and SHALL NOT fill a cache. The package hash SHALL be SHA-256, and the bundled standard library version SHALL be pinned in the lock.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 492,
+    "y": 980
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<PMF-07> LockFileAndSync",
+   "props": {
+    "documentation": "`sysml lock` SHALL write `sysml.lock` with each resolved package's name, version and source, and its content hash, or for a bundled package the extension version. `sysml sync` SHALL resolve and verify the dependencies and write `sysml.lock`, and SHALL NOT fill a cache. The package hash SHALL be SHA-256, and the bundled standard library version SHALL be pinned in the lock.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LockFileAndSync",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::LockFileAndSync",
+    "shortName": "PMF-07"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "With `--locked`, `sysml lock` and `sysml sync` SHALL fail with `lock-stale` if the lock would change. With `--frozen`, they SHALL also refuse to resolve anything not in the lock.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 492,
+    "y": 1132
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<PMF-08> LockedAndFrozenRuns",
+   "props": {
+    "documentation": "With `--locked`, `sysml lock` and `sysml sync` SHALL fail with `lock-stale` if the lock would change. With `--frozen`, they SHALL also refuse to resolve anything not in the lock.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LockedAndFrozenRuns",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::LockedAndFrozenRuns",
+    "shortName": "PMF-08"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml tree` SHALL print the resolved dependency tree, and `sysml project check` SHALL validate the manifest and resolution.",
+   "geometry": {
+    "h": 100,
+    "w": 277,
+    "x": 492,
+    "y": 840
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<PMF-09> DependencyTreeAndProjectCheck",
+   "props": {
+    "documentation": "`sysml tree` SHALL print the resolved dependency tree, and `sysml project check` SHALL validate the manifest and resolution.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DependencyTreeAndProjectCheck",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::DependencyTreeAndProjectCheck",
+    "shortName": "PMF-09"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Commands SHALL find the nearest `sysml.toml` upward from the current directory. `--project DIR` SHALL start the search at DIR; `--workspace DIR` SHALL be kept as an alias of `--project`. `--no-project` SHALL ignore manifests.",
+   "geometry": {
+    "h": 100,
+    "w": 248,
+    "x": 492,
+    "y": 420
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<PMF-10> ProjectSelectionInTheCLI",
+   "props": {
+    "documentation": "Commands SHALL find the nearest `sysml.toml` upward from the current directory. `--project DIR` SHALL start the search at DIR; `--workspace DIR` SHALL be kept as an alias of `--project`. `--no-project` SHALL ignore manifests.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ProjectSelectionInTheCLI",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::ProjectSelectionInTheCLI",
+    "shortName": "PMF-10"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "When no project applies to the current directory, a file named for `check`, `validate`, `fmt` or `diagram check` SHALL be handled in its own project, the one with the nearest `sysml.toml` above the file. Files of several projects SHALL be grouped, with one summary each. A file that cannot be handled SHALL be refused with a message that names its project and `--project`.",
+   "geometry": {
+    "h": 100,
+    "w": 269,
+    "x": 492,
+    "y": 280
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<PMF-15> FilesNamedOnTheCommandLine",
+   "props": {
+    "documentation": "When no project applies to the current directory, a file named for `check`, `validate`, `fmt` or `diagram check` SHALL be handled in its own project, the one with the nearest `sysml.toml` above the file. Files of several projects SHALL be grouped, with one summary each. A file that cannot be handled SHALL be refused with a message that names its project and `--project`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FilesNamedOnTheCommandLine",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::FilesNamedOnTheCommandLine",
+    "shortName": "PMF-15"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor SHALL offer \"SysML: Initialise Project…\", running the same logic as `sysml init`. Changes to `sysml.toml` or `sysml.lock` SHALL reload the language server's project scope without reloading the window.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 469,
+    "y": 37
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<PMF-11> EditorProjectSupport",
+   "props": {
+    "documentation": "The editor SHALL offer \"SysML: Initialise Project…\", running the same logic as `sysml init`. Changes to `sysml.toml` or `sysml.lock` SHALL reload the language server's project scope without reloading the window.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "EditorProjectSupport",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::EditorProjectSupport",
+    "shortName": "PMF-11"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`.sysml/ids.json` SHALL be at the project root, cover the project's own files, and use project-relative paths. Dependency elements SHALL NOT be stored in it. The local hash file `.sysml/ids.local.json` and the discovery records SHALL be kept out of git by `.sysml/.gitignore`, which lists itself too; nothing SHALL be written into `.git`. A `.sysml/.gitignore` that already covers the local hash file SHALL stay as it is, and one that does not SHALL get the missing lines once. A fresh clone followed by `sysml check` SHALL leave `git status` empty, unless its committed `.sysml/.gitignore` lacks those lines.",
+   "geometry": {
+    "h": 100,
+    "w": 272,
+    "x": 1194,
+    "y": 37
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<PMF-12> StableIdsAndDiagramsInAProject",
+   "props": {
+    "documentation": "`.sysml/ids.json` SHALL be at the project root, cover the project's own files, and use project-relative paths. Dependency elements SHALL NOT be stored in it. The local hash file `.sysml/ids.local.json` and the discovery records SHALL be kept out of git by `.sysml/.gitignore`, which lists itself too; nothing SHALL be written into `.git`. A `.sysml/.gitignore` that already covers the local hash file SHALL stay as it is, and one that does not SHALL get the missing lines once. A fresh clone followed by `sysml check` SHALL leave `git status` empty, unless its committed `.sysml/.gitignore` lacks those lines.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "StableIdsAndDiagramsInAProject",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::StableIdsAndDiagramsInAProject",
+    "shortName": "PMF-12"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml export --kpar` SHALL write a ZIP archive with the project's `.sysml` and `.kerml` files, a `.project.json` mapped from `sysml.toml` (name, version, description, license, website, maintainer, topic, usage with resource and versionConstraint) and a `.meta.json` with `index`, `created` and SHA-256 `checksum` values. `.sysmld` diagrams and `.sysml/ids.json` SHALL be left out unless `--with-diagrams` is given.",
+   "geometry": {
+    "h": 100,
+    "w": 265,
+    "x": 492,
+    "y": 700
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<PMF-13> KerMLProjectInterchangeExport",
+   "props": {
+    "documentation": "`sysml export --kpar` SHALL write a ZIP archive with the project's `.sysml` and `.kerml` files, a `.project.json` mapped from `sysml.toml` (name, version, description, license, website, maintainer, topic, usage with resource and versionConstraint) and a `.meta.json` with `index`, `created` and SHA-256 `checksum` values. `.sysmld` diagrams and `.sysml/ids.json` SHALL be left out unless `--with-diagrams` is given.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "KerMLProjectInterchangeExport",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::KerMLProjectInterchangeExport",
+    "shortName": "PMF-13"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqProjectManifest::ProjectManifestCapability"
+}

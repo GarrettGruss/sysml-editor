@@ -1,0 +1,317 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqAgentIntegration::AgentIntegrationCapability::ValidateModel",
+  "sources": [
+    "logical/requirements/agent-integration.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/language-server.sysml",
+    "logical/structure/rust-core-edit.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::ValidateModel",
+      "x": 469,
+      "y": 429,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::ValidationReportsRules",
+      "x": 469,
+      "y": 289,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ExtensionHostDiagramStructure::DiagramAgentService",
+      "x": 20,
+      "y": 20,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ExtensionHostDiagramStructure::DiagramLint",
+      "x": 35,
+      "y": 160,
+      "w": 238,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "LanguageServerStructure::SocketHub",
+      "x": 26,
+      "y": 412,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "RustCoreEditStructure::RelationEdits",
+      "x": 45,
+      "y": 692,
+      "w": 232,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "RustCoreEditStructure::ToolDispatch",
+      "x": 20,
+      "y": 552,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "RustCoreStructure::Validator",
+      "x": 26,
+      "y": 280,
+      "w": 251,
+      "h": 84
+    },
+    {
+      "id": "n8",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::CrossingsInValidation",
+      "x": 465,
+      "y": 37,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::RelationshipKindsQuery",
+      "x": 469,
+      "y": 606,
+      "w": 258,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::ValidateModel",
+          "RustCoreEditStructure::ToolDispatch"
+        ]
+      },
+      "source": "n6",
+      "target": "n1",
+      "points": [
+        {
+          "x": 277,
+          "y": 602
+        },
+        {
+          "x": 293,
+          "y": 602
+        },
+        {
+          "x": 293,
+          "y": 608
+        },
+        {
+          "x": 423,
+          "y": 608
+        },
+        {
+          "x": 423,
+          "y": 495
+        },
+        {
+          "x": 469,
+          "y": 495
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::ValidateModel",
+          "LanguageServerStructure::SocketHub"
+        ]
+      },
+      "source": "n4",
+      "target": "n1",
+      "points": [
+        {
+          "x": 277,
+          "y": 462
+        },
+        {
+          "x": 469,
+          "y": 462
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::CrossingsInValidation",
+          "ExtensionHostDiagramStructure::DiagramLint"
+        ]
+      },
+      "source": "n3",
+      "target": "n8",
+      "points": [
+        {
+          "x": 273,
+          "y": 210
+        },
+        {
+          "x": 594,
+          "y": 210
+        },
+        {
+          "x": 594,
+          "y": 137
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::CrossingsInValidation",
+          "ExtensionHostDiagramStructure::DiagramAgentService"
+        ]
+      },
+      "source": "n2",
+      "target": "n8",
+      "points": [
+        {
+          "x": 273,
+          "y": 70
+        },
+        {
+          "x": 465,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::RelationshipKindsQuery",
+          "RustCoreEditStructure::RelationEdits"
+        ]
+      },
+      "source": "n5",
+      "target": "n9",
+      "points": [
+        {
+          "x": 277,
+          "y": 742
+        },
+        {
+          "x": 598,
+          "y": 742
+        },
+        {
+          "x": 598,
+          "y": 706
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::RelationshipKindsQuery",
+          "RustCoreEditStructure::ToolDispatch"
+        ]
+      },
+      "source": "n6",
+      "target": "n9",
+      "points": [
+        {
+          "x": 277,
+          "y": 627
+        },
+        {
+          "x": 469,
+          "y": 627
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::ValidationReportsRules",
+          "RustCoreStructure::Validator"
+        ]
+      },
+      "source": "n7",
+      "target": "n10",
+      "points": [
+        {
+          "x": 277,
+          "y": 309
+        },
+        {
+          "x": 469,
+          "y": 309
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::ValidationReportsRules",
+          "RustCoreEditStructure::ToolDispatch"
+        ]
+      },
+      "source": "n6",
+      "target": "n10",
+      "points": [
+        {
+          "x": 277,
+          "y": 577
+        },
+        {
+          "x": 415,
+          "y": 577
+        },
+        {
+          "x": 415,
+          "y": 355
+        },
+        {
+          "x": 469,
+          "y": 355
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about validation and relationships (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+    "title": "Agent integration: validation and relationships"
+  }
+}

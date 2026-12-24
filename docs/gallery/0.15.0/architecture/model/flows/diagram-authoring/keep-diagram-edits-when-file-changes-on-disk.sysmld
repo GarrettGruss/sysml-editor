@@ -1,0 +1,375 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow",
+  "sources": [
+    "logical/flows/diagram-authoring.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1698,
+      "h": 644
+    },
+    {
+      "id": "n10",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 205,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 513,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::hasUnsavedChanges",
+      "x": 667,
+      "y": 345,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::modeler::seeResult",
+      "x": 1385,
+      "y": 476,
+      "w": 241,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::panel::watchFile",
+      "x": 137,
+      "y": 152,
+      "w": 260,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::panel::reloadFile",
+      "x": 136,
+      "y": 318,
+      "w": 262,
+      "h": 94,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::panel::warnUser",
+      "x": 137,
+      "y": 463,
+      "w": 260,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::diagramState::checkDirty",
+      "x": 560,
+      "y": 160,
+      "w": 255,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::diagramState::reconcile",
+      "x": 551,
+      "y": 452,
+      "w": 272,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::views::buildView",
+      "x": 1001,
+      "y": 460,
+      "w": 247,
+      "h": 132,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "panel.watchFile"
+        ]
+      },
+      "source": "n10",
+      "target": "n4",
+      "points": [
+        {
+          "x": 63,
+          "y": 235
+        },
+        {
+          "x": 157,
+          "y": 235
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::warning",
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 417,
+          "y": 572
+        },
+        {
+          "x": 548,
+          "y": 572
+        },
+        {
+          "x": 548,
+          "y": 636
+        },
+        {
+          "x": 1388,
+          "y": 636
+        },
+        {
+          "x": 1388,
+          "y": 580
+        },
+        {
+          "x": 1405,
+          "y": 580
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::reloaded",
+      "source": "n9",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1268,
+          "y": 546
+        },
+        {
+          "x": 1405,
+          "y": 546
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeResult",
+          "done"
+        ]
+      },
+      "source": "n3",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1428,
+          "y": 596
+        },
+        {
+          "x": 1428,
+          "y": 652
+        },
+        {
+          "x": 532,
+          "y": 652
+        },
+        {
+          "x": 532,
+          "y": 628
+        },
+        {
+          "x": 84,
+          "y": 628
+        },
+        {
+          "x": 84,
+          "y": 546
+        },
+        {
+          "x": 66,
+          "y": 546
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::diagramQuery",
+      "source": "n4",
+      "target": "n7",
+      "points": [
+        {
+          "x": 417,
+          "y": 235
+        },
+        {
+          "x": 580,
+          "y": 235
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow",
+        "kind": "succession",
+        "ends": [
+          "diagramState.checkDirty",
+          "hasUnsavedChanges"
+        ]
+      },
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 707,
+          "y": 290
+        },
+        {
+          "x": 707,
+          "y": 365
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow",
+        "kind": "succession",
+        "ends": [
+          "panel.reloadFile"
+        ]
+      },
+      "source": "n2",
+      "target": "n5",
+      "points": [
+        {
+          "x": 687,
+          "y": 385
+        },
+        {
+          "x": 418,
+          "y": 385
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow",
+        "kind": "succession",
+        "ends": [
+          "panel.warnUser"
+        ]
+      },
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 727,
+          "y": 385
+        },
+        {
+          "x": 748,
+          "y": 385
+        },
+        {
+          "x": 748,
+          "y": 428
+        },
+        {
+          "x": 436,
+          "y": 428
+        },
+        {
+          "x": 436,
+          "y": 500
+        },
+        {
+          "x": 417,
+          "y": 500
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::reloadedText",
+      "source": "n5",
+      "target": "n8",
+      "points": [
+        {
+          "x": 418,
+          "y": 416
+        },
+        {
+          "x": 707,
+          "y": 416
+        },
+        {
+          "x": 707,
+          "y": 472
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::reconciled",
+      "source": "n8",
+      "target": "n9",
+      "points": [
+        {
+          "x": 843,
+          "y": 546
+        },
+        {
+          "x": 1021,
+          "y": 546
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "A diagram file changes on disk (a pull, an agent, a script) while it is open.  A diagram without unsaved changes follows the file; one with unsaved changes keeps them and warns, and the next save asks what to do.",
+    "title": "Flow: Keep diagram edits when file changes on disk"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

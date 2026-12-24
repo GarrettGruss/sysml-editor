@@ -1,0 +1,423 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SkillsInstall"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<TFA-01> TextFirstForNewContent"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<TFA-05> DiskChangeNoticesDoNotDisturb"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<TFA-05> DiskChangeNoticesDoNotDisturb"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<TFA-01> TextFirstForNewContent"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentGuides"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<TFA-01> TextFirstForNewContent"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "BatchApply"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<TFA-02> TransactionalApply"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelVerbs"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<TFA-02> TransactionalApply"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "CheckReport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<TFA-03> RenameInText"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ElementIds"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<TFA-03> RenameInText"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<TFA-04> ReloadOnDiskChange"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Activation"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<TFA-04> ReloadOnDiskChange"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "Sends edit intents to the server as plan requests, saves renamed files, formats the project, brings open documents up to date with disk, tells the user about changes on disk and says which workspace files belong to the model.",
+  "kind": "part def",
+  "name": "EditRequests",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::EditRequests",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<TFA-04> ReloadOnDiskChange"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<TFA-05> DiskChangeNoticesDoNotDisturb"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing, and planning, which holds the rules for proposing, building, finishing and dropping a change of a requirement), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them.",
+  "kind": "part def",
+  "name": "AgentGuides",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::AgentGuides",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<TFA-01> TextFirstForNewContent"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "The tool layer in TypeScript: the tool list built from the contract file, the check of every input against its schema, the UI-control tools (run a command, answer prompts, read the UI state, screenshots, highlights) and the reader of what the user selected.",
+  "kind": "part def",
+  "name": "AgentTools",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::AgentTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<TFA-05> DiskChangeNoticesDoNotDisturb"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "Runs many tool operations as one all-or-nothing transaction over one snapshot.",
+  "kind": "part def",
+  "name": "BatchApply",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::BatchApply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<TFA-02> TransactionalApply"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan.",
+  "kind": "part def",
+  "name": "ToolDispatch",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::ToolDispatch",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<TFA-01> TextFirstForNewContent"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "Builds the one problem list an author reads after writing text: validation, the rule that a usage must not change an inherited feature, duplicate and shadowed names across files, DoDAF plan gaps, rename hints and layout drift, each problem with a fix hint.",
+  "kind": "part def",
+  "name": "CheckReport",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::CheckReport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<TFA-03> RenameInText"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "Gives every element an ID that survives renames and moves and keeps the IDs in the project's ids file.",
+  "kind": "part def",
+  "name": "ElementIds",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::ElementIds",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<TFA-03> RenameInText"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The agent instructions and skills SHALL tell agents to write new content as SysML text and then run `sysml check`, and to use the tools for refactors.",
+  "kind": "requirement",
+  "name": "TextFirstForNewContent",
+  "owner": "ReqTextFirstAuthoring::TextFirstAuthoringCapability",
+  "qualifiedName": "ReqTextFirstAuthoring::TextFirstAuthoringCapability::TextFirstForNewContent",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentGuides"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SkillsInstall"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ToolDispatch"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "`sysml apply --ops` SHALL run all operations in one transaction and write nothing if any operation fails.",
+  "kind": "requirement",
+  "name": "TransactionalApply",
+  "owner": "ReqTextFirstAuthoring::TextFirstAuthoringCapability",
+  "qualifiedName": "ReqTextFirstAuthoring::TextFirstAuthoringCapability::TransactionalApply",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "BatchApply"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelVerbs"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "`sysml check` SHALL NOT move an element ID on its own after a rename done in text, and SHALL hint to use `sysml rename` when a probable rename is found.",
+  "kind": "requirement",
+  "name": "RenameInText",
+  "owner": "ReqTextFirstAuthoring::TextFirstAuthoringCapability",
+  "qualifiedName": "ReqTextFirstAuthoring::TextFirstAuthoringCapability::RenameInText",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "CheckReport"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ElementIds"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The editor SHALL reload a workspace file changed on disk. When the open document has unsaved edits, it SHALL keep them and show a notice that names the file and offers Compare, Keep Mine and Use the File on Disk. Keep Mine SHALL change neither the text nor the file; tools SHALL refuse to edit that file until the user saves it.",
+  "kind": "requirement",
+  "name": "ReloadOnDiskChange",
+  "owner": "ReqTextFirstAuthoring::TextFirstAuthoringCapability",
+  "qualifiedName": "ReqTextFirstAuthoring::TextFirstAuthoringCapability::ReloadOnDiskChange",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Activation"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EditRequests"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "A disk change notice SHALL not block and SHALL appear once per change; files changed together SHALL share one notice. None SHALL appear when both hold the same content, for a file that is saved automatically, or for a change that the editor or its server made. `sysml_ui_state` SHALL list the notices.",
+  "kind": "requirement",
+  "name": "DiskChangeNoticesDoNotDisturb",
+  "owner": "ReqTextFirstAuthoring::TextFirstAuthoringCapability",
+  "qualifiedName": "ReqTextFirstAuthoring::TextFirstAuthoringCapability::DiskChangeNoticesDoNotDisturb",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EditRequests"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "create, rename, delete, set, relate and tool, each composed from one agent tool, plus query, index and apply. They send the call to a running server when there is one, so the edit sees unsaved text, and otherwise plan and write on disk.",
+  "kind": "part def",
+  "name": "ModelVerbs",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::ModelVerbs",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<TFA-02> TransactionalApply"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Installs the agent skills embedded in the binary into the user or project skills folder (sysml skills), and plans the write of the skill sysml-planning to the repository of the project, which is the init of the extension planning (crate sysml-planning).",
+  "kind": "part def",
+  "name": "SkillsInstall",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::SkillsInstall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<TFA-01> TextFirstForNewContent"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+  "kind": "part def",
+  "name": "Activation",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::Activation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<TFA-04> ReloadOnDiskChange"
+   }
+  ]
+ }
+}

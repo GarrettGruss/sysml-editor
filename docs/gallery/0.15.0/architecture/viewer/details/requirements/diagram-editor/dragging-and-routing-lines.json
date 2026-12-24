@@ -1,0 +1,457 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-08> DraggingLines"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-85> ResetPositionOfATransition"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-85> ResetPositionOfATransition"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-23> SegmentDragRoutesAroundNodes"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-84> SnapPointChoiceAndDragging"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-24> BendDragFlipsTheCorner"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-83> ConnectionSnapPoints"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-86> LineHops"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-86> LineHops"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Gestures"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-25> NoFlickerOnRelease"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-25> NoFlickerOnRelease"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-80> OutsideClickConfirmsARoute"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-80> OutsideClickConfirmsARoute"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Every drawn line with a stored route (for example transitions, successions, flows, connections, satisfy and verify), but not derived lines (composition, typing) or sequence messages, SHALL be adjustable as an orthogonal route, following draw.io conventions. Route changes are layout: they SHALL change only the diagram file and are saved when the user saves the diagram.",
+  "kind": "requirement",
+  "name": "DraggingLines",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::DraggingLines",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EdgeRouting"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "After a route or handle drag on a transition, a click on empty canvas, inside or outside the enclosing frame, SHALL confirm the new route.",
+  "kind": "requirement",
+  "name": "OutsideClickConfirmsARoute",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::OutsideClickConfirmsARoute",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "The context menu of a transition SHALL offer Reset Route, which drops the stored route, label position and snap points so the line is routed automatically. It SHALL be one undo step and leave the diagram unsaved.",
+  "kind": "requirement",
+  "name": "ResetPositionOfATransition",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ResetPositionOfATransition",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "Dragging a line segment past a node SHALL route the line around the side of that node and keep it orthogonal. This is a layout edit, saved with the diagram.",
+  "kind": "requirement",
+  "name": "SegmentDragRoutesAroundNodes",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::SegmentDragRoutesAroundNodes",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EdgeRouting"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "Auto routing SHALL prefer the snap point facing the other end, keep alternatives on distinct points, and spread lines over free points. Dragging a line end SHALL snap to the nearest point and show the points, and Alt SHALL allow a free point on the outline.",
+  "kind": "requirement",
+  "name": "SnapPointChoiceAndDragging",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::SnapPointChoiceAndDragging",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EdgeRouting"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+  "kind": "part def",
+  "name": "EdgeRouting",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::EdgeRouting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-08> DraggingLines"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-23> SegmentDragRoutesAroundNodes"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-24> BendDragFlipsTheCorner"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-80> OutsideClickConfirmsARoute"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-83> ConnectionSnapPoints"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-84> SnapPointChoiceAndDragging"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-86> LineHops"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+  "kind": "part def",
+  "name": "Gestures",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Gestures",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-25> NoFlickerOnRelease"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+  "kind": "part def",
+  "name": "Renderer",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-25> NoFlickerOnRelease"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-80> OutsideClickConfirmsARoute"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-85> ResetPositionOfATransition"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-86> LineHops"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+  "kind": "part def",
+  "name": "DiagramState",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramState",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-85> ResetPositionOfATransition"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Dragging a bend SHALL move the corner to the pointer, move its two adjacent segments with it, and flip the corner when the pointer crosses to the other side. The route SHALL stay a simple orthogonal path attached to the node border. This is a layout edit.",
+  "kind": "requirement",
+  "name": "BendDragFlipsTheCorner",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::BendDragFlipsTheCorner",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EdgeRouting"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Each shape SHALL define connection snap points and every line end SHALL attach to one: the four vertices of a decide or merge diamond, the middle and evenly spaced points of each side of a rectangle, the four quadrant points of an ellipse or circle, and evenly spaced points along the long sides of a fork or join bar.",
+  "kind": "requirement",
+  "name": "ConnectionSnapPoints",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ConnectionSnapPoints",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EdgeRouting"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Where two lines cross at an angle, the line higher in z-order SHALL draw a hop of about 6 px at zoom 1, scaled with zoom and clear of end points and labels. Overlapping lines and lines that meet at a node SHALL get no hop. Hops SHALL appear in exports and screenshots, SHALL be stored nowhere, and a View option SHALL turn them off.",
+  "kind": "requirement",
+  "name": "LineHops",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::LineHops",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "After a drag of a line, node, or label is released, the preview SHALL stay drawn until the host confirms or rejects the edit. On rejection the last committed state SHALL be restored.",
+  "kind": "requirement",
+  "name": "NoFlickerOnRelease",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::NoFlickerOnRelease",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Gestures"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ }
+}

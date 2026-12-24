@@ -1,0 +1,190 @@
+{
+ "d:allocation:n2:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "CheckAndFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_cli__check_cmd"
+   }
+  ]
+ },
+ "d:allocation:n2:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "CheckAndFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_cli__fmt_cmd"
+   }
+  ]
+ },
+ "d:allocation:n3:n4": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelVerbs"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_cli__apply_cmd"
+   }
+  ]
+ },
+ "d:allocation:n3:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelVerbs"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_cli__index_cmd"
+   }
+  ]
+ },
+ "d:allocation:n3:n8": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelVerbs"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_cli__verbs"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "check, the problem list after writing text, and fmt, which formats the project's own files. Its error helpers are shared by the other command groups.",
+  "kind": "part def",
+  "name": "CheckAndFormat",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::CheckAndFormat",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_cli__check_cmd"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_cli__fmt_cmd"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "create, rename, delete, set, relate and tool, each composed from one agent tool, plus query, index and apply. They send the call to a running server when there is one, so the edit sees unsaved text, and otherwise plan and write on disk.",
+  "kind": "part def",
+  "name": "ModelVerbs",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::ModelVerbs",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_cli__apply_cmd"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_cli__index_cmd"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_cli__verbs"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "part",
+  "name": "crates__sysml_cli__apply_cmd",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_cli__apply_cmd",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ModelVerbs"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "crates__sysml_cli__check_cmd",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_cli__check_cmd",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "CheckAndFormat"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "crates__sysml_cli__fmt_cmd",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_cli__fmt_cmd",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "CheckAndFormat"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "crates__sysml_cli__index_cmd",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_cli__index_cmd",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ModelVerbs"
+   }
+  ]
+ },
+ "n8": {
+  "kind": "part",
+  "name": "crates__sysml_cli__verbs",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_cli__verbs",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ModelVerbs"
+   }
+  ]
+ }
+}

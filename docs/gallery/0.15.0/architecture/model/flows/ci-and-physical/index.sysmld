@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "FlowCiAndPhysical",
+  "sources": [
+    "logical/flows/ci-and-physical.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "FlowCiAndPhysical::CheckModelInCiFlow",
+      "x": 20,
+      "y": 20,
+      "w": 257,
+      "h": 246
+    },
+    {
+      "id": "n3",
+      "ref": "FlowCiAndPhysical::UpdatePhysicalModelFlow",
+      "x": 317,
+      "y": 20,
+      "w": 258,
+      "h": 186
+    },
+    {
+      "id": "n4",
+      "ref": "FlowCiAndPhysical::RecordAllocationToCodeFlow",
+      "x": 615,
+      "y": 20,
+      "w": 257,
+      "h": 186
+    },
+    {
+      "id": "n5",
+      "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow",
+      "x": 20,
+      "y": 306,
+      "w": 258,
+      "h": 342
+    },
+    {
+      "id": "n6",
+      "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence",
+      "x": 318,
+      "y": 306,
+      "w": 251,
+      "h": 186
+    },
+    {
+      "id": "n7",
+      "ref": "FnCompositeCiAndPhysical::CheckDriftDetail",
+      "x": 609,
+      "y": 306,
+      "w": 255,
+      "h": 154
+    },
+    {
+      "id": "n8",
+      "ref": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+      "x": 904,
+      "y": 306,
+      "w": 259,
+      "h": 294
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which flows are there for ci and physical?\nThe flows of the build pipeline and of the physical model: the check that runs without an editor, the update of the physical model, the record of an allocation, and the checks of this repository that fail a change: drift first, then diagrams, requirement texts and planned work.",
+    "title": "CI and physical: flows"
+  }
+}

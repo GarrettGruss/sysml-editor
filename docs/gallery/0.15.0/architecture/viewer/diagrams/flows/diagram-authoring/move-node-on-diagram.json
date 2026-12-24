@@ -1,0 +1,952 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 238
+    },
+    {
+     "x": 157,
+     "y": 238
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e10",
+   "points": [
+    {
+     "x": 1035.5,
+     "y": 996
+    },
+    {
+     "x": 1035.5,
+     "y": 1036
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "viewModel : DiagramToDraw",
+   "points": [
+    {
+     "x": 918,
+     "y": 1102
+    },
+    {
+     "x": 756,
+     "y": 1102
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e12",
+   "label": "movedNode : ScreenUpdate",
+   "points": [
+    {
+     "x": 547,
+     "y": 1102
+    },
+    {
+     "x": 400,
+     "y": 1102
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e13",
+   "points": [
+    {
+     "x": 148,
+     "y": 1102
+    },
+    {
+     "x": 66,
+     "y": 1102
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "drag : UserAction",
+   "points": [
+    {
+     "x": 391,
+     "y": 238
+    },
+    {
+     "x": 532,
+     "y": 238
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 651.5,
+     "y": 304
+    },
+    {
+     "x": 651.5,
+     "y": 344
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e4",
+   "label": "layoutEdit : DiagramIntent",
+   "points": [
+    {
+     "x": 773,
+     "y": 399
+    },
+    {
+     "x": 923,
+     "y": 399
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "points": [
+    {
+     "x": 1035.5,
+     "y": 454
+    },
+    {
+     "x": 1035.5,
+     "y": 494
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "label": "[generationMatches]",
+   "points": [
+    {
+     "x": 1016,
+     "y": 514
+    },
+    {
+     "x": 996,
+     "y": 514
+    },
+    {
+     "x": 996,
+     "y": 574
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 1056,
+     "y": 514
+    },
+    {
+     "x": 1180,
+     "y": 514
+    },
+    {
+     "x": 1180,
+     "y": 916
+    },
+    {
+     "x": 1161,
+     "y": 916
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "points": [
+    {
+     "x": 1035.5,
+     "y": 706
+    },
+    {
+     "x": 1035.5,
+     "y": 746
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e9",
+   "points": [
+    {
+     "x": 907,
+     "y": 820
+    },
+    {
+     "x": 884,
+     "y": 820
+    },
+    {
+     "x": 884,
+     "y": 1052
+    },
+    {
+     "x": 918,
+     "y": 1052
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession",
+   "target": "n12"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler moves, resizes or reroutes nodes and lines on a diagram.  Only the diagram changes, never the model, and nothing is saved until the modeler saves.",
+  "title": "Flow: Move node on diagram"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page sends the layout edit, the extension checks it came from the current drawing and records it as one undo step, and the page draws the result.",
+   "geometry": {
+    "h": 1192,
+    "w": 1220,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "MoveNodeOnDiagramFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page sends the layout edit, the extension checks it came from the current drawing and records it as one undo step, and the page draws the result.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "MoveNodeOnDiagramFlow",
+    "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension makes the edit one undo step and marks the diagram changed.",
+   "geometry": {
+    "h": 110,
+    "w": 257,
+    "x": 887,
+    "y": 726
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "recordUndo : RecordDiagramUndoStep",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension makes the edit one undo step and marks the diagram changed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "recordUndo",
+    "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host::recordUndo",
+    "type": "FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension drops an edit made on an earlier load, tells the user it was not applied and draws again.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 890,
+    "y": 876
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "dropStale : RejectStaleEdit",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension drops an edit made on an earlier load, tells the user it was not applied and draws again.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "dropStale",
+    "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host::dropStale",
+    "type": "FnExtensionHostDiagram::DiagramEditing::RejectStaleEdit"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension computes the view model again.",
+   "geometry": {
+    "h": 132,
+    "w": 235,
+    "x": 898,
+    "y": 1016
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "buildView : BuildViewModel",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension computes the view model again.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "buildView",
+    "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host::buildView",
+    "type": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 208
+   },
+   "id": "n13",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 1069
+   },
+   "id": "n14",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 996,
+    "y": 474
+   },
+   "id": "n2",
+   "label": "drawingIsCurrent",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "drawingIsCurrent",
+    "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::drawingIsCurrent"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler drags or resizes a node, or drags a bend of a line.",
+   "geometry": {
+    "h": 84,
+    "w": 234,
+    "x": 137,
+    "y": 176
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "dragNode",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler drags or resizes a node, or drags a bend of a line.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "dragNode",
+    "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::modeler::dragNode"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the node in its new place and the tab marked as changed, or a message that the edit was not applied.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 128,
+    "y": 1032
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "seeDiagram",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the node in its new place and the tab marked as changed, or a message that the edit was not applied.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeDiagram",
+    "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::modeler::seeDiagram"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page snaps the move to the grid; the gesture ends in one undoable edit.",
+   "geometry": {
+    "h": 132,
+    "w": 239,
+    "x": 512,
+    "y": 152
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "moveNode : SelectAndMoveNodes",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page snaps the move to the grid; the gesture ends in one undoable edit.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "moveNode",
+    "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::page::moveNode",
+    "type": "FnDiagramWebview::PointerGestures::SelectAndMoveNodes"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page sends the layout edit with the generation of the drawing it was made on.",
+   "geometry": {
+    "h": 110,
+    "w": 243,
+    "x": 510,
+    "y": 324
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "sendEdit : PostIntentToHost",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page sends the layout edit with the generation of the drawing it was made on.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendEdit",
+    "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::page::sendEdit",
+    "type": "FnDiagramWebview::Page::PostIntentToHost"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page draws the diagram again.",
+   "geometry": {
+    "h": 116,
+    "w": 209,
+    "x": 527,
+    "y": 1024
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "drawDiagram : DrawDiagram",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page draws the diagram again.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "drawDiagram",
+    "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::page::drawDiagram",
+    "type": "FnDiagramWebview::Drawing::DrawDiagram"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension checks the shape of the message, which is untrusted input.",
+   "geometry": {
+    "h": 110,
+    "w": 226,
+    "x": 903,
+    "y": 324
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "checkEdit : CheckPageIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension checks the shape of the message, which is untrusted input.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkEdit",
+    "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host::checkEdit",
+    "type": "FnExtensionHostDiagram::DiagramEditing::CheckPageIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension changes position, size or route in the open document.",
+   "geometry": {
+    "h": 132,
+    "w": 231,
+    "x": 900,
+    "y": 554
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "applyLayout : EditDiagramLayout",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension changes position, size or route in the open document.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "applyLayout",
+    "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host::applyLayout",
+    "type": "FnExtensionHostDiagram::State::EditDiagramLayout"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:layoutEdit",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep"
+   },
+   "label": "layoutEdit",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep::layoutEdit",
+    "type": "LayoutEdit"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutEdit",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep::layoutEdit",
+    "type": "LayoutEdit"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in layoutEdit : LayoutEdit (inherited from RecordDiagramUndoStep)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:viewModelRequest",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+   },
+   "label": "viewModelRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::viewModelRequest",
+    "type": "ViewModelRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "viewModelRequest",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::viewModelRequest",
+    "type": "ViewModelRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in viewModelRequest : ViewModelRequest (inherited from BuildViewModel)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:diagramViewModel",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+   },
+   "label": "diagramViewModel",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::diagramViewModel",
+    "shownType": "DiagramToDraw",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramViewModel",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::diagramViewModel",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramViewModel : InterfacesL1::DiagramToDraw (inherited from BuildViewModel)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:pointerInput",
+   "inherited": {
+    "from": "FnDiagramWebview::PointerGestures::SelectAndMoveNodes"
+   },
+   "label": "pointerInput",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::PointerGestures::SelectAndMoveNodes::pointerInput",
+    "type": "PointerInput"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "pointerInput",
+    "qualifiedName": "FnDiagramWebview::PointerGestures::SelectAndMoveNodes::pointerInput",
+    "type": "PointerInput"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in pointerInput : PointerInput (inherited from SelectAndMoveNodes)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:gesturePlan",
+   "inherited": {
+    "from": "FnDiagramWebview::PointerGestures::SelectAndMoveNodes"
+   },
+   "label": "gesturePlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::PointerGestures::SelectAndMoveNodes::gesturePlan",
+    "type": "GesturePlan"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "gesturePlan",
+    "qualifiedName": "FnDiagramWebview::PointerGestures::SelectAndMoveNodes::gesturePlan",
+    "type": "GesturePlan"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out gesturePlan : GesturePlan (inherited from SelectAndMoveNodes)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:diagramIntent",
+   "inherited": {
+    "from": "FnDiagramWebview::Page::PostIntentToHost"
+   },
+   "label": "diagramIntent",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+    "shownType": "DiagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramIntent",
+    "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramIntent : InterfacesL1::DiagramIntent (inherited from PostIntentToHost)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:renderRequest",
+   "inherited": {
+    "from": "FnDiagramWebview::Drawing::DrawDiagram"
+   },
+   "label": "renderRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::renderRequest",
+    "type": "RenderRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "renderRequest",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::renderRequest",
+    "type": "RenderRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in renderRequest : RenderRequest (inherited from DrawDiagram)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:drawnDiagram",
+   "inherited": {
+    "from": "FnDiagramWebview::Drawing::DrawDiagram"
+   },
+   "label": "drawnDiagram",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::drawnDiagram",
+    "shownType": "DrawnDiagram",
+    "type": "InterfacesL1::DrawnDiagram"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "drawnDiagram",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::drawnDiagram",
+    "type": "InterfacesL1::DrawnDiagram"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out drawnDiagram : InterfacesL1::DrawnDiagram (inherited from DrawDiagram)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:diagramIntent",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::CheckPageIntent"
+   },
+   "label": "diagramIntent",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::CheckPageIntent::diagramIntent",
+    "shownType": "DiagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramIntent",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::CheckPageIntent::diagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in diagramIntent : InterfacesL1::DiagramIntent (inherited from CheckPageIntent)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:layoutEdit",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::EditDiagramLayout"
+   },
+   "label": "layoutEdit",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::layoutEdit",
+    "type": "LayoutEdit"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutEdit",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::layoutEdit",
+    "type": "LayoutEdit"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in layoutEdit : LayoutEdit (inherited from EditDiagramLayout)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:diagramSnapshot",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::EditDiagramLayout"
+   },
+   "label": "diagramSnapshot",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramSnapshot",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramSnapshot : DiagramSnapshot (inherited from EditDiagramLayout)"
+  }
+ ],
+ "root": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow",
+ "swimlanes": true
+}

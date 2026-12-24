@@ -1,0 +1,686 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n15",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 275,
+     "y": 843
+    },
+    {
+     "x": 473,
+     "y": 843
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n15"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 148,
+     "y": 793
+    },
+    {
+     "x": 148,
+     "y": 757
+    },
+    {
+     "x": 473,
+     "y": 757
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n9",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 148,
+     "y": 893
+    },
+    {
+     "x": 148,
+     "y": 929
+    },
+    {
+     "x": 473,
+     "y": 929
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n9"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n13",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 150,
+     "y": 79
+    },
+    {
+     "x": 150,
+     "y": 43
+    },
+    {
+     "x": 477,
+     "y": 43
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n13"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n16",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 279,
+     "y": 129
+    },
+    {
+     "x": 477,
+     "y": 129
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n16"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n17",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 150,
+     "y": 179
+    },
+    {
+     "x": 150,
+     "y": 215
+    },
+    {
+     "x": 477,
+     "y": 215
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n17"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n10",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 280,
+     "y": 367
+    },
+    {
+     "x": 478,
+     "y": 367
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n10"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n11",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 150,
+     "y": 417
+    },
+    {
+     "x": 150,
+     "y": 453
+    },
+    {
+     "x": 478,
+     "y": 453
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n11"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 150,
+     "y": 317
+    },
+    {
+     "x": 150,
+     "y": 281
+    },
+    {
+     "x": 478,
+     "y": 281
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n12",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 555
+    },
+    {
+     "x": 149,
+     "y": 519
+    },
+    {
+     "x": 476,
+     "y": 519
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n12"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n14",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 278,
+     "y": 605
+    },
+    {
+     "x": 476,
+     "y": 605
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n14"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 655
+    },
+    {
+     "x": 149,
+     "y": 691
+    },
+    {
+     "x": 476,
+     "y": 691
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n8"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Diagram editor own?\nDiagram editor panel owns 5 modules; the 3 with most entry points are shown, 2 more are in src/diagram (2).\nDiagram layout commands owns 4 modules; the 3 with most entry points are shown, 1 more are in src/diagram (1).\nDiagram navigation owns 4 modules; the 3 with most entry points are shown, 1 more are in src/diagram (1).",
+  "title": "Code ownership: Diagram editor: Diagram editor panel, Diagram file IO, Diagram layout commands and Diagram navigation"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 172,
+    "x": 478,
+    "y": 344
+   },
+   "id": "n10",
+   "keyword": "«part»",
+   "label": "src_diagram_intent_check",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_intent_check",
+    "qualifiedName": "PhysicalModel::src_diagram_intent_check"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 141,
+    "x": 478,
+    "y": 430
+   },
+   "id": "n11",
+   "keyword": "«part»",
+   "label": "src_diagram_naming",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_naming",
+    "qualifiedName": "PhysicalModel::src_diagram_naming"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 139,
+    "x": 476,
+    "y": 496
+   },
+   "id": "n12",
+   "keyword": "«part»",
+   "label": "src_diagram_origins",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_origins",
+    "qualifiedName": "PhysicalModel::src_diagram_origins"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 169,
+    "x": 477,
+    "y": 20
+   },
+   "id": "n13",
+   "keyword": "«part»",
+   "label": "src_diagram_read_settled",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_read_settled",
+    "qualifiedName": "PhysicalModel::src_diagram_read_settled"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 192,
+    "x": 476,
+    "y": 582
+   },
+   "id": "n14",
+   "keyword": "«part»",
+   "label": "src_diagram_selection_follow",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_selection_follow",
+    "qualifiedName": "PhysicalModel::src_diagram_selection_follow"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 196,
+    "x": 473,
+    "y": 820
+   },
+   "id": "n15",
+   "keyword": "«part»",
+   "label": "src_diagram_style_commands",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_style_commands",
+    "qualifiedName": "PhysicalModel::src_diagram_style_commands"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 151,
+    "x": 477,
+    "y": 106
+   },
+   "id": "n16",
+   "keyword": "«part»",
+   "label": "src_diagram_write_file",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_write_file",
+    "qualifiedName": "PhysicalModel::src_diagram_write_file"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 149,
+    "x": 477,
+    "y": 192
+   },
+   "id": "n17",
+   "keyword": "«part»",
+   "label": "src_diagram_write_uri",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_write_uri",
+    "qualifiedName": "PhysicalModel::src_diagram_write_uri"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, backup and revert, and sends the page its view model. Most of its code is one class in diagram-editor.ts that cannot be cut by file; the other leaves hold what has a file of its own.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 317
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "DiagramEditorPanel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, backup and revert, and sends the page its view model. Most of its code is one class in diagram-editor.ts that cannot be cut by file; the other leaves hold what has a file of its own.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramEditorPanel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditorPanel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Writes diagram files so that a reader never sees an empty or partial file, creates new ones only when none exists, and reads a file again when it looks half written.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 79
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "DiagramFileIo",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Writes diagram files so that a reader never sees an empty or partial file, creates new ones only when none exists, and reads a file again when it looks half written.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramFileIo",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramFileIo"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The planners of the diagram commands for style, visibility, layout groups and the clipboard; some ask the user to pick or name something (style, visibility), others ask nothing (Group for Layout, copy and paste). Each result is a layout edit that the editor applies.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 20,
+    "y": 793
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "DiagramLayoutCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The planners of the diagram commands for style, visibility, layout groups and the clipboard; some ask the user to pick or name something (style, visibility), others ask nothing (Group for Layout, copy and paste). Each result is a layout edit that the editor applies.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramLayoutCommands",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramLayoutCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Where the user goes between diagrams: the back and forward history, the origin of each drill-down tab, the index of the diagram files of the workspace and the following of selections between the tree and the open diagrams.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 20,
+    "y": 555
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "DiagramNavigation",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Where the user goes between diagrams: the back and forward history, the origin of each drill-down tab, the index of the diagram files of the workspace and the following of selections between the tree and the open diagrams.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramNavigation",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramNavigation"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 153,
+    "x": 473,
+    "y": 734
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "src_diagram_clipboard",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_clipboard",
+    "qualifiedName": "PhysicalModel::src_diagram_clipboard"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 185,
+    "x": 478,
+    "y": 258
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "src_diagram_crossing_store",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_crossing_store",
+    "qualifiedName": "PhysicalModel::src_diagram_crossing_store"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 183,
+    "x": 476,
+    "y": 668
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "src_diagram_diagram_index",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_diagram_index",
+    "qualifiedName": "PhysicalModel::src_diagram_diagram_index"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 203,
+    "x": 473,
+    "y": 906
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "src_diagram_group_commands",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_group_commands",
+    "qualifiedName": "PhysicalModel::src_diagram_group_commands"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "ExtensionHostDiagramStructure::DiagramEditor"
+}

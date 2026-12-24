@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ExtensionHostStructure::ExtensionHost",
+  "sources": [
+    "logical/requirements/agent-integration.sysml",
+    "logical/requirements/architecture-constraints.sysml",
+    "logical/structure/extension-host.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ExtensionHostStructure::ExtensionHost",
+      "x": 20,
+      "y": 37,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability",
+      "x": 468,
+      "y": 20,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+      "x": 468,
+      "y": 160,
+      "w": 259,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability",
+          "ExtensionHostStructure::ExtensionHost"
+        ]
+      },
+      "source": "n1",
+      "target": "n2",
+      "points": [
+        {
+          "x": 276,
+          "y": 54
+        },
+        {
+          "x": 468,
+          "y": 54
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::NodeBuiltIns",
+          "ExtensionHostStructure::ExtensionHost"
+        ]
+      },
+      "source": "n1",
+      "target": "n3",
+      "points": [
+        {
+          "x": 276,
+          "y": 87
+        },
+        {
+          "x": 324,
+          "y": 87
+        },
+        {
+          "x": 324,
+          "y": 182
+        },
+        {
+          "x": 468,
+          "y": 182
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::ExtensionIsTheOnlyInterface",
+          "ExtensionHostStructure::ExtensionHost"
+        ]
+      },
+      "source": "n1",
+      "target": "n3",
+      "points": [
+        {
+          "x": 260,
+          "y": 137
+        },
+        {
+          "x": 260,
+          "y": 210
+        },
+        {
+          "x": 468,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability",
+          "ExtensionHostStructure::ExtensionHost"
+        ]
+      },
+      "source": "n1",
+      "target": "n3",
+      "points": [
+        {
+          "x": 148,
+          "y": 137
+        },
+        {
+          "x": 148,
+          "y": 232
+        },
+        {
+          "x": 468,
+          "y": 232
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "Which capabilities does Extension host serve in the area agents, command line and viewing?\nExtension host also helps to satisfy Planning, Project manifest through its leaves (see their requirement views).",
+    "title": "Extension host: the capabilities it serves (agents, command line and viewing)"
+  }
+}

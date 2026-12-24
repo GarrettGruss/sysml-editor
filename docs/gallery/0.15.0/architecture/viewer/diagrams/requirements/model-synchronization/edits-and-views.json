@@ -1,0 +1,923 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 876
+    },
+    {
+     "x": 388,
+     "y": 876
+    },
+    {
+     "x": 388,
+     "y": 804
+    },
+    {
+     "x": 411,
+     "y": 804
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 524
+    },
+    {
+     "x": 396,
+     "y": 524
+    },
+    {
+     "x": 396,
+     "y": 564
+    },
+    {
+     "x": 676,
+     "y": 564
+    },
+    {
+     "x": 676,
+     "y": 700
+    },
+    {
+     "x": 652,
+     "y": 700
+    },
+    {
+     "x": 652,
+     "y": 720
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 1330
+    },
+    {
+     "x": 541,
+     "y": 1330
+    },
+    {
+     "x": 541,
+     "y": 1240
+    }
+   ],
+   "resolved": true,
+   "source": "n19",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 1190
+    },
+    {
+     "x": 424,
+     "y": 1190
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 490
+    },
+    {
+     "x": 413,
+     "y": 490
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 380
+    },
+    {
+     "x": 396,
+     "y": 380
+    },
+    {
+     "x": 396,
+     "y": 460
+    },
+    {
+     "x": 413,
+     "y": 460
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 948
+    },
+    {
+     "x": 380,
+     "y": 948
+    },
+    {
+     "x": 380,
+     "y": 1036
+    },
+    {
+     "x": 421,
+     "y": 1036
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e17",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 210
+    },
+    {
+     "x": 414,
+     "y": 210
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e18",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 70
+    },
+    {
+     "x": 541,
+     "y": 70
+    },
+    {
+     "x": 541,
+     "y": 160
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e19",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 44,
+     "y": 440
+    },
+    {
+     "x": 44,
+     "y": 420
+    },
+    {
+     "x": 20,
+     "y": 420
+    },
+    {
+     "x": 20,
+     "y": 276
+    },
+    {
+     "x": 396,
+     "y": 276
+    },
+    {
+     "x": 396,
+     "y": 244
+    },
+    {
+     "x": 414,
+     "y": 244
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 740
+    },
+    {
+     "x": 396,
+     "y": 740
+    },
+    {
+     "x": 396,
+     "y": 660
+    },
+    {
+     "x": 419,
+     "y": 660
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 630
+    },
+    {
+     "x": 419,
+     "y": 630
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 910
+    },
+    {
+     "x": 402,
+     "y": 910
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 260,
+     "y": 540
+    },
+    {
+     "x": 260,
+     "y": 564
+    },
+    {
+     "x": 300,
+     "y": 564
+    },
+    {
+     "x": 300,
+     "y": 844
+    },
+    {
+     "x": 372,
+     "y": 844
+    },
+    {
+     "x": 372,
+     "y": 892
+    },
+    {
+     "x": 402,
+     "y": 892
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 1020
+    },
+    {
+     "x": 364,
+     "y": 1020
+    },
+    {
+     "x": 364,
+     "y": 940
+    },
+    {
+     "x": 402,
+     "y": 940
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 350
+    },
+    {
+     "x": 414,
+     "y": 350
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n4"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about edits and views (model synchronization), and which parts do it?\nMSY: Parsing the workspace and keeping the model index and edits in sync with the SysML text.\nLeft out because they only share the work: Diagram state",
+  "title": "Model synchronization: edits and views"
+ },
+ "kind": "requirements",
+ "layoutStrategy": "two-sided",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Sends edit intents to the server as plan requests, saves renamed files, formats the project, brings open documents up to date with disk, tells the user about changes on disk and says which workspace files belong to the model.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 22,
+    "y": 20
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "EditRequests",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Sends edit intents to the server as plan requests, saves renamed files, formats the project, brings open documents up to date with disk, tells the user about changes on disk and says which workspace files belong to the model.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EditRequests",
+    "qualifiedName": "ExtensionHostStructure::EditRequests"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 22,
+    "y": 440
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "ModelEditHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelEditHost",
+    "qualifiedName": "ExtensionHostStructure::ModelEditHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The client's copy of the server's element model, one index per project, read by the tree, the Properties panel and the diagram, requirements and DoDAF code. It also holds the request adapters for model/tree, model/element and model/validate, which only tests use.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 22,
+    "y": 580
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "ModelMirror",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The client's copy of the server's element model, one index per project, read by the tree, the Properties panel and the diagram, requirements and DoDAF code. It also holds the request adapters for model/tree, model/element and model/validate, which only tests use.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelMirror",
+    "qualifiedName": "ExtensionHostStructure::ModelMirror"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 28,
+    "y": 300
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "ModelService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelService",
+    "qualifiedName": "ExtensionHostStructure::ModelService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Answers model/plan, model/preview and model/diagram: edit intents become plans that the client applies, and diagram requests are answered from the model.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 21,
+    "y": 160
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "PlanService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Answers model/plan, model/preview and model/diagram: edit intents become plans that the client applies, and diagram requests are answered from the model.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PlanService",
+    "qualifiedName": "LanguageServerStructure::PlanService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The single-threaded protocol loop: start-up, indexing of the workspace folders, document sync, file watching, diagnostics, hover, completion, definition, references, rename, symbols, inlay hints, semantic tokens, and the custom sysml/* and model/* requests.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 21,
+    "y": 720
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "ServerLoop",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The single-threaded protocol loop: start-up, indexing of the workspace folders, document sync, file watching, diagnostics, hover, completion, definition, references, rename, symbols, inlay hints, semantic tokens, and the custom sysml/* and model/* requests.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ServerLoop",
+    "qualifiedName": "LanguageServerStructure::ServerLoop"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Keeps diagram files and diagrams.toml in step with model edits such as renames, moves and deletes, and records the text each plan was made from.",
+   "geometry": {
+    "h": 100,
+    "w": 246,
+    "x": 27,
+    "y": 1140
+   },
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "DiagramSync",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Keeps diagram files and diagrams.toml in step with model edits such as renames, moves and deletes, and records the text each plan was made from.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramSync",
+    "qualifiedName": "RustCoreEditStructure::DiagramSync"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 24,
+    "y": 860
+   },
+   "id": "n17",
+   "keyword": "«part def»",
+   "label": "PlanCore",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PlanCore",
+    "qualifiedName": "RustCoreEditStructure::PlanCore"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans that change one property of one element: its short name, multiplicity, visibility, type or direction.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 22,
+    "y": 1000
+   },
+   "id": "n18",
+   "keyword": "«part def»",
+   "label": "PropertyEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans that change one property of one element: its short name, multiplicity, visibility, type or direction.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PropertyEdits",
+    "qualifiedName": "RustCoreEditStructure::PropertyEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 1280
+   },
+   "id": "n19",
+   "keyword": "«part def»",
+   "label": "RenameMove",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RenameMove",
+    "qualifiedName": "RustCoreEditStructure::RenameMove"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Changes to `.sysml` documents (including unsaved editor buffers and external file changes) SHALL be re-parsed and propagated to every open view of the model within one second for files up to 5,000 lines.",
+   "geometry": {
+    "h": 100,
+    "w": 244,
+    "x": 419,
+    "y": 580
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<MSY-04> TextEditsPropagateToViews",
+   "props": {
+    "documentation": "Changes to `.sysml` documents (including unsaved editor buffers and external file changes) SHALL be re-parsed and propagated to every open view of the model within one second for files up to 5,000 lines.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TextEditsPropagateToViews",
+    "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::TextEditsPropagateToViews",
+    "shortName": "MSY-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Every model-changing GUI operation (add, delete, rename, retype, connect, edit documentation, add relationship), whether started by a person or an agent, SHALL be applied as text edits (a VS Code workspace edit, or a write to disk when no editor is open) that change only the text spans needed, preserving the formatting, comments, and ordering of unrelated text.",
+   "geometry": {
+    "h": 100,
+    "w": 277,
+    "x": 402,
+    "y": 860
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<MSY-06> GUIEditsProduceMinimalTextEdits",
+   "props": {
+    "documentation": "Every model-changing GUI operation (add, delete, rename, retype, connect, edit documentation, add relationship), whether started by a person or an agent, SHALL be applied as text edits (a VS Code workspace edit, or a write to disk when no editor is open) that change only the text spans needed, preserving the formatting, comments, and ordering of unrelated text.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "GUIEditsProduceMinimalTextEdits",
+    "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::GUIEditsProduceMinimalTextEdits",
+    "shortName": "MSY-06"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A GUI model edit SHALL be undoable as a single step, and undoing it SHALL restore both the `.sysml` text and the diagram view state it created (e.g. the placed node).",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 414,
+    "y": 300
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<MSY-08> UndoAndRedoAcrossViews",
+   "props": {
+    "documentation": "A GUI model edit SHALL be undoable as a single step, and undoing it SHALL restore both the `.sysml` text and the diagram view state it created (e.g. the placed node).",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "UndoAndRedoAcrossViews",
+    "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::UndoAndRedoAcrossViews",
+    "shortName": "MSY-08"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "GUI and agent model edits that target a file with syntax errors SHALL be refused with a message directing the user to fix the errors. A file SHALL be treated as having errors only when it is not valid SysML v2.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 411,
+    "y": 720
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<MSY-09> EditsBlockedOnSyntaxErrors",
+   "props": {
+    "documentation": "GUI and agent model edits that target a file with syntax errors SHALL be refused with a message directing the user to fix the errors. A file SHALL be treated as having errors only when it is not valid SysML v2.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "EditsBlockedOnSyntaxErrors",
+    "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::EditsBlockedOnSyntaxErrors",
+    "shortName": "MSY-09"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Renaming an element through the GUI SHALL update its declaration, all textual references to it resolvable within the workspace, and all diagram file references.",
+   "geometry": {
+    "h": 100,
+    "w": 233,
+    "x": 424,
+    "y": 1140
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<MSY-10> RenameRefactoring",
+   "props": {
+    "documentation": "Renaming an element through the GUI SHALL update its declaration, all textual references to it resolvable within the workspace, and all diagram file references.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RenameRefactoring",
+    "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::RenameRefactoring",
+    "shortName": "MSY-10"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The graphical editors and the SysML text SHALL always describe the same model. Every model-changing edit from a graphical editor, the tree, or an agent SHALL be written to the `.sysml` text and saved to disk immediately, so that no view shows a model element that is absent from the saved text or omits one that is present. Diagram layout and style SHALL NOT be saved by a model edit.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 413,
+    "y": 440
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<MSY-11> EditorsAndTextStayInSync",
+   "props": {
+    "documentation": "The graphical editors and the SysML text SHALL always describe the same model. Every model-changing edit from a graphical editor, the tree, or an agent SHALL be written to the `.sysml` text and saved to disk immediately, so that no view shows a model element that is absent from the saved text or omits one that is present. Diagram layout and style SHALL NOT be saved by a model edit.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "EditorsAndTextStayInSync",
+    "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::EditorsAndTextStayInSync",
+    "shortName": "MSY-11"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "When an edit refers to another element, such as a type or a connection end, the generated text SHALL resolve to that element. The short name SHALL be used when the element is already visible from the edited location; otherwise an import of the element SHALL be added to the enclosing package and the short name used. If that import would make another name in scope ambiguous, the fully qualified name SHALL be written instead and no import added.",
+   "geometry": {
+    "h": 100,
+    "w": 239,
+    "x": 421,
+    "y": 1000
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<MSY-12> ReferencesInGeneratedText",
+   "props": {
+    "documentation": "When an edit refers to another element, such as a type or a connection end, the generated text SHALL resolve to that element. The short name SHALL be used when the element is already visible from the edited location; otherwise an import of the element SHALL be added to the enclosing package and the short name used. If that import would make another name in scope ambiguous, the fully qualified name SHALL be written instead and no import added.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ReferencesInGeneratedText",
+    "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::ReferencesInGeneratedText",
+    "shortName": "MSY-12"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A GUI edit SHALL be planned by the server as text edits, applied by the client as one undoable step and saved at once, after which tree and diagram refresh from the re-parsed text.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 414,
+    "y": 160
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<MSY-15> EditsFlowThroughTheServer",
+   "props": {
+    "documentation": "A GUI edit SHALL be planned by the server as text edits, applied by the client as one undoable step and saved at once, after which tree and diagram refresh from the re-parsed text.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "EditsFlowThroughTheServer",
+    "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::EditsFlowThroughTheServer",
+    "shortName": "MSY-15"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqModelSynchronization::ModelSynchronizationCapability"
+}

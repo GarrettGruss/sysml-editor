@@ -1,0 +1,156 @@
+{
+ "d:allocation:n6:n4": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PhysicalIds"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_physical__ids"
+   }
+  ]
+ },
+ "d:allocation:n7:n2": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SourceExtraction"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_physical__extract"
+   }
+  ]
+ },
+ "d:allocation:n7:n3": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SourceExtraction"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_physical__extract__rust"
+   }
+  ]
+ },
+ "d:allocation:n7:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SourceExtraction"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_physical__model"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "part",
+  "name": "crates__sysml_physical__extract",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_physical__extract",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "SourceExtraction"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "part",
+  "name": "crates__sysml_physical__extract__rust",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_physical__extract__rust",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "SourceExtraction"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "part",
+  "name": "crates__sysml_physical__ids",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_physical__ids",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "PhysicalIds"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "crates__sysml_physical__model",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_physical__model",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "SourceExtraction"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Gives generated elements stable IDs across moves and renames by matching the code reference, then the symbol hash.",
+  "kind": "part def",
+  "name": "PhysicalIds",
+  "owner": "SysmlPhysicalStructure",
+  "qualifiedName": "SysmlPhysicalStructure::PhysicalIds",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_physical__ids"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Reads Rust, TypeScript and Python files with tree-sitter into modules, entry points and dependency edges, and renders them as SysML text.",
+  "kind": "part def",
+  "name": "SourceExtraction",
+  "owner": "SysmlPhysicalStructure",
+  "qualifiedName": "SysmlPhysicalStructure::SourceExtraction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_physical__extract"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_physical__extract__rust"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_physical__model"
+   }
+  ]
+ }
+}

@@ -1,0 +1,1282 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 238
+    },
+    {
+     "x": 155,
+     "y": 238
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e10",
+   "points": [
+    {
+     "x": 1514.5,
+     "y": 760
+    },
+    {
+     "x": 1514.5,
+     "y": 854
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e11",
+   "label": "[editorIsAttached]",
+   "points": [
+    {
+     "x": 1495,
+     "y": 874
+    },
+    {
+     "x": 1247,
+     "y": 874
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e12",
+   "label": "[not editorIsAttached]",
+   "points": [
+    {
+     "x": 1535,
+     "y": 874
+    },
+    {
+     "x": 1556,
+     "y": 874
+    },
+    {
+     "x": 1556,
+     "y": 1212
+    },
+    {
+     "x": 1245,
+     "y": 1212
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e15",
+   "points": [
+    {
+     "x": 1117,
+     "y": 948
+    },
+    {
+     "x": 1117,
+     "y": 988
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e16",
+   "label": "answerFromEditor : ToolResult",
+   "points": [
+    {
+     "x": 987,
+     "y": 1062
+    },
+    {
+     "x": 687,
+     "y": 1062
+    },
+    {
+     "x": 687,
+     "y": 1176
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e17",
+   "label": "answerFromDisk : ToolResult",
+   "points": [
+    {
+     "x": 990,
+     "y": 1242
+    },
+    {
+     "x": 800,
+     "y": 1242
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e18",
+   "label": "answerToAgent : ToolResult",
+   "points": [
+    {
+     "x": 573,
+     "y": 1242
+    },
+    {
+     "x": 407,
+     "y": 1242
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e19",
+   "points": [
+    {
+     "x": 159,
+     "y": 1242
+    },
+    {
+     "x": 66,
+     "y": 1242
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n17"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "toolCallFromAgent : ToolCall",
+   "points": [
+    {
+     "x": 412,
+     "y": 238
+    },
+    {
+     "x": 557,
+     "y": 238
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 686.5,
+     "y": 304
+    },
+    {
+     "x": 686.5,
+     "y": 344
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "label": "[serverIsLive]",
+   "points": [
+    {
+     "x": 707,
+     "y": 364
+    },
+    {
+     "x": 724,
+     "y": 364
+    },
+    {
+     "x": 724,
+     "y": 424
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "label": "[not serverIsLive]",
+   "points": [
+    {
+     "x": 667,
+     "y": 364
+    },
+    {
+     "x": 540,
+     "y": 364
+    },
+    {
+     "x": 540,
+     "y": 628
+    },
+    {
+     "x": 557,
+     "y": 628
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "points": [
+    {
+     "x": 660,
+     "y": 760
+    },
+    {
+     "x": 660,
+     "y": 1176
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e7",
+   "label": "toolCall : ToolCall",
+   "points": [
+    {
+     "x": 811,
+     "y": 498
+    },
+    {
+     "x": 997,
+     "y": 498
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e8",
+   "label": "askTool : CoreRequest",
+   "points": [
+    {
+     "x": 1237,
+     "y": 498
+    },
+    {
+     "x": 1391,
+     "y": 498
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e9",
+   "points": [
+    {
+     "x": 1514.5,
+     "y": 564
+    },
+    {
+     "x": 1514.5,
+     "y": 612
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession",
+   "target": "n15"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "An AI agent renames an element with a model tool; the server plans it and the open editor applies it to all files, or the server writes the files itself when no editor is attached.",
+  "title": "Flow: Agent refactors with tool"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent starts sysml mcp, which sends the tool call to the live language server over its local socket. The core plans the rename. With an editor attached the server hands the plan to it and waits for its answer (EditorAppliesAgentPlan); without one the server writes the files itself. The answer goes back to the agent.",
+   "geometry": {
+    "h": 1332,
+    "w": 1698,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "AgentRefactorsWithToolFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The agent starts sysml mcp, which sends the tool call to the live language server over its local socket. The core plans the rename. With an editor attached the server hands the plan to it and waits for its answer (EditorAppliesAgentPlan); without one the server writes the files itself. The answer goes back to the agent.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "AgentRefactorsWithToolFlow",
+    "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server runs the tool on its live model, with the text of the open buffers.",
+   "geometry": {
+    "h": 132,
+    "w": 240,
+    "x": 977,
+    "y": 412
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "runTool : RunToolRequest",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer",
+    "path": "languageServer",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server runs the tool on its live model, with the text of the open buffers.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "runTool",
+    "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer::runTool",
+    "type": "FnLanguageServer::Serving::RunToolRequest"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server passes the plan to the editor as a request of its own and waits for the editor's answer.",
+   "geometry": {
+    "h": 148,
+    "w": 260,
+    "x": 967,
+    "y": 780
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "handPlanToEditor : RelayReverseRequest",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer",
+    "path": "languageServer",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server passes the plan to the editor as a request of its own and waits for the editor's answer.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "handPlanToEditor",
+    "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer::handPlanToEditor",
+    "type": "FnLanguageServer::Sockets::RelayReverseRequest"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server takes the editor's answer, that the plan was applied or why not, back to the socket client.",
+   "geometry": {
+    "h": 148,
+    "w": 260,
+    "x": 967,
+    "y": 968
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "bringBackAnswer : RelayReverseRequest",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer",
+    "path": "languageServer",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server takes the editor's answer, that the plan was applied or why not, back to the socket client.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "bringBackAnswer",
+    "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer::bringBackAnswer",
+    "type": "FnLanguageServer::Sockets::RelayReverseRequest"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "With no editor attached the server writes the plan to the files itself, all or none, and loads them again.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 970,
+    "y": 1172
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "writePlanToDisk : WritePlanToDisk",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer",
+    "path": "languageServer",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "With no editor attached the server writes the plan to the files itself, all or none, and loads them again.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "writePlanToDisk",
+    "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer::writePlanToDisk",
+    "type": "FnLanguageServer::Serving::WritePlanToDisk"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core finds the tool by name, checks its input and runs it on the model snapshot.",
+   "geometry": {
+    "h": 132,
+    "w": 248,
+    "x": 1371,
+    "y": 412
+   },
+   "id": "n14",
+   "keyword": "«perform»",
+   "label": "callTool : CallTool",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentRefactorsWithToolFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core finds the tool by name, checks its input and runs it on the model snapshot.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "callTool",
+    "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::rustCore::callTool",
+    "type": "FnRustCoreEdit::Dispatch::CallTool"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core plans the rename of the element and of every reference to it, or refuses when a name would then resolve to something else.",
+   "geometry": {
+    "h": 148,
+    "w": 255,
+    "x": 1367,
+    "y": 592
+   },
+   "id": "n15",
+   "keyword": "«perform»",
+   "label": "planRename : PlanRename",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentRefactorsWithToolFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core plans the rename of the element and of every reference to it, or refuses when a name would then resolve to something else.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "planRename",
+    "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::rustCore::planRename",
+    "type": "FnRustCoreEdit::Refactoring::PlanRename"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 208
+   },
+   "id": "n16",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 1209
+   },
+   "id": "n17",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 647,
+    "y": 324
+   },
+   "id": "n2",
+   "label": "liveCheck",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "liveCheck",
+    "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::liveCheck"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1475,
+    "y": 834
+   },
+   "id": "n3",
+   "label": "editorCheck",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "editorCheck",
+    "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::editorCheck"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent calls sysml_rename_element with the qualified name and the new name.",
+   "geometry": {
+    "h": 84,
+    "w": 257,
+    "x": 135,
+    "y": 176
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "callRenameTool",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentRefactorsWithToolFlow::aiAgent",
+    "path": "aiAgent",
+    "type": "AiAgent"
+   },
+   "props": {
+    "documentation": "The agent calls sysml_rename_element with the qualified name and the new name.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "callRenameTool",
+    "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::aiAgent::callRenameTool"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent reads what was changed, or the reason why nothing was (also that a server did not answer), and the note about a server on the other side.",
+   "geometry": {
+    "h": 84,
+    "w": 248,
+    "x": 139,
+    "y": 1180
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "readAnswer",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentRefactorsWithToolFlow::aiAgent",
+    "path": "aiAgent",
+    "type": "AiAgent"
+   },
+   "props": {
+    "documentation": "The agent reads what was changed, or the reason why nothing was (also that a server did not answer), and the note about a server on the other side.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readAnswer",
+    "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::aiAgent::readAnswer"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command sysml mcp takes the tools/call message from the agent on standard input.",
+   "geometry": {
+    "h": 132,
+    "w": 259,
+    "x": 537,
+    "y": 152
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "takeToolCall : ServeMcpOnStdio",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The command sysml mcp takes the tools/call message from the agent on standard input.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takeToolCall",
+    "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer::takeToolCall",
+    "type": "FnMcpServer::Bridging::ServeMcpOnStdio"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command finds the live server from the discovery records of the workspace folder and of the folders above it, waits up to 5 seconds for a server that answers late, and sends the call over the local socket. If a server runs and still does not answer, or has no socket, the call fails with what to do and nothing is written to the files.",
+   "geometry": {
+    "h": 148,
+    "w": 248,
+    "x": 543,
+    "y": 404
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "sendToLiveServer : CallLiveServerOnce",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The command finds the live server from the discovery records of the workspace folder and of the folders above it, waits up to 5 seconds for a server that answers late, and sends the call over the local socket. If a server runs and still does not answer, or has no socket, the call fails with what to do and nothing is written to the files.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendToLiveServer",
+    "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer::sendToLiveServer",
+    "type": "FnMcpServer::Bridging::CallLiveServerOnce"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "No live server (the usual case without VS Code): the command runs the tool on the files of the workspace itself, applies the plan to the files and refuses the tools that need the editor. When a server on the other side of WSL or in a container left a record, the answer says so once.",
+   "geometry": {
+    "h": 148,
+    "w": 260,
+    "x": 537,
+    "y": 592
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "runOnFiles : RunToolHeadless",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "No live server (the usual case without VS Code): the command runs the tool on the files of the workspace itself, applies the plan to the files and refuses the tools that need the editor. When a server on the other side of WSL or in a container left a record, the answer says so once.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "runOnFiles",
+    "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer::runOnFiles",
+    "type": "FnMcpServer::Bridging::RunToolHeadless"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command writes the answer to the agent on standard output.",
+   "geometry": {
+    "h": 132,
+    "w": 227,
+    "x": 553,
+    "y": 1156
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "replyToAgent : ServeMcpOnStdio",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The command writes the answer to the agent on standard output.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "replyToAgent",
+    "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer::replyToAgent",
+    "type": "FnMcpServer::Bridging::ServeMcpOnStdio"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:toolCall",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RunToolRequest"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from RunToolRequest)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:toolResult",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RunToolRequest"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from RunToolRequest)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:toolCall",
+   "inherited": {
+    "from": "FnLanguageServer::Sockets::RelayReverseRequest"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Sockets::RelayReverseRequest::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnLanguageServer::Sockets::RelayReverseRequest::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from RelayReverseRequest)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:toolResult",
+   "inherited": {
+    "from": "FnLanguageServer::Sockets::RelayReverseRequest"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Sockets::RelayReverseRequest::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnLanguageServer::Sockets::RelayReverseRequest::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from RelayReverseRequest)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:toolCall",
+   "inherited": {
+    "from": "FnLanguageServer::Sockets::RelayReverseRequest"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Sockets::RelayReverseRequest::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnLanguageServer::Sockets::RelayReverseRequest::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from RelayReverseRequest)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:toolResult",
+   "inherited": {
+    "from": "FnLanguageServer::Sockets::RelayReverseRequest"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Sockets::RelayReverseRequest::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnLanguageServer::Sockets::RelayReverseRequest::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from RelayReverseRequest)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:toolCall",
+   "inherited": {
+    "from": "FnRustCoreEdit::Dispatch::CallTool"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCoreEdit::Dispatch::CallTool::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnRustCoreEdit::Dispatch::CallTool::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from CallTool)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:toolResult",
+   "inherited": {
+    "from": "FnRustCoreEdit::Dispatch::CallTool"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCoreEdit::Dispatch::CallTool::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnRustCoreEdit::Dispatch::CallTool::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from CallTool)"
+  },
+  {
+   "attachedTo": "n15",
+   "id": "pin:n15:operation",
+   "inherited": {
+    "from": "FnRustCoreEdit::Refactoring::PlanRename"
+   },
+   "label": "operation",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::PlanRename::operation",
+    "type": "EditOperation"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "operation",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::PlanRename::operation",
+    "type": "EditOperation"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in operation : EditOperation (inherited from PlanRename)"
+  },
+  {
+   "attachedTo": "n15",
+   "id": "pin:n15:plan",
+   "inherited": {
+    "from": "FnRustCoreEdit::Refactoring::PlanRename"
+   },
+   "label": "plan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::PlanRename::plan",
+    "type": "EditPlan"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "plan",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::PlanRename::plan",
+    "type": "EditPlan"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out plan : EditPlan (inherited from PlanRename)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::Bridging::ServeMcpOnStdio"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::Bridging::ServeMcpOnStdio::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::Bridging::ServeMcpOnStdio::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from ServeMcpOnStdio)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::Bridging::ServeMcpOnStdio"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::Bridging::ServeMcpOnStdio::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::Bridging::ServeMcpOnStdio::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from ServeMcpOnStdio)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::Bridging::CallLiveServerOnce"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::Bridging::CallLiveServerOnce::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::Bridging::CallLiveServerOnce::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from CallLiveServerOnce)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::Bridging::CallLiveServerOnce"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::Bridging::CallLiveServerOnce::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::Bridging::CallLiveServerOnce::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from CallLiveServerOnce)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::Bridging::RunToolHeadless"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::Bridging::RunToolHeadless::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::Bridging::RunToolHeadless::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from RunToolHeadless)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::Bridging::RunToolHeadless"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::Bridging::RunToolHeadless::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::Bridging::RunToolHeadless::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from RunToolHeadless)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::Bridging::ServeMcpOnStdio"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::Bridging::ServeMcpOnStdio::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::Bridging::ServeMcpOnStdio::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from ServeMcpOnStdio)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::Bridging::ServeMcpOnStdio"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::Bridging::ServeMcpOnStdio::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::Bridging::ServeMcpOnStdio::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from ServeMcpOnStdio)"
+  }
+ ],
+ "root": "FlowAgentSessions::AgentRefactorsWithToolFlow",
+ "swimlanes": true
+}

@@ -1,0 +1,616 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+  "sources": [
+    "logical/flows/activation.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1758,
+      "h": 1188
+    },
+    {
+      "id": "n10",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost::restartWithDelay",
+      "x": 534,
+      "y": 904,
+      "w": 255,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::cli::runServerCommand",
+      "x": 983,
+      "y": 399,
+      "w": 266,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::cli::publishRecord",
+      "x": 988,
+      "y": 576,
+      "w": 255,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::languageServer::answerInitialize",
+      "x": 1414,
+      "y": 388,
+      "w": 260,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::languageServer::loadWorkspace",
+      "x": 1417,
+      "y": 716,
+      "w": 255,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::languageServer::openSocket",
+      "x": 1422,
+      "y": 576,
+      "w": 245,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "locator": {
+        "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 208,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n17",
+      "locator": {
+        "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 777,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::programCheck",
+      "x": 641,
+      "y": 308,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::serverCheck",
+      "x": 641,
+      "y": 770,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::modeler::openWindow",
+      "x": 140,
+      "y": 176,
+      "w": 237,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::modeler::seeStatus",
+      "x": 129,
+      "y": 1044,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost::checkVersion",
+      "x": 536,
+      "y": 168,
+      "w": 251,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost::refuseProgram",
+      "x": 532,
+      "y": 1044,
+      "w": 258,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost::startClient",
+      "x": 532,
+      "y": 388,
+      "w": 259,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost::watchServer",
+      "x": 539,
+      "y": 584,
+      "w": 245,
+      "h": 84,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.openWindow"
+        ]
+      },
+      "source": "n16",
+      "target": "n4",
+      "points": [
+        {
+          "x": 63,
+          "y": 238
+        },
+        {
+          "x": 160,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::socketListens",
+      "source": "n15",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1442,
+          "y": 646
+        },
+        {
+          "x": 1263,
+          "y": 646
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::serverReady",
+      "source": "n13",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1450,
+          "y": 556
+        },
+        {
+          "x": 1450,
+          "y": 580
+        },
+        {
+          "x": 682,
+          "y": 580
+        },
+        {
+          "x": 682,
+          "y": 604
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+        "kind": "succession",
+        "ends": [
+          "extensionHost.watchServer",
+          "serverCheck"
+        ]
+      },
+      "source": "n9",
+      "target": "n3",
+      "points": [
+        {
+          "x": 681,
+          "y": 688
+        },
+        {
+          "x": 681,
+          "y": 790
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+        "kind": "succession",
+        "ends": [
+          "serverCheck",
+          "modeler.seeStatus"
+        ]
+      },
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 661,
+          "y": 810
+        },
+        {
+          "x": 279,
+          "y": 810
+        },
+        {
+          "x": 279,
+          "y": 1064
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+        "kind": "succession",
+        "ends": [
+          "serverCheck",
+          "extensionHost.restartWithDelay"
+        ]
+      },
+      "source": "n3",
+      "target": "n10",
+      "points": [
+        {
+          "x": 701,
+          "y": 810
+        },
+        {
+          "x": 724,
+          "y": 810
+        },
+        {
+          "x": 724,
+          "y": 924
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::messageShown",
+      "source": "n7",
+      "target": "n5",
+      "points": [
+        {
+          "x": 552,
+          "y": 1114
+        },
+        {
+          "x": 408,
+          "y": 1114
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+        "kind": "succession",
+        "ends": [
+          "extensionHost.restartWithDelay",
+          "done"
+        ]
+      },
+      "source": "n10",
+      "target": "n17",
+      "points": [
+        {
+          "x": 554,
+          "y": 974
+        },
+        {
+          "x": 84,
+          "y": 974
+        },
+        {
+          "x": 84,
+          "y": 810
+        },
+        {
+          "x": 66,
+          "y": 810
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeStatus",
+          "done"
+        ]
+      },
+      "source": "n5",
+      "target": "n17",
+      "points": [
+        {
+          "x": 149,
+          "y": 1084
+        },
+        {
+          "x": 53,
+          "y": 1084
+        },
+        {
+          "x": 53,
+          "y": 823
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::openedFolder",
+      "source": "n4",
+      "target": "n6",
+      "points": [
+        {
+          "x": 397,
+          "y": 238
+        },
+        {
+          "x": 556,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+        "kind": "succession",
+        "ends": [
+          "languageServer.answerInitialize",
+          "languageServer.openSocket"
+        ]
+      },
+      "source": "n13",
+      "target": "n15",
+      "points": [
+        {
+          "x": 1564,
+          "y": 556
+        },
+        {
+          "x": 1564,
+          "y": 596
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+        "kind": "succession",
+        "ends": [
+          "cli.publishRecord",
+          "languageServer.loadWorkspace"
+        ]
+      },
+      "source": "n12",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1136,
+          "y": 696
+        },
+        {
+          "x": 1136,
+          "y": 752
+        },
+        {
+          "x": 1437,
+          "y": 752
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "locator": {
+        "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+        "kind": "succession",
+        "ends": [
+          "languageServer.loadWorkspace",
+          "done"
+        ]
+      },
+      "source": "n14",
+      "target": "n17",
+      "points": [
+        {
+          "x": 1437,
+          "y": 772
+        },
+        {
+          "x": 852,
+          "y": 772
+        },
+        {
+          "x": 852,
+          "y": 756
+        },
+        {
+          "x": 53,
+          "y": 756
+        },
+        {
+          "x": 53,
+          "y": 797
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+        "kind": "succession",
+        "ends": [
+          "extensionHost.checkVersion",
+          "programCheck"
+        ]
+      },
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 681,
+          "y": 288
+        },
+        {
+          "x": 681,
+          "y": 328
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+        "kind": "succession",
+        "ends": [
+          "programCheck",
+          "extensionHost.startClient"
+        ]
+      },
+      "source": "n2",
+      "target": "n8",
+      "points": [
+        {
+          "x": 701,
+          "y": 348
+        },
+        {
+          "x": 724,
+          "y": 348
+        },
+        {
+          "x": 724,
+          "y": 408
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+        "kind": "succession",
+        "ends": [
+          "programCheck",
+          "extensionHost.refuseProgram"
+        ]
+      },
+      "source": "n2",
+      "target": "n7",
+      "points": [
+        {
+          "x": 661,
+          "y": 348
+        },
+        {
+          "x": 532,
+          "y": 348
+        },
+        {
+          "x": 532,
+          "y": 772
+        },
+        {
+          "x": 836,
+          "y": 772
+        },
+        {
+          "x": 836,
+          "y": 1084
+        },
+        {
+          "x": 810,
+          "y": 1084
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::spawnServer",
+      "source": "n8",
+      "target": "n11",
+      "points": [
+        {
+          "x": 811,
+          "y": 482
+        },
+        {
+          "x": 1003,
+          "y": 482
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow::runServer",
+      "source": "n11",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1269,
+          "y": 482
+        },
+        {
+          "x": 1434,
+          "y": 482
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler opens a window on a workspace and the editor starts its language server, shows its state, and starts it again if it stops.",
+    "title": "Flow: Start and supervise language server"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

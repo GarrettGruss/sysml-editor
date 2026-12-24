@@ -1,0 +1,1135 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "implied": true,
+   "points": [
+    {
+     "x": 233,
+     "y": 146
+    },
+    {
+     "x": 233,
+     "y": 216
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e10",
+   "label": "undoToSave: UndoToSavedPoint",
+   "points": [
+    {
+     "x": 340,
+     "y": 633
+    },
+    {
+     "x": 340,
+     "y": 1465
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "transition",
+   "target": "n4",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "UndoToSavedPoint"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e11",
+   "label": "revertDirty: RevertFile",
+   "points": [
+    {
+     "x": 308,
+     "y": 633
+    },
+    {
+     "x": 308,
+     "y": 1465
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "transition",
+   "target": "n4",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "RevertFile"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e12",
+   "label": "save: SaveRequest",
+   "points": [
+    {
+     "x": 513,
+     "y": 548
+    },
+    {
+     "x": 884,
+     "y": 548
+    },
+    {
+     "x": 884,
+     "y": 868
+    },
+    {
+     "x": 1044,
+     "y": 868
+    },
+    {
+     "x": 1044,
+     "y": 1263
+    },
+    {
+     "x": 952,
+     "y": 1263
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "transition",
+   "target": "n6",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "SaveRequest"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e13",
+   "label": "reloadClean: DiskChangeWhileClean",
+   "points": [
+    {
+     "x": 416,
+     "y": 1471
+    },
+    {
+     "x": 440,
+     "y": 1471
+    },
+    {
+     "x": 440,
+     "y": 1559
+    },
+    {
+     "x": 416,
+     "y": 1559
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "transition",
+   "target": "n4",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "DiskChangeWhileClean"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e14",
+   "label": "reloadSaved: DiskChangeWhileClean",
+   "points": [
+    {
+     "x": 693,
+     "y": 1234
+    },
+    {
+     "x": 396,
+     "y": 1234
+    },
+    {
+     "x": 396,
+     "y": 1465
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "transition",
+   "target": "n4",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "DiskChangeWhileClean"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e15",
+   "label": "outsideChange: DiskChangeWhileDirty / action warning : ReloadDiagramOnDiskChange",
+   "points": [
+    {
+     "x": 513,
+     "y": 516
+    },
+    {
+     "x": 532,
+     "y": 516
+    },
+    {
+     "x": 532,
+     "y": 895
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "transition",
+   "target": "n7",
+   "transition": {
+    "effect": "action warning : FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange",
+    "guard": "",
+    "trigger": "DiskChangeWhileDirty"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e16",
+   "label": "keepEditing: UserEdit",
+   "points": [
+    {
+     "x": 774,
+     "y": 904
+    },
+    {
+     "x": 798,
+     "y": 904
+    },
+    {
+     "x": 798,
+     "y": 942
+    },
+    {
+     "x": 774,
+     "y": 942
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "transition",
+   "target": "n7",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "UserEdit"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e17",
+   "label": "undoBackToSaved: UndoToSavedPoint",
+   "points": [
+    {
+     "x": 548,
+     "y": 995
+    },
+    {
+     "x": 548,
+     "y": 1260
+    },
+    {
+     "x": 380,
+     "y": 1260
+    },
+    {
+     "x": 380,
+     "y": 1465
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "transition",
+   "target": "n4",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "UndoToSavedPoint"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e18",
+   "label": "overwrite: OverwriteChoice",
+   "points": [
+    {
+     "x": 748,
+     "y": 995
+    },
+    {
+     "x": 748,
+     "y": 1186
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "transition",
+   "target": "n6",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "OverwriteChoice"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e19",
+   "label": "revert: RevertChoice",
+   "points": [
+    {
+     "x": 532,
+     "y": 995
+    },
+    {
+     "x": 532,
+     "y": 1244
+    },
+    {
+     "x": 364,
+     "y": 1244
+    },
+    {
+     "x": 364,
+     "y": 1465
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "transition",
+   "target": "n4",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "RevertChoice"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e2",
+   "label": "fileOpened: FileOpened",
+   "points": [
+    {
+     "x": 172,
+     "y": 338
+    },
+    {
+     "x": 172,
+     "y": 1444
+    },
+    {
+     "x": 180,
+     "y": 1444
+    },
+    {
+     "x": 180,
+     "y": 1465
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "transition",
+   "target": "n4",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "FileOpened"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e20",
+   "label": "dismissSave: DismissChoice",
+   "points": [
+    {
+     "x": 515,
+     "y": 901
+    },
+    {
+     "x": 491,
+     "y": 901
+    },
+    {
+     "x": 491,
+     "y": 989
+    },
+    {
+     "x": 515,
+     "y": 989
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "transition",
+   "target": "n7",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "DismissChoice"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e21",
+   "label": "askOnSave: SaveRequest / action asking : ChooseOnSaveConflict",
+   "points": [
+    {
+     "x": 774,
+     "y": 948
+    },
+    {
+     "x": 798,
+     "y": 948
+    },
+    {
+     "x": 798,
+     "y": 986
+    },
+    {
+     "x": 774,
+     "y": 986
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "transition",
+   "target": "n7",
+   "transition": {
+    "effect": "action asking : FnExtensionHostDiagram::DiagramEditing::ChooseOnSaveConflict",
+    "guard": "",
+    "trigger": "SaveRequest"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e22",
+   "label": "damagedOpened: FileOpenedNotValid",
+   "points": [
+    {
+     "x": 124,
+     "y": 338
+    },
+    {
+     "x": 124,
+     "y": 1713
+    },
+    {
+     "x": 521,
+     "y": 1713
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "transition",
+   "target": "n9",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "FileOpenedNotValid"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e23",
+   "label": "saveRefused: SaveRequest",
+   "points": [
+    {
+     "x": 775,
+     "y": 1703
+    },
+    {
+     "x": 799,
+     "y": 1703
+    },
+    {
+     "x": 799,
+     "y": 1791
+    },
+    {
+     "x": 775,
+     "y": 1791
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "transition",
+   "target": "n9",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "SaveRequest"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e24",
+   "label": "repaired: DiskChangeWhileClean",
+   "points": [
+    {
+     "x": 521,
+     "y": 1745
+    },
+    {
+     "x": 396,
+     "y": 1745
+    },
+    {
+     "x": 396,
+     "y": 1565
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "transition",
+   "target": "n4",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "DiskChangeWhileClean"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e25",
+   "label": "revertNew: RevertFile",
+   "points": [
+    {
+     "x": 1273,
+     "y": 709
+    },
+    {
+     "x": 1297,
+     "y": 709
+    },
+    {
+     "x": 1297,
+     "y": 819
+    },
+    {
+     "x": 1273,
+     "y": 819
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "transition",
+   "target": "n3",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "RevertFile"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e3",
+   "label": "backupOpened: BackupOpened",
+   "points": [
+    {
+     "x": 297,
+     "y": 338
+    },
+    {
+     "x": 297,
+     "y": 495
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "transition",
+   "target": "n5",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "BackupOpened"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e4",
+   "label": "newOpened: NewDiagramRequested",
+   "points": [
+    {
+     "x": 360,
+     "y": 300
+    },
+    {
+     "x": 1036,
+     "y": 300
+    },
+    {
+     "x": 1036,
+     "y": 703
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "transition",
+   "target": "n3",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "NewDiagramRequested"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e5",
+   "label": "editNew: UserEdit",
+   "points": [
+    {
+     "x": 1013,
+     "y": 709
+    },
+    {
+     "x": 989,
+     "y": 709
+    },
+    {
+     "x": 989,
+     "y": 819
+    },
+    {
+     "x": 1013,
+     "y": 819
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "transition",
+   "target": "n3",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "UserEdit"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e6",
+   "label": "firstSave: SaveRequest",
+   "points": [
+    {
+     "x": 1156,
+     "y": 825
+    },
+    {
+     "x": 1156,
+     "y": 1292
+    },
+    {
+     "x": 952,
+     "y": 1292
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "transition",
+   "target": "n6",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "SaveRequest"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e7",
+   "label": "firstEdit: UserEdit",
+   "points": [
+    {
+     "x": 276,
+     "y": 1465
+    },
+    {
+     "x": 276,
+     "y": 633
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "transition",
+   "target": "n5",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "UserEdit"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e8",
+   "label": "editAfterSave: UserEdit",
+   "points": [
+    {
+     "x": 952,
+     "y": 1232.5
+    },
+    {
+     "x": 1028,
+     "y": 1232.5
+    },
+    {
+     "x": 1028,
+     "y": 884
+    },
+    {
+     "x": 868,
+     "y": 884
+    },
+    {
+     "x": 868,
+     "y": 585
+    },
+    {
+     "x": 513,
+     "y": 585
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "transition",
+   "target": "n5",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "UserEdit"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e9",
+   "label": "undoAfterSave: UndoEdit",
+   "points": [
+    {
+     "x": 952,
+     "y": 1202
+    },
+    {
+     "x": 1012,
+     "y": 1202
+    },
+    {
+     "x": 1012,
+     "y": 900
+    },
+    {
+     "x": 852,
+     "y": 900
+    },
+    {
+     "x": 852,
+     "y": 556
+    },
+    {
+     "x": 513,
+     "y": 556
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "transition",
+   "target": "n5",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "UndoEdit"
+   }
+  }
+ ],
+ "frame": {
+  "kind": "stm",
+  "legend": "Which states does Diagram document lifecycle go through, and what moves it from one to the next?",
+  "title": "States: Diagram document lifecycle"
+ },
+ "kind": "stateTransition",
+ "layoutDirection": "down",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The life of one open diagram document. Layout and style changes are held in memory and reach the file only on a save; a model edit made from the diagram never saves them. A model edit never makes a deleted diagram file again: it waits in memory and is written when the file comes back as it was. A change of the file on disk never overwrites unsaved changes: the document then waits in the state changedOnDisk (the stale state of the case; in the code it is the flag conflicted of a dirty document) until the user decides.",
+   "geometry": {
+    "h": 1555,
+    "w": 1414,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«state def»",
+   "label": "DiagramDocumentLifecycle",
+   "nest": {
+    "family": "state",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The life of one open diagram document. Layout and style changes are held in memory and reach the file only on a save; a model edit made from the diagram never saves them. A model edit never makes a deleted diagram file again: it waits in memory and is written when the file comes back as it was. A change of the file on disk never overwrites unsaved changes: the document then waits in the state changedOnDisk (the stale state of the case; in the code it is the flag conflicted of a dirty document) until the user decides.",
+    "isUsage": false,
+    "kind": "state def",
+    "name": "DiagramDocumentLifecycle",
+    "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle"
+   },
+   "resolved": true,
+   "shape": "state",
+   "stateActions": []
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "do / opening : OpenDiagramEditor"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": false,
+        "kind": "do",
+        "type": "FnExtensionHostDiagram::DiagramEditing::OpenDiagramEditor"
+       },
+       "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::opening::«do0.145fqhe»"
+      }
+     },
+     "title": ""
+    }
+   ],
+   "doc": "The document is being made: read from the file, restored from a backup, or built by New Diagram.",
+   "geometry": {
+    "h": 122,
+    "w": 253,
+    "x": 87,
+    "y": 196
+   },
+   "id": "n2",
+   "keyword": "«state»",
+   "label": "opening",
+   "nest": {
+    "family": "state",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The document is being made: read from the file, restored from a backup, or built by New Diagram.",
+    "isUsage": true,
+    "kind": "state",
+    "name": "opening",
+    "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::opening"
+   },
+   "resolved": true,
+   "shape": "state",
+   "stateActions": [
+    "do"
+   ]
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "entry / making : CreateNewDiagram"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": false,
+        "kind": "entry",
+        "type": "FnExtensionHostDiagram::DiagramEditing::CreateNewDiagram"
+       },
+       "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::newDiagram::«entry0.1xpljzb»"
+      }
+     },
+     "title": ""
+    }
+   ],
+   "doc": "A diagram from New Diagram, with no file yet. It is not marked unsaved until it is edited, or a model edit forces a node into it; VS Code keeps a backup of it. Revert puts back the text that New Diagram made, and the diagram stays new; it does not look for a file.",
+   "geometry": {
+    "h": 122,
+    "w": 260,
+    "x": 993,
+    "y": 683
+   },
+   "id": "n3",
+   "keyword": "«state»",
+   "label": "newDiagram",
+   "nest": {
+    "family": "state",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "A diagram from New Diagram, with no file yet. It is not marked unsaved until it is edited, or a model edit forces a node into it; VS Code keeps a backup of it. Revert puts back the text that New Diagram made, and the diagram stays new; it does not look for a file.",
+    "isUsage": true,
+    "kind": "state",
+    "name": "newDiagram",
+    "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::newDiagram"
+   },
+   "resolved": true,
+   "shape": "state",
+   "stateActions": [
+    "entry"
+   ]
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram equals its file: just opened, reloaded from disk or reverted. A diagram undone back to the edit count of its last save is shown here too: it is unmarked, even when the file on disk has other text since.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 139,
+    "y": 1445
+   },
+   "id": "n4",
+   "keyword": "«state»",
+   "label": "clean",
+   "nest": {
+    "family": "state",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The diagram equals its file: just opened, reloaded from disk or reverted. A diagram undone back to the edit count of its last save is shown here too: it is unmarked, even when the file on disk has other text since.",
+    "isUsage": true,
+    "kind": "state",
+    "name": "clean",
+    "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::clean"
+   },
+   "resolved": true,
+   "shape": "state",
+   "stateActions": []
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "do / backUp : BackUpDiagram",
+      "do / counting : TrackDiagramDirtyState"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": false,
+        "kind": "do",
+        "type": "FnExtensionHostDiagram::DiagramEditing::BackUpDiagram"
+       },
+       "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::dirty::«do0.t9icax»"
+      },
+      "1": {
+       "props": {
+        "isUsage": false,
+        "kind": "do",
+        "type": "FnExtensionHostDiagram::State::TrackDiagramDirtyState"
+       },
+       "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::dirty::«do1.1ilwili»"
+      }
+     },
+     "title": ""
+    }
+   ],
+   "doc": "The diagram has changes that are not in the file. VS Code keeps a backup of them, so that a closed window restores them.",
+   "geometry": {
+    "h": 138,
+    "w": 256,
+    "x": 237,
+    "y": 475
+   },
+   "id": "n5",
+   "keyword": "«state»",
+   "label": "dirty",
+   "nest": {
+    "family": "state",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The diagram has changes that are not in the file. VS Code keeps a backup of them, so that a closed window restores them.",
+    "isUsage": true,
+    "kind": "state",
+    "name": "dirty",
+    "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::dirty"
+   },
+   "resolved": true,
+   "shape": "state",
+   "stateActions": [
+    "do",
+    "do"
+   ]
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "entry / writing : WriteDiagramFile"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": false,
+        "kind": "entry",
+        "type": "FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile"
+       },
+       "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::saved::«entry0.3szhz3»"
+      }
+     },
+     "title": ""
+    }
+   ],
+   "doc": "The diagram was just written in one piece. It is as clean as a clean diagram and says that this session saved it; an undo or a new edit makes it dirty again.",
+   "geometry": {
+    "h": 122,
+    "w": 259,
+    "x": 673,
+    "y": 1166
+   },
+   "id": "n6",
+   "keyword": "«state»",
+   "label": "saved",
+   "nest": {
+    "family": "state",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The diagram was just written in one piece. It is as clean as a clean diagram and says that this session saved it; an undo or a new edit makes it dirty again.",
+    "isUsage": true,
+    "kind": "state",
+    "name": "saved",
+    "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::saved"
+   },
+   "resolved": true,
+   "shape": "state",
+   "stateActions": [
+    "entry"
+   ]
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The file on disk changed while the diagram had unsaved changes (the stale state). The editor keeps both and warns the user once, on the change itself (not again at each edit); at the next save it asks: Overwrite, Revert, or dismiss, which cancels the save and keeps this state.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 495,
+    "y": 875
+   },
+   "id": "n7",
+   "keyword": "«state»",
+   "label": "changedOnDisk",
+   "nest": {
+    "family": "state",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The file on disk changed while the diagram had unsaved changes (the stale state). The editor keeps both and warns the user once, on the change itself (not again at each edit); at the next save it asks: Overwrite, Revert, or dismiss, which cancels the save and keeps this state.",
+    "isUsage": true,
+    "kind": "state",
+    "name": "changedOnDisk",
+    "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::changedOnDisk"
+   },
+   "resolved": true,
+   "shape": "state",
+   "stateActions": []
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 203,
+    "y": 106
+   },
+   "id": "n8",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The file is not a valid diagram file: damaged JSON, an unsupported version, or a version 2 file that the editor cannot open yet. The document opens with its problems and no drawing; a save is refused with the message to open the file as text, and nothing is written. When the file on disk is valid again, the document reads it and is clean.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 521,
+    "y": 1697
+   },
+   "id": "n9",
+   "keyword": "«state»",
+   "label": "unreadable",
+   "nest": {
+    "family": "state",
+    "movable": true
+   },
+   "props": {
+    "documentation": "The file is not a valid diagram file: damaged JSON, an unsupported version, or a version 2 file that the editor cannot open yet. The document opens with its problems and no drawing; a save is refused with the message to open the file as text, and nothing is written. When the file on disk is valid again, the document reads it and is clean.",
+    "isUsage": true,
+    "kind": "state",
+    "name": "unreadable",
+    "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::unreadable"
+   },
+   "resolved": true,
+   "shape": "state",
+   "stateActions": []
+  }
+ ],
+ "root": "StateDiagramDocument::DiagramDocumentLifecycle"
+}

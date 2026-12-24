@@ -1,0 +1,133 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI> AgentIntegrationCapability"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC> ArchitectureConstraintsCapability"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC> ArchitectureConstraintsCapability"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC> ArchitectureConstraintsCapability"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The VS Code extension host: the Node program that starts and supervises the language server, owns the Model tree, the diagram and requirements editors, the DoDAF generator and the model-editing commands, and passes work to the Rust server. The extension is the only user interface.",
+  "kind": "part def",
+  "name": "ExtensionHost",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI> AgentIntegrationCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC> ArchitectureConstraintsCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC> ArchitectureConstraintsCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC> ArchitectureConstraintsCapability"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+  "kind": "requirement",
+  "name": "AgentIntegrationCapability",
+  "owner": "ReqAgentIntegration",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ExtensionHost"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.",
+  "kind": "requirement",
+  "name": "ArchitectureConstraintsCapability",
+  "owner": "ReqArchitectureConstraints",
+  "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ExtensionHost"
+   }
+  ]
+ }
+}

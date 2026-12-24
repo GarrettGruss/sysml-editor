@@ -1,0 +1,658 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DSW-01> OneLanePerPerformer"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DSW-07> DefaultOfTheSetting"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DSW-07> DefaultOfTheSetting"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DSW-08> FlowsWithManyPerformers"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DSW-09> VariantsAreTiedToTheirVariation"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DSW-09> VariantsAreTiedToTheirVariation"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DSW-10> TimeSlicesAndSnapshotsAreTiedToTheirOccurrence"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DSW-10> TimeSlicesAndSnapshotsAreTiedToTheirOccurrence"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DSW-11> DerivedLinesAreReportedNotStored"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DSW-12> AStepThatBelongsToTheRootIsAddedInsideTheRootSFrame"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DSW-12> AStepThatBelongsToTheRootIsAddedInsideTheRootSFrame"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DSW-01> OneLanePerPerformer"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DSW-02> NodesWithoutAPerformer"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DSW-02> NodesWithoutAPerformer"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DSW-03> LanesComeFromTheModel"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DSW-03> LanesComeFromTheModel"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DSW-04> FlowOrderInLanes"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Gestures"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DSW-05> DraggingDoesNotChangeThePerformer"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DSW-06> SwimlaneSetting"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "A variation SHALL list the variants that are not drawn as nodes in a `variants` compartment. A variant drawn as a node SHALL be joined to its drawn variation by the variant membership line of the standard: solid, with a circled plus at the variation.",
+  "kind": "requirement",
+  "name": "VariantsAreTiedToTheirVariation",
+  "owner": "ReqDiagramSwimlanes::DiagramSwimlanesCapability",
+  "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::VariantsAreTiedToTheirVariation",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "An occurrence SHALL list the time slices and snapshots that are not drawn as nodes in `timeslices` and `snapshots` compartments. One drawn as a node SHALL be joined to its drawn direct owner by the portion line of the standard: solid, with a notched disc at the owner.",
+  "kind": "requirement",
+  "name": "TimeSlicesAndSnapshotsAreTiedToTheirOccurrence",
+  "owner": "ReqDiagramSwimlanes::DiagramSwimlanesCapability",
+  "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::TimeSlicesAndSnapshotsAreTiedToTheirOccurrence",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "Reading a diagram with a tool SHALL list the variant and portion lines with their kind. They SHALL NOT be saved in the diagram file as elements of the diagram.",
+  "kind": "requirement",
+  "name": "DerivedLinesAreReportedNotStored",
+  "owner": "ReqDiagramSwimlanes::DiagramSwimlanesCapability",
+  "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::DerivedLinesAreReportedNotStored",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramTools"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "Adding a step to an Action Flow view (the tools, a drop from the tree, Expose) SHALL place it in the node of its nearest shown owning action, else in the root's frame, when the root owns or inherits the step, directly or through part usages: the rule by which a new view places it. A step of a part that the root does not own SHALL stay outside the root. Adding SHALL NOT move nodes already on the diagram.",
+  "kind": "requirement",
+  "name": "AStepThatBelongsToTheRootIsAddedInsideTheRootSFrame",
+  "owner": "ReqDiagramSwimlanes::DiagramSwimlanesCapability",
+  "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::AStepThatBelongsToTheRootIsAddedInsideTheRootSFrame",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramTools"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+  "kind": "part def",
+  "name": "EdgeRouting",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::EdgeRouting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DSW-04> FlowOrderInLanes"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+  "kind": "part def",
+  "name": "Gestures",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Gestures",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DSW-05> DraggingDoesNotChangeThePerformer"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+  "kind": "part def",
+  "name": "Renderer",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DSW-01> OneLanePerPerformer"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DSW-02> NodesWithoutAPerformer"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DSW-09> VariantsAreTiedToTheirVariation"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DSW-10> TimeSlicesAndSnapshotsAreTiedToTheirOccurrence"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+  "kind": "part def",
+  "name": "DiagramState",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramState",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DSW-03> LanesComeFromTheModel"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DSW-06> SwimlaneSetting"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DSW-07> DefaultOfTheSetting"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DSW-12> AStepThatBelongsToTheRootIsAddedInsideTheRootSFrame"
+   }
+  ]
+ },
+ "n18": {
+  "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+  "kind": "part def",
+  "name": "DiagramViewModel",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DSW-01> OneLanePerPerformer"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DSW-02> NodesWithoutAPerformer"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DSW-03> LanesComeFromTheModel"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DSW-09> VariantsAreTiedToTheirVariation"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DSW-10> TimeSlicesAndSnapshotsAreTiedToTheirOccurrence"
+   }
+  ]
+ },
+ "n19": {
+  "documentation": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+  "kind": "part def",
+  "name": "DiagramTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::DiagramTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DSW-07> DefaultOfTheSetting"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DSW-08> FlowsWithManyPerformers"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DSW-11> DerivedLinesAreReportedNotStored"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DSW-12> AStepThatBelongsToTheRootIsAddedInsideTheRootSFrame"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "An Action Flow view with swimlanes on SHALL draw one lane for each part that performs a drawn action. Each lane SHALL hold the actions of its performer and SHALL have a header with `«performer»` and the performer's name. Lanes SHALL stand side by side, touch each other, and share their top and bottom edge.",
+  "kind": "requirement",
+  "name": "OneLanePerPerformer",
+  "owner": "ReqDiagramSwimlanes::DiagramSwimlanesCapability",
+  "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::OneLanePerPerformer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "An action that no part performs SHALL be in a lane headed with the name of the view's root. Start and done nodes SHALL stand outside the lanes. When no part performs any drawn action, no lane SHALL be drawn.",
+  "kind": "requirement",
+  "name": "NodesWithoutAPerformer",
+  "owner": "ReqDiagramSwimlanes::DiagramSwimlanesCapability",
+  "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::NodesWithoutAPerformer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Lanes SHALL follow the model each time the diagram is drawn. The diagram file SHALL hold only whether swimlanes are on.",
+  "kind": "requirement",
+  "name": "LanesComeFromTheModel",
+  "owner": "ReqDiagramSwimlanes::DiagramSwimlanesCapability",
+  "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::LanesComeFromTheModel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Laying out a flow with lanes SHALL place an action level with or below the action it follows, except where the flow loops back. Lines between lanes SHALL count as crossings where they cross other lines.",
+  "kind": "requirement",
+  "name": "FlowOrderInLanes",
+  "owner": "ReqDiagramSwimlanes::DiagramSwimlanesCapability",
+  "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::FlowOrderInLanes",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EdgeRouting"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Dropping an action in another lane SHALL NOT change the model. The action SHALL return to its performer's lane and the editor SHALL say why.",
+  "kind": "requirement",
+  "name": "DraggingDoesNotChangeThePerformer",
+  "owner": "ReqDiagramSwimlanes::DiagramSwimlanesCapability",
+  "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::DraggingDoesNotChangeThePerformer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Gestures"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Each Action Flow diagram SHALL have a setting that turns swimlanes on or off, which a user and an agent can change. The change SHALL be undoable and unsaved until the diagram is saved. Turning swimlanes off SHALL draw the flow without lanes.",
+  "kind": "requirement",
+  "name": "SwimlaneSetting",
+  "owner": "ReqDiagramSwimlanes::DiagramSwimlanesCapability",
+  "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::SwimlaneSetting",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramState"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Swimlanes SHALL be on in a new Action Flow view whose actions have 2 to 6 performers (TBR), and off in other new views. An existing diagram without the setting SHALL be drawn without lanes.",
+  "kind": "requirement",
+  "name": "DefaultOfTheSetting",
+  "owner": "ReqDiagramSwimlanes::DiagramSwimlanesCapability",
+  "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::DefaultOfTheSetting",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramTools"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "When a tool creates an Action Flow view with more than 6 performers (TBR), its answer SHALL say that swimlanes are off for that reason and SHALL suggest splitting the flow or using a detail diagram. A user and an agent SHALL still be able to turn swimlanes on.",
+  "kind": "requirement",
+  "name": "FlowsWithManyPerformers",
+  "owner": "ReqDiagramSwimlanes::DiagramSwimlanesCapability",
+  "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::FlowsWithManyPerformers",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramTools"
+   }
+  ]
+ }
+}

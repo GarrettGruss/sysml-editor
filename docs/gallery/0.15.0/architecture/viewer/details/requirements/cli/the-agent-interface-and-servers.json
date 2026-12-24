@@ -1,0 +1,440 @@
+{
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "HeadlessAccess"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-13> ServerAnswersLate"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "HeadlessAccess"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-14> SameServerForMcp"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "HeadlessAccess"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-15> OtherSideNoted"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "HeadlessAccess"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-16> RecordsDoNotCollide"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-08> ExplicitServerSelection"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ServerCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-09> ServerStatusListing"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SysmlMcpCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-09> ServerStatusListing"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelVerbs"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-06> CLIAsTheAgentInterfaceForModelWork"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "HeadlessAccess"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-06> CLIAsTheAgentInterfaceForModelWork"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelVerbs"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-07> CLIOutputEqualsMCPOutput"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-07> CLIOutputEqualsMCPOutput"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "HeadlessAccess"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-08> ExplicitServerSelection"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+  "kind": "part def",
+  "name": "Dispatch",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::Dispatch",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-08> ExplicitServerSelection"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "Loads the workspace from disk, plans with the core, applies a plan to the files atomically, keeps the ID file in step, and reads the discovery records of the language servers that are running for a workspace.",
+  "kind": "part def",
+  "name": "HeadlessAccess",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::HeadlessAccess",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-06> CLIAsTheAgentInterfaceForModelWork"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-08> ExplicitServerSelection"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-13> ServerAnswersLate"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-14> SameServerForMcp"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-15> OtherSideNoted"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-16> RecordsDoNotCollide"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "create, rename, delete, set, relate and tool, each composed from one agent tool, plus query, index and apply. They send the call to a running server when there is one, so the edit sees unsaved text, and otherwise plan and write on disk.",
+  "kind": "part def",
+  "name": "ModelVerbs",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::ModelVerbs",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-06> CLIAsTheAgentInterfaceForModelWork"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-07> CLIOutputEqualsMCPOutput"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "server --stdio, which runs the language server in this process, and server status, which lists the running ones.",
+  "kind": "part def",
+  "name": "ServerCommands",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::ServerCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-09> ServerStatusListing"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "The sysml mcp command, written in Rust: it answers an agent on standard input as an MCP server, sends tool calls to the live language server over its socket or runs them on the files, writes the entry for itself into the agent configuration and shows whether a server is live. The command line verbs use its socket calls to reach a running server.",
+  "kind": "part def",
+  "name": "SysmlMcpCommand",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::SysmlMcpCommand",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-09> ServerStatusListing"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan.",
+  "kind": "part def",
+  "name": "ToolDispatch",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::ToolDispatch",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-07> CLIOutputEqualsMCPOutput"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Every model tool in `schemas/mcp-tools.schema.json` SHALL be reachable from the CLI, through a named verb or `sysml tool NAME`, going to the running workspace server when one exists and otherwise running headless on disk. Tools that need the live session SHALL NOT be offered by the CLI.",
+  "kind": "requirement",
+  "name": "CLIAsTheAgentInterfaceForModelWork",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::CLIAsTheAgentInterfaceForModelWork",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "HeadlessAccess"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelVerbs"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "With `--format json`, `data` of `rename`, `delete`, `set`, `relate` and `tool` SHALL equal the matching MCP tool's output. `query`, `create` and `validate` SHALL return the CLI-defined result objects in the CLI schema, reporting the same elements, edits and diagnostics as the tools they compose. The CLI SHALL apply the same validation and refusal rules as the tool.",
+  "kind": "requirement",
+  "name": "CLIOutputEqualsMCPOutput",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::CLIOutputEqualsMCPOutput",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelVerbs"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ToolDispatch"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Commands that reach a server SHALL accept `--pid PID`, `--prefer-dev` and the environment variable `SYSML_SERVER_PID`, and SHALL fail with exit 4 and a listing when several live servers match and none was chosen.",
+  "kind": "requirement",
+  "name": "ExplicitServerSelection",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::ExplicitServerSelection",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "HeadlessAccess"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "`sysml mcp status` and `sysml server status` SHALL list every live server with pid, extension, server version, start time and dev-host flag.",
+  "kind": "requirement",
+  "name": "ServerStatusListing",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::ServerStatusListing",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ServerCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SysmlMcpCommand"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "A command or `sysml mcp` that looks for a server SHALL wait up to 5 s (TBR) for one whose process runs but whose socket takes no connection, and then stop with a message that says what to do, without writing files: a command with exit 4, `sysml mcp` with an error for the call. It SHALL NOT wait for a record of a dead process or of another program with the same process number, and SHALL NOT delete a record that may still be written.",
+  "kind": "requirement",
+  "name": "ServerAnswersLate",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::ServerAnswersLate",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "HeadlessAccess"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "`sysml mcp` SHALL use the server that the commands use: the one whose record is in its folder or in the nearest folder above. Neither SHALL write files while such a server runs that it cannot reach.",
+  "kind": "requirement",
+  "name": "SameServerForMcp",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::SameServerForMcp",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "HeadlessAccess"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "WHEN only the record of a server on the other side of WSL or in a container lies in the project or a folder above it, a command that writes and `sysml mcp` SHALL work on the files and SHALL say that an edit may land behind an open editor: in `note` of the JSON envelope, and in a content item of its own in the first tool answer.",
+  "kind": "requirement",
+  "name": "OtherSideNoted",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::OtherSideNoted",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "HeadlessAccess"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "A server SHALL write its record without overwriting that of another live server: when `server.json` is taken it keeps its own file `server.<pid>.json`. Servers that start at the same moment SHALL all be found.",
+  "kind": "requirement",
+  "name": "RecordsDoNotCollide",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::RecordsDoNotCollide",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "HeadlessAccess"
+   }
+  ]
+ }
+}

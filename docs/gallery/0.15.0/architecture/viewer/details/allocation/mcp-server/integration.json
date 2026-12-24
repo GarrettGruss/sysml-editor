@@ -1,0 +1,233 @@
+{
+ "d:allocation:n2:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentChannelHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_agent_channels"
+   }
+  ]
+ },
+ "d:allocation:n2:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentChannelHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_agent_integration"
+   }
+  ]
+ },
+ "d:allocation:n3:n10": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditorUiDriver"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_command_events"
+   }
+  ]
+ },
+ "d:allocation:n3:n8": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditorUiDriver"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_agent_ui_driver"
+   }
+  ]
+ },
+ "d:allocation:n4:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolCallRouter"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_agent_paths"
+   }
+  ]
+ },
+ "d:allocation:n4:n9": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolCallRouter"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_client_tool_routing"
+   }
+  ]
+ },
+ "n10": {
+  "kind": "part",
+  "name": "src_command_events",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_command_events",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "EditorUiDriver"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Registers the language model tools and the hosted MCP server with VS Code, and switches them on or off by the sysml.agent.channels setting. It also builds the tool context from the workspace and the editor services and runs the tools that the extension answers itself (the diagram tools, DoDAF generation and the UI tools).",
+  "kind": "part def",
+  "name": "AgentChannelHost",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::AgentChannelHost",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_agent_channels"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_agent_integration"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Runs the commands and gestures of the UI tools in the editor behind the gate and writes the audit line. It also owns command-events.ts, through which the commands of eight leaves of the extension are registered so that wait-for-user can see what the user did; a command registered with VS Code directly would be invisible to the tutor.",
+  "kind": "part def",
+  "name": "EditorUiDriver",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::EditorUiDriver",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_agent_ui_driver"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_command_events"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Decides for each tool call whether the Rust server or a TypeScript handler of the extension answers it, applies a write plan through the editor, and maps the paths agents see to workspace files.",
+  "kind": "part def",
+  "name": "ToolCallRouter",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::ToolCallRouter",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_agent_paths"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_client_tool_routing"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "src_agent_channels",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_agent_channels",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "AgentChannelHost"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "src_agent_integration",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_agent_integration",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "AgentChannelHost"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "src_agent_paths",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_agent_paths",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ToolCallRouter"
+   }
+  ]
+ },
+ "n8": {
+  "kind": "part",
+  "name": "src_agent_ui_driver",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_agent_ui_driver",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "EditorUiDriver"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "part",
+  "name": "src_client_tool_routing",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_client_tool_routing",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ToolCallRouter"
+   }
+  ]
+ }
+}

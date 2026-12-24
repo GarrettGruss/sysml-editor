@@ -1,0 +1,161 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "physicalExtractionCalls",
+   "points": [
+    {
+     "x": 124,
+     "y": 172
+    },
+    {
+     "x": 124,
+     "y": 220
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "physicalMappingCalls",
+   "points": [
+    {
+     "x": 228,
+     "y": 149
+    },
+    {
+     "x": 302,
+     "y": 149
+    },
+    {
+     "x": 302,
+     "y": 220
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the parts of SysML physical work together?",
+  "title": "SysML physical: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The logical-physical mapping tool: it extracts modules and public entry points from source code into a generated SysML model with stable IDs, keeps allocations from logical elements to code, and reports drift.",
+   "geometry": {
+    "h": 256,
+    "w": 377,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "SysmlPhysical",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The logical-physical mapping tool: it extracts modules and public entry points from source code into a generated SysML model with stable IDs, keeps allocations from logical elements to code, and reports drift.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SysmlPhysical",
+    "qualifiedName": "SysmlPhysicalStructure::SysmlPhysical"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 147,
+    "x": 30,
+    "y": 200
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "extraction : Extraction",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "extraction",
+    "qualifiedName": "SysmlPhysicalStructure::SysmlPhysical::extraction",
+    "type": "Extraction"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 130,
+    "x": 217,
+    "y": 200
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "mapping : Mapping",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "mapping",
+    "qualifiedName": "SysmlPhysicalStructure::SysmlPhysical::mapping",
+    "type": "Mapping"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 156,
+    "x": 52,
+    "y": 106
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "operations : Operations",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "operations",
+    "qualifiedName": "SysmlPhysicalStructure::SysmlPhysical::operations",
+    "type": "Operations"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "SysmlPhysicalStructure::SysmlPhysical"
+}

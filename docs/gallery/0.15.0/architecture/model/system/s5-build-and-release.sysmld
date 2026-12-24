@@ -1,0 +1,285 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SystemStructure::SysMLEditor",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SystemStructure::SysMLEditor",
+      "x": 20,
+      "y": 20,
+      "w": 882,
+      "h": 1056
+    },
+    {
+      "id": "n2",
+      "ref": "SystemStructure::SysMLEditor::cli",
+      "x": 563,
+      "y": 526,
+      "w": 242,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SystemStructure::SysMLEditor::extensionHost",
+      "x": 563,
+      "y": 246,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SystemStructure::SysMLEditor::diagramWebview",
+      "x": 563,
+      "y": 386,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SystemStructure::SysMLEditor::requirementsWebview",
+      "x": 563,
+      "y": 666,
+      "w": 289,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SystemStructure::SysMLEditor::markdownPreview",
+      "x": 563,
+      "y": 806,
+      "w": 246,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SystemStructure::SysMLEditor::webViewer",
+      "x": 563,
+      "y": 946,
+      "w": 258,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SystemStructure::SysMLEditor::mcpServer",
+      "x": 563,
+      "y": 106,
+      "w": 255,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "SystemStructure::SysMLEditor::buildRelease",
+      "x": 30,
+      "y": 526,
+      "w": 249,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e17",
+      "ref": "SystemStructure::SysMLEditor::toolContractReading",
+      "source": "n9",
+      "target": "n8",
+      "points": [
+        {
+          "x": 175,
+          "y": 546
+        },
+        {
+          "x": 175,
+          "y": 176
+        },
+        {
+          "x": 583,
+          "y": 176
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "ref": "SystemStructure::SysMLEditor::extensionBundle",
+      "source": "n9",
+      "target": "n3",
+      "points": [
+        {
+          "x": 283,
+          "y": 546
+        },
+        {
+          "x": 283,
+          "y": 316
+        },
+        {
+          "x": 583,
+          "y": 316
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "ref": "SystemStructure::SysMLEditor::diagramPageBundle",
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 299,
+          "y": 562
+        },
+        {
+          "x": 339,
+          "y": 562
+        },
+        {
+          "x": 339,
+          "y": 456
+        },
+        {
+          "x": 583,
+          "y": 456
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "SystemStructure::SysMLEditor::buildCommandLineInvocation",
+      "source": "n9",
+      "target": "n2",
+      "points": [
+        {
+          "x": 299,
+          "y": 580
+        },
+        {
+          "x": 441,
+          "y": 580
+        },
+        {
+          "x": 441,
+          "y": 559
+        },
+        {
+          "x": 583,
+          "y": 559
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "ref": "SystemStructure::SysMLEditor::requirementsPageBundle",
+      "source": "n9",
+      "target": "n5",
+      "points": [
+        {
+          "x": 299,
+          "y": 630
+        },
+        {
+          "x": 341,
+          "y": 630
+        },
+        {
+          "x": 341,
+          "y": 736
+        },
+        {
+          "x": 583,
+          "y": 736
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "ref": "SystemStructure::SysMLEditor::previewPageBundle",
+      "source": "n9",
+      "target": "n6",
+      "points": [
+        {
+          "x": 283,
+          "y": 646
+        },
+        {
+          "x": 283,
+          "y": 876
+        },
+        {
+          "x": 583,
+          "y": 876
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "ref": "SystemStructure::SysMLEditor::viewerPageBundle",
+      "source": "n9",
+      "target": "n7",
+      "points": [
+        {
+          "x": 143,
+          "y": 646
+        },
+        {
+          "x": 143,
+          "y": 1050
+        },
+        {
+          "x": 583,
+          "y": 1050
+        }
+      ]
+    },
+    {
+      "id": "e23",
+      "ref": "SystemStructure::SysMLEditor::binaryBuild",
+      "source": "n9",
+      "target": "n2",
+      "points": [
+        {
+          "x": 299,
+          "y": 597.14
+        },
+        {
+          "x": 583,
+          "y": 597.14
+        }
+      ]
+    },
+    {
+      "id": "e24",
+      "ref": "SystemStructure::SysMLEditor::galleryPublishing",
+      "source": "n9",
+      "target": "n7",
+      "points": [
+        {
+          "x": 175,
+          "y": 646
+        },
+        {
+          "x": 175,
+          "y": 1016
+        },
+        {
+          "x": 583,
+          "y": 1016
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "What does the build produce for each part?\n15 more interfaces between these parts are drawn in: Text, server and command line; Pages that draw; Agent tools and the core; Agent tools in the editor.",
+    "title": "Build and release"
+  }
+}

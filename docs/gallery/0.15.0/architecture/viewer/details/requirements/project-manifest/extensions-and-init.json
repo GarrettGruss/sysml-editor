@@ -1,0 +1,256 @@
+{
+ "e18": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ManifestCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-16> ExtensionsSetUpAProjectAtInit"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Manifest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-17> AnInitWritesNothingUntilEveryPlanIsMade"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ManifestCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-18> AnExtensionIsSetUpInAProjectThatExists"
+   }
+  ]
+ },
+ "e21": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Manifest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-18> AnExtensionIsSetUpInAProjectThatExists"
+   }
+  ]
+ },
+ "e22": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Manifest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-19> ForcedInitKeepsWhatAPersonWrote"
+   }
+  ]
+ },
+ "e23": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-20> CommandsOfTheExtensionsComeFromTheRegistry"
+   }
+  ]
+ },
+ "e24": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ManifestCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-20> CommandsOfTheExtensionsComeFromTheRegistry"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "After `sysml init` writes `sysml.toml` and the starter model, it SHALL run the init of every registered extension that fits the project and list in its answer what each one added. `--without NAME` leaves one out, `--with NAME` takes one that does not fit by itself, and `--dry-run` writes nothing. With no extension that fits, the files are the same as without extensions.",
+  "kind": "requirement",
+  "name": "ExtensionsSetUpAProjectAtInit",
+  "owner": "ReqProjectManifest::ProjectManifestCapability",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::ExtensionsSetUpAProjectAtInit",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ManifestCommands"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "`sysml init` SHALL plan and check every extension before it writes any file. An error in one plan, or a path that leaves the git repository of the project (the project folder when there is none), symbolic links included, SHALL exit 2 with nothing written, not even `sysml.toml`. A write that fails halfway SHALL exit 3 and name the files written before it; `sysml.toml` is written last, so that the command can be run again.",
+  "kind": "requirement",
+  "name": "AnInitWritesNothingUntilEveryPlanIsMade",
+  "owner": "ReqProjectManifest::ProjectManifestCapability",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::AnInitWritesNothingUntilEveryPlanIsMade",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Manifest"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "`sysml NAME init` SHALL run the init of one extension in a project that has a `sysml.toml`. A step that is already done is skipped, a file that differs from what the init writes is kept and reported unless `--force` is given, and the comments and order of `sysml.toml` stay. `sysml init` where a `sysml.toml` exists SHALL exit 2 and name these commands.",
+  "kind": "requirement",
+  "name": "AnExtensionIsSetUpInAProjectThatExists",
+  "owner": "ReqProjectManifest::ProjectManifestCapability",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::AnExtensionIsSetUpInAProjectThatExists",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Manifest"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ManifestCommands"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "`sysml NAME init --force` SHALL replace a file that differs from what the init writes, and a table of `sysml.toml` only when an earlier init wrote it and nobody edited it since. A table that a person wrote or edited SHALL stay, and the answer says so. The rest of `sysml.toml` SHALL stay byte for byte, its line ends (LF or CRLF) included.",
+  "kind": "requirement",
+  "name": "ForcedInitKeepsWhatAPersonWrote",
+  "owner": "ReqProjectManifest::ProjectManifestCapability",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::ForcedInitKeepsWhatAPersonWrote",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Manifest"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The command `sysml NAME init` of each extension, its help and examples, the names that `--with` and `--without` take and the message of `sysml init` where a `sysml.toml` exists SHALL come from the one list of registered extensions, so that a new extension adds one line to it and no command of its own.",
+  "kind": "requirement",
+  "name": "CommandsOfTheExtensionsComeFromTheRegistry",
+  "owner": "ReqProjectManifest::ProjectManifestCapability",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::CommandsOfTheExtensionsComeFromTheRegistry",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ManifestCommands"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+  "kind": "part def",
+  "name": "Dispatch",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::Dispatch",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-20> CommandsOfTheExtensionsComeFromTheRegistry"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "init (of a project and of an extension), add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project.",
+  "kind": "part def",
+  "name": "ManifestCommands",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::ManifestCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-16> ExtensionsSetUpAProjectAtInit"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-18> AnExtensionIsSetUpInAProjectThatExists"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-20> CommandsOfTheExtensionsComeFromTheRegistry"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Parses and checks sysml.toml, reads and writes sysml.lock with content hashes, and checks and writes what the init of an extension plans.",
+  "kind": "part def",
+  "name": "Manifest",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Manifest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-17> AnInitWritesNothingUntilEveryPlanIsMade"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-18> AnExtensionIsSetUpInAProjectThatExists"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-19> ForcedInitKeepsWhatAPersonWrote"
+   }
+  ]
+ }
+}

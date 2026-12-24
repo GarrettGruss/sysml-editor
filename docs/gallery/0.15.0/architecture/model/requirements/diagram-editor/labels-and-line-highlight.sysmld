@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDiagramEditor::DiagramEditorCapability::AdjustableLabels",
+  "sources": [
+    "logical/requirements/diagram-editor.sysml",
+    "logical/structure/diagram-webview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::AdjustableLabels",
+      "x": 469,
+      "y": 300,
+      "w": 227,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "DiagramWebviewStructure::AutoLayout",
+      "x": 48,
+      "y": 37,
+      "w": 229,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "DiagramWebviewStructure::EdgeRouting",
+      "x": 21,
+      "y": 202,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "DiagramWebviewStructure::PageEntry",
+      "x": 20,
+      "y": 613,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 27,
+      "y": 473,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::ClickALabelSelectsItsLine",
+      "x": 469,
+      "y": 440,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::LabelsDoNotOverlapAfterAutoLayout",
+      "x": 469,
+      "y": 160,
+      "w": 294,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::LayoutOrdersTargetsByCompartmentRows",
+      "x": 469,
+      "y": 20,
+      "w": 327,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::SelectedLineHighlight",
+      "x": 469,
+      "y": 580,
+      "w": 255,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::AdjustableLabels",
+          "DiagramWebviewStructure::EdgeRouting"
+        ]
+      },
+      "source": "n3",
+      "target": "n1",
+      "points": [
+        {
+          "x": 261,
+          "y": 302
+        },
+        {
+          "x": 261,
+          "y": 350
+        },
+        {
+          "x": 469,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::ClickALabelSelectsItsLine",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n5",
+      "target": "n6",
+      "points": [
+        {
+          "x": 277,
+          "y": 507
+        },
+        {
+          "x": 469,
+          "y": 507
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::ClickALabelSelectsItsLine",
+          "DiagramWebviewStructure::EdgeRouting"
+        ]
+      },
+      "source": "n3",
+      "target": "n6",
+      "points": [
+        {
+          "x": 149,
+          "y": 302
+        },
+        {
+          "x": 149,
+          "y": 456
+        },
+        {
+          "x": 469,
+          "y": 456
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::LabelsDoNotOverlapAfterAutoLayout",
+          "DiagramWebviewStructure::AutoLayout"
+        ]
+      },
+      "source": "n2",
+      "target": "n7",
+      "points": [
+        {
+          "x": 163,
+          "y": 137
+        },
+        {
+          "x": 163,
+          "y": 176
+        },
+        {
+          "x": 469,
+          "y": 176
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::LabelsDoNotOverlapAfterAutoLayout",
+          "DiagramWebviewStructure::EdgeRouting"
+        ]
+      },
+      "source": "n3",
+      "target": "n7",
+      "points": [
+        {
+          "x": 277,
+          "y": 227
+        },
+        {
+          "x": 469,
+          "y": 227
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::LayoutOrdersTargetsByCompartmentRows",
+          "DiagramWebviewStructure::AutoLayout"
+        ]
+      },
+      "source": "n2",
+      "target": "n8",
+      "points": [
+        {
+          "x": 277,
+          "y": 70
+        },
+        {
+          "x": 469,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::SelectedLineHighlight",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n5",
+      "target": "n9",
+      "points": [
+        {
+          "x": 152,
+          "y": 573
+        },
+        {
+          "x": 152,
+          "y": 596
+        },
+        {
+          "x": 469,
+          "y": 596
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::SelectedLineHighlight",
+          "DiagramWebviewStructure::PageEntry"
+        ]
+      },
+      "source": "n4",
+      "target": "n9",
+      "points": [
+        {
+          "x": 277,
+          "y": 663
+        },
+        {
+          "x": 469,
+          "y": 663
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about labels and line highlight (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+    "title": "Diagram editor: labels and line highlight"
+  }
+}

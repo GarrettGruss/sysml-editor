@@ -1,0 +1,44 @@
+{
+ "n2": {
+  "documentation": "The extension makes an unsaved diagram document for the element, builds its view model, the page lays the nodes out and draws them, and the layout is held in memory.",
+  "kind": "action def",
+  "name": "CreateDiagramFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow"
+ },
+ "n3": {
+  "documentation": "The extension reads the file on disk and decides: a file that does not parse is refused, a new diagram is written under a free name, a file that changed on disk is a question for the user, and anything else is written in one piece.",
+  "kind": "action def",
+  "name": "SaveDiagramFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow"
+ },
+ "n4": {
+  "documentation": "The page sends the layout edit, the extension checks it came from the current drawing and records it as one undo step, and the page draws the result.",
+  "kind": "action def",
+  "name": "MoveNodeOnDiagramFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow"
+ },
+ "n5": {
+  "documentation": "The page places groups and nodes, routes the lines, takes turns out of them and measures the result. When that is not good enough it chooses another arrangement from the lines between the units of a level and does the same again; the best layout is kept. The lines that the user routed by hand are then carried along to the new places, and the result goes to the host as one edit that stays in memory. When only selected nodes are laid out, they are arranged once, where they stand, and no other arrangement is tried.",
+  "kind": "action def",
+  "name": "ArrangeAutomaticallyFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow"
+ },
+ "n6": {
+  "documentation": "The extension changes the groups in the diagram document, which never touches the model, and the page lays out only the groups that changed.",
+  "kind": "action def",
+  "name": "ArrangeLayoutGroupsFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow"
+ },
+ "n7": {
+  "documentation": "The page turns keys into actions through one key map and says what Tab reached; a letter then enters a mode that replaces dragging, and the edit it ends in is the same one a drag sends. A model edit is put in words by the host, a layout edit by the page itself.",
+  "kind": "action def",
+  "name": "EditByKeyboardAloneFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow"
+ }
+}

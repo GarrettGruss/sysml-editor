@@ -1,0 +1,228 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "componentSetupModelEditing",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runtime : Runtime"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "modelEditing : ModelEditing"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "componentSetupModelTree",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runtime : Runtime"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "modelTree : ModelTree"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "componentSetupRequirementsEditor",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runtime : Runtime"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "requirementsEditor : RequirementsEditor"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "interface",
+  "name": "componentSetupDodafGenerator",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runtime : Runtime"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "dodafGenerator : DodafGenerator"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "interface",
+  "name": "componentSetupDiagramEditor",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runtime : Runtime"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramEditor : DiagramEditor"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "interface",
+  "name": "sharedModelUseRuntime",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runtime : Runtime"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sharedModel : SharedModel"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The VS Code extension host: the Node program that starts and supervises the language server, owns the Model tree, the diagram and requirements editors, the DoDAF generator and the model-editing commands, and passes work to the Rust server. The extension is the only user interface.",
+  "kind": "part def",
+  "name": "ExtensionHost",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "runtime",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::runtime",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramEditor : DiagramEditor"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "dodafGenerator : DodafGenerator"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "modelEditing : ModelEditing"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "modelTree : ModelTree"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "requirementsEditor : RequirementsEditor"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "sharedModel : SharedModel"
+   }
+  ],
+  "type": "Runtime"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "modelEditing",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::modelEditing",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "runtime : Runtime"
+   }
+  ],
+  "type": "ModelEditing"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "modelTree",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::modelTree",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "runtime : Runtime"
+   }
+  ],
+  "type": "ModelTree"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "requirementsEditor",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::requirementsEditor",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "runtime : Runtime"
+   }
+  ],
+  "type": "RequirementsEditor"
+ },
+ "n6": {
+  "kind": "part",
+  "name": "dodafGenerator",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::dodafGenerator",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "runtime : Runtime"
+   }
+  ],
+  "type": "DodafGenerator"
+ },
+ "n7": {
+  "kind": "part",
+  "name": "sharedModel",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::sharedModel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "runtime : Runtime"
+   }
+  ],
+  "type": "SharedModel"
+ },
+ "n8": {
+  "kind": "part",
+  "name": "diagramEditor",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::diagramEditor",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "runtime : Runtime"
+   }
+  ],
+  "type": "DiagramEditor"
+ }
+}

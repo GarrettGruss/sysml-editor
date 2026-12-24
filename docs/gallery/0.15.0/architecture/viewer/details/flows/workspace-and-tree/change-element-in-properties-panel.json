@@ -1,0 +1,613 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "selectElement"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "refusal : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "tellRefusal : ReportEditOutcome"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession flow",
+  "name": "operation : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takeIntent : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planProperties : PlanSetProperties"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "plan : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planProperties : PlanSetProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendPlan : PlanEditIntent"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession flow",
+  "name": "planAnswer : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendPlan : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "saveText : SaveEditAndFollowDetail"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession flow",
+  "name": "newValue : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "saveText : SaveEditAndFollowDetail"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeResult"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "selection : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "selectElement"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "showProperties : ShowPropertiesPanel"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "fields : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "showProperties : ShowPropertiesPanel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editField"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession flow",
+  "name": "fieldEdit : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editField"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "applyEdit : ApplyPropertiesEdit"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "applyEdit : ApplyPropertiesEdit"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "changeProperties : ChangeElementProperties"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "changeProperties : ChangeElementProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkAllowed : CheckEditAllowed"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkAllowed : CheckEditAllowed"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editAllowed"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "name": "[editIsAllowed]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editAllowed"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takeIntent : PlanEditIntent"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editAllowed"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "tellRefusal : ReportEditOutcome"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The panel posts the edit, the extension checks it is for the element still shown and lets the model service change it; a refusal is told, otherwise the server and the core plan the text edit, which is saved at once with the diagrams that show the element.",
+  "kind": "action def",
+  "name": "ChangeElementInPropertiesPanelFlow",
+  "owner": "FlowWorkspaceAndTree",
+  "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow"
+ },
+ "n10": {
+  "documentation": "The extension shows why nothing was changed, with the action it offers.",
+  "kind": "perform",
+  "name": "tellRefusal",
+  "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::host",
+  "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::host::tellRefusal",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "editAllowed"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeResult"
+   }
+  ],
+  "type": "FnExtensionHost::Applying::ReportEditOutcome"
+ },
+ "n11": {
+  "documentation": "The extension saves the text, brings the open diagrams along and records one undo step.",
+  "kind": "perform",
+  "name": "saveText",
+  "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::host",
+  "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::host::saveText",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeResult"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendPlan : PlanEditIntent"
+   }
+  ],
+  "type": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail"
+ },
+ "n12": {
+  "documentation": "The server takes the edit intent with the versions of the text.",
+  "kind": "perform",
+  "name": "takeIntent",
+  "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::server",
+  "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::server::takeIntent",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "editAllowed"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "planProperties : PlanSetProperties"
+   }
+  ],
+  "type": "FnLanguageServer::Planning::PlanEditIntent"
+ },
+ "n13": {
+  "documentation": "The server answers with the plan.",
+  "kind": "perform",
+  "name": "sendPlan",
+  "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::server",
+  "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::server::sendPlan",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "planProperties : PlanSetProperties"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "saveText : SaveEditAndFollowDetail"
+   }
+  ],
+  "type": "FnLanguageServer::Planning::PlanEditIntent"
+ },
+ "n14": {
+  "documentation": "The core writes the new short name, multiplicity, visibility, type or direction into the declaration; a documentation text is written as a doc comment that stands in front of a prefix keyword (then, return, entry) which starts the first member.",
+  "kind": "perform",
+  "name": "planProperties",
+  "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::core",
+  "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::core::planProperties",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendPlan : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takeIntent : PlanEditIntent"
+   }
+  ],
+  "type": "FnRustCoreEdit::PropertyEditing::PlanSetProperties"
+ },
+ "n15": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "selectElement"
+   }
+  ]
+ },
+ "n16": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "editAllowed",
+  "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow",
+  "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::editAllowed",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "checkAllowed : CheckEditAllowed"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "takeIntent : PlanEditIntent"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "tellRefusal : ReportEditOutcome"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler selects an element in the Model view or in a diagram.",
+  "kind": "perform",
+  "name": "selectElement",
+  "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::modeler",
+  "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::modeler::selectElement",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "showProperties : ShowPropertiesPanel"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler changes a field, for example the name or the multiplicity, and leaves it.",
+  "kind": "perform",
+  "name": "editField",
+  "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::modeler",
+  "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::modeler::editField",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "applyEdit : ApplyPropertiesEdit"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "showProperties : ShowPropertiesPanel"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The modeler sees the new value in the panel, in the tree and in the diagrams, or the reason why nothing changed.",
+  "kind": "perform",
+  "name": "seeResult",
+  "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::modeler",
+  "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::modeler::seeResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "saveText : SaveEditAndFollowDetail"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "tellRefusal : ReportEditOutcome"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The extension draws the fields of the selected element, its relationships and its inherited features, which are read-only.",
+  "kind": "perform",
+  "name": "showProperties",
+  "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::host",
+  "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::host::showProperties",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "editField"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "selectElement"
+   }
+  ],
+  "type": "FnExtensionHost::Sidebar::ShowPropertiesPanel"
+ },
+ "n7": {
+  "documentation": "The extension checks that the edit is for the element still shown and hands it to the model service.",
+  "kind": "perform",
+  "name": "applyEdit",
+  "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::host",
+  "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::host::applyEdit",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "changeProperties : ChangeElementProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "editField"
+   }
+  ],
+  "type": "FnExtensionHost::Properties::ApplyPropertiesEdit"
+ },
+ "n8": {
+  "documentation": "The model service turns the edit into a change of the element, or applies a shorthand label.",
+  "kind": "perform",
+  "name": "changeProperties",
+  "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::host",
+  "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::host::changeProperties",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "applyEdit : ApplyPropertiesEdit"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "checkAllowed : CheckEditAllowed"
+   }
+  ],
+  "type": "FnExtensionHost::Editing::ChangeElementProperties"
+ },
+ "n9": {
+  "documentation": "The extension refuses library content, a file that is not on disk, an untrusted workspace and a feature a usage only inherits.",
+  "kind": "perform",
+  "name": "checkAllowed",
+  "owner": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::host",
+  "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::host::checkAllowed",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "changeProperties : ChangeElementProperties"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "editAllowed"
+   }
+  ],
+  "type": "FnExtensionHost::Editing::CheckEditAllowed"
+ },
+ "pin:n10:editOutcome": {
+  "kind": "item",
+  "name": "editOutcome",
+  "owner": "FnExtensionHost::Applying::ReportEditOutcome",
+  "qualifiedName": "FnExtensionHost::Applying::ReportEditOutcome::editOutcome",
+  "type": "EditOutcome"
+ },
+ "pin:n12:serverPlan": {
+  "kind": "item",
+  "name": "serverPlan",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+  "type": "ServerPlanAnswer"
+ },
+ "pin:n12:serverPlanRequest": {
+  "kind": "item",
+  "name": "serverPlanRequest",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+  "type": "ServerPlanRequest"
+ },
+ "pin:n13:serverPlan": {
+  "kind": "item",
+  "name": "serverPlan",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+  "type": "ServerPlanAnswer"
+ },
+ "pin:n13:serverPlanRequest": {
+  "kind": "item",
+  "name": "serverPlanRequest",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+  "type": "ServerPlanRequest"
+ },
+ "pin:n14:operation": {
+  "kind": "item",
+  "name": "operation",
+  "owner": "FnRustCoreEdit::PropertyEditing::PlanSetProperties",
+  "qualifiedName": "FnRustCoreEdit::PropertyEditing::PlanSetProperties::operation",
+  "type": "EditOperation"
+ },
+ "pin:n14:plan": {
+  "kind": "item",
+  "name": "plan",
+  "owner": "FnRustCoreEdit::PropertyEditing::PlanSetProperties",
+  "qualifiedName": "FnRustCoreEdit::PropertyEditing::PlanSetProperties::plan",
+  "type": "EditPlan"
+ },
+ "pin:n6:modelEditRequest": {
+  "kind": "item",
+  "name": "modelEditRequest",
+  "owner": "FnExtensionHost::Sidebar::ShowPropertiesPanel",
+  "qualifiedName": "FnExtensionHost::Sidebar::ShowPropertiesPanel::modelEditRequest",
+  "type": "ModelEditRequest"
+ },
+ "pin:n7:modelEditRequest": {
+  "kind": "item",
+  "name": "modelEditRequest",
+  "owner": "FnExtensionHost::Properties::ApplyPropertiesEdit",
+  "qualifiedName": "FnExtensionHost::Properties::ApplyPropertiesEdit::modelEditRequest",
+  "type": "ModelEditRequest"
+ },
+ "pin:n8:editOutcome": {
+  "kind": "item",
+  "name": "editOutcome",
+  "owner": "FnExtensionHost::Editing::ChangeElementProperties",
+  "qualifiedName": "FnExtensionHost::Editing::ChangeElementProperties::editOutcome",
+  "type": "EditOutcome"
+ },
+ "pin:n8:modelEditRequest": {
+  "kind": "item",
+  "name": "modelEditRequest",
+  "owner": "FnExtensionHost::Editing::ChangeElementProperties",
+  "qualifiedName": "FnExtensionHost::Editing::ChangeElementProperties::modelEditRequest",
+  "type": "ModelEditRequest"
+ },
+ "pin:n9:editOutcome": {
+  "kind": "item",
+  "name": "editOutcome",
+  "owner": "FnExtensionHost::Editing::CheckEditAllowed",
+  "qualifiedName": "FnExtensionHost::Editing::CheckEditAllowed::editOutcome",
+  "type": "EditOutcome"
+ }
+}

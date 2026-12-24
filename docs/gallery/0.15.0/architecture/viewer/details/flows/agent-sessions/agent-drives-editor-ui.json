@@ -1,0 +1,641 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "callGestureTool"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "gestureMessage : DiagramToDraw",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runGesture : RunGestureForAgent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "performGesture : RunTestGesture"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "pageAnswer : DiagramIntent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "performGesture : RunTestGesture"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "returnResult : RunGestureForAgent"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession flow",
+  "name": "gestureResult : UiGestureResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "returnResult : RunGestureForAgent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "replyToAgent : ServeMcpTools"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "answerToAgent : ToolResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "replyToAgent : ServeMcpTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readAnswer"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession flow",
+  "name": "refusalToAgent : ToolResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sayWhichSettingToChange : GateUiControl"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readAnswer"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readAnswer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "toolCall : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "callGestureTool"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "acceptCall : ServeMcpTools"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "acceptCall : ServeMcpTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "routeCall : RouteToolCall"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "routeCall : RouteToolCall"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkInput : CheckToolInput"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkInput : CheckToolInput"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkGate : GateUiControl"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkGate : GateUiControl"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "gate"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[uiControlAllowed]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "gate"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendGesture : DriveEditorUi"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "name": "[not uiControlAllowed]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "gate"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sayWhichSettingToChange : GateUiControl"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "gestureCall : UiGesture",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendGesture : DriveEditorUi"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "runGesture : RunGestureForAgent"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "One tool call: the hosted server accepts it, the router keeps it in the extension, the input is checked against the schema, and the gate (a user setting and a trusted workspace) lets it pass or answers with the setting to change. Then the driver sends the gesture to the diagram editor, which posts it to the page; the result goes back the same way.",
+  "kind": "action def",
+  "name": "AgentDrivesEditorUiFlow",
+  "owner": "FlowAgentSessions",
+  "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow"
+ },
+ "n10": {
+  "documentation": "The driver runs the gesture as an action of the agent, so that the user's own events are not mixed with it.",
+  "kind": "perform",
+  "name": "sendGesture",
+  "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer",
+  "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer::sendGesture",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "gate"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "runGesture : RunGestureForAgent"
+   }
+  ],
+  "type": "FnMcpServer::AgentHosting::DriveEditorUi"
+ },
+ "n11": {
+  "documentation": "The hosted server returns the observation to the agent.",
+  "kind": "perform",
+  "name": "replyToAgent",
+  "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer",
+  "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer::replyToAgent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readAnswer"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "returnResult : RunGestureForAgent"
+   }
+  ],
+  "type": "FnMcpServer::Hosting::ServeMcpTools"
+ },
+ "n12": {
+  "documentation": "The diagram editor posts the gesture to the page and waits for what the page measured.",
+  "kind": "perform",
+  "name": "runGesture",
+  "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow::extensionHost",
+  "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::extensionHost::runGesture",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "performGesture : RunTestGesture"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendGesture : DriveEditorUi"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::Agent::RunGestureForAgent"
+ },
+ "n13": {
+  "documentation": "The diagram editor fails the call when it dropped a model edit for a stale generation, else returns the result.",
+  "kind": "perform",
+  "name": "returnResult",
+  "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow::extensionHost",
+  "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::extensionHost::returnResult",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "performGesture : RunTestGesture"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "replyToAgent : ServeMcpTools"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::Agent::RunGestureForAgent"
+ },
+ "n14": {
+  "documentation": "The page performs the gesture as a user would and reports what moved.",
+  "kind": "perform",
+  "name": "performGesture",
+  "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow::diagramWebview",
+  "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::diagramWebview::performGesture",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "returnResult : RunGestureForAgent"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "runGesture : RunGestureForAgent"
+   }
+  ],
+  "type": "FnDiagramWebview::Page::RunTestGesture"
+ },
+ "n15": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "callGestureTool"
+   }
+  ]
+ },
+ "n16": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readAnswer"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "gate",
+  "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow",
+  "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::gate",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "checkGate : GateUiControl"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "sayWhichSettingToChange : GateUiControl"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "sendGesture : DriveEditorUi"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The agent calls sysml_ui_diagram with a gesture, for example a click on a node.",
+  "kind": "perform",
+  "name": "callGestureTool",
+  "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow::aiAgent",
+  "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::aiAgent::callGestureTool",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "acceptCall : ServeMcpTools"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The agent reads the observation of the diagram after the gesture, or the setting it must ask the user to turn on.",
+  "kind": "perform",
+  "name": "readAnswer",
+  "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow::aiAgent",
+  "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::aiAgent::readAnswer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "replyToAgent : ServeMcpTools"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sayWhichSettingToChange : GateUiControl"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The hosted server accepts the call only from the loopback address, with the right host name and the secret token, and not from a browser.",
+  "kind": "perform",
+  "name": "acceptCall",
+  "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer",
+  "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer::acceptCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "routeCall : RouteToolCall"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "callGestureTool"
+   }
+  ],
+  "type": "FnMcpServer::Hosting::ServeMcpTools"
+ },
+ "n6": {
+  "documentation": "The router keeps every UI tool in the extension.",
+  "kind": "perform",
+  "name": "routeCall",
+  "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer",
+  "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer::routeCall",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "acceptCall : ServeMcpTools"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "checkInput : CheckToolInput"
+   }
+  ],
+  "type": "FnMcpServer::AgentHosting::RouteToolCall"
+ },
+ "n7": {
+  "documentation": "The tool layer checks the input against the schema of the tool.",
+  "kind": "perform",
+  "name": "checkInput",
+  "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer",
+  "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer::checkInput",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "checkGate : GateUiControl"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "routeCall : RouteToolCall"
+   }
+  ],
+  "type": "FnMcpServer::UiTools::CheckToolInput"
+ },
+ "n8": {
+  "documentation": "The tool layer writes the audit line and checks that the user turned UI control on in the user settings and that the workspace is trusted.",
+  "kind": "perform",
+  "name": "checkGate",
+  "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer",
+  "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer::checkGate",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "checkInput : CheckToolInput"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "gate"
+   }
+  ],
+  "type": "FnMcpServer::UiTools::GateUiControl"
+ },
+ "n9": {
+  "documentation": "The tool layer refuses and names the setting to change; nothing in the editor is touched.",
+  "kind": "perform",
+  "name": "sayWhichSettingToChange",
+  "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer",
+  "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer::sayWhichSettingToChange",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "gate"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readAnswer"
+   }
+  ],
+  "type": "FnMcpServer::UiTools::GateUiControl"
+ },
+ "pin:n10:mcpUiAction": {
+  "kind": "item",
+  "name": "mcpUiAction",
+  "owner": "FnMcpServer::AgentHosting::DriveEditorUi",
+  "qualifiedName": "FnMcpServer::AgentHosting::DriveEditorUi::mcpUiAction",
+  "type": "McpUiAction"
+ },
+ "pin:n10:mcpUiObservation": {
+  "kind": "item",
+  "name": "mcpUiObservation",
+  "owner": "FnMcpServer::AgentHosting::DriveEditorUi",
+  "qualifiedName": "FnMcpServer::AgentHosting::DriveEditorUi::mcpUiObservation",
+  "type": "McpUiObservation"
+ },
+ "pin:n11:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::Hosting::ServeMcpTools",
+  "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n11:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::Hosting::ServeMcpTools",
+  "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n14:dragReport": {
+  "kind": "item",
+  "name": "dragReport",
+  "owner": "FnDiagramWebview::Page::RunTestGesture",
+  "qualifiedName": "FnDiagramWebview::Page::RunTestGesture::dragReport",
+  "type": "DragReport"
+ },
+ "pin:n14:uiGesture": {
+  "kind": "item",
+  "name": "uiGesture",
+  "owner": "FnDiagramWebview::Page::RunTestGesture",
+  "qualifiedName": "FnDiagramWebview::Page::RunTestGesture::uiGesture",
+  "type": "InterfacesL1::UiGesture"
+ },
+ "pin:n5:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::Hosting::ServeMcpTools",
+  "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n5:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::Hosting::ServeMcpTools",
+  "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n6:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::AgentHosting::RouteToolCall",
+  "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n6:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::AgentHosting::RouteToolCall",
+  "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n7:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::UiTools::CheckToolInput",
+  "qualifiedName": "FnMcpServer::UiTools::CheckToolInput::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n7:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::UiTools::CheckToolInput",
+  "qualifiedName": "FnMcpServer::UiTools::CheckToolInput::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n8:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::UiTools::GateUiControl",
+  "qualifiedName": "FnMcpServer::UiTools::GateUiControl::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n8:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::UiTools::GateUiControl",
+  "qualifiedName": "FnMcpServer::UiTools::GateUiControl::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n9:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::UiTools::GateUiControl",
+  "qualifiedName": "FnMcpServer::UiTools::GateUiControl::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n9:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::UiTools::GateUiControl",
+  "qualifiedName": "FnMcpServer::UiTools::GateUiControl::toolResult",
+  "type": "ToolResult"
+ }
+}

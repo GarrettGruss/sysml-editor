@@ -1,0 +1,686 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n18",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 249,
+     "y": 129
+    },
+    {
+     "x": 447,
+     "y": 129
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n18"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 135,
+     "y": 79
+    },
+    {
+     "x": 135,
+     "y": 43
+    },
+    {
+     "x": 447,
+     "y": 43
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 135,
+     "y": 179
+    },
+    {
+     "x": 135,
+     "y": 215
+    },
+    {
+     "x": 447,
+     "y": 215
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n8"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n10",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 270,
+     "y": 843
+    },
+    {
+     "x": 468,
+     "y": 843
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n10"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n16",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 145,
+     "y": 893
+    },
+    {
+     "x": 145,
+     "y": 929
+    },
+    {
+     "x": 468,
+     "y": 929
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n16"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n17",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 145,
+     "y": 793
+    },
+    {
+     "x": 145,
+     "y": 757
+    },
+    {
+     "x": 468,
+     "y": 757
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n17"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n14",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 148,
+     "y": 317
+    },
+    {
+     "x": 148,
+     "y": 281
+    },
+    {
+     "x": 474,
+     "y": 281
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n14"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n15",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 276,
+     "y": 367
+    },
+    {
+     "x": 474,
+     "y": 367
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n15"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 148,
+     "y": 417
+    },
+    {
+     "x": 148,
+     "y": 453
+    },
+    {
+     "x": 474,
+     "y": 453
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n11",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 555
+    },
+    {
+     "x": 149,
+     "y": 519
+    },
+    {
+     "x": 475,
+     "y": 519
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n11"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n12",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 605
+    },
+    {
+     "x": 475,
+     "y": 605
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n12"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n13",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 655
+    },
+    {
+     "x": 149,
+     "y": 691
+    },
+    {
+     "x": 475,
+     "y": 691
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n13"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Diagram webview own?\nAuto layout owns 12 modules; the 3 with most entry points are shown, 9 more are in src/webview/diagram (9).\nEdge routing owns 14 modules; the 3 with most entry points are shown, 11 more are in src/webview/diagram (11).\nRenderer owns 14 modules; the 3 with most entry points are shown, 11 more are in src/webview/diagram (11).\nPalette and properties owns 4 modules; the 3 with most entry points are shown, 1 more are in src/webview/diagram (1).",
+  "title": "Code ownership: Diagram webview: Auto layout, Edge routing, Renderer and Palette and properties"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 195,
+    "x": 468,
+    "y": 820
+   },
+   "id": "n10",
+   "keyword": "«part»",
+   "label": "src_webview_diagram_marker",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_diagram_marker",
+    "qualifiedName": "PhysicalModel::src_webview_diagram_marker"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 193,
+    "x": 475,
+    "y": 496
+   },
+   "id": "n11",
+   "keyword": "«part»",
+   "label": "src_webview_diagram_panels",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_diagram_panels",
+    "qualifiedName": "PhysicalModel::src_webview_diagram_panels"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 213,
+    "x": 475,
+    "y": 582
+   },
+   "id": "n12",
+   "keyword": "«part»",
+   "label": "src_webview_diagram_path_strip",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_diagram_path_strip",
+    "qualifiedName": "PhysicalModel::src_webview_diagram_path_strip"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 205,
+    "x": 475,
+    "y": 668
+   },
+   "id": "n13",
+   "keyword": "«part»",
+   "label": "src_webview_diagram_relations",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_diagram_relations",
+    "qualifiedName": "PhysicalModel::src_webview_diagram_relations"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 213,
+    "x": 474,
+    "y": 258
+   },
+   "id": "n14",
+   "keyword": "«part»",
+   "label": "src_webview_diagram_route_edit",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_diagram_route_edit",
+    "qualifiedName": "PhysicalModel::src_webview_diagram_route_edit"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 196,
+    "x": 474,
+    "y": 344
+   },
+   "id": "n15",
+   "keyword": "«part»",
+   "label": "src_webview_diagram_routing",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_diagram_routing",
+    "qualifiedName": "PhysicalModel::src_webview_diagram_routing"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 175,
+    "x": 468,
+    "y": 906
+   },
+   "id": "n16",
+   "keyword": "«part»",
+   "label": "src_webview_diagram_svg",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_diagram_svg",
+    "qualifiedName": "PhysicalModel::src_webview_diagram_svg"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 224,
+    "x": 468,
+    "y": 734
+   },
+   "id": "n17",
+   "keyword": "«part»",
+   "label": "src_webview_diagram_zoom_detail",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_diagram_zoom_detail",
+    "qualifiedName": "PhysicalModel::src_webview_diagram_zoom_detail"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 225,
+    "x": 447,
+    "y": 106
+   },
+   "id": "n18",
+   "keyword": "«part»",
+   "label": "src_webview_diagram_keep_routes",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_diagram_keep_routes",
+    "qualifiedName": "PhysicalModel::src_webview_diagram_keep_routes"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+   "geometry": {
+    "h": 100,
+    "w": 229,
+    "x": 20,
+    "y": 79
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "AutoLayout",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AutoLayout",
+    "qualifiedName": "DiagramWebviewStructure::AutoLayout"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 20,
+    "y": 317
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "EdgeRouting",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EdgeRouting",
+    "qualifiedName": "DiagramWebviewStructure::EdgeRouting"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The palette of element kinds, the Properties panel with the rows of what is inside, connected and shown elsewhere, the strip with the path, Go Up and Open Inside, and the sizes and hiding of the panels.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 555
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "PaletteAndProperties",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The palette of element kinds, the Properties panel with the rows of what is inside, connected and shown elsewhere, the strip with the path, Go Up and Open Inside, and the sizes and hiding of the panels.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PaletteAndProperties",
+    "qualifiedName": "DiagramWebviewStructure::PaletteAndProperties"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 20,
+    "y": 793
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "Renderer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Renderer",
+    "qualifiedName": "DiagramWebviewStructure::Renderer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 209,
+    "x": 474,
+    "y": 430
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "src_webview_diagram_geometry",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_diagram_geometry",
+    "qualifiedName": "PhysicalModel::src_webview_diagram_geometry"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 237,
+    "x": 447,
+    "y": 20
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "src_webview_diagram_layout_groups",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_diagram_layout_groups",
+    "qualifiedName": "PhysicalModel::src_webview_diagram_layout_groups"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 224,
+    "x": 447,
+    "y": 192
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "src_webview_diagram_layout_lines",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_diagram_layout_lines",
+    "qualifiedName": "PhysicalModel::src_webview_diagram_layout_lines"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "DiagramWebviewStructure::DiagramWebview"
+}

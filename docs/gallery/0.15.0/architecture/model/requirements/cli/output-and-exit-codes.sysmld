@@ -1,0 +1,505 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqCli::CliCapability",
+  "sources": [
+    "logical/requirements/cli.sysml",
+    "logical/structure/cli.sysml",
+    "logical/structure/language-server.sysml",
+    "logical/structure/mcp-server.sysml",
+    "logical/structure/rust-core-edit.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "CliStructure::CheckAndFormat",
+      "x": 750,
+      "y": 404,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "CliStructure::Cli",
+      "x": 23,
+      "y": 264,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "CliStructure::Dispatch",
+      "x": 20,
+      "y": 554,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "CliStructure::ModelVerbs",
+      "x": 747,
+      "y": 144,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "CliStructure::SkillsInstall",
+      "x": 40,
+      "y": 160,
+      "w": 233,
+      "h": 84
+    },
+    {
+      "id": "n15",
+      "ref": "LanguageServerStructure::DocumentsSnapshot",
+      "x": 20,
+      "y": 404,
+      "w": 259,
+      "h": 84
+    },
+    {
+      "id": "n16",
+      "ref": "McpServerStructure::SysmlMcpCommand",
+      "x": 20,
+      "y": 20,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "RustCoreEditStructure::BatchApply",
+      "x": 745,
+      "y": 20,
+      "w": 258,
+      "h": 84
+    },
+    {
+      "id": "n18",
+      "ref": "RustCoreEditStructure::Facade",
+      "x": 31,
+      "y": 961,
+      "w": 249,
+      "h": 100
+    },
+    {
+      "id": "n19",
+      "ref": "RustCoreStructure::CheckReport",
+      "x": 748,
+      "y": 264,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqCli::CliCapability::CLICommands",
+      "x": 471,
+      "y": 281,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqCli::CliCapability::MachineReadableOutput",
+      "x": 472,
+      "y": 664,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqCli::CliCapability::DiagnosticObject",
+      "x": 472,
+      "y": 944,
+      "w": 244,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqCli::CliCapability::ExitCodes",
+      "x": 472,
+      "y": 804,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqCli::CliCapability::MCPAndSkillsCommands",
+      "x": 465,
+      "y": 37,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqCli::CliCapability::HelpWithExamples",
+      "x": 472,
+      "y": 524,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqCli::CliCapability::CheckCommand",
+      "x": 1197,
+      "y": 281,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqCli::CliCapability::ApplyCommand",
+      "x": 1195,
+      "y": 29,
+      "w": 256,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqCli",
+        "kind": "satisfy",
+        "ends": [
+          "CliCapability::CLICommands",
+          "CliStructure::Cli"
+        ]
+      },
+      "source": "n11",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 314
+        },
+        {
+          "x": 471,
+          "y": 314
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqCli",
+        "kind": "satisfy",
+        "ends": [
+          "CliCapability::HelpWithExamples",
+          "CliStructure::Dispatch"
+        ]
+      },
+      "source": "n12",
+      "target": "n7",
+      "points": [
+        {
+          "x": 280,
+          "y": 574
+        },
+        {
+          "x": 472,
+          "y": 574
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqCli",
+        "kind": "satisfy",
+        "ends": [
+          "CliCapability::CheckCommand",
+          "CliStructure::CheckAndFormat"
+        ]
+      },
+      "source": "n10",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1005,
+          "y": 454
+        },
+        {
+          "x": 1327,
+          "y": 454
+        },
+        {
+          "x": 1327,
+          "y": 381
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqCli",
+        "kind": "satisfy",
+        "ends": [
+          "CliCapability::CheckCommand",
+          "RustCoreStructure::CheckReport"
+        ]
+      },
+      "source": "n19",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1005,
+          "y": 314
+        },
+        {
+          "x": 1197,
+          "y": 314
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqCli",
+        "kind": "satisfy",
+        "ends": [
+          "CliCapability::ApplyCommand",
+          "CliStructure::ModelVerbs"
+        ]
+      },
+      "source": "n13",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1003,
+          "y": 194
+        },
+        {
+          "x": 1323,
+          "y": 194
+        },
+        {
+          "x": 1323,
+          "y": 129
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "ReqCli",
+        "kind": "satisfy",
+        "ends": [
+          "CliCapability::ApplyCommand",
+          "RustCoreEditStructure::BatchApply"
+        ]
+      },
+      "source": "n17",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1003,
+          "y": 49
+        },
+        {
+          "x": 1195,
+          "y": 49
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqCli",
+        "kind": "satisfy",
+        "ends": [
+          "CliCapability::CLICommands",
+          "LanguageServerStructure::DocumentsSnapshot"
+        ]
+      },
+      "source": "n15",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 425
+        },
+        {
+          "x": 600,
+          "y": 425
+        },
+        {
+          "x": 600,
+          "y": 381
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqCli",
+        "kind": "satisfy",
+        "ends": [
+          "CliCapability::MachineReadableOutput",
+          "CliStructure::Dispatch"
+        ]
+      },
+      "source": "n12",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 594
+        },
+        {
+          "x": 316,
+          "y": 594
+        },
+        {
+          "x": 316,
+          "y": 714
+        },
+        {
+          "x": 472,
+          "y": 714
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqCli",
+        "kind": "satisfy",
+        "ends": [
+          "CliCapability::DiagnosticObject",
+          "CliStructure::Dispatch"
+        ]
+      },
+      "source": "n12",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 634
+        },
+        {
+          "x": 296,
+          "y": 634
+        },
+        {
+          "x": 296,
+          "y": 977
+        },
+        {
+          "x": 472,
+          "y": 977
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqCli",
+        "kind": "satisfy",
+        "ends": [
+          "CliCapability::DiagnosticObject",
+          "RustCoreEditStructure::Facade"
+        ]
+      },
+      "source": "n18",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 1011
+        },
+        {
+          "x": 472,
+          "y": 1011
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqCli",
+        "kind": "satisfy",
+        "ends": [
+          "CliCapability::ExitCodes",
+          "CliStructure::Dispatch"
+        ]
+      },
+      "source": "n12",
+      "target": "n5",
+      "points": [
+        {
+          "x": 280,
+          "y": 614
+        },
+        {
+          "x": 306,
+          "y": 614
+        },
+        {
+          "x": 306,
+          "y": 854
+        },
+        {
+          "x": 472,
+          "y": 854
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqCli",
+        "kind": "satisfy",
+        "ends": [
+          "CliCapability::MCPAndSkillsCommands",
+          "McpServerStructure::SysmlMcpCommand"
+        ]
+      },
+      "source": "n16",
+      "target": "n6",
+      "points": [
+        {
+          "x": 273,
+          "y": 70
+        },
+        {
+          "x": 465,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqCli",
+        "kind": "satisfy",
+        "ends": [
+          "CliCapability::MCPAndSkillsCommands",
+          "CliStructure::SkillsInstall"
+        ]
+      },
+      "source": "n14",
+      "target": "n6",
+      "points": [
+        {
+          "x": 273,
+          "y": 181
+        },
+        {
+          "x": 595,
+          "y": 181
+        },
+        {
+          "x": 595,
+          "y": 137
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about output and exit codes (cli), and which parts do it?\nCLI: The `sysml` command line: parse, validate, edit, query and tool commands that work with or without a running server.",
+    "title": "CLI: output and exit codes"
+  }
+}

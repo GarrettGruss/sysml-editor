@@ -1,0 +1,851 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 470
+    },
+    {
+     "x": 296,
+     "y": 470
+    },
+    {
+     "x": 296,
+     "y": 476
+    },
+    {
+     "x": 426,
+     "y": 476
+    },
+    {
+     "x": 426,
+     "y": 363
+    },
+    {
+     "x": 472,
+     "y": 363
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 190
+    },
+    {
+     "x": 472,
+     "y": 190
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1007,
+     "y": 446
+    },
+    {
+     "x": 1103,
+     "y": 446
+    },
+    {
+     "x": 1103,
+     "y": 487
+    },
+    {
+     "x": 1199,
+     "y": 487
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 882,
+     "y": 577
+    },
+    {
+     "x": 882,
+     "y": 521
+    },
+    {
+     "x": 1199,
+     "y": 521
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1008,
+     "y": 70
+    },
+    {
+     "x": 1200,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n17"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1007,
+     "y": 643
+    },
+    {
+     "x": 1199,
+     "y": 643
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n18"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1007,
+     "y": 466
+    },
+    {
+     "x": 1023,
+     "y": 466
+    },
+    {
+     "x": 1023,
+     "y": 610
+    },
+    {
+     "x": 1199,
+     "y": 610
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n18"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 330
+    },
+    {
+     "x": 472,
+     "y": 330
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1007,
+     "y": 190
+    },
+    {
+     "x": 1199,
+     "y": 190
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1007,
+     "y": 406
+    },
+    {
+     "x": 1023,
+     "y": 406
+    },
+    {
+     "x": 1023,
+     "y": 223
+    },
+    {
+     "x": 1199,
+     "y": 223
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 495
+    },
+    {
+     "x": 472,
+     "y": 495
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 610
+    },
+    {
+     "x": 600,
+     "y": 610
+    },
+    {
+     "x": 600,
+     "y": 574
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 70
+    },
+    {
+     "x": 472,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1007,
+     "y": 426
+    },
+    {
+     "x": 1328,
+     "y": 426
+    },
+    {
+     "x": 1328,
+     "y": 397
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 445
+    },
+    {
+     "x": 418,
+     "y": 445
+    },
+    {
+     "x": 418,
+     "y": 223
+    },
+    {
+     "x": 472,
+     "y": 223
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "satisfy",
+   "target": "n15"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about editing in place and properties (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.\nLeft out because they only share the work: Palette and properties, Diagram layout commands, Model service, Properties state",
+  "title": "Diagram editor: editing in place and properties"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The user SHALL be able to rename elements inline on the diagram and edit common properties (name, short name, type, multiplicity, documentation) in a properties panel; these edits SHALL modify the SysML text.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 472,
+    "y": 297
+   },
+   "id": "n1",
+   "keyword": "«requirement»",
+   "label": "<DED-12> InlineAndPropertyEditing",
+   "props": {
+    "documentation": "The user SHALL be able to rename elements inline on the diagram and edit common properties (name, short name, type, multiplicity, documentation) in a properties panel; these edits SHALL modify the SysML text.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "InlineAndPropertyEditing",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::InlineAndPropertyEditing",
+    "shortName": "DED-12"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tree of named elements (kind, names, qualified names, owner, children, unresolved relationship targets) derived from the syntax tree.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 747,
+    "y": 140
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "ElementModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The tree of named elements (kind, names, qualified names, owner, children, unresolved relationship targets) derived from the syntax tree.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ElementModel",
+    "qualifiedName": "RustCoreStructure::ElementModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The model SHALL record the direction of `in`, `out`, and `inout` features. Compartments SHALL show them as \"parameters\" with the direction.",
+   "geometry": {
+    "h": 100,
+    "w": 238,
+    "x": 1199,
+    "y": 157
+   },
+   "id": "n11",
+   "keyword": "«requirement»",
+   "label": "<DED-30> DirectedFeatures",
+   "props": {
+    "documentation": "The model SHALL record the direction of `in`, `out`, and `inout` features. Compartments SHALL show them as \"parameters\" with the direction.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DirectedFeatures",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::DirectedFeatures",
+    "shortName": "DED-30"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Double-clicking the description SHALL open a multi-line inline input: Enter or a click outside saves, Shift+Enter adds a line, Escape cancels. Saving SHALL rewrite or add the `doc` comment (model edit, saved at once); an empty result removes it; `star-slash` is stored as `star-backslash-slash`. Elements without a doc SHALL have \"Add Description\" in the context menu. A per-diagram toggle SHALL show or hide descriptions, stored as diagram style (layout edit).",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 472,
+    "y": 474
+   },
+   "id": "n12",
+   "keyword": "«requirement»",
+   "label": "<DED-43> EditDocumentationInline",
+   "props": {
+    "documentation": "Double-clicking the description SHALL open a multi-line inline input: Enter or a click outside saves, Shift+Enter adds a line, Escape cancels. Saving SHALL rewrite or add the `doc` comment (model edit, saved at once); an empty result removes it; `star-slash` is stored as `star-backslash-slash`. Elements without a doc SHALL have \"Add Description\" in the context menu. A per-diagram toggle SHALL show or hide descriptions, stored as diagram style (layout edit).",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "EditDocumentationInline",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::EditDocumentationInline",
+    "shortName": "DED-43"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A diagram SHALL support a frame, a banner and node style properties (fill, line, font), stored in the diagram file only when the user saves.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 472,
+    "y": 20
+   },
+   "id": "n13",
+   "keyword": "«requirement»",
+   "label": "<DED-69> FrameBannerAndStyle",
+   "props": {
+    "documentation": "A diagram SHALL support a frame, a banner and node style properties (fill, line, font), stored in the diagram file only when the user saves.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FrameBannerAndStyle",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::FrameBannerAndStyle",
+    "shortName": "DED-69"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "When a diagram shows a feature that a usage inherits from its definition, the feature SHALL be drawn as inherited and SHALL NOT be deleted, renamed, or retyped from that usage, by a person or by an agent. The refusal SHALL offer navigation to the definition. Adding a feature inside a usage SHALL add it to that usage only and SHALL NOT change the definition.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 1199,
+    "y": 297
+   },
+   "id": "n14",
+   "keyword": "«requirement»",
+   "label": "<DED-13> InheritedFeaturesAreReadOnly",
+   "props": {
+    "documentation": "When a diagram shows a feature that a usage inherits from its definition, the feature SHALL be drawn as inherited and SHALL NOT be deleted, renamed, or retyped from that usage, by a person or by an agent. The refusal SHALL offer navigation to the definition. Adding a feature inside a usage SHALL add it to that usage only and SHALL NOT change the definition.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "InheritedFeaturesAreReadOnly",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::InheritedFeaturesAreReadOnly",
+    "shortName": "DED-13"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Double-clicking an element's name SHALL open an inline input with the name selected. Enter or a click outside SHALL save a model rename with references updated; Escape SHALL cancel. Inherited elements SHALL NOT offer the input and SHALL have a tooltip saying why.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 472,
+    "y": 157
+   },
+   "id": "n15",
+   "keyword": "«requirement»",
+   "label": "<DED-41> InlineRename",
+   "props": {
+    "documentation": "Double-clicking an element's name SHALL open an inline input with the name selected. Enter or a click outside SHALL save a model rename with references updated; Escape SHALL cancel. Inherited elements SHALL NOT offer the input and SHALL have a tooltip saying why.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "InlineRename",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::InlineRename",
+    "shortName": "DED-41"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "In Action Flow, an action's directed features (own and inherited) SHALL be drawn as pins on its border, inputs left or top and outputs right or bottom, labelled with the name and with the type in the tooltip. Item flows SHALL connect pin to pin with the item type as label. New and reconnected flows SHALL be able to target a pin and write the dotted feature path. Pins SHALL be placed by ELK as ports and be slidable along the border (layout edit). Inherited pins SHALL be read-only.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 1199,
+    "y": 437
+   },
+   "id": "n16",
+   "keyword": "«requirement»",
+   "label": "<DED-45> ParameterPins",
+   "props": {
+    "documentation": "In Action Flow, an action's directed features (own and inherited) SHALL be drawn as pins on its border, inputs left or top and outputs right or bottom, labelled with the name and with the type in the tooltip. Item flows SHALL connect pin to pin with the item type as label. New and reconnected flows SHALL be able to target a pin and write the dotted feature path. Pins SHALL be placed by ELK as ports and be slidable along the border (layout edit). Inherited pins SHALL be read-only.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ParameterPins",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ParameterPins",
+    "shortName": "DED-45"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The properties panel SHALL be a view in the SysML sidebar and SHALL show, for any selected element (from the diagram, the tree or the text cursor), name, kind, documentation, type, multiplicity and relationships. Edits SHALL go through the edit planner and be saved at once. On a usage, inherited features SHALL be shown read-only. The panel SHALL update when the text changes. It SHALL talk to the host only by message.",
+   "geometry": {
+    "h": 100,
+    "w": 261,
+    "x": 1200,
+    "y": 20
+   },
+   "id": "n17",
+   "keyword": "«requirement»",
+   "label": "<DED-64> PropertiesPanelForAnyElement",
+   "props": {
+    "documentation": "The properties panel SHALL be a view in the SysML sidebar and SHALL show, for any selected element (from the diagram, the tree or the text cursor), name, kind, documentation, type, multiplicity and relationships. Edits SHALL go through the edit planner and be saved at once. On a usage, inherited features SHALL be shown read-only. The panel SHALL update when the text changes. It SHALL talk to the host only by message.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "PropertiesPanelForAnyElement",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::PropertiesPanelForAnyElement",
+    "shortName": "DED-64"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A node SHALL show the first `doc` of its element in a description area below the name, wrapped and clipped with an ellipsis, with the full text in the tooltip. Inherited elements are read-only.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 1199,
+    "y": 577
+   },
+   "id": "n18",
+   "keyword": "«requirement»",
+   "label": "<DED-42> ShowDocumentationOnNodes",
+   "props": {
+    "documentation": "A node SHALL show the first `doc` of its element in a description area below the name, wrapped and clipped with an ellipsis, with the full text in the tooltip. Inherited elements are read-only.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ShowDocumentationOnNodes",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ShowDocumentationOnNodes",
+    "shortName": "DED-42"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 21,
+    "y": 420
+   },
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "Keyboard",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Keyboard",
+    "qualifiedName": "DiagramWebviewStructure::Keyboard"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 757,
+    "y": 577
+   },
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "Renderer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Renderer",
+    "qualifiedName": "DiagramWebviewStructure::Renderer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "DiagramState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramState",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 751,
+    "y": 392
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "DiagramViewModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramViewModel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Diagram Outline view, the Properties view and the search box above the tree, with their small web pages.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 750,
+    "y": 20
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "SidebarViews",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Diagram Outline view, the Properties view and the search box above the tree, with their small web pages.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SidebarViews",
+    "qualifiedName": "ExtensionHostStructure::SidebarViews"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 28,
+    "y": 560
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "PlanCore",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PlanCore",
+    "qualifiedName": "RustCoreEditStructure::PlanCore"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans that change one property of one element: its short name, multiplicity, visibility, type or direction.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 23,
+    "y": 280
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "PropertyEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans that change one property of one element: its short name, multiplicity, visibility, type or direction.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PropertyEdits",
+    "qualifiedName": "RustCoreEditStructure::PropertyEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 140
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "RenameMove",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RenameMove",
+    "qualifiedName": "RustCoreEditStructure::RenameMove"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqDiagramEditor::DiagramEditorCapability::InlineAndPropertyEditing"
+}

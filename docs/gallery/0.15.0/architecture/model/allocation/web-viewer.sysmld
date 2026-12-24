@@ -1,0 +1,265 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "WebViewerStructure::WebViewer",
+  "sources": [
+    "logical/structure/web-viewer.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "PhysicalModel::src_webview_viewer_view",
+      "x": 476,
+      "y": 582,
+      "w": 171,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "WebViewerStructure::GalleryBuild",
+      "x": 20,
+      "y": 79,
+      "w": 246,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n12",
+      "ref": "WebViewerStructure::ViewerData",
+      "x": 20,
+      "y": 317,
+      "w": 260,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n13",
+      "ref": "WebViewerStructure::ViewerPage",
+      "x": 20,
+      "y": 555,
+      "w": 258,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n2",
+      "ref": "PhysicalModel::scripts_gallery_build",
+      "x": 464,
+      "y": 20,
+      "w": 141,
+      "h": 46
+    },
+    {
+      "id": "n3",
+      "ref": "PhysicalModel::scripts_gallery_lib",
+      "x": 464,
+      "y": 106,
+      "w": 126,
+      "h": 46
+    },
+    {
+      "id": "n4",
+      "ref": "PhysicalModel::scripts_viewer_data",
+      "x": 464,
+      "y": 192,
+      "w": 135,
+      "h": 46
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::src_webview_viewer_details",
+      "x": 476,
+      "y": 668,
+      "w": 183,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::src_webview_viewer_levels",
+      "x": 478,
+      "y": 258,
+      "w": 179,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::src_webview_viewer_load",
+      "x": 478,
+      "y": 344,
+      "w": 170,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "PhysicalModel::src_webview_viewer_router",
+      "x": 478,
+      "y": 430,
+      "w": 180,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "PhysicalModel::src_webview_viewer_select",
+      "x": 476,
+      "y": 496,
+      "w": 179,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n11:n2": {
+      "points": [
+        {
+          "x": 143,
+          "y": 79
+        },
+        {
+          "x": 143,
+          "y": 43
+        },
+        {
+          "x": 464,
+          "y": 43
+        }
+      ]
+    },
+    "d:allocation:n11:n3": {
+      "points": [
+        {
+          "x": 266,
+          "y": 129
+        },
+        {
+          "x": 464,
+          "y": 129
+        }
+      ]
+    },
+    "d:allocation:n11:n4": {
+      "points": [
+        {
+          "x": 143,
+          "y": 179
+        },
+        {
+          "x": 143,
+          "y": 215
+        },
+        {
+          "x": 464,
+          "y": 215
+        }
+      ]
+    },
+    "d:allocation:n12:n6": {
+      "points": [
+        {
+          "x": 150,
+          "y": 317
+        },
+        {
+          "x": 150,
+          "y": 281
+        },
+        {
+          "x": 478,
+          "y": 281
+        }
+      ]
+    },
+    "d:allocation:n12:n7": {
+      "points": [
+        {
+          "x": 280,
+          "y": 367
+        },
+        {
+          "x": 478,
+          "y": 367
+        }
+      ]
+    },
+    "d:allocation:n12:n8": {
+      "points": [
+        {
+          "x": 150,
+          "y": 417
+        },
+        {
+          "x": 150,
+          "y": 453
+        },
+        {
+          "x": 478,
+          "y": 453
+        }
+      ]
+    },
+    "d:allocation:n13:n10": {
+      "points": [
+        {
+          "x": 278,
+          "y": 605
+        },
+        {
+          "x": 476,
+          "y": 605
+        }
+      ]
+    },
+    "d:allocation:n13:n5": {
+      "points": [
+        {
+          "x": 149,
+          "y": 655
+        },
+        {
+          "x": 149,
+          "y": 691
+        },
+        {
+          "x": 476,
+          "y": 691
+        }
+      ]
+    },
+    "d:allocation:n13:n9": {
+      "points": [
+        {
+          "x": 149,
+          "y": 555
+        },
+        {
+          "x": 149,
+          "y": 519
+        },
+        {
+          "x": 476,
+          "y": 519
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Web viewer own?\nViewer page owns 5 modules; the 3 with most entry points are shown, 2 more are in src/webview/viewer (2).\nViewer data owns 4 modules; the 3 with most entry points are shown, 1 more are in src/webview/viewer (1).\nGallery build owns 4 modules; the 3 with most entry points are shown, 1 more are in scripts (1).",
+    "title": "Code ownership: Web viewer"
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "SysmlPhysicalStructure::Operations",
+  "sources": [
+    "logical/structure/physical.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "PhysicalModel::crates__sysml_physical",
+      "x": 466,
+      "y": 344,
+      "w": 158,
+      "h": 46
+    },
+    {
+      "id": "n3",
+      "ref": "PhysicalModel::crates__sysml_physical__config",
+      "x": 466,
+      "y": 430,
+      "w": 207,
+      "h": 46
+    },
+    {
+      "id": "n4",
+      "ref": "PhysicalModel::crates__sysml_physical__init",
+      "x": 469,
+      "y": 20,
+      "w": 189,
+      "h": 46
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::crates__sysml_physical__library",
+      "x": 466,
+      "y": 258,
+      "w": 208,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::crates__sysml_physical__run",
+      "x": 469,
+      "y": 106,
+      "w": 191,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::crates__sysml_physical__tools",
+      "x": 469,
+      "y": 192,
+      "w": 200,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "SysmlPhysicalStructure::PhysicalConfig",
+      "x": 20,
+      "y": 317,
+      "w": 248,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n9",
+      "ref": "SysmlPhysicalStructure::PhysicalRun",
+      "x": 20,
+      "y": 22,
+      "w": 251,
+      "h": 84,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n8:n2": {
+      "points": [
+        {
+          "x": 268,
+          "y": 367
+        },
+        {
+          "x": 466,
+          "y": 367
+        }
+      ]
+    },
+    "d:allocation:n8:n3": {
+      "points": [
+        {
+          "x": 144,
+          "y": 417
+        },
+        {
+          "x": 144,
+          "y": 453
+        },
+        {
+          "x": 466,
+          "y": 453
+        }
+      ]
+    },
+    "d:allocation:n8:n5": {
+      "points": [
+        {
+          "x": 144,
+          "y": 317
+        },
+        {
+          "x": 144,
+          "y": 281
+        },
+        {
+          "x": 466,
+          "y": 281
+        }
+      ]
+    },
+    "d:allocation:n9:n4": {
+      "points": [
+        {
+          "x": 271,
+          "y": 43
+        },
+        {
+          "x": 469,
+          "y": 43
+        }
+      ]
+    },
+    "d:allocation:n9:n6": {
+      "points": [
+        {
+          "x": 255,
+          "y": 106
+        },
+        {
+          "x": 255,
+          "y": 129
+        },
+        {
+          "x": 469,
+          "y": 129
+        }
+      ]
+    },
+    "d:allocation:n9:n7": {
+      "points": [
+        {
+          "x": 146,
+          "y": 106
+        },
+        {
+          "x": 146,
+          "y": 215
+        },
+        {
+          "x": 469,
+          "y": 215
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Operations own?",
+    "title": "Code ownership: Operations"
+  }
+}

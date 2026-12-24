@@ -1,0 +1,659 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "runCommand"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "name": "[addChosen]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "offerAnswer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "addLibrary : AddDodafLibrary"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "offerAnswer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "runAgain : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "addLibrary : AddDodafLibrary"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "routeCall : RouteToolCall"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession flow",
+  "name": "diagramRequest : DiagramContentRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planViews : PlanDodafViews"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "makeDiagrams : CreateDiagramForAgent"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "makeDiagrams : CreateDiagramForAgent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "renderImages : RenderDiagramImage"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "succession flow",
+  "name": "builtDiagrams : BuiltDiagram",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "renderImages : RenderDiagramImage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "writeDocument : GenerateDodafDocument"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "succession flow",
+  "name": "report : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "writeDocument : GenerateDodafDocument"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeReport"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeReport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "generateCommand : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askAndCall : RunGenerateCommand"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "toolCall : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askAndCall : RunGenerateCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "routeCall : RouteToolCall"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession flow",
+  "name": "generateCall : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "routeCall : RouteToolCall"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "serveTool : ServeDodafGenerateTool"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "serveTool : ServeDodafGenerateTool"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "libraryPresent"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "name": "[hasDodafLibrary]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "libraryPresent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planViews : PlanDodafViews"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "libraryPresent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "offerLibrary : RunGenerateCommand"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession flow",
+  "name": "missingLibrary : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "offerLibrary : RunGenerateCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "answerOffer"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "answerOffer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "offerAnswer"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The command asks for the root and the folder and routes the generate tool to its handler in the editor; the plan decides the views from the tags; the diagram service draws each diagram and its image through the page; then the tables and the document are written.",
+  "kind": "action def",
+  "name": "GenerateDodafDocumentFlow",
+  "owner": "FlowDodafAndPreview",
+  "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow"
+ },
+ "n10": {
+  "documentation": "The extension copies the library into the workspace, and the command runs the tool again at once.",
+  "kind": "perform",
+  "name": "addLibrary",
+  "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow::generate",
+  "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::generate::addLibrary",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "offerAnswer"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "routeCall : RouteToolCall"
+   }
+  ],
+  "type": "FnExtensionHost::Generation::AddDodafLibrary"
+ },
+ "n11": {
+  "documentation": "The extension builds the tables, writes the document and the tables as Markdown and CSV, drops images no section uses, and reports what was written, skipped or empty.",
+  "kind": "perform",
+  "name": "writeDocument",
+  "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow::generate",
+  "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::generate::writeDocument",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "renderImages : RenderDiagramImage"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeReport"
+   }
+  ],
+  "type": "FnExtensionHost::Generation::GenerateDodafDocument"
+ },
+ "n12": {
+  "documentation": "The call is a live-session tool, so it stays in the extension.",
+  "kind": "perform",
+  "name": "routeCall",
+  "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow::router",
+  "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::router::routeCall",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "addLibrary : AddDodafLibrary"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askAndCall : RunGenerateCommand"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "serveTool : ServeDodafGenerateTool"
+   }
+  ],
+  "type": "FnMcpServer::AgentHosting::RouteToolCall"
+ },
+ "n13": {
+  "documentation": "The plan says which views the tags fill, reports the gaps and decides which element and which content each diagram view is drawn from.",
+  "kind": "perform",
+  "name": "planViews",
+  "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow::plan",
+  "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::plan::planViews",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "libraryPresent"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "makeDiagrams : CreateDiagramForAgent"
+   }
+  ],
+  "type": "FnExtensionHost::Planning::PlanDodafViews"
+ },
+ "n14": {
+  "documentation": "The diagram service makes or reuses the diagram of each view and lays it out through the page.",
+  "kind": "perform",
+  "name": "makeDiagrams",
+  "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow::images",
+  "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::images::makeDiagrams",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "renderImages : RenderDiagramImage"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "planViews : PlanDodafViews"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::Agent::CreateDiagramForAgent"
+ },
+ "n15": {
+  "documentation": "The diagram service renders the image of each diagram through the page, one at a time.",
+  "kind": "perform",
+  "name": "renderImages",
+  "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow::images",
+  "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::images::renderImages",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "makeDiagrams : CreateDiagramForAgent"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "writeDocument : GenerateDodafDocument"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::Agent::RenderDiagramImage"
+ },
+ "n16": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "runCommand"
+   }
+  ]
+ },
+ "n17": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "offerAnswer"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeReport"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "libraryPresent",
+  "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow",
+  "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::libraryPresent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "offerLibrary : RunGenerateCommand"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "planViews : PlanDodafViews"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "serveTool : ServeDodafGenerateTool"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "decide",
+  "name": "offerAnswer",
+  "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow",
+  "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::offerAnswer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "addLibrary : AddDodafLibrary"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "answerOffer"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler runs Generate DoDAF Document and picks the architecture root and the output folder.",
+  "kind": "perform",
+  "name": "runCommand",
+  "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow::modeler",
+  "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::modeler::runCommand",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "askAndCall : RunGenerateCommand"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The modeler chooses Add DoDAF Library, or dismisses the message.",
+  "kind": "perform",
+  "name": "answerOffer",
+  "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow::modeler",
+  "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::modeler::answerOffer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "offerAnswer"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "offerLibrary : RunGenerateCommand"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The modeler sees the report with the files written and opens the document.",
+  "kind": "perform",
+  "name": "seeReport",
+  "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow::modeler",
+  "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::modeler::seeReport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "writeDocument : GenerateDodafDocument"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The extension asks for the root and the folder and calls the generate tool.",
+  "kind": "perform",
+  "name": "askAndCall",
+  "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow::generate",
+  "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::generate::askAndCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "routeCall : RouteToolCall"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "runCommand"
+   }
+  ],
+  "type": "FnExtensionHost::Generation::RunGenerateCommand"
+ },
+ "n8": {
+  "documentation": "The extension runs the tool: generate, plan only, refresh diagrams or copy the library.",
+  "kind": "perform",
+  "name": "serveTool",
+  "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow::generate",
+  "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::generate::serveTool",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "libraryPresent"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "routeCall : RouteToolCall"
+   }
+  ],
+  "type": "FnExtensionHost::Generation::ServeDodafGenerateTool"
+ },
+ "n9": {
+  "documentation": "The library is missing: the extension shows the error with an Add DoDAF Library button.",
+  "kind": "perform",
+  "name": "offerLibrary",
+  "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow::generate",
+  "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::generate::offerLibrary",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "libraryPresent"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "answerOffer"
+   }
+  ],
+  "type": "FnExtensionHost::Generation::RunGenerateCommand"
+ },
+ "pin:n11:dodafRequest": {
+  "kind": "item",
+  "name": "dodafRequest",
+  "owner": "FnExtensionHost::Generation::GenerateDodafDocument",
+  "qualifiedName": "FnExtensionHost::Generation::GenerateDodafDocument::dodafRequest",
+  "type": "DodafRequest"
+ },
+ "pin:n11:dodafViewPlan": {
+  "kind": "item",
+  "name": "dodafViewPlan",
+  "owner": "FnExtensionHost::Generation::GenerateDodafDocument",
+  "qualifiedName": "FnExtensionHost::Generation::GenerateDodafDocument::dodafViewPlan",
+  "type": "DodafViewPlan"
+ },
+ "pin:n12:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::AgentHosting::RouteToolCall",
+  "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n12:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::AgentHosting::RouteToolCall",
+  "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n13:dodafViewPlan": {
+  "kind": "item",
+  "name": "dodafViewPlan",
+  "owner": "FnExtensionHost::Planning::PlanDodafViews",
+  "qualifiedName": "FnExtensionHost::Planning::PlanDodafViews::dodafViewPlan",
+  "type": "DodafViewPlan"
+ },
+ "pin:n15:agentDiagramAnswer": {
+  "kind": "item",
+  "name": "agentDiagramAnswer",
+  "owner": "FnExtensionHostDiagram::Agent::RenderDiagramImage",
+  "qualifiedName": "FnExtensionHostDiagram::Agent::RenderDiagramImage::agentDiagramAnswer",
+  "type": "AgentDiagramAnswer"
+ },
+ "pin:n7:dodafRequest": {
+  "kind": "item",
+  "name": "dodafRequest",
+  "owner": "FnExtensionHost::Generation::RunGenerateCommand",
+  "qualifiedName": "FnExtensionHost::Generation::RunGenerateCommand::dodafRequest",
+  "type": "DodafRequest"
+ },
+ "pin:n8:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnExtensionHost::Generation::ServeDodafGenerateTool",
+  "qualifiedName": "FnExtensionHost::Generation::ServeDodafGenerateTool::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n8:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnExtensionHost::Generation::ServeDodafGenerateTool",
+  "qualifiedName": "FnExtensionHost::Generation::ServeDodafGenerateTool::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n9:dodafRequest": {
+  "kind": "item",
+  "name": "dodafRequest",
+  "owner": "FnExtensionHost::Generation::RunGenerateCommand",
+  "qualifiedName": "FnExtensionHost::Generation::RunGenerateCommand::dodafRequest",
+  "type": "DodafRequest"
+ }
+}

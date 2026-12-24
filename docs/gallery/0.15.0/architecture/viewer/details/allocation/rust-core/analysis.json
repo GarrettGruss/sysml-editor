@@ -1,0 +1,208 @@
+{
+ "d:allocation:n10:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Validator"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__validate"
+   }
+  ]
+ },
+ "d:allocation:n7:n2": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Assist"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__assist"
+   }
+  ]
+ },
+ "d:allocation:n7:n4": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Assist"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__inlay"
+   }
+  ]
+ },
+ "d:allocation:n8:n3": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "CheckReport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__check"
+   }
+  ]
+ },
+ "d:allocation:n9:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Navigation"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__nav"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "Finds syntax errors, unresolved names and breaks of the specification rules in a file.",
+  "kind": "part def",
+  "name": "Validator",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Validator",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__validate"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "part",
+  "name": "crates__sysml_core__assist",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__assist",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Assist"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "part",
+  "name": "crates__sysml_core__check",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__check",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "CheckReport"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "part",
+  "name": "crates__sysml_core__inlay",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__inlay",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Assist"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "crates__sysml_core__nav",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__nav",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Navigation"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "crates__sysml_core__validate",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__validate",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Validator"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Hover text, completion lists and inlay hints for the text editor.",
+  "kind": "part def",
+  "name": "Assist",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Assist",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__assist"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__inlay"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Builds the one problem list an author reads after writing text: validation, the rule that a usage must not change an inherited feature, duplicate and shadowed names across files, DoDAF plan gaps, rename hints and layout drift, each problem with a fix hint.",
+  "kind": "part def",
+  "name": "CheckReport",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::CheckReport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__check"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Finds the element and the reference at a text position and answers definition, references, rename edits, symbol searches and semantic tokens.",
+  "kind": "part def",
+  "name": "Navigation",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Navigation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__nav"
+   }
+  ]
+ }
+}

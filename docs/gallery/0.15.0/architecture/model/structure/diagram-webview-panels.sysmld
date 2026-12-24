@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "DiagramWebviewStructure::DiagramWebview",
+  "sources": [
+    "logical/structure/diagram-webview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "DiagramWebviewStructure::DiagramWebview",
+      "x": 20,
+      "y": 20,
+      "w": 368,
+      "h": 394
+    },
+    {
+      "id": "n2",
+      "ref": "DiagramWebviewStructure::DiagramWebview::renderer",
+      "x": 123,
+      "y": 106,
+      "w": 133,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "DiagramWebviewStructure::DiagramWebview::paletteAndProperties",
+      "x": 30,
+      "y": 222,
+      "w": 275,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "DiagramWebviewStructure::DiagramWebview::shell",
+      "x": 138,
+      "y": 338,
+      "w": 90,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "DiagramWebviewStructure::DiagramWebview::rendererPanelCalls",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 188,
+          "y": 172
+        },
+        {
+          "x": 188,
+          "y": 242
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "DiagramWebviewStructure::DiagramWebview::rendererAnnouncementCalls",
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 276,
+          "y": 154
+        },
+        {
+          "x": 337,
+          "y": 154
+        },
+        {
+          "x": 337,
+          "y": 360
+        },
+        {
+          "x": 248,
+          "y": 360
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "DiagramWebviewStructure::DiagramWebview::pageRenderCalls",
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 248,
+          "y": 376
+        },
+        {
+          "x": 353,
+          "y": 376
+        },
+        {
+          "x": 353,
+          "y": 170
+        },
+        {
+          "x": 276,
+          "y": 170
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "DiagramWebviewStructure::DiagramWebview::panelAnnouncementCalls",
+      "source": "n3",
+      "target": "n4",
+      "points": [
+        {
+          "x": 202,
+          "y": 288
+        },
+        {
+          "x": 202,
+          "y": 358
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "DiagramWebviewStructure::DiagramWebview::pagePanelCalls",
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 232,
+          "y": 358
+        },
+        {
+          "x": 232,
+          "y": 288
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do the palette and the Properties panel work with the page?\nThe code of the leaves is in: Code ownership: Diagram webview: Auto layout, Edge routing, Renderer and Palette and properties.",
+    "title": "Diagram webview: Palette and Properties"
+  }
+}

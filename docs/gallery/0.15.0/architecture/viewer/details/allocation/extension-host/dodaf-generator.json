@@ -1,0 +1,224 @@
+{
+ "d:allocation:n2:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafGenerate"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_dodaf_document"
+   }
+  ]
+ },
+ "d:allocation:n2:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafGenerate"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_dodaf_generate"
+   }
+  ]
+ },
+ "d:allocation:n2:n9": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafGenerate"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_dodaf_tables_common"
+   }
+  ]
+ },
+ "d:allocation:n3:n4": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafPlan"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_dodaf_checks"
+   }
+  ]
+ },
+ "d:allocation:n3:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafPlan"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_dodaf_diagram_builds"
+   }
+  ]
+ },
+ "d:allocation:n3:n8": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafPlan"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_dodaf_library"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Generates the document: diagrams and their images, tables as Markdown and CSV, the document file and the library copies, and runs the commands and the agent tool that start it.",
+  "kind": "part def",
+  "name": "DodafGenerate",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::DodafGenerate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_dodaf_document"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_dodaf_generate"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_dodaf_tables_common"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Plans which DoDAF views a model supports from its tags, lists the gaps, reads the tags and decides what each diagram view is drawn from.",
+  "kind": "part def",
+  "name": "DodafPlan",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::DodafPlan",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_dodaf_checks"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_dodaf_diagram_builds"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_dodaf_library"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "part",
+  "name": "src_dodaf_checks",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_dodaf_checks",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DodafPlan"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "src_dodaf_diagram_builds",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_dodaf_diagram_builds",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DodafPlan"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "src_dodaf_document",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_dodaf_document",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DodafGenerate"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "src_dodaf_generate",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_dodaf_generate",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DodafGenerate"
+   }
+  ]
+ },
+ "n8": {
+  "kind": "part",
+  "name": "src_dodaf_library",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_dodaf_library",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DodafPlan"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "part",
+  "name": "src_dodaf_tables_common",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_dodaf_tables_common",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DodafGenerate"
+   }
+  ]
+ }
+}

@@ -1,0 +1,309 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 190
+    },
+    {
+     "x": 472,
+     "y": 190
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 296
+    },
+    {
+     "x": 601,
+     "y": 296
+    },
+    {
+     "x": 601,
+     "y": 257
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 49
+    },
+    {
+     "x": 468,
+     "y": 49
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 330
+    },
+    {
+     "x": 472,
+     "y": 330
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 425
+    },
+    {
+     "x": 602,
+     "y": 425
+    },
+    {
+     "x": 602,
+     "y": 406
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n4"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about extraction and stable identifiers (physical model), and which parts do it?\nPHM: The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model.",
+  "title": "Physical model: extraction and stable identifiers"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The system SHALL generate a physical SysML model from a codebase, with a `part` or `action` per module and public entry point, each carrying `@CodeRef { path; symbol; language; }`. The generated file SHALL NOT be hand-edited.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 472,
+    "y": 157
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<PHM-01> GeneratedPhysicalModel",
+   "props": {
+    "documentation": "The system SHALL generate a physical SysML model from a codebase, with a `part` or `action` per module and public entry point, each carrying `@CodeRef { path; symbol; language; }`. The generated file SHALL NOT be hand-edited.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "GeneratedPhysicalModel",
+    "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::GeneratedPhysicalModel",
+    "shortName": "PHM-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extractor SHALL reuse an element's `e_` ID when its symbol only moved or was renamed.",
+   "geometry": {
+    "h": 84,
+    "w": 291,
+    "x": 468,
+    "y": 28
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<PHM-02> StableIDsAcrossMovesAndRenames",
+   "props": {
+    "documentation": "The extractor SHALL reuse an element's `e_` ID when its symbol only moved or was renamed.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "StableIDsAcrossMovesAndRenames",
+    "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::StableIDsAcrossMovesAndRenames",
+    "shortName": "PHM-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The feature SHALL be implemented in a Rust crate extending the core library and exposed through the `sysml` CLI and agent tools.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 472,
+    "y": 306
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<PHM-06> RustImplementationOnly",
+   "props": {
+    "documentation": "The feature SHALL be implemented in a Rust crate extending the core library and exposed through the `sysml` CLI and agent tools.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RustImplementationOnly",
+    "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::RustImplementationOnly",
+    "shortName": "PHM-06"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "physical extract, allocate and check on the command line.",
+   "geometry": {
+    "h": 84,
+    "w": 246,
+    "x": 34,
+    "y": 404
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "PhysicalCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "physical extract, allocate and check on the command line.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PhysicalCommands",
+    "qualifiedName": "CliStructure::PhysicalCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Gives generated elements stable IDs across moves and renames by matching the code reference, then the symbol hash.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "PhysicalIds",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Gives generated elements stable IDs across moves and renames by matching the code reference, then the symbol hash.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PhysicalIds",
+    "qualifiedName": "SysmlPhysicalStructure::PhysicalIds"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The operations behind extract, allocate and check and the matching agent tools.",
+   "geometry": {
+    "h": 84,
+    "w": 251,
+    "x": 29,
+    "y": 280
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "PhysicalRun",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The operations behind extract, allocate and check and the matching agent tools.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PhysicalRun",
+    "qualifiedName": "SysmlPhysicalStructure::PhysicalRun"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Reads Rust, TypeScript and Python files with tree-sitter into modules, entry points and dependency edges, and renders them as SysML text.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 140
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "SourceExtraction",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reads Rust, TypeScript and Python files with tree-sitter into modules, entry points and dependency edges, and renders them as SysML text.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SourceExtraction",
+    "qualifiedName": "SysmlPhysicalStructure::SourceExtraction"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqPhysicalModel::PhysicalModelCapability"
+}

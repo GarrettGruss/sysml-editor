@@ -1,0 +1,581 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 699.33
+    },
+    {
+     "x": 317,
+     "y": 699.33
+    },
+    {
+     "x": 317,
+     "y": 470
+    },
+    {
+     "x": 479,
+     "y": 470
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 266,
+     "y": 70
+    },
+    {
+     "x": 458,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 865
+    },
+    {
+     "x": 347,
+     "y": 865
+    },
+    {
+     "x": 347,
+     "y": 767
+    },
+    {
+     "x": 479,
+     "y": 767
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 733
+    },
+    {
+     "x": 479,
+     "y": 733
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 840
+    },
+    {
+     "x": 337,
+     "y": 840
+    },
+    {
+     "x": 337,
+     "y": 627
+    },
+    {
+     "x": 479,
+     "y": 627
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 716
+    },
+    {
+     "x": 327,
+     "y": 716
+    },
+    {
+     "x": 327,
+     "y": 596
+    },
+    {
+     "x": 419,
+     "y": 596
+    },
+    {
+     "x": 419,
+     "y": 593
+    },
+    {
+     "x": 479,
+     "y": 593
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 890
+    },
+    {
+     "x": 479,
+     "y": 890
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 666
+    },
+    {
+     "x": 297,
+     "y": 666
+    },
+    {
+     "x": 297,
+     "y": 207
+    },
+    {
+     "x": 479,
+     "y": 207
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 149,
+     "y": 247
+    },
+    {
+     "x": 149,
+     "y": 178
+    },
+    {
+     "x": 479,
+     "y": 178
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 682.67
+    },
+    {
+     "x": 307,
+     "y": 682.67
+    },
+    {
+     "x": 307,
+     "y": 347
+    },
+    {
+     "x": 479,
+     "y": 347
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 313
+    },
+    {
+     "x": 479,
+     "y": 313
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about calls and files (project servers), and which parts do it?\nPSV: Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs.",
+  "title": "Project servers: calls and files"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Finds and starts the sysml server binary, runs the language client over it, supervises it with a restart policy, passes the project settings, answers the server's requests for the editor and decides which project a tool call acts on.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 247
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "ServerLink",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Finds and starts the sysml server binary, runs the language client over it, supervises it with a restart policy, passes the project settings, answers the server's requests for the editor and decides which project a tool call acts on.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ServerLink",
+    "qualifiedName": "ExtensionHostStructure::ServerLink"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The state of one project: its engine, element IDs and bookkeeping, and the mapping of files to projects when a workspace holds several. It also decides which project answers a request and runs listing tools across all projects.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 23,
+    "y": 650
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "ProjectState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state of one project: its engine, element IDs and bookkeeping, and the mapping of files to projects when a workspace holds several. It also decides which project answers a request and runs listing tools across all projects.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ProjectState",
+    "qualifiedName": "LanguageServerStructure::ProjectState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Gives every element an ID that survives renames and moves and keeps the IDs in the project's ids file.",
+   "geometry": {
+    "h": 100,
+    "w": 242,
+    "x": 35,
+    "y": 815
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "ElementIds",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Gives every element an ID that survives renames and moves and keeps the IDs in the project's ids file.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ElementIds",
+    "qualifiedName": "RustCoreStructure::ElementIds"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A model request or agent tool call SHALL run in the project given by its `project` argument, else in the one project to which every file, diagram and element it names belongs, else in the only project. Any other call SHALL be refused with `project-ambiguous`, the names and roots of the projects, and no change.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 479,
+    "y": 140
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<PSV-06> ProjectOfACall",
+   "props": {
+    "documentation": "A model request or agent tool call SHALL run in the project given by its `project` argument, else in the one project to which every file, diagram and element it names belongs, else in the only project. Any other call SHALL be refused with `project-ambiguous`, the names and roots of the projects, and no change.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ProjectOfACall",
+    "qualifiedName": "ReqProjectServers::ProjectServersCapability::ProjectOfACall",
+    "shortName": "PSV-06"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "While all folders share one model, a write call that names a `project` SHALL be refused with no change when it would change a file of another project or when no single open project has that name.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 479,
+    "y": 280
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<PSV-23> ProjectNamedWithOneModel",
+   "props": {
+    "documentation": "While all folders share one model, a write call that names a `project` SHALL be refused with no change when it would change a file of another project or when no single open project has that name.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ProjectNamedWithOneModel",
+    "qualifiedName": "ReqProjectServers::ProjectServersCapability::ProjectNamedWithOneModel",
+    "shortName": "PSV-23"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A tool call that lists files, diagrams, elements or problems and names no project SHALL answer for every project, each result with its project.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 479,
+    "y": 420
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<PSV-07> CallsThatList",
+   "props": {
+    "documentation": "A tool call that lists files, diagrams, elements or problems and names no project SHALL answer for every project, each result with its project.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CallsThatList",
+    "qualifiedName": "ReqProjectServers::ProjectServersCapability::CallsThatList",
+    "shortName": "PSV-07"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A CLI command that reaches a running server SHALL act on the project of the folder it was started in.",
+   "geometry": {
+    "h": 100,
+    "w": 283,
+    "x": 458,
+    "y": 20
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<PSV-08> CommandLineInAnOpenWorkspace",
+   "props": {
+    "documentation": "A CLI command that reaches a running server SHALL act on the project of the folder it was started in.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CommandLineInAnOpenWorkspace",
+    "qualifiedName": "ReqProjectServers::ProjectServersCapability::CommandLineInAnOpenWorkspace",
+    "shortName": "PSV-08"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Each project SHALL keep its element IDs in `.sysml/ids.json` at its own root, for its own files only, with paths relative to that root.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 479,
+    "y": 700
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<PSV-09> IDFilePerProject",
+   "props": {
+    "documentation": "Each project SHALL keep its element IDs in `.sysml/ids.json` at its own root, for its own files only, with paths relative to that root.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "IDFilePerProject",
+    "qualifiedName": "ReqProjectServers::ProjectServersCapability::IDFilePerProject",
+    "shortName": "PSV-09"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "An ID file that holds entries of other open projects SHALL be divided when it is loaded, after a backup copy is made. Each entry SHALL be moved to the ID file of the project its file belongs to, with its ID unchanged. Where that ID file already has entries for the same file, those SHALL be kept instead.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 479,
+    "y": 560
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<PSV-10> MigrationOfASharedIDFile",
+   "props": {
+    "documentation": "An ID file that holds entries of other open projects SHALL be divided when it is loaded, after a backup copy is made. Each entry SHALL be moved to the ID file of the project its file belongs to, with its ID unchanged. Where that ID file already has entries for the same file, those SHALL be kept instead.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "MigrationOfASharedIDFile",
+    "qualifiedName": "ReqProjectServers::ProjectServersCapability::MigrationOfASharedIDFile",
+    "shortName": "PSV-10"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "An entry SHALL be removed from the old ID file only after it was written to its new one, and an entry whose file belongs to no open project SHALL stay in the old file.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 479,
+    "y": 840
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<PSV-11> MigrationLosesNoEntry",
+   "props": {
+    "documentation": "An entry SHALL be removed from the old ID file only after it was written to its new one, and an entry whose file belongs to no open project SHALL stay in the old file.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "MigrationLosesNoEntry",
+    "qualifiedName": "ReqProjectServers::ProjectServersCapability::MigrationLosesNoEntry",
+    "shortName": "PSV-11"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Loads the workspace from disk, plans with the core, applies a plan to the files atomically, keeps the ID file in step, and reads the discovery records of the language servers that are running for a workspace.",
+   "geometry": {
+    "h": 100,
+    "w": 246,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "HeadlessAccess",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Loads the workspace from disk, plans with the core, applies a plan to the files atomically, keeps the ID file in step, and reads the discovery records of the language servers that are running for a workspace.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "HeadlessAccess",
+    "qualifiedName": "CliStructure::HeadlessAccess"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqProjectServers::ProjectServersCapability"
+}

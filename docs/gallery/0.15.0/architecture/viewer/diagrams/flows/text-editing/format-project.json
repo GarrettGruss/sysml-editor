@@ -1,0 +1,766 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 249
+    },
+    {
+     "x": 154,
+     "y": 249
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "projectEdits : LspReply",
+   "points": [
+    {
+     "x": 976,
+     "y": 520
+    },
+    {
+     "x": 796,
+     "y": 520
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "summary : ScreenUpdate",
+   "points": [
+    {
+     "x": 543,
+     "y": 520
+    },
+    {
+     "x": 403,
+     "y": 520
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e12",
+   "points": [
+    {
+     "x": 148,
+     "y": 520
+    },
+    {
+     "x": 66,
+     "y": 520
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "formatProject : UserAction",
+   "points": [
+    {
+     "x": 397,
+     "y": 249
+    },
+    {
+     "x": 543,
+     "y": 249
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "formatProjectRequest : LspMessage",
+   "points": [
+    {
+     "x": 797,
+     "y": 249
+    },
+    {
+     "x": 969,
+     "y": 249
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e4",
+   "label": "projectFiles : CoreRequest",
+   "points": [
+    {
+     "x": 1237,
+     "y": 249
+    },
+    {
+     "x": 1379,
+     "y": 249
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "points": [
+    {
+     "x": 1501,
+     "y": 326
+    },
+    {
+     "x": 1501,
+     "y": 366
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "label": "[fileHasNoSyntaxErrors]",
+   "points": [
+    {
+     "x": 1521,
+     "y": 386
+    },
+    {
+     "x": 1540,
+     "y": 386
+    },
+    {
+     "x": 1540,
+     "y": 465
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 1481,
+     "y": 386
+    },
+    {
+     "x": 1103,
+     "y": 386
+    },
+    {
+     "x": 1103,
+     "y": 446
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "formattedFiles : CoreResult",
+   "points": [
+    {
+     "x": 1372,
+     "y": 520
+    },
+    {
+     "x": 1230,
+     "y": 520
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n8"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler formats every own file of the project with one command (SysML: Format Project) and is told how many files changed, were already formatted or were skipped.",
+  "title": "Flow: Format project"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server computes the edits of all files from the open text, the extension applies them as one undo step and saves the files that were clean before; files with unsaved edits stay unsaved.",
+   "geometry": {
+    "h": 618,
+    "w": 1679,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "FormatProjectFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The server computes the edits of all files from the open text, the extension applies them as one undo step and saves the files that were clean before; files with unsaved edits stay unsaved.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "FormatProjectFlow",
+    "qualifiedName": "FlowTextEditing::FormatProjectFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core compares the tokens of each result with the original.",
+   "geometry": {
+    "h": 110,
+    "w": 258,
+    "x": 1352,
+    "y": 445
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "proveSameTokens : VerifyFormatResult",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::FormatProjectFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core compares the tokens of each result with the original.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "proveSameTokens",
+    "qualifiedName": "FlowTextEditing::FormatProjectFlow::core::proveSameTokens",
+    "type": "FnRustCore::Formatting::VerifyFormatResult"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 219
+   },
+   "id": "n11",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 487
+   },
+   "id": "n12",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1461,
+    "y": 346
+   },
+   "id": "n2",
+   "label": "fileParses",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "fileParses",
+    "qualifiedName": "FlowTextEditing::FormatProjectFlow::fileParses"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler runs SysML: Format Project.",
+   "geometry": {
+    "h": 68,
+    "w": 243,
+    "x": 134,
+    "y": 195
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "runCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::FormatProjectFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler runs SysML: Format Project.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "runCommand",
+    "qualifiedName": "FlowTextEditing::FormatProjectFlow::modeler::runCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler reads the summary: how many files were formatted, were already formatted or were skipped, and which stay unsaved.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 128,
+    "y": 450
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "seeSummary",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::FormatProjectFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler reads the summary: how many files were formatted, were already formatted or were skipped, and which stay unsaved.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeSummary",
+    "qualifiedName": "FlowTextEditing::FormatProjectFlow::modeler::seeSummary"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension picks the project of the active file and asks the server for the format edits of all its files.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 523,
+    "y": 179
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "askEdits : FormatProjectCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::FormatProjectFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension picks the project of the active file and asks the server for the format edits of all its files.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askEdits",
+    "qualifiedName": "FlowTextEditing::FormatProjectFlow::host::askEdits",
+    "type": "FnExtensionHost::Requests::FormatProjectCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension applies all edits as one undo step, saves the files that had no unsaved edits before and leaves the others unsaved.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 523,
+    "y": 450
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "applyEdits : ApplyFormatEdits",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::FormatProjectFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension applies all edits as one undo step, saves the files that had no unsaved edits before and leaves the others unsaved.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "applyEdits",
+    "qualifiedName": "FlowTextEditing::FormatProjectFlow::host::applyEdits",
+    "type": "FnExtensionHost::Requests::ApplyFormatEdits"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server lists the own files of the project, honouring its format settings.",
+   "geometry": {
+    "h": 132,
+    "w": 268,
+    "x": 949,
+    "y": 163
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "takeProjectRequest : AnswerProjectFormat",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::FormatProjectFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server lists the own files of the project, honouring its format settings.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takeProjectRequest",
+    "qualifiedName": "FlowTextEditing::FormatProjectFlow::server::takeProjectRequest",
+    "type": "FnLanguageServer::Formatting::AnswerProjectFormat"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server answers with the edits of each file, the hash of the text they belong to and the files it skipped.",
+   "geometry": {
+    "h": 148,
+    "w": 254,
+    "x": 956,
+    "y": 426
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "sendProjectEdits : AnswerProjectFormat",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::FormatProjectFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server answers with the edits of each file, the hash of the text they belong to and the files it skipped.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendProjectEdits",
+    "qualifiedName": "FlowTextEditing::FormatProjectFlow::server::sendProjectEdits",
+    "type": "FnLanguageServer::Formatting::AnswerProjectFormat"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core rewrites each file in the standard layout.",
+   "geometry": {
+    "h": 154,
+    "w": 244,
+    "x": 1359,
+    "y": 152
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "layOutFiles : FormatDocument",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::FormatProjectFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core rewrites each file in the standard layout.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "layOutFiles",
+    "qualifiedName": "FlowTextEditing::FormatProjectFlow::core::layOutFiles",
+    "type": "FnRustCore::Formatting::FormatDocument"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:formattedText",
+   "inherited": {
+    "from": "FnRustCore::Formatting::VerifyFormatResult"
+   },
+   "label": "formattedText",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Formatting::VerifyFormatResult::formattedText",
+    "type": "SourceText"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "formattedText",
+    "qualifiedName": "FnRustCore::Formatting::VerifyFormatResult::formattedText",
+    "type": "SourceText"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in formattedText : SourceText (inherited from VerifyFormatResult)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:serverFormatRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Formatting::AnswerProjectFormat"
+   },
+   "label": "serverFormatRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Formatting::AnswerProjectFormat::serverFormatRequest",
+    "type": "ServerFormatRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverFormatRequest",
+    "qualifiedName": "FnLanguageServer::Formatting::AnswerProjectFormat::serverFormatRequest",
+    "type": "ServerFormatRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverFormatRequest : ServerFormatRequest (inherited from AnswerProjectFormat)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:serverFormatEdits",
+   "inherited": {
+    "from": "FnLanguageServer::Formatting::AnswerProjectFormat"
+   },
+   "label": "serverFormatEdits",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Formatting::AnswerProjectFormat::serverFormatEdits",
+    "type": "ServerFormatEdits"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverFormatEdits",
+    "qualifiedName": "FnLanguageServer::Formatting::AnswerProjectFormat::serverFormatEdits",
+    "type": "ServerFormatEdits"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverFormatEdits : ServerFormatEdits (inherited from AnswerProjectFormat)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:serverFormatRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Formatting::AnswerProjectFormat"
+   },
+   "label": "serverFormatRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Formatting::AnswerProjectFormat::serverFormatRequest",
+    "type": "ServerFormatRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverFormatRequest",
+    "qualifiedName": "FnLanguageServer::Formatting::AnswerProjectFormat::serverFormatRequest",
+    "type": "ServerFormatRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverFormatRequest : ServerFormatRequest (inherited from AnswerProjectFormat)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:serverFormatEdits",
+   "inherited": {
+    "from": "FnLanguageServer::Formatting::AnswerProjectFormat"
+   },
+   "label": "serverFormatEdits",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Formatting::AnswerProjectFormat::serverFormatEdits",
+    "type": "ServerFormatEdits"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverFormatEdits",
+    "qualifiedName": "FnLanguageServer::Formatting::AnswerProjectFormat::serverFormatEdits",
+    "type": "ServerFormatEdits"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverFormatEdits : ServerFormatEdits (inherited from AnswerProjectFormat)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:sourceText",
+   "inherited": {
+    "from": "FnRustCore::Formatting::FormatDocument"
+   },
+   "label": "sourceText",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Formatting::FormatDocument::sourceText",
+    "type": "SourceText"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "sourceText",
+    "qualifiedName": "FnRustCore::Formatting::FormatDocument::sourceText",
+    "type": "SourceText"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in sourceText : SourceText (inherited from FormatDocument)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:formatSettings",
+   "inherited": {
+    "from": "FnRustCore::Formatting::FormatDocument"
+   },
+   "label": "formatSettings",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Formatting::FormatDocument::formatSettings",
+    "type": "FormatSettings"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "formatSettings",
+    "qualifiedName": "FnRustCore::Formatting::FormatDocument::formatSettings",
+    "type": "FormatSettings"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in formatSettings : FormatSettings (inherited from FormatDocument)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:formattedText",
+   "inherited": {
+    "from": "FnRustCore::Formatting::FormatDocument"
+   },
+   "label": "formattedText",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Formatting::FormatDocument::formattedText",
+    "type": "SourceText"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "formattedText",
+    "qualifiedName": "FnRustCore::Formatting::FormatDocument::formattedText",
+    "type": "SourceText"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out formattedText : SourceText (inherited from FormatDocument)"
+  }
+ ],
+ "root": "FlowTextEditing::FormatProjectFlow",
+ "swimlanes": true
+}

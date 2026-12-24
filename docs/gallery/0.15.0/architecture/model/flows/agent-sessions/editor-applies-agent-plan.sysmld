@@ -1,0 +1,475 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowAgentSessions::EditorAppliesAgentPlanFlow",
+  "sources": [
+    "logical/flows/agent-sessions.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowAgentSessions::EditorAppliesAgentPlanFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1646,
+      "h": 988
+    },
+    {
+      "id": "n10",
+      "ref": "FlowAgentSessions::EditorAppliesAgentPlanFlow::mcpServer::checkAgainstDisk",
+      "x": 982,
+      "y": 152,
+      "w": 263,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowAgentSessions::EditorAppliesAgentPlanFlow::modeler::seeEdit",
+      "x": 1337,
+      "y": 640,
+      "w": 259,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "locator": {
+        "owner": "FlowAgentSessions::EditorAppliesAgentPlanFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 216,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "locator": {
+        "owner": "FlowAgentSessions::EditorAppliesAgentPlanFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 669,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowAgentSessions::EditorAppliesAgentPlanFlow::diskCheck",
+      "x": 1094,
+      "y": 394,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowAgentSessions::EditorAppliesAgentPlanFlow::staleCheck",
+      "x": 671,
+      "y": 528,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowAgentSessions::EditorAppliesAgentPlanFlow::languageServer::handPlanToEditor",
+      "x": 139,
+      "y": 160,
+      "w": 260,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowAgentSessions::EditorAppliesAgentPlanFlow::languageServer::bringBackAnswer",
+      "x": 140,
+      "y": 804,
+      "w": 259,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowAgentSessions::EditorAppliesAgentPlanFlow::extensionHost::takeServerRequest",
+      "x": 557,
+      "y": 160,
+      "w": 268,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowAgentSessions::EditorAppliesAgentPlanFlow::extensionHost::applyExternalPlan",
+      "x": 564,
+      "y": 340,
+      "w": 255,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowAgentSessions::EditorAppliesAgentPlanFlow::extensionHost::writeAndSave",
+      "x": 562,
+      "y": 608,
+      "w": 259,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowAgentSessions::EditorAppliesAgentPlanFlow::extensionHost::answerRefused",
+      "x": 561,
+      "y": 796,
+      "w": 260,
+      "h": 148,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowAgentSessions::EditorAppliesAgentPlanFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "languageServer.handPlanToEditor"
+        ]
+      },
+      "source": "n12",
+      "target": "n4",
+      "points": [
+        {
+          "x": 63,
+          "y": 246
+        },
+        {
+          "x": 159,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowAgentSessions::EditorAppliesAgentPlanFlow",
+        "kind": "succession",
+        "ends": [
+          "staleCheck",
+          "extensionHost.writeAndSave"
+        ]
+      },
+      "source": "n3",
+      "target": "n8",
+      "points": [
+        {
+          "x": 731,
+          "y": 568
+        },
+        {
+          "x": 748,
+          "y": 568
+        },
+        {
+          "x": 748,
+          "y": 628
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowAgentSessions::EditorAppliesAgentPlanFlow",
+        "kind": "succession",
+        "ends": [
+          "staleCheck",
+          "extensionHost.answerRefused"
+        ]
+      },
+      "source": "n3",
+      "target": "n9",
+      "points": [
+        {
+          "x": 691,
+          "y": 568
+        },
+        {
+          "x": 564,
+          "y": 568
+        },
+        {
+          "x": 564,
+          "y": 836
+        },
+        {
+          "x": 581,
+          "y": 836
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "FlowAgentSessions::EditorAppliesAgentPlanFlow::applied",
+      "source": "n8",
+      "target": "n5",
+      "points": [
+        {
+          "x": 582,
+          "y": 702
+        },
+        {
+          "x": 290,
+          "y": 702
+        },
+        {
+          "x": 290,
+          "y": 824
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowAgentSessions::EditorAppliesAgentPlanFlow::refused",
+      "source": "n9",
+      "target": "n5",
+      "points": [
+        {
+          "x": 581,
+          "y": 890
+        },
+        {
+          "x": 419,
+          "y": 890
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "FlowAgentSessions::EditorAppliesAgentPlanFlow::editShown",
+      "source": "n8",
+      "target": "n11",
+      "points": [
+        {
+          "x": 841,
+          "y": 692
+        },
+        {
+          "x": 1357,
+          "y": 692
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowAgentSessions::EditorAppliesAgentPlanFlow",
+        "kind": "succession",
+        "ends": [
+          "languageServer.bringBackAnswer",
+          "done"
+        ]
+      },
+      "source": "n5",
+      "target": "n13",
+      "points": [
+        {
+          "x": 160,
+          "y": 844
+        },
+        {
+          "x": 53,
+          "y": 844
+        },
+        {
+          "x": 53,
+          "y": 715
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "FlowAgentSessions::EditorAppliesAgentPlanFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeEdit",
+          "done"
+        ]
+      },
+      "source": "n11",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1357,
+          "y": 724
+        },
+        {
+          "x": 1196,
+          "y": 724
+        },
+        {
+          "x": 1196,
+          "y": 980
+        },
+        {
+          "x": 84,
+          "y": 980
+        },
+        {
+          "x": 84,
+          "y": 702
+        },
+        {
+          "x": 66,
+          "y": 702
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowAgentSessions::EditorAppliesAgentPlanFlow::applyPlanRequest",
+      "source": "n4",
+      "target": "n6",
+      "points": [
+        {
+          "x": 419,
+          "y": 246
+        },
+        {
+          "x": 577,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowAgentSessions::EditorAppliesAgentPlanFlow::planToCheck",
+      "source": "n6",
+      "target": "n10",
+      "points": [
+        {
+          "x": 845,
+          "y": 246
+        },
+        {
+          "x": 1002,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowAgentSessions::EditorAppliesAgentPlanFlow",
+        "kind": "succession",
+        "ends": [
+          "mcpServer.checkAgainstDisk",
+          "diskCheck"
+        ]
+      },
+      "source": "n10",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1133.5,
+          "y": 320
+        },
+        {
+          "x": 1133.5,
+          "y": 414
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowAgentSessions::EditorAppliesAgentPlanFlow",
+        "kind": "succession",
+        "ends": [
+          "diskCheck",
+          "extensionHost.applyExternalPlan"
+        ]
+      },
+      "source": "n2",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1114,
+          "y": 434
+        },
+        {
+          "x": 839,
+          "y": 434
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowAgentSessions::EditorAppliesAgentPlanFlow",
+        "kind": "succession",
+        "ends": [
+          "diskCheck",
+          "extensionHost.answerRefused"
+        ]
+      },
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1154,
+          "y": 434
+        },
+        {
+          "x": 1172,
+          "y": 434
+        },
+        {
+          "x": 1172,
+          "y": 836
+        },
+        {
+          "x": 841,
+          "y": 836
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowAgentSessions::EditorAppliesAgentPlanFlow",
+        "kind": "succession",
+        "ends": [
+          "extensionHost.applyExternalPlan",
+          "staleCheck"
+        ]
+      },
+      "source": "n7",
+      "target": "n3",
+      "points": [
+        {
+          "x": 711,
+          "y": 508
+        },
+        {
+          "x": 711,
+          "y": 548
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The open editor applies a plan that the server made for an agent, as it applies every model edit, and protects the text of the user.",
+    "title": "Flow: Editor applies agent plan"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

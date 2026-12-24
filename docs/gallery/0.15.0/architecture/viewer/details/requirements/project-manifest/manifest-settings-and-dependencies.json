@@ -1,0 +1,343 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Scope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-01> ProjectManifestAndDiscovery"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ManifestCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-06> EditingDependenciesFromTheCLI"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Manifest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-01> ProjectManifestAndDiscovery"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Scope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-02> ScopeSettings"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Manifest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-02> ScopeSettings"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Scope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-03> Dependencies"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Manifest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-03> Dependencies"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Manifest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-04> DependencyDiagnostics"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ManifestCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-04> DependencyDiagnostics"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ManifestCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PMF-05> ProjectInitialisation"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "Finds the nearest project, selects the files in its scope, resolves dependencies from paths, library folders and bundled projects, and matches globs.",
+  "kind": "part def",
+  "name": "Scope",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Scope",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-01> ProjectManifestAndDiscovery"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-02> ScopeSettings"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-03> Dependencies"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "A folder containing a `sysml.toml` with a `[project]` table that has `name` and `version` SHALL be a project root. The editor, language server and CLI SHALL load only the `.sysml` and `.kerml` files selected by `[scope]` and the files of the transitive dependencies, whichever folder or file inside the project is opened. Files of a nested project SHALL belong to that project only. With no `sysml.toml` at or above the opened folder, behaviour SHALL be unchanged from before the manifest existed.",
+  "kind": "requirement",
+  "name": "ProjectManifestAndDiscovery",
+  "owner": "ReqProjectManifest::ProjectManifestCapability",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::ProjectManifestAndDiscovery",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Manifest"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Scope"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "`[scope].include` and `[scope].exclude` SHALL be globs relative to the project root. The default `[scope].include` SHALL be `**/*.sysml` and `**/*.kerml`, so adding a manifest does not drop `.kerml` files. `sysml.exclude` SHALL apply in addition to `[scope].exclude`. Hidden folders SHALL stay skipped.",
+  "kind": "requirement",
+  "name": "ScopeSettings",
+  "owner": "ReqProjectManifest::ProjectManifestCapability",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::ScopeSettings",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Manifest"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Scope"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "`[dependencies]` SHALL accept `name = \"range\"` and `name = { path, version }`. A dependency SHALL be resolved from its path, then the configured library folders, then the bundled projects. The standard library SHALL be implicit. One version per name SHALL be used in a project graph. Elements of dependencies SHALL be read-only.",
+  "kind": "requirement",
+  "name": "Dependencies",
+  "owner": "ReqProjectManifest::ProjectManifestCapability",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::Dependencies",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Manifest"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Scope"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The system SHALL report `manifest-parse`, `dependency-unresolved`, `dependency-version`, `dependency-conflict`, `dependency-cycle`, `dependency-name-mismatch` and `lock-stale` on `sysml.toml` with the range of the offending key, and `sysml project check` SHALL exit non-zero on errors.",
+  "kind": "requirement",
+  "name": "DependencyDiagnostics",
+  "owner": "ReqProjectManifest::ProjectManifestCapability",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::DependencyDiagnostics",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Manifest"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ManifestCommands"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "`sysml init [DIR]` SHALL create `sysml.toml` (name from the folder, version `0.1.0`), and a starter `model.sysml` if the folder has no `.sysml` file, and SHALL refuse to overwrite an existing manifest. `--from-folder` SHALL infer `[scope].include` globs from the existing `.sysml` and `.kerml` files. `--lib` SHALL mark the project as a library.",
+  "kind": "requirement",
+  "name": "ProjectInitialisation",
+  "owner": "ReqProjectManifest::ProjectManifestCapability",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::ProjectInitialisation",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ManifestCommands"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "`sysml add <dep> [--path P] [--version RANGE]` and `sysml remove <dep>` SHALL edit `[dependencies]` in place, preserving comments and formatting of the rest of the file, then re-resolve and update `sysml.lock`.",
+  "kind": "requirement",
+  "name": "EditingDependenciesFromTheCLI",
+  "owner": "ReqProjectManifest::ProjectManifestCapability",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::EditingDependenciesFromTheCLI",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ManifestCommands"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "init (of a project and of an extension), add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project.",
+  "kind": "part def",
+  "name": "ManifestCommands",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::ManifestCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-04> DependencyDiagnostics"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-05> ProjectInitialisation"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-06> EditingDependenciesFromTheCLI"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Parses and checks sysml.toml, reads and writes sysml.lock with content hashes, and checks and writes what the init of an extension plans.",
+  "kind": "part def",
+  "name": "Manifest",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Manifest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-01> ProjectManifestAndDiscovery"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-02> ScopeSettings"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-03> Dependencies"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PMF-04> DependencyDiagnostics"
+   }
+  ]
+ }
+}

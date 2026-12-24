@@ -1,0 +1,88 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "sharedModelUseModelReader",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editSupport : EditSupport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "modelReader : ModelReader"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "sharedModelUseSharedFormat",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editSupport : EditSupport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sharedFormat : SharedFormat"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "TypeScript code that the host and the web pages share: the diagram file format, the reading side of the element model and the plan data with small checks for the edit commands. It is not a copy of the Rust planners, which run in the Rust core; the extension needs this code today to read the server's model and to use its plans.",
+  "kind": "part def",
+  "name": "SharedModel",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::SharedModel"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "sharedFormat",
+  "owner": "ExtensionHostStructure::SharedModel",
+  "qualifiedName": "ExtensionHostStructure::SharedModel::sharedFormat",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "editSupport : EditSupport"
+   }
+  ],
+  "type": "SharedFormat"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "modelReader",
+  "owner": "ExtensionHostStructure::SharedModel",
+  "qualifiedName": "ExtensionHostStructure::SharedModel::modelReader",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "editSupport : EditSupport"
+   }
+  ],
+  "type": "ModelReader"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "editSupport",
+  "owner": "ExtensionHostStructure::SharedModel",
+  "qualifiedName": "ExtensionHostStructure::SharedModel::editSupport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "modelReader : ModelReader"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "sharedFormat : SharedFormat"
+   }
+  ],
+  "type": "EditSupport"
+ }
+}

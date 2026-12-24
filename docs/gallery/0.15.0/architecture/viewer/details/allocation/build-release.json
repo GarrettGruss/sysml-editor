@@ -1,0 +1,421 @@
+{
+ "d:allocation:n15:n16": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanningScript"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "architecture_planning_library_sysml"
+   }
+  ]
+ },
+ "d:allocation:n15:n17": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanningScript"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "architecture_tools_plan_py"
+   }
+  ]
+ },
+ "d:allocation:n2:n10": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Bundling"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "scripts_check_vsix"
+   }
+  ]
+ },
+ "d:allocation:n2:n11": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Bundling"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "scripts_gallery_viewer"
+   }
+  ]
+ },
+ "d:allocation:n2:n9": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Bundling"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "esbuild_mjs"
+   }
+  ]
+ },
+ "d:allocation:n3:n12": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Installer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "scripts_install_sh"
+   }
+  ]
+ },
+ "d:allocation:n3:n13": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Installer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "scripts_test_install_sh"
+   }
+  ]
+ },
+ "d:allocation:n4:n14": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ParserGate"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "tools_parser_reference_gate"
+   }
+  ]
+ },
+ "d:allocation:n5:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Workflows"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "_github_workflows_ci_yml"
+   }
+  ]
+ },
+ "d:allocation:n5:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Workflows"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "_github_workflows_deploy_branch_only_yml"
+   }
+  ]
+ },
+ "d:allocation:n5:n8": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Workflows"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "_github_workflows_release_yml"
+   }
+  ]
+ },
+ "n10": {
+  "kind": "part",
+  "name": "scripts_check_vsix",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::scripts_check_vsix",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Bundling"
+   }
+  ]
+ },
+ "n11": {
+  "kind": "part",
+  "name": "scripts_gallery_viewer",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::scripts_gallery_viewer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Bundling"
+   }
+  ]
+ },
+ "n12": {
+  "kind": "part",
+  "name": "scripts_install_sh",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::scripts_install_sh",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Installer"
+   }
+  ]
+ },
+ "n13": {
+  "kind": "part",
+  "name": "scripts_test_install_sh",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::scripts_test_install_sh",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Installer"
+   }
+  ]
+ },
+ "n14": {
+  "kind": "part",
+  "name": "tools_parser_reference_gate",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::tools_parser_reference_gate",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ParserGate"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "The planning script plan.py and the library of planned work. The script lists the open requirements and scenarios by issue and the decision records that are proposed, and checks the rules of planned work on a temporary copy of the model with the released sysml. CI runs the check; a person or an agent runs the list.",
+  "kind": "part def",
+  "name": "PlanningScript",
+  "owner": "BuildReleaseStructure",
+  "qualifiedName": "BuildReleaseStructure::PlanningScript",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "architecture_planning_library_sysml"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "architecture_tools_plan_py"
+   }
+  ]
+ },
+ "n16": {
+  "kind": "part",
+  "name": "architecture_planning_library_sysml",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::architecture_planning_library_sysml",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "PlanningScript"
+   }
+  ]
+ },
+ "n17": {
+  "kind": "part",
+  "name": "architecture_tools_plan_py",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::architecture_tools_plan_py",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "PlanningScript"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The bundler for the extension host, the bridge script and the web pages, the generated skill and manifest files, the viewer page bundler of the gallery, the platform package script and the package check, the development launcher and the workspace-wide build settings.",
+  "kind": "part def",
+  "name": "Bundling",
+  "owner": "BuildReleaseStructure",
+  "qualifiedName": "BuildReleaseStructure::Bundling",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "esbuild_mjs"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "scripts_check_vsix"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "scripts_gallery_viewer"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The install script that fetches a release, checks its checksums and sets up the binary and, when VS Code is present, the extension, and the script that tests it.",
+  "kind": "part def",
+  "name": "Installer",
+  "owner": "BuildReleaseStructure",
+  "qualifiedName": "BuildReleaseStructure::Installer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "scripts_install_sh"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "scripts_test_install_sh"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Compares the Rust parser with the vendored ANTLR grammar as oracle on a corpus and holds the recorded result and the lists of allowed differences.",
+  "kind": "part def",
+  "name": "ParserGate",
+  "owner": "BuildReleaseStructure",
+  "qualifiedName": "BuildReleaseStructure::ParserGate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "tools_parser_reference_gate"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The GitHub workflows: continuous integration on every pull request and push, the release that builds binaries, packages and publishes assets and the gallery, and the rule that only deploy branches go to main.",
+  "kind": "part def",
+  "name": "Workflows",
+  "owner": "BuildReleaseStructure",
+  "qualifiedName": "BuildReleaseStructure::Workflows",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "_github_workflows_ci_yml"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "_github_workflows_deploy_branch_only_yml"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "_github_workflows_release_yml"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "_github_workflows_ci_yml",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::_github_workflows_ci_yml",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Workflows"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "_github_workflows_deploy_branch_only_yml",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::_github_workflows_deploy_branch_only_yml",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Workflows"
+   }
+  ]
+ },
+ "n8": {
+  "kind": "part",
+  "name": "_github_workflows_release_yml",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::_github_workflows_release_yml",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Workflows"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "part",
+  "name": "esbuild_mjs",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::esbuild_mjs",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Bundling"
+   }
+  ]
+ }
+}

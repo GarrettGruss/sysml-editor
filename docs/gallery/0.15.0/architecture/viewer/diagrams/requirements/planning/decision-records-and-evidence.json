@@ -1,0 +1,411 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 446
+    },
+    {
+     "x": 417,
+     "y": 446
+    },
+    {
+     "x": 417,
+     "y": 363
+    },
+    {
+     "x": 471,
+     "y": 363
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 470
+    },
+    {
+     "x": 471,
+     "y": 470
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 210
+    },
+    {
+     "x": 601,
+     "y": 210
+    },
+    {
+     "x": 601,
+     "y": 137
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 70
+    },
+    {
+     "x": 472,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 263,
+     "y": 520
+    },
+    {
+     "x": 263,
+     "y": 627
+    },
+    {
+     "x": 471,
+     "y": 627
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 150,
+     "y": 520
+    },
+    {
+     "x": 150,
+     "y": 767
+    },
+    {
+     "x": 471,
+     "y": 767
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 330
+    },
+    {
+     "x": 471,
+     "y": 330
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n2"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about decision records and evidence (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.",
+  "title": "Planning: decision records and evidence"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing, and planning, which holds the rules for proposing, building, finishing and dropping a change of a requirement), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 280
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "AgentGuides",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing, and planning, which holds the rules for proposing, building, finishing and dropping a change of a requirement), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AgentGuides",
+    "qualifiedName": "McpServerStructure::AgentGuides"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A change in which an alternative was rejected SHALL have an ADR: one Markdown file in `docs/adr`, named by its issue, with status, context, decisions with their number, reason and what was rejected, and consequences. After the merge only its status SHALL change, except for corrections while the work of the same issue runs. A requirement that follows from a decision SHALL name its number in its `Rationale`.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 471,
+    "y": 297
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<PLN-07> ArchitectureDecisionRecords",
+   "props": {
+    "documentation": "A change in which an alternative was rejected SHALL have an ADR: one Markdown file in `docs/adr`, named by its issue, with status, context, decisions with their number, reason and what was rejected, and consequences. After the merge only its status SHALL change, except for corrections while the work of the same issue runs. A requirement that follows from a decision SHALL name its number in its `Rationale`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ArchitectureDecisionRecords",
+    "qualifiedName": "ReqPlanning::PlanningCapability::ArchitectureDecisionRecords",
+    "shortName": "PLN-07"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The planning check SHALL report as errors: an ADR without a status or without the number of an issue in its name, a decision number that is used twice, and a decision number in a `Rationale` that neither an ADR nor an archived design has.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 471,
+    "y": 437
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<PLN-08> ErrorsInDecisionRecords",
+   "props": {
+    "documentation": "The planning check SHALL report as errors: an ADR without a status or without the number of an issue in its name, a decision number that is used twice, and a decision number in a `Rationale` that neither an ADR nor an archived design has.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ErrorsInDecisionRecords",
+    "qualifiedName": "ReqPlanning::PlanningCapability::ErrorsInDecisionRecords",
+    "shortName": "PLN-08"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Each scenario of a requirement SHALL be a verification case inside the requirement, with a number, the text WHEN ... THEN ... in `doc` and an objective that verifies the requirement. When it is built it SHALL name its method in `VerificationMethod`, and with the method `test` also the file and the test in `CodeRef`.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 472,
+    "y": 37
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<PLN-09> ScenariosAreVerificationCases",
+   "props": {
+    "documentation": "Each scenario of a requirement SHALL be a verification case inside the requirement, with a number, the text WHEN ... THEN ... in `doc` and an objective that verifies the requirement. When it is built it SHALL name its method in `VerificationMethod`, and with the method `test` also the file and the test in `CodeRef`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ScenariosAreVerificationCases",
+    "qualifiedName": "ReqPlanning::PlanningCapability::ScenariosAreVerificationCases",
+    "shortName": "PLN-09"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The planning check SHALL report an error for a requirement with the status `done` that no element satisfies, that has no scenario, or that has a scenario without a method, or with the method `test` and a file or a test that does not exist. With a base revision it SHALL also report a requirement that is new or whose `doc` changed since then and whose status is neither `open` nor `done`.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 471,
+    "y": 577
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<PLN-10> EvidenceForDone",
+   "props": {
+    "documentation": "The planning check SHALL report an error for a requirement with the status `done` that no element satisfies, that has no scenario, or that has a scenario without a method, or with the method `test` and a file or a test that does not exist. With a base revision it SHALL also report a requirement that is new or whose `doc` changed since then and whose status is neither `open` nor `done`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "EvidenceForDone",
+    "qualifiedName": "ReqPlanning::PlanningCapability::EvidenceForDone",
+    "shortName": "PLN-10"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The planning check SHALL report as an error a status word, a role or an attribute that the libraries do not define.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 471,
+    "y": 717
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<PLN-11> ErrorsInTheWordsOfPlanning",
+   "props": {
+    "documentation": "The planning check SHALL report as an error a status word, a role or an attribute that the libraries do not define.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ErrorsInTheWordsOfPlanning",
+    "qualifiedName": "ReqPlanning::PlanningCapability::ErrorsInTheWordsOfPlanning",
+    "shortName": "PLN-11"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The planning script plan.py and the library of planned work. The script lists the open requirements and scenarios by issue and the decision records that are proposed, and checks the rules of planned work on a temporary copy of the model with the released sysml. CI runs the check; a person or an agent runs the list.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 21,
+    "y": 420
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "PlanningScript",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The planning script plan.py and the library of planned work. The script lists the open requirements and scenarios by issue and the decision records that are proposed, and checks the rules of planned work on a temporary copy of the model with the released sysml. CI runs the check; a person or an agent runs the list.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PlanningScript",
+    "qualifiedName": "BuildReleaseStructure::PlanningScript"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 23,
+    "y": 160
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "RequirementsModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsModel",
+    "qualifiedName": "ExtensionHostStructure::RequirementsModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The requirements tools and the requirements model they read: a package as a specification document, creating a requirement, the verification matrix and the Markdown export of a requirements package.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "RequirementsTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The requirements tools and the requirements model they read: a package as a specification document, creating a requirement, the verification matrix and the Markdown export of a requirements package.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsTools",
+    "qualifiedName": "RustCoreEditStructure::RequirementsTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqPlanning::PlanningCapability"
+}

@@ -1,0 +1,79 @@
+{
+ "n10": {
+  "documentation": "`sysml_ui_diagram` SHALL perform on an open diagram the gestures the integration tests use (select, multi-select, drag, resize, rubber-band, keys, context menu and its items, palette, drop, inline edit, toggles) and SHALL return the observed state after the gesture settles.",
+  "kind": "requirement",
+  "name": "DiagramWebviewActions",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::DiagramWebviewActions"
+ },
+ "n11": {
+  "documentation": "The tutor tools (`sysml_ui_highlight`, `sysml_ui_wait_for_user`) and the read-only tools `sysml_ui_state` and `sysml_ui_screenshot` SHALL be available when `sysml.agent.tutor` is on (application scope, default off) or `sysml.agent.uiControl` is on, and the workspace is trusted. With only the tutor setting on, every other UI tool SHALL be refused naming `sysml.agent.uiControl`. Every tutor call SHALL be written to the \"SysML Agent UI\" output channel before it runs.",
+  "kind": "requirement",
+  "name": "TutorGate",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::TutorGate"
+ },
+ "n12": {
+  "documentation": "Agent tools SHALL include a validate tool that reports syntax errors and unresolved names for one file or the whole workspace, each with file, line, and message. It SHALL reflect unsaved editor content, and files changed on disk by an agent SHALL be included without the agent doing anything else.",
+  "kind": "requirement",
+  "name": "ValidateModel",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ValidateModel"
+ },
+ "n2": {
+  "documentation": "The MCP server SHALL be served by `sysml mcp` through the workspace language server, exposing the published tool contract to any MCP-compliant agent on the same machine. Model tools SHALL work while VS Code is closed through a headless server; tools that need the editor UI SHALL require VS Code open on the workspace. The extension SHALL also host an MCP server of its own with the same tools, unless `sysml.agent.channels` is `lmTools`.",
+  "kind": "requirement",
+  "name": "ExtensionHostedMCPServer",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ExtensionHostedMCPServer"
+ },
+ "n3": {
+  "documentation": "Agent tools SHALL include tools to list SysML files, browse the element hierarchy, and get an element's details (kind, qualified name, type, multiplicity, documentation, owned members, relationships, source location) as structured JSON.",
+  "kind": "requirement",
+  "name": "ReadModelStructure",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure"
+ },
+ "n4": {
+  "documentation": "Agent tools SHALL include a tool that lists the diagram files in the workspace with each diagram's kind and root element.",
+  "kind": "requirement",
+  "name": "ListDiagrams",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ListDiagrams"
+ },
+ "n5": {
+  "documentation": "Agent tools SHALL include tools to add existing elements to a diagram, remove elements from a diagram, and re-run automatic layout. These tools SHALL change only the diagram file.",
+  "kind": "requirement",
+  "name": "EditDiagramContents",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::EditDiagramContents"
+ },
+ "n6": {
+  "documentation": "An agent tool `sysml_get_editor_context` SHALL return the active diagram (workspace-relative path, kind, root element and `focused`) or none, the diagram element under the pointer, the selected elements, and the other open diagrams. The active diagram SHALL be the one in the active tab or, when that is not a diagram, the last active diagram panel if still visible. The tool SHALL be read-only and available over both agent channels.",
+  "kind": "requirement",
+  "name": "ReadWhatTheUserIsLookingAt",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ReadWhatTheUserIsLookingAt"
+ },
+ "n7": {
+  "documentation": "Agent tools SHALL include tools to create elements (optionally placing them on a diagram), delete elements from the model, rename elements, set element properties, and create connections and satisfy relationships.",
+  "kind": "requirement",
+  "name": "EditTheModel",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::EditTheModel"
+ },
+ "n8": {
+  "documentation": "Agent tools SHALL include tools to create a requirement and to add satisfy, verify, and derivation relationships, producing the same text as the requirements editor.",
+  "kind": "requirement",
+  "name": "EditRequirements",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::EditRequirements"
+ },
+ "n9": {
+  "documentation": "The UI-control tools SHALL be available only when the setting `sysml.agent.uiControl` is on (user-level only, default off) and the workspace is trusted. Otherwise each call SHALL be refused with a reason naming the missing condition. Every UI action SHALL be written to the \"SysML Agent UI\" output channel with tool, target and arguments, whether or not it succeeded.",
+  "kind": "requirement",
+  "name": "UIControlGate",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::UIControlGate"
+ }
+}

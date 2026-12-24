@@ -1,0 +1,227 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "layoutCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "shell : Shell"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "autoLayout : AutoLayout"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "layoutRenderCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "renderer : Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "autoLayout : AutoLayout"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "layoutRoutingCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "autoLayout : AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "edgeRouting : EdgeRouting"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "interface",
+  "name": "rendererRoutingCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "renderer : Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "edgeRouting : EdgeRouting"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "interface",
+  "name": "pageMeasureCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "shell : Shell"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "edgeRouting : EdgeRouting"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "interface",
+  "name": "rendererAnnouncementCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "renderer : Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "shell : Shell"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "interface",
+  "name": "pageRenderCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "shell : Shell"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "renderer : Renderer"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The browser page of a diagram: it lays out nodes, routes lines, draws the SysML notation as SVG and turns pointer and keyboard input into intents for the extension host. It never reads the model itself and runs in a sandbox that talks to the host only by messages.",
+  "kind": "part def",
+  "name": "DiagramWebview",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::DiagramWebview"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "autoLayout",
+  "owner": "DiagramWebviewStructure::DiagramWebview",
+  "qualifiedName": "DiagramWebviewStructure::DiagramWebview::autoLayout",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "edgeRouting : EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "renderer : Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "shell : Shell"
+   }
+  ],
+  "type": "AutoLayout"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "edgeRouting",
+  "owner": "DiagramWebviewStructure::DiagramWebview",
+  "qualifiedName": "DiagramWebviewStructure::DiagramWebview::edgeRouting",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "autoLayout : AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "renderer : Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "shell : Shell"
+   }
+  ],
+  "type": "EdgeRouting"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "renderer",
+  "owner": "DiagramWebviewStructure::DiagramWebview",
+  "qualifiedName": "DiagramWebviewStructure::DiagramWebview::renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "autoLayout : AutoLayout"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "edgeRouting : EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "shell : Shell"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "shell : Shell"
+   }
+  ],
+  "type": "Renderer"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "shell",
+  "owner": "DiagramWebviewStructure::DiagramWebview",
+  "qualifiedName": "DiagramWebviewStructure::DiagramWebview::shell",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "autoLayout : AutoLayout"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "edgeRouting : EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "renderer : Renderer"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "renderer : Renderer"
+   }
+  ],
+  "type": "Shell"
+ }
+}

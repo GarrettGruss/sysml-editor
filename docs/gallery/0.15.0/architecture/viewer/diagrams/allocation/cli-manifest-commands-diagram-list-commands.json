@@ -1,0 +1,258 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n4",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 278,
+     "y": 216
+    },
+    {
+     "x": 476,
+     "y": 216
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n4"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 282
+    },
+    {
+     "x": 149,
+     "y": 302
+    },
+    {
+     "x": 476,
+     "y": 302
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 268,
+     "y": 53
+    },
+    {
+     "x": 466,
+     "y": 53
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 144,
+     "y": 120
+    },
+    {
+     "x": 144,
+     "y": 139
+    },
+    {
+     "x": 466,
+     "y": 139
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n7"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of CLI own?",
+  "title": "Code ownership: CLI: Manifest commands and Diagram list commands"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "diagram check, and diagrams init, check and build. The list and the file steps run here without the editor; the layout step needs the editor of the project.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 20,
+    "y": 182
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "DiagramListCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "diagram check, and diagrams init, check and build. The list and the file steps run here without the editor; the layout step needs the editor of the project.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramListCommands",
+    "qualifiedName": "CliStructure::DiagramListCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "init (of a project and of an extension), add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project.",
+   "geometry": {
+    "h": 100,
+    "w": 248,
+    "x": 20,
+    "y": 20
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "ManifestCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "init (of a project and of an extension), add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ManifestCommands",
+    "qualifiedName": "CliStructure::ManifestCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 255,
+    "x": 476,
+    "y": 193
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "crates__sysml_cli__diagram_check_cmd",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_cli__diagram_check_cmd",
+    "qualifiedName": "PhysicalModel::crates__sysml_cli__diagram_check_cmd"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 221,
+    "x": 476,
+    "y": 279
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "crates__sysml_cli__diagrams_cmd",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_cli__diagrams_cmd",
+    "qualifiedName": "PhysicalModel::crates__sysml_cli__diagrams_cmd"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 208,
+    "x": 466,
+    "y": 30
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "crates__sysml_cli__project_cmd",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_cli__project_cmd",
+    "qualifiedName": "PhysicalModel::crates__sysml_cli__project_cmd"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 217,
+    "x": 466,
+    "y": 116
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "crates__sysml_cli__extension_init",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_cli__extension_init",
+    "qualifiedName": "PhysicalModel::crates__sysml_cli__extension_init"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "CliStructure::Cli"
+}

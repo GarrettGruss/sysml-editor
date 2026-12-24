@@ -1,0 +1,379 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowAgentSessions::AgentReadsEditorContextFlow",
+  "sources": [
+    "logical/flows/agent-sessions.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowAgentSessions::AgentReadsEditorContextFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1636,
+      "h": 1032
+    },
+    {
+      "id": "n10",
+      "ref": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer::checkInput",
+      "x": 943,
+      "y": 668,
+      "w": 248,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer::replyToAgent",
+      "x": 940,
+      "y": 856,
+      "w": 253,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentReadsEditorContextFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 192,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentReadsEditorContextFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 909,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowAgentSessions::AgentReadsEditorContextFlow::modeler::selectElement",
+      "x": 126,
+      "y": 160,
+      "w": 260,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowAgentSessions::AgentReadsEditorContextFlow::aiAgent::askContext",
+      "x": 1322,
+      "y": 160,
+      "w": 241,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowAgentSessions::AgentReadsEditorContextFlow::aiAgent::readContext",
+      "x": 1320,
+      "y": 880,
+      "w": 245,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowAgentSessions::AgentReadsEditorContextFlow::extensionHost::noteSelection",
+      "x": 522,
+      "y": 152,
+      "w": 257,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowAgentSessions::AgentReadsEditorContextFlow::extensionHost::joinWithOpenDiagram",
+      "x": 505,
+      "y": 700,
+      "w": 290,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer::keepSelection",
+      "x": 941,
+      "y": 160,
+      "w": 252,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer::acceptCall",
+      "x": 937,
+      "y": 292,
+      "w": 259,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer::routeCall",
+      "x": 940,
+      "y": 480,
+      "w": 253,
+      "h": 148,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentReadsEditorContextFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.selectElement"
+        ]
+      },
+      "source": "n12",
+      "target": "n2",
+      "points": [
+        {
+          "x": 63,
+          "y": 222
+        },
+        {
+          "x": 146,
+          "y": 222
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowAgentSessions::AgentReadsEditorContextFlow::answerToAgent",
+      "source": "n11",
+      "target": "n4",
+      "points": [
+        {
+          "x": 1213,
+          "y": 932
+        },
+        {
+          "x": 1340,
+          "y": 932
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentReadsEditorContextFlow",
+        "kind": "succession",
+        "ends": [
+          "aiAgent.readContext",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1340,
+          "y": 964
+        },
+        {
+          "x": 1236,
+          "y": 964
+        },
+        {
+          "x": 1236,
+          "y": 1020
+        },
+        {
+          "x": 84,
+          "y": 1020
+        },
+        {
+          "x": 84,
+          "y": 942
+        },
+        {
+          "x": 66,
+          "y": 942
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowAgentSessions::AgentReadsEditorContextFlow::selectionMade",
+      "source": "n2",
+      "target": "n5",
+      "points": [
+        {
+          "x": 406,
+          "y": 222
+        },
+        {
+          "x": 542,
+          "y": 222
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowAgentSessions::AgentReadsEditorContextFlow::selectionNoted",
+      "source": "n5",
+      "target": "n7",
+      "points": [
+        {
+          "x": 799,
+          "y": 222
+        },
+        {
+          "x": 961,
+          "y": 222
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentReadsEditorContextFlow",
+        "kind": "succession",
+        "ends": [
+          "mcpServer.keepSelection",
+          "aiAgent.askContext"
+        ]
+      },
+      "source": "n7",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1213,
+          "y": 212
+        },
+        {
+          "x": 1342,
+          "y": 212
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "FlowAgentSessions::AgentReadsEditorContextFlow::contextCall",
+      "source": "n3",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1463,
+          "y": 264
+        },
+        {
+          "x": 1463,
+          "y": 386
+        },
+        {
+          "x": 1216,
+          "y": 386
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentReadsEditorContextFlow",
+        "kind": "succession",
+        "ends": [
+          "mcpServer.acceptCall",
+          "mcpServer.routeCall"
+        ]
+      },
+      "source": "n8",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1086.5,
+          "y": 460
+        },
+        {
+          "x": 1086.5,
+          "y": 500
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentReadsEditorContextFlow",
+        "kind": "succession",
+        "ends": [
+          "mcpServer.routeCall",
+          "mcpServer.checkInput"
+        ]
+      },
+      "source": "n9",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1086.5,
+          "y": 648
+        },
+        {
+          "x": 1086.5,
+          "y": 688
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "FlowAgentSessions::AgentReadsEditorContextFlow::askContext",
+      "source": "n10",
+      "target": "n6",
+      "points": [
+        {
+          "x": 963,
+          "y": 762
+        },
+        {
+          "x": 815,
+          "y": 762
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowAgentSessions::AgentReadsEditorContextFlow::contextAnswer",
+      "source": "n6",
+      "target": "n11",
+      "points": [
+        {
+          "x": 670,
+          "y": 804
+        },
+        {
+          "x": 670,
+          "y": 942
+        },
+        {
+          "x": 960,
+          "y": 942
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "An AI agent asks what the user is looking at and gets the open surface and the selected elements.",
+    "title": "Flow: Agent reads editor context"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

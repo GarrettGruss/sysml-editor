@@ -1,0 +1,481 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowTextEditing::RenameInTextEditorFlow",
+  "sources": [
+    "logical/flows/text-editing.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowTextEditing::RenameInTextEditorFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1743,
+      "h": 1096
+    },
+    {
+      "id": "n10",
+      "ref": "FlowTextEditing::RenameInTextEditorFlow::server::sendEdits",
+      "x": 946,
+      "y": 528,
+      "w": 256,
+      "h": 116,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowTextEditing::RenameInTextEditorFlow::server::refuse",
+      "x": 944,
+      "y": 692,
+      "w": 260,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowTextEditing::RenameInTextEditorFlow::core::checkName",
+      "x": 1385,
+      "y": 152,
+      "w": 255,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowTextEditing::RenameInTextEditorFlow::core::planEdits",
+      "x": 1392,
+      "y": 340,
+      "w": 241,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "locator": {
+        "owner": "FlowTextEditing::RenameInTextEditorFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 216,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "FlowTextEditing::RenameInTextEditorFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 989,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowTextEditing::RenameInTextEditorFlow::renameAllowed",
+      "x": 1493,
+      "y": 566,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowTextEditing::RenameInTextEditorFlow::renameWasDone",
+      "x": 621,
+      "y": 872,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowTextEditing::RenameInTextEditorFlow::modeler::typeNewName",
+      "x": 128,
+      "y": 176,
+      "w": 256,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowTextEditing::RenameInTextEditorFlow::modeler::seeResult",
+      "x": 132,
+      "y": 952,
+      "w": 248,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowTextEditing::RenameInTextEditorFlow::host::askRename",
+      "x": 522,
+      "y": 152,
+      "w": 237,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowTextEditing::RenameInTextEditorFlow::host::bringBack",
+      "x": 515,
+      "y": 684,
+      "w": 252,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowTextEditing::RenameInTextEditorFlow::host::saveFiles",
+      "x": 511,
+      "y": 952,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowTextEditing::RenameInTextEditorFlow::server::takeRename",
+      "x": 958,
+      "y": 160,
+      "w": 232,
+      "h": 132,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowTextEditing::RenameInTextEditorFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.typeNewName"
+        ]
+      },
+      "source": "n14",
+      "target": "n4",
+      "points": [
+        {
+          "x": 63,
+          "y": 246
+        },
+        {
+          "x": 148,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowTextEditing::RenameInTextEditorFlow::workspaceEdit",
+      "source": "n10",
+      "target": "n7",
+      "points": [
+        {
+          "x": 966,
+          "y": 606
+        },
+        {
+          "x": 661,
+          "y": 606
+        },
+        {
+          "x": 661,
+          "y": 704
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "FlowTextEditing::RenameInTextEditorFlow::renameError",
+      "source": "n11",
+      "target": "n7",
+      "points": [
+        {
+          "x": 964,
+          "y": 778
+        },
+        {
+          "x": 787,
+          "y": 778
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "FlowTextEditing::RenameInTextEditorFlow",
+        "kind": "succession",
+        "ends": [
+          "host.bringBack",
+          "renameWasDone"
+        ]
+      },
+      "source": "n7",
+      "target": "n3",
+      "points": [
+        {
+          "x": 660.5,
+          "y": 852
+        },
+        {
+          "x": 660.5,
+          "y": 892
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "FlowTextEditing::RenameInTextEditorFlow",
+        "kind": "succession",
+        "ends": [
+          "host.saveFiles"
+        ]
+      },
+      "source": "n3",
+      "target": "n8",
+      "points": [
+        {
+          "x": 681,
+          "y": 912
+        },
+        {
+          "x": 700,
+          "y": 912
+        },
+        {
+          "x": 700,
+          "y": 972
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowTextEditing::RenameInTextEditorFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeResult"
+        ]
+      },
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 641,
+          "y": 912
+        },
+        {
+          "x": 276,
+          "y": 912
+        },
+        {
+          "x": 276,
+          "y": 972
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "ref": "FlowTextEditing::RenameInTextEditorFlow::newNames",
+      "source": "n8",
+      "target": "n5",
+      "points": [
+        {
+          "x": 531,
+          "y": 1022
+        },
+        {
+          "x": 400,
+          "y": 1022
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "FlowTextEditing::RenameInTextEditorFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeResult",
+          "done"
+        ]
+      },
+      "source": "n5",
+      "target": "n15",
+      "points": [
+        {
+          "x": 152,
+          "y": 1022
+        },
+        {
+          "x": 66,
+          "y": 1022
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowTextEditing::RenameInTextEditorFlow::newName",
+      "source": "n4",
+      "target": "n6",
+      "points": [
+        {
+          "x": 404,
+          "y": 246
+        },
+        {
+          "x": 542,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowTextEditing::RenameInTextEditorFlow::renameRequest",
+      "source": "n6",
+      "target": "n9",
+      "points": [
+        {
+          "x": 779,
+          "y": 246
+        },
+        {
+          "x": 978,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "FlowTextEditing::RenameInTextEditorFlow::namePosition",
+      "source": "n9",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1210,
+          "y": 246
+        },
+        {
+          "x": 1405,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowTextEditing::RenameInTextEditorFlow",
+        "kind": "succession",
+        "ends": [
+          "core.checkName",
+          "core.planEdits"
+        ]
+      },
+      "source": "n12",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1532.5,
+          "y": 320
+        },
+        {
+          "x": 1532.5,
+          "y": 360
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowTextEditing::RenameInTextEditorFlow",
+        "kind": "succession",
+        "ends": [
+          "core.planEdits",
+          "renameAllowed"
+        ]
+      },
+      "source": "n13",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1532.5,
+          "y": 508
+        },
+        {
+          "x": 1532.5,
+          "y": 586
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowTextEditing::RenameInTextEditorFlow",
+        "kind": "succession",
+        "ends": [
+          "server.sendEdits"
+        ]
+      },
+      "source": "n2",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1513,
+          "y": 606
+        },
+        {
+          "x": 1222,
+          "y": 606
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowTextEditing::RenameInTextEditorFlow",
+        "kind": "succession",
+        "ends": [
+          "server.refuse"
+        ]
+      },
+      "source": "n2",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1553,
+          "y": 606
+        },
+        {
+          "x": 1572,
+          "y": 606
+        },
+        {
+          "x": 1572,
+          "y": 732
+        },
+        {
+          "x": 1224,
+          "y": 732
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler presses F2 on a name in the text, types the new name, and the element and every reference to it are renamed in all files, which are saved.  A rename that would change what a reference means is refused with a message.",
+    "title": "Flow: Rename in text editor"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

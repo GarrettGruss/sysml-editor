@@ -1,0 +1,387 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "runAdd"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "modelChanged : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "announceModel : AnnounceModelChange"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "copyModel : MirrorServerModel"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "libraryFiles : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "copyModel : MirrorServerModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeLibrary"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeLibrary"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "addCommand : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runAdd"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "addLibrary : AddDodafLibrary"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "addLibrary : AddDodafLibrary"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "libraryIsThere"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "name": "[copyIsMissing]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "libraryIsThere"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takeFileEvent : WatchWorkspaceFiles"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "libraryIsThere"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeLibrary"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession flow",
+  "name": "filesToRead : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takeFileEvent : WatchWorkspaceFiles"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readNewFiles : UpdateDocument"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "newFiles : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readNewFiles : UpdateDocument"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "announceModel : AnnounceModelChange"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The extension copies the library files into the workspace, or the chosen project, without replacing a copy; the server reads the new files so that completion and checks know the DoDAF names.",
+  "kind": "action def",
+  "name": "AddDodafLibraryFlow",
+  "owner": "FlowDodafAndPreview",
+  "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow"
+ },
+ "n10": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "runAdd"
+   }
+  ]
+ },
+ "n11": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeLibrary"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "libraryIsThere",
+  "owner": "FlowDodafAndPreview::AddDodafLibraryFlow",
+  "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::libraryIsThere",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "addLibrary : AddDodafLibrary"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "seeLibrary"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "takeFileEvent : WatchWorkspaceFiles"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler runs SysML: Add DoDAF Library, and picks the project when there are several.",
+  "kind": "perform",
+  "name": "runAdd",
+  "owner": "FlowDodafAndPreview::AddDodafLibraryFlow::modeler",
+  "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::modeler::runAdd",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "addLibrary : AddDodafLibrary"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler sees the library files in the folder and the DoDAF names in completion; when the copy was already there, a message says so.",
+  "kind": "perform",
+  "name": "seeLibrary",
+  "owner": "FlowDodafAndPreview::AddDodafLibraryFlow::modeler",
+  "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::modeler::seeLibrary",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "libraryIsThere"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "copyModel : MirrorServerModel"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The extension copies the bundled DoDAF library into the workspace, or into the chosen project, without replacing an existing copy.",
+  "kind": "perform",
+  "name": "addLibrary",
+  "owner": "FlowDodafAndPreview::AddDodafLibraryFlow::host",
+  "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::host::addLibrary",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "libraryIsThere"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "runAdd"
+   }
+  ],
+  "type": "FnExtensionHost::Generation::AddDodafLibrary"
+ },
+ "n6": {
+  "documentation": "The extension takes the library into its copy of the model.",
+  "kind": "perform",
+  "name": "copyModel",
+  "owner": "FlowDodafAndPreview::AddDodafLibraryFlow::host",
+  "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::host::copyModel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "announceModel : AnnounceModelChange"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeLibrary"
+   }
+  ],
+  "type": "FnExtensionHost::Mirror::MirrorServerModel"
+ },
+ "n7": {
+  "documentation": "The server takes the event for the new files.",
+  "kind": "perform",
+  "name": "takeFileEvent",
+  "owner": "FlowDodafAndPreview::AddDodafLibraryFlow::server",
+  "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::server::takeFileEvent",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "libraryIsThere"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readNewFiles : UpdateDocument"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::WatchWorkspaceFiles"
+ },
+ "n8": {
+  "documentation": "The server tells the client which documents are new.",
+  "kind": "perform",
+  "name": "announceModel",
+  "owner": "FlowDodafAndPreview::AddDodafLibraryFlow::server",
+  "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::server::announceModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "copyModel : MirrorServerModel"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "readNewFiles : UpdateDocument"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::AnnounceModelChange"
+ },
+ "n9": {
+  "documentation": "The core parses the new files and indexes their elements.",
+  "kind": "perform",
+  "name": "readNewFiles",
+  "owner": "FlowDodafAndPreview::AddDodafLibraryFlow::core",
+  "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::core::readNewFiles",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "announceModel : AnnounceModelChange"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takeFileEvent : WatchWorkspaceFiles"
+   }
+  ],
+  "type": "FnRustCore::Indexing::UpdateDocument"
+ },
+ "pin:n6:modelDocuments": {
+  "kind": "item",
+  "name": "modelDocuments",
+  "owner": "FnExtensionHost::Mirror::MirrorServerModel",
+  "qualifiedName": "FnExtensionHost::Mirror::MirrorServerModel::modelDocuments",
+  "type": "ModelDocuments"
+ },
+ "pin:n7:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::WatchWorkspaceFiles",
+  "qualifiedName": "FnLanguageServer::Serving::WatchWorkspaceFiles::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n8:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::AnnounceModelChange",
+  "qualifiedName": "FnLanguageServer::Serving::AnnounceModelChange::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n9:documentsToCheck": {
+  "kind": "item",
+  "name": "documentsToCheck",
+  "owner": "FnRustCore::Indexing::UpdateDocument",
+  "qualifiedName": "FnRustCore::Indexing::UpdateDocument::documentsToCheck",
+  "type": "DocumentsToCheck"
+ },
+ "pin:n9:sourceText": {
+  "kind": "item",
+  "name": "sourceText",
+  "owner": "FnRustCore::Indexing::UpdateDocument",
+  "qualifiedName": "FnRustCore::Indexing::UpdateDocument::sourceText",
+  "type": "SourceText"
+ }
+}

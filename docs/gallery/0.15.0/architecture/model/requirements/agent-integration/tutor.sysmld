@@ -1,0 +1,326 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqAgentIntegration::AgentIntegrationCapability::TutorGate",
+  "sources": [
+    "logical/requirements/agent-integration.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/mcp-server.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::TutorGate",
+      "x": 472,
+      "y": 300,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "DiagramWebviewStructure::WebviewSupport",
+      "x": 28,
+      "y": 37,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "McpServerStructure::AgentTools",
+      "x": 20,
+      "y": 207,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "McpServerStructure::EditorUiDriver",
+      "x": 24,
+      "y": 347,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::CalloutTextIsUntrusted",
+      "x": 472,
+      "y": 20,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::HighlightATarget",
+      "x": 472,
+      "y": 160,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::VSCodeChromeTargets",
+      "x": 472,
+      "y": 580,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::WaitForTheUser",
+      "x": 472,
+      "y": 440,
+      "w": 255,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::TutorGate",
+          "McpServerStructure::AgentTools"
+        ]
+      },
+      "source": "n3",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 247
+        },
+        {
+          "x": 330,
+          "y": 247
+        },
+        {
+          "x": 330,
+          "y": 333
+        },
+        {
+          "x": 472,
+          "y": 333
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::TutorGate",
+          "McpServerStructure::EditorUiDriver"
+        ]
+      },
+      "source": "n4",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 372
+        },
+        {
+          "x": 472,
+          "y": 372
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::CalloutTextIsUntrusted",
+          "DiagramWebviewStructure::WebviewSupport"
+        ]
+      },
+      "source": "n2",
+      "target": "n5",
+      "points": [
+        {
+          "x": 280,
+          "y": 70
+        },
+        {
+          "x": 472,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::HighlightATarget",
+          "McpServerStructure::AgentTools"
+        ]
+      },
+      "source": "n3",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 227
+        },
+        {
+          "x": 472,
+          "y": 227
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::HighlightATarget",
+          "DiagramWebviewStructure::WebviewSupport"
+        ]
+      },
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 154,
+          "y": 137
+        },
+        {
+          "x": 154,
+          "y": 176
+        },
+        {
+          "x": 472,
+          "y": 176
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::VSCodeChromeTargets",
+          "McpServerStructure::AgentTools"
+        ]
+      },
+      "source": "n3",
+      "target": "n7",
+      "points": [
+        {
+          "x": 280,
+          "y": 287
+        },
+        {
+          "x": 310,
+          "y": 287
+        },
+        {
+          "x": 310,
+          "y": 613
+        },
+        {
+          "x": 472,
+          "y": 613
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::VSCodeChromeTargets",
+          "McpServerStructure::EditorUiDriver"
+        ]
+      },
+      "source": "n4",
+      "target": "n7",
+      "points": [
+        {
+          "x": 152,
+          "y": 447
+        },
+        {
+          "x": 152,
+          "y": 643
+        },
+        {
+          "x": 472,
+          "y": 643
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::WaitForTheUser",
+          "McpServerStructure::AgentTools"
+        ]
+      },
+      "source": "n3",
+      "target": "n8",
+      "points": [
+        {
+          "x": 280,
+          "y": 267
+        },
+        {
+          "x": 320,
+          "y": 267
+        },
+        {
+          "x": 320,
+          "y": 473
+        },
+        {
+          "x": 472,
+          "y": 473
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::WaitForTheUser",
+          "McpServerStructure::EditorUiDriver"
+        ]
+      },
+      "source": "n4",
+      "target": "n8",
+      "points": [
+        {
+          "x": 264,
+          "y": 447
+        },
+        {
+          "x": 264,
+          "y": 503
+        },
+        {
+          "x": 472,
+          "y": 503
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about tutor (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+    "title": "Agent integration: tutor"
+  }
+}

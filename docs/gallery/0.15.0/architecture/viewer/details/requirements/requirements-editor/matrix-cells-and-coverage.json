@@ -1,0 +1,238 @@
+{
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "MatrixTables"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-22> VerificationMatrix"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-23> MatrixCells"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "MatrixTables"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-23> MatrixCells"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-24> MatrixStatusAndCoverage"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "MatrixTables"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-24> MatrixStatusAndCoverage"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-24> MatrixStatusAndCoverage"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-22> VerificationMatrix"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The requirements editor SHALL provide a verification matrix with one row per requirement, hierarchical and numbered, and columns for id and name, satisfied by, verification method, verified by, and status. The matrix SHALL be derived from the model.",
+  "kind": "requirement",
+  "name": "VerificationMatrix",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::VerificationMatrix",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "MatrixTables"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsModel"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The method SHALL be read from `VerificationMethod` metadata on the verification case (inspect, analyze, demo, test). Cells SHALL link to their declaration. The matrix SHALL be read-only, except that a row's action palette adds `satisfy`, `verify`, a derivation or a sub-requirement and deletes the requirement, and that a satisfying element or verification case in a cell can be removed.",
+  "kind": "requirement",
+  "name": "MatrixCells",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::MatrixCells",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "MatrixTables"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsModel"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Status SHALL be one of \"open\", \"not satisfied\", \"partly satisfied\", \"no verification\", \"no method\", or \"covered\". \"No method\" SHALL be a satisfied and verified requirement that has a verification case inside it which names no `VerificationMethod`, on itself or on its definition, or of whose verification cases none names one; it SHALL count as a gap. A requirement whose `StatusInfo` says `open`, on itself or on the nearest owner with a status, SHALL be \"open\" and SHALL count neither as covered nor as a gap; so SHALL a requirement definition without a status, its own or an owner's, of which every usage is open, with what it owns (one with some usages open does not count the open ones, and one without usages is unchanged). The document, the export and the tools SHALL give the same status. A child SHALL count its parent's `satisfy` and `verify`, a requirement usage SHALL count the `verify` of its definition unless it redefines or subsets another requirement or adds a constraint, a concern, a nested requirement, an attribute value or text of its own (then it is a different claim), and a requirement definition (with the requirements it owns) SHALL count as satisfied only when every usage of it is satisfied. A coverage summary and filters for the gaps SHALL be shown.",
+  "kind": "requirement",
+  "name": "MatrixStatusAndCoverage",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::MatrixStatusAndCoverage",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "MatrixTables"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsTools"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+  "kind": "part def",
+  "name": "RequirementsModel",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::RequirementsModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-22> VerificationMatrix"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-23> MatrixCells"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-24> MatrixStatusAndCoverage"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The verification matrix and the configurations table: the code that draws their rows and cells in the page.",
+  "kind": "part def",
+  "name": "MatrixTables",
+  "owner": "RequirementsWebviewStructure",
+  "qualifiedName": "RequirementsWebviewStructure::MatrixTables",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-22> VerificationMatrix"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-23> MatrixCells"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-24> MatrixStatusAndCoverage"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The requirements tools and the requirements model they read: a package as a specification document, creating a requirement, the verification matrix and the Markdown export of a requirements package.",
+  "kind": "part def",
+  "name": "RequirementsTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RequirementsTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-24> MatrixStatusAndCoverage"
+   }
+  ]
+ }
+}

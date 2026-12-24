@@ -1,0 +1,112 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "diagramPlaceholders",
+   "points": [
+    {
+     "x": 291,
+     "y": 149
+    },
+    {
+     "x": 437,
+     "y": 149
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the parts of Markdown preview work together?\nThe code of the leaves is in: Code ownership: Markdown preview.",
+  "title": "Markdown preview: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Markdown preview support: a markdown-it plugin turns links to .sysmld diagrams into read-only drawings in the VS Code Markdown preview, laid out and drawn with the same code as the diagram page.",
+   "geometry": {
+    "h": 162,
+    "w": 636,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "MarkdownPreview",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Markdown preview support: a markdown-it plugin turns links to .sysmld diagrams into read-only drawings in the VS Code Markdown preview, laid out and drawn with the same code as the diagram page.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "MarkdownPreview",
+    "qualifiedName": "MarkdownPreviewStructure::MarkdownPreview"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 241,
+    "x": 30,
+    "y": 106
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "extensionSide : PreviewExtensionSide",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "extensionSide",
+    "qualifiedName": "MarkdownPreviewStructure::MarkdownPreview::extensionSide",
+    "type": "PreviewExtensionSide"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 189,
+    "x": 417,
+    "y": 106
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "previewScript : PreviewScript",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "previewScript",
+    "qualifiedName": "MarkdownPreviewStructure::MarkdownPreview::previewScript",
+    "type": "PreviewScript"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "MarkdownPreviewStructure::MarkdownPreview"
+}

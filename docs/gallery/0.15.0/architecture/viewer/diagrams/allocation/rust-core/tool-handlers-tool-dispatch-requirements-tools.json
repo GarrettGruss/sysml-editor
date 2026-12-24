@@ -1,0 +1,686 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n16:n12",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 79
+    },
+    {
+     "x": 149,
+     "y": 43
+    },
+    {
+     "x": 475,
+     "y": 43
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "allocation",
+   "target": "n12"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n16:n2",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 129
+    },
+    {
+     "x": 475,
+     "y": 129
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "allocation",
+   "target": "n2"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n16:n9",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 179
+    },
+    {
+     "x": 149,
+     "y": 215
+    },
+    {
+     "x": 475,
+     "y": 215
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "allocation",
+   "target": "n9"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n14:n3",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 270,
+     "y": 367
+    },
+    {
+     "x": 468,
+     "y": 367
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "allocation",
+   "target": "n3"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n14:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 145,
+     "y": 317
+    },
+    {
+     "x": 145,
+     "y": 281
+    },
+    {
+     "x": 468,
+     "y": 281
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n14:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 145,
+     "y": 417
+    },
+    {
+     "x": 145,
+     "y": 453
+    },
+    {
+     "x": 468,
+     "y": 453
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "allocation",
+   "target": "n8"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n15:n10",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 280,
+     "y": 843
+    },
+    {
+     "x": 478,
+     "y": 843
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "allocation",
+   "target": "n10"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n15:n11",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 150,
+     "y": 893
+    },
+    {
+     "x": 150,
+     "y": 929
+    },
+    {
+     "x": 478,
+     "y": 929
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "allocation",
+   "target": "n11"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n15:n17",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 150,
+     "y": 793
+    },
+    {
+     "x": 150,
+     "y": 757
+    },
+    {
+     "x": 478,
+     "y": 757
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "allocation",
+   "target": "n17"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n13:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 150,
+     "y": 555
+    },
+    {
+     "x": 150,
+     "y": 519
+    },
+    {
+     "x": 477,
+     "y": 519
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n13:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 279,
+     "y": 605
+    },
+    {
+     "x": 477,
+     "y": 605
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n13:n4",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 150,
+     "y": 655
+    },
+    {
+     "x": 150,
+     "y": 691
+    },
+    {
+     "x": 477,
+     "y": 691
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "allocation",
+   "target": "n4"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Tool handlers own?\nTool dispatch owns 6 modules; the 3 with most entry points are shown, 3 more are in crates/sysml-core/src/tools (3).\nDiagram tools owns 4 modules; the 3 with most entry points are shown, 1 more are in crates/sysml-core/src/tools/diagram_tools (1).",
+  "title": "Code ownership: Tool handlers: Tool dispatch, Diagram tools, Model edit tools and Requirements tools"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 309,
+    "x": 478,
+    "y": 820
+   },
+   "id": "n10",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__tools__requirements_model",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__tools__requirements_model",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__tools__requirements_model"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 302,
+    "x": 478,
+    "y": 906
+   },
+   "id": "n11",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__tools__requirements_tools",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__tools__requirements_tools",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__tools__requirements_tools"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 232,
+    "x": 475,
+    "y": 20
+   },
+   "id": "n12",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__tools__service",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__tools__service",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__tools__service"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 555
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "DiagramTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramTools",
+    "qualifiedName": "RustCoreEditStructure::DiagramTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The write tools: create, set properties, relationships, repair, redefine, duplicate, transitions, state actions, case members, variations, requirement parts, expressions, package export and find and replace.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 20,
+    "y": 317
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "ModelEditTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The write tools: create, set properties, relationships, repair, redefine, duplicate, transitions, state actions, case members, variations, requirement parts, expressions, package export and find and replace.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelEditTools",
+    "qualifiedName": "RustCoreEditStructure::ModelEditTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The requirements tools and the requirements model they read: a package as a specification document, creating a requirement, the verification matrix and the Markdown export of a requirements package.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 793
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "RequirementsTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The requirements tools and the requirements model they read: a package as a specification document, creating a requirement, the verification matrix and the Markdown export of a requirements package.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsTools",
+    "qualifiedName": "RustCoreEditStructure::RequirementsTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 79
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "ToolDispatch",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ToolDispatch",
+    "qualifiedName": "RustCoreEditStructure::ToolDispatch"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 285,
+    "x": 478,
+    "y": 734
+   },
+   "id": "n17",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__tools__planning_values",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__tools__planning_values",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__tools__planning_values"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 177,
+    "x": 475,
+    "y": 106
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__tools",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__tools",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__tools"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 276,
+    "x": 468,
+    "y": 344
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__tools__behavior_tools",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__tools__behavior_tools",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__tools__behavior_tools"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 279,
+    "x": 477,
+    "y": 668
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__tools__diagram_model",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__tools__diagram_model",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__tools__diagram_model"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 273,
+    "x": 477,
+    "y": 582
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__tools__diagram_tools",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__tools__diagram_tools",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__tools__diagram_tools"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 303,
+    "x": 477,
+    "y": 496
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__tools__diagram_tools__list",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__tools__diagram_tools__list",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__tools__diagram_tools__list"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 247,
+    "x": 468,
+    "y": 258
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__tools__edit_tools",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__tools__edit_tools",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__tools__edit_tools"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 274,
+    "x": 468,
+    "y": 430
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__tools__package_tools",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__tools__package_tools",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__tools__package_tools"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 216,
+    "x": 475,
+    "y": 192
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__tools__read",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__tools__read",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__tools__read"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "RustCoreEditStructure::ToolHandlers"
+}

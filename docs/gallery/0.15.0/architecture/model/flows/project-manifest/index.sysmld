@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "FlowProjectManifest",
+  "sources": [
+    "logical/flows/project-manifest.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "FlowProjectManifest::SetUpProjectFlow",
+      "x": 20,
+      "y": 20,
+      "w": 260,
+      "h": 262
+    },
+    {
+      "id": "n3",
+      "ref": "FlowProjectManifest::LockDependenciesFlow",
+      "x": 320,
+      "y": 20,
+      "w": 260,
+      "h": 310
+    },
+    {
+      "id": "n4",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow",
+      "x": 620,
+      "y": 20,
+      "w": 260,
+      "h": 246
+    },
+    {
+      "id": "n5",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsFlow",
+      "x": 20,
+      "y": 370,
+      "w": 259,
+      "h": 186
+    },
+    {
+      "id": "n6",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsSequence",
+      "x": 319,
+      "y": 370,
+      "w": 249,
+      "h": 154
+    },
+    {
+      "id": "n7",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow",
+      "x": 608,
+      "y": 370,
+      "w": 256,
+      "h": 262
+    },
+    {
+      "id": "n8",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsSequence",
+      "x": 904,
+      "y": 370,
+      "w": 259,
+      "h": 170
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which flows are there for project manifest?\nHow a project is set up, locked, shared as an archive, opened next to other projects and renamed across a dependency: the flows of the project manifest sysml.toml.",
+    "title": "Project manifest: flows"
+  }
+}

@@ -1,0 +1,422 @@
+{
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-11> TreeActionsEditTheModel"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-11> TreeActionsEditTheModel"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-12> TreeDragIsTestedEndToEnd"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-12> TreeDragIsTestedEndToEnd"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "TreeActions"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-18> CreateRelationshipInTheTree"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-18> CreateRelationshipInTheTree"
+   }
+  ]
+ },
+ "e21": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-18> CreateRelationshipInTheTree"
+   }
+  ]
+ },
+ "e22": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-19> RedefineActionOnInheritedFeatures"
+   }
+  ]
+ },
+ "e23": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-19> RedefineActionOnInheritedFeatures"
+   }
+  ]
+ },
+ "e27": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-23> DragAndDropMove"
+   }
+  ]
+ },
+ "e28": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-23> DragAndDropMove"
+   }
+  ]
+ },
+ "e29": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-23> DragAndDropMove"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The Model view: maps the model to tree nodes, filters and sorts them, shows inheritance, structure and related branches and project roots, searches, moves by drop, offers dragged elements to diagrams and keeps the selection across refreshes.",
+  "kind": "part def",
+  "name": "ModelTreeView",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelTreeView",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-12> TreeDragIsTestedEndToEnd"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-23> DragAndDropMove"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "New file and folder typed in place in the tree, bundled file templates, create relationship from a tree item, add library folder and the helper of workspace symbol search.",
+  "kind": "part def",
+  "name": "TreeActions",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::TreeActions",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-18> CreateRelationshipInTheTree"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+  "kind": "part def",
+  "name": "RelationEdits",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RelationEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-18> CreateRelationshipInTheTree"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-19> RedefineActionOnInheritedFeatures"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+  "kind": "part def",
+  "name": "RenameMove",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RenameMove",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-23> DragAndDropMove"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The tree SHALL provide context-menu actions to add a child element of an allowed kind, rename an element, and delete an element; these actions SHALL apply through the model-synchronization rules.",
+  "kind": "requirement",
+  "name": "TreeActionsEditTheModel",
+  "owner": "ReqModelTreeView::ModelTreeViewCapability",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::TreeActionsEditTheModel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelService"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Dragging a tree element onto a diagram SHALL work for every diagram kind and SHALL drop at the pointer position. An integration test SHALL cover it.",
+  "kind": "requirement",
+  "name": "TreeDragIsTestedEndToEnd",
+  "owner": "ReqModelTreeView::ModelTreeViewCapability",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::TreeDragIsTestedEndToEnd",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The tree's context menu on an element SHALL offer \"Create Relationship...\" with the same valid kinds, a picker for the other end, and the same result as the diagram action.",
+  "kind": "requirement",
+  "name": "CreateRelationshipInTheTree",
+  "owner": "ReqModelTreeView::ModelTreeViewCapability",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::CreateRelationshipInTheTree",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelService"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "TreeActions"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The context menu of a usage SHALL offer \"Redefine Inherited Feature…\" when the usage inherits a feature that can be redefined, and SHALL NOT offer it otherwise. It asks which feature to redefine. After the action the tree SHALL show the redefinition under the usage.",
+  "kind": "requirement",
+  "name": "RedefineActionOnInheritedFeatures",
+  "owner": "ReqModelTreeView::ModelTreeViewCapability",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::RedefineActionOnInheritedFeatures",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RelationEdits"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Dragging a tree element onto another SHALL move its declaration when valid, saved at once, and refuse invalid targets with a message.",
+  "kind": "requirement",
+  "name": "DragAndDropMove",
+  "owner": "ReqModelTreeView::ModelTreeViewCapability",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::DragAndDropMove",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelService"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RenameMove"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+  "kind": "part def",
+  "name": "Renderer",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-12> TreeDragIsTestedEndToEnd"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+  "kind": "part def",
+  "name": "ModelEditHost",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelEditHost",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-11> TreeActionsEditTheModel"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-19> RedefineActionOnInheritedFeatures"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+  "kind": "part def",
+  "name": "ModelService",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelService",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-11> TreeActionsEditTheModel"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-18> CreateRelationshipInTheTree"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-23> DragAndDropMove"
+   }
+  ]
+ }
+}

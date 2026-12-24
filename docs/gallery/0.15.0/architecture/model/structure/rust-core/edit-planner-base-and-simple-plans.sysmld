@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "RustCoreEditStructure::EditPlanner",
+  "sources": [
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "RustCoreEditStructure::EditPlanner",
+      "x": 20,
+      "y": 20,
+      "w": 683,
+      "h": 358
+    },
+    {
+      "id": "n2",
+      "ref": "RustCoreEditStructure::EditPlanner::planCore",
+      "x": 447,
+      "y": 196,
+      "w": 136,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "RustCoreEditStructure::EditPlanner::propertyEdits",
+      "x": 30,
+      "y": 302,
+      "w": 188,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "RustCoreEditStructure::EditPlanner::renameMove",
+      "x": 33,
+      "y": 196,
+      "w": 182,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "RustCoreEditStructure::EditPlanner::relationEdits",
+      "x": 33,
+      "y": 90,
+      "w": 181,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "RustCoreEditStructure::EditPlanner::diagramSync",
+      "x": 423,
+      "y": 90,
+      "w": 183,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "RustCoreEditStructure::EditPlanner::renameMovePlanningToolkit",
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 235,
+          "y": 239
+        },
+        {
+          "x": 467,
+          "y": 239
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "RustCoreEditStructure::EditPlanner::propertyEditsPlanningToolkit",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 238,
+          "y": 345
+        },
+        {
+          "x": 535,
+          "y": 345
+        },
+        {
+          "x": 535,
+          "y": 262
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "RustCoreEditStructure::EditPlanner::relationEditsPlanningToolkit",
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 143.5,
+          "y": 156
+        },
+        {
+          "x": 143.5,
+          "y": 186
+        },
+        {
+          "x": 535,
+          "y": 186
+        },
+        {
+          "x": 535,
+          "y": 216
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "RustCoreEditStructure::EditPlanner::diagramSyncModelAccess",
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 569,
+          "y": 156
+        },
+        {
+          "x": 569,
+          "y": 216
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "RustCoreEditStructure::EditPlanner::relationRefactoringCalls",
+      "source": "n5",
+      "target": "n4",
+      "points": [
+        {
+          "x": 98.25,
+          "y": 156
+        },
+        {
+          "x": 98.25,
+          "y": 216
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "RustCoreEditStructure::EditPlanner::renameMoveDiagramUpdates",
+      "source": "n4",
+      "target": "n6",
+      "points": [
+        {
+          "x": 235,
+          "y": 218
+        },
+        {
+          "x": 459,
+          "y": 218
+        },
+        {
+          "x": 459,
+          "y": 156
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do the simple plans use the base of the planner?\nThe code of the leaves is in: Code ownership: Edit planner: Plan core, Property edits, Rename move and Relation edits; Code ownership: Edit planner: Behaviour edits, Requirement edits and Diagram sync.",
+    "title": "Edit planner: The base and the simple plans"
+  }
+}

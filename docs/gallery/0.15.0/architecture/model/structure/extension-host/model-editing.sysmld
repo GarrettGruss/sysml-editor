@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "ExtensionHostStructure::ModelEditing",
+  "sources": [
+    "logical/structure/extension-host.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ExtensionHostStructure::ModelEditing",
+      "x": 20,
+      "y": 20,
+      "w": 268,
+      "h": 322
+    },
+    {
+      "id": "n2",
+      "ref": "ExtensionHostStructure::ModelEditing::modelService",
+      "x": 37,
+      "y": 266,
+      "w": 187,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "ExtensionHostStructure::ModelEditing::modelEditHost",
+      "x": 30,
+      "y": 172,
+      "w": 200,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "ExtensionHostStructure::ModelEditing::propertiesState",
+      "x": 30,
+      "y": 106,
+      "w": 208,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "ExtensionHostStructure::ModelEditing::modelHostCalls",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 150,
+          "y": 238
+        },
+        {
+          "x": 150,
+          "y": 286
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do the parts of Model editing work together?\nproperties state has no interface with the other parts shown here.\nThe code of the leaves is in: Code ownership: Model editing.",
+    "title": "Model editing: structure"
+  }
+}

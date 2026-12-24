@@ -1,0 +1,522 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "pressFormat"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "lineEdits : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendLineEdits : AnswerFormatRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "bringBack : ForwardEditorRequests"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "refusal : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "refuseFile : AnswerFormatRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "bringBack : ForwardEditorRequests"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession flow",
+  "name": "newLayout : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "bringBack : ForwardEditorRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeResult"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "formatCommand : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "pressFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askFormat : ForwardEditorRequests"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "formatRequest : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askFormat : ForwardEditorRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takeFormat : AnswerFormatRequest"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession flow",
+  "name": "bufferText : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takeFormat : AnswerFormatRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "layOutText : FormatDocument"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "layOutText : FormatDocument"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "textParses"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "name": "[fileHasNoSyntaxErrors]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "textParses"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "proveSameTokens : VerifyFormatResult"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "textParses"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "refuseFile : AnswerFormatRequest"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession flow",
+  "name": "formattedText : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "proveSameTokens : VerifyFormatResult"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendLineEdits : AnswerFormatRequest"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The core rewrites the whole file and proves it kept every token before the server hands the line edits to the editor; a file with syntax errors is refused.",
+  "kind": "action def",
+  "name": "FormatFileFlow",
+  "owner": "FlowTextEditing",
+  "qualifiedName": "FlowTextEditing::FormatFileFlow"
+ },
+ "n10": {
+  "documentation": "The core rewrites the whole file in the standard layout and refuses a file that has syntax errors.",
+  "kind": "perform",
+  "name": "layOutText",
+  "owner": "FlowTextEditing::FormatFileFlow::core",
+  "qualifiedName": "FlowTextEditing::FormatFileFlow::core::layOutText",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "textParses"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takeFormat : AnswerFormatRequest"
+   }
+  ],
+  "type": "FnRustCore::Formatting::FormatDocument"
+ },
+ "n11": {
+  "documentation": "The core parses the result again and compares tokens and tree with the original, so formatting never changes meaning.",
+  "kind": "perform",
+  "name": "proveSameTokens",
+  "owner": "FlowTextEditing::FormatFileFlow::core",
+  "qualifiedName": "FlowTextEditing::FormatFileFlow::core::proveSameTokens",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "textParses"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendLineEdits : AnswerFormatRequest"
+   }
+  ],
+  "type": "FnRustCore::Formatting::VerifyFormatResult"
+ },
+ "n12": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "pressFormat"
+   }
+  ]
+ },
+ "n13": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "textParses",
+  "owner": "FlowTextEditing::FormatFileFlow",
+  "qualifiedName": "FlowTextEditing::FormatFileFlow::textParses",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "layOutText : FormatDocument"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "proveSameTokens : VerifyFormatResult"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "refuseFile : AnswerFormatRequest"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler runs Format Document, or saves with format on save.",
+  "kind": "perform",
+  "name": "pressFormat",
+  "owner": "FlowTextEditing::FormatFileFlow::modeler",
+  "qualifiedName": "FlowTextEditing::FormatFileFlow::modeler::pressFormat",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "askFormat : ForwardEditorRequests"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler sees the text in the new layout as one undo step, or the warning.",
+  "kind": "perform",
+  "name": "seeResult",
+  "owner": "FlowTextEditing::FormatFileFlow::modeler",
+  "qualifiedName": "FlowTextEditing::FormatFileFlow::modeler::seeResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "bringBack : ForwardEditorRequests"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The language client sends the formatting request for the file.",
+  "kind": "perform",
+  "name": "askFormat",
+  "owner": "FlowTextEditing::FormatFileFlow::host",
+  "qualifiedName": "FlowTextEditing::FormatFileFlow::host::askFormat",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "pressFormat"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takeFormat : AnswerFormatRequest"
+   }
+  ],
+  "type": "FnExtensionHost::Server::ForwardEditorRequests"
+ },
+ "n6": {
+  "documentation": "The language client hands the edits, or the refusal as a warning, to VS Code.",
+  "kind": "perform",
+  "name": "bringBack",
+  "owner": "FlowTextEditing::FormatFileFlow::host",
+  "qualifiedName": "FlowTextEditing::FormatFileFlow::host::bringBack",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "refuseFile : AnswerFormatRequest"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeResult"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendLineEdits : AnswerFormatRequest"
+   }
+  ],
+  "type": "FnExtensionHost::Server::ForwardEditorRequests"
+ },
+ "n7": {
+  "documentation": "The server takes the text of the open buffer, which may be unsaved.",
+  "kind": "perform",
+  "name": "takeFormat",
+  "owner": "FlowTextEditing::FormatFileFlow::server",
+  "qualifiedName": "FlowTextEditing::FormatFileFlow::server::takeFormat",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askFormat : ForwardEditorRequests"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "layOutText : FormatDocument"
+   }
+  ],
+  "type": "FnLanguageServer::Formatting::AnswerFormatRequest"
+ },
+ "n8": {
+  "documentation": "The server turns the new text into line edits and answers.",
+  "kind": "perform",
+  "name": "sendLineEdits",
+  "owner": "FlowTextEditing::FormatFileFlow::server",
+  "qualifiedName": "FlowTextEditing::FormatFileFlow::server::sendLineEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "bringBack : ForwardEditorRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "proveSameTokens : VerifyFormatResult"
+   }
+  ],
+  "type": "FnLanguageServer::Formatting::AnswerFormatRequest"
+ },
+ "n9": {
+  "documentation": "The server answers that the file has syntax errors and was not formatted.",
+  "kind": "perform",
+  "name": "refuseFile",
+  "owner": "FlowTextEditing::FormatFileFlow::server",
+  "qualifiedName": "FlowTextEditing::FormatFileFlow::server::refuseFile",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "textParses"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "bringBack : ForwardEditorRequests"
+   }
+  ],
+  "type": "FnLanguageServer::Formatting::AnswerFormatRequest"
+ },
+ "pin:n10:formatSettings": {
+  "kind": "item",
+  "name": "formatSettings",
+  "owner": "FnRustCore::Formatting::FormatDocument",
+  "qualifiedName": "FnRustCore::Formatting::FormatDocument::formatSettings",
+  "type": "FormatSettings"
+ },
+ "pin:n10:formattedText": {
+  "kind": "item",
+  "name": "formattedText",
+  "owner": "FnRustCore::Formatting::FormatDocument",
+  "qualifiedName": "FnRustCore::Formatting::FormatDocument::formattedText",
+  "type": "SourceText"
+ },
+ "pin:n10:sourceText": {
+  "kind": "item",
+  "name": "sourceText",
+  "owner": "FnRustCore::Formatting::FormatDocument",
+  "qualifiedName": "FnRustCore::Formatting::FormatDocument::sourceText",
+  "type": "SourceText"
+ },
+ "pin:n11:formattedText": {
+  "kind": "item",
+  "name": "formattedText",
+  "owner": "FnRustCore::Formatting::VerifyFormatResult",
+  "qualifiedName": "FnRustCore::Formatting::VerifyFormatResult::formattedText",
+  "type": "SourceText"
+ },
+ "pin:n5:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n5:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n6:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n6:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n7:serverFormatEdits": {
+  "kind": "item",
+  "name": "serverFormatEdits",
+  "owner": "FnLanguageServer::Formatting::AnswerFormatRequest",
+  "qualifiedName": "FnLanguageServer::Formatting::AnswerFormatRequest::serverFormatEdits",
+  "type": "ServerFormatEdits"
+ },
+ "pin:n7:serverFormatRequest": {
+  "kind": "item",
+  "name": "serverFormatRequest",
+  "owner": "FnLanguageServer::Formatting::AnswerFormatRequest",
+  "qualifiedName": "FnLanguageServer::Formatting::AnswerFormatRequest::serverFormatRequest",
+  "type": "ServerFormatRequest"
+ },
+ "pin:n8:serverFormatEdits": {
+  "kind": "item",
+  "name": "serverFormatEdits",
+  "owner": "FnLanguageServer::Formatting::AnswerFormatRequest",
+  "qualifiedName": "FnLanguageServer::Formatting::AnswerFormatRequest::serverFormatEdits",
+  "type": "ServerFormatEdits"
+ },
+ "pin:n8:serverFormatRequest": {
+  "kind": "item",
+  "name": "serverFormatRequest",
+  "owner": "FnLanguageServer::Formatting::AnswerFormatRequest",
+  "qualifiedName": "FnLanguageServer::Formatting::AnswerFormatRequest::serverFormatRequest",
+  "type": "ServerFormatRequest"
+ },
+ "pin:n9:serverFormatEdits": {
+  "kind": "item",
+  "name": "serverFormatEdits",
+  "owner": "FnLanguageServer::Formatting::AnswerFormatRequest",
+  "qualifiedName": "FnLanguageServer::Formatting::AnswerFormatRequest::serverFormatEdits",
+  "type": "ServerFormatEdits"
+ },
+ "pin:n9:serverFormatRequest": {
+  "kind": "item",
+  "name": "serverFormatRequest",
+  "owner": "FnLanguageServer::Formatting::AnswerFormatRequest",
+  "qualifiedName": "FnLanguageServer::Formatting::AnswerFormatRequest::serverFormatRequest",
+  "type": "ServerFormatRequest"
+ }
+}

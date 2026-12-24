@@ -1,0 +1,656 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-01> ReadabilityBar"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-05> LayoutOfAClosedDiagram"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-05> LayoutOfAClosedDiagram"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-06> LayoutOfAnOpenDiagramStaysUnsaved"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-07> PositionsPlacedByHandAreKept"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-07> PositionsPlacedByHandAreKept"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-08> LayoutAnswer"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-01> ReadabilityBar"
+   }
+  ]
+ },
+ "e24": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-17> ChoiceOfAlgorithm"
+   }
+  ]
+ },
+ "e25": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramList"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-18> SizeLimit"
+   }
+  ]
+ },
+ "e26": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-18> SizeLimit"
+   }
+  ]
+ },
+ "e27": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-19> NodeSizeFollowsItsLines"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramList"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-01> ReadabilityBar"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-02> CrossingsAreCountedAsDrawn"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-02> CrossingsAreCountedAsDrawn"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-03> LayoutWithoutOptions"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-03> LayoutWithoutOptions"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-04> AWorseLayoutIsNotApplied"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLY-04> AWorseLayoutIsNotApplied"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "A user and an agent SHALL be able to choose the layout of a diagram or a group: `layered`, `columns`, `tree`, `radial`, `stress` or `grid`. No algorithm SHALL leave nodes overlapping. When the chosen algorithm cannot lay out the nodes, the system SHALL use `layered` and say so.",
+  "kind": "requirement",
+  "name": "ChoiceOfAlgorithm",
+  "owner": "ReqDiagramLayout::DiagramLayoutCapability",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::ChoiceOfAlgorithm",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AutoLayout"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "The layout answer, the build and the check SHALL warn when a diagram shows more elements than the limit, 20 by default (TBR), and SHALL name containers or groups that could become a diagram of their own. The limit SHALL NOT prevent a layout.",
+  "kind": "requirement",
+  "name": "SizeLimit",
+  "owner": "ReqDiagramLayout::DiagramLayoutCapability",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::SizeLimit",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramList"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "Automatic layout SHALL make a node large enough that line ends on one side are at least 16 px apart (TBR), up to 2.5 times the size its content needs (TBR). It SHALL NOT make a node smaller than the size a user gave it.",
+  "kind": "requirement",
+  "name": "NodeSizeFollowsItsLines",
+  "owner": "ReqDiagramLayout::DiagramLayoutCapability",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::NodeSizeFollowsItsLines",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AutoLayout"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "The repository SHALL hold a benchmark that measures the tool calls, tokens and time an agent needs to build and to refresh 30 fixed diagrams, and grades the result by script. The same files SHALL run on v0.13.0 and on later versions.",
+  "kind": "requirement",
+  "name": "LayoutBenchmark",
+  "owner": "ReqDiagramLayout::DiagramLayoutCapability",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::LayoutBenchmark"
+ },
+ "n14": {
+  "documentation": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+  "kind": "part def",
+  "name": "AutoLayout",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::AutoLayout",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-03> LayoutWithoutOptions"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-04> AWorseLayoutIsNotApplied"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-07> PositionsPlacedByHandAreKept"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-17> ChoiceOfAlgorithm"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-19> NodeSizeFollowsItsLines"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+  "kind": "part def",
+  "name": "EdgeRouting",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::EdgeRouting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-01> ReadabilityBar"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-02> CrossingsAreCountedAsDrawn"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "The diagram service for the agent tools in the open editor: the diagram tools that need the open editor (writes, images, the editor context), the render queue, the image size cap, the descriptions of diagrams and the build steps.",
+  "kind": "part def",
+  "name": "DiagramAgentService",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramAgentService",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-03> LayoutWithoutOptions"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-04> AWorseLayoutIsNotApplied"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-05> LayoutOfAClosedDiagram"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-06> LayoutOfAnOpenDiagramStaysUnsaved"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-07> PositionsPlacedByHandAreKept"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-08> LayoutAnswer"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-18> SizeLimit"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+  "kind": "part def",
+  "name": "DiagramTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::DiagramTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-05> LayoutOfAClosedDiagram"
+   }
+  ]
+ },
+ "n18": {
+  "documentation": "Measures saved diagram files for stale references, stale routes, crossings and overlaps, and against the bar that the diagram list sets for each diagram.",
+  "kind": "part def",
+  "name": "DiagramCheck",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::DiagramCheck",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-01> ReadabilityBar"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-02> CrossingsAreCountedAsDrawn"
+   }
+  ]
+ },
+ "n19": {
+  "documentation": "Reads, validates and writes diagrams.toml, the committed list of a project's diagrams and the bar each must meet.",
+  "kind": "part def",
+  "name": "DiagramList",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::DiagramList",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-01> ReadabilityBar"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLY-18> SizeLimit"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The system SHALL judge a laid-out diagram by one set of rules: every node and line resolves, at most 10 line crossings, no line through a node it does not end on, no overlapping nodes, no label over a node, and no line or label outside the drawing. The crossing limit SHALL be adjustable per project.",
+  "kind": "requirement",
+  "name": "ReadabilityBar",
+  "owner": "ReqDiagramLayout::DiagramLayoutCapability",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::ReadabilityBar",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramList"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EdgeRouting"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Line crossings SHALL be counted on every line the diagram draws, including lines derived from the model.",
+  "kind": "requirement",
+  "name": "CrossingsAreCountedAsDrawn",
+  "owner": "ReqDiagramLayout::DiagramLayoutCapability",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::CrossingsAreCountedAsDrawn",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EdgeRouting"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "A layout request that names only the diagram SHALL choose the layout from the diagram's kind and shape and SHALL apply the best of the layouts it tried. The choice SHALL NOT be stored in the diagram.",
+  "kind": "requirement",
+  "name": "LayoutWithoutOptions",
+  "owner": "ReqDiagramLayout::DiagramLayoutCapability",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::LayoutWithoutOptions",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramAgentService"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "When every new layout is worse than the current one, the system SHALL keep the current layout and say so, unless the request forces the new one.",
+  "kind": "requirement",
+  "name": "AWorseLayoutIsNotApplied",
+  "owner": "ReqDiagramLayout::DiagramLayoutCapability",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::AWorseLayoutIsNotApplied",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramAgentService"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "With the editor running, a layout request for a diagram that is not open SHALL lay it out and save it. Without an editor the request SHALL be refused and change nothing.",
+  "kind": "requirement",
+  "name": "LayoutOfAClosedDiagram",
+  "owner": "ReqDiagramLayout::DiagramLayoutCapability",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::LayoutOfAClosedDiagram",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramTools"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "A layout request for a diagram that is open in an editor SHALL change only the open diagram, as one undoable step. The file SHALL NOT change until the user saves.",
+  "kind": "requirement",
+  "name": "LayoutOfAnOpenDiagramStaysUnsaved",
+  "owner": "ReqDiagramLayout::DiagramLayoutCapability",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::LayoutOfAnOpenDiagramStaysUnsaved",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramAgentService"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "A layout request from an agent and a build SHALL keep the position and size of every node that the user placed by hand, unless the caller asks to replace them. The answer SHALL say how many were kept.",
+  "kind": "requirement",
+  "name": "PositionsPlacedByHandAreKept",
+  "owner": "ReqDiagramLayout::DiagramLayoutCapability",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::PositionsPlacedByHandAreKept",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramAgentService"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The answer to a layout request SHALL say whether the diagram meets the bar, list its problems, give the number of turns of the lines, and name the layout used. It SHALL NOT include the lists of nodes and lines unless asked for.",
+  "kind": "requirement",
+  "name": "LayoutAnswer",
+  "owner": "ReqDiagramLayout::DiagramLayoutCapability",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::LayoutAnswer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramAgentService"
+   }
+  ]
+ }
+}

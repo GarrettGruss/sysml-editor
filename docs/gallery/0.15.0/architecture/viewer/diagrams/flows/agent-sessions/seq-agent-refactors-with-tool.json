@@ -1,0 +1,203 @@
+{
+ "context": {
+  "id": "n1",
+  "keyword": "«part def»",
+  "label": "AgentRefactorsWithToolSequence",
+  "props": {
+   "documentation": "The order of the messages between the command sysml mcp, the server, the core and the editor when an agent renames an element.",
+   "isUsage": false,
+   "kind": "part def",
+   "name": "AgentRefactorsWithToolSequence",
+   "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolSequence"
+  },
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolSequence"
+ },
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e1",
+   "label": "toolCall : ToolCall",
+   "order": 0,
+   "resolved": true,
+   "source": "n2",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e2",
+   "label": "askTool : CoreRequest",
+   "order": 1,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n4",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e3",
+   "label": "plannedForEditor : CoreResult",
+   "order": 2,
+   "reply": true,
+   "resolved": true,
+   "source": "n4",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e4",
+   "label": "applyPlanRequest : LspServerMessage",
+   "order": 3,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n5",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e5",
+   "label": "planToCheck : ToolResult",
+   "order": 4,
+   "resolved": true,
+   "source": "n5",
+   "style": "message",
+   "target": "n2",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e6",
+   "label": "planAllowed : ToolCall",
+   "order": 5,
+   "reply": true,
+   "resolved": true,
+   "source": "n2",
+   "style": "message",
+   "target": "n5",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e7",
+   "label": "applied : LspClientAnswer",
+   "order": 6,
+   "reply": true,
+   "resolved": true,
+   "source": "n5",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e8",
+   "label": "answerFromEditor : ToolResult",
+   "order": 7,
+   "reply": true,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n2",
+   "unordered": true
+  }
+ ],
+ "frame": {
+  "kind": "sd",
+  "legend": "An AI agent renames an element with a model tool; the server plans it and the open editor applies it to all files, or the server writes the files itself when no editor is attached.",
+  "title": "Sequence: Agent refactors with tool"
+ },
+ "kind": "sequence",
+ "nodes": [
+  {
+   "id": "n2",
+   "label": "mcpServer : McpServer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "mcpServer",
+    "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolSequence::mcpServer",
+    "type": "McpServer"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n3",
+   "label": "languageServer : LanguageServer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "languageServer",
+    "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolSequence::languageServer",
+    "type": "LanguageServer"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n4",
+   "label": "rustCore : RustCore",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "rustCore",
+    "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolSequence::rustCore",
+    "type": "RustCore"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n5",
+   "label": "extensionHost : ExtensionHost",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "extensionHost",
+    "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolSequence::extensionHost",
+    "type": "ExtensionHost"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  }
+ ],
+ "root": "FlowAgentSessions::AgentRefactorsWithToolSequence"
+}

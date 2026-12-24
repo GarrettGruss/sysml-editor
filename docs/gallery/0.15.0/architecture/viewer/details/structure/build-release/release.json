@@ -1,0 +1,88 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "pipelineInstallerChecks",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "workflows : Workflows"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "installer : Installer"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "pipelinePlanningRuns",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "workflows : Workflows"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planningScript : PlanningScript"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Installing and releasing: the workflows that run on GitHub, the script that installs a release, and the planning script that the workflows run to check planned work.",
+  "kind": "part def",
+  "name": "Release",
+  "owner": "BuildReleaseStructure",
+  "qualifiedName": "BuildReleaseStructure::Release"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "installer",
+  "owner": "BuildReleaseStructure::Release",
+  "qualifiedName": "BuildReleaseStructure::Release::installer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "workflows : Workflows"
+   }
+  ],
+  "type": "Installer"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "workflows",
+  "owner": "BuildReleaseStructure::Release",
+  "qualifiedName": "BuildReleaseStructure::Release::workflows",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "installer : Installer"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "planningScript : PlanningScript"
+   }
+  ],
+  "type": "Workflows"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "planningScript",
+  "owner": "BuildReleaseStructure::Release",
+  "qualifiedName": "BuildReleaseStructure::Release::planningScript",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "workflows : Workflows"
+   }
+  ],
+  "type": "PlanningScript"
+ }
+}

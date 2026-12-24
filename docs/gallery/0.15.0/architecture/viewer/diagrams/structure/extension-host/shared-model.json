@@ -1,0 +1,161 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "sharedModelUseModelReader",
+   "points": [
+    {
+     "x": 258,
+     "y": 149
+    },
+    {
+     "x": 375,
+     "y": 149
+    },
+    {
+     "x": 375,
+     "y": 220
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "sharedModelUseSharedFormat",
+   "points": [
+    {
+     "x": 147,
+     "y": 172
+    },
+    {
+     "x": 147,
+     "y": 220
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n2"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the parts of Shared model work together?\nThe code of the leaves is in: Code ownership: Shared model.",
+  "title": "Shared model: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "TypeScript code that the host and the web pages share: the diagram file format, the reading side of the element model and the plan data with small checks for the edit commands. It is not a copy of the Rust planners, which run in the Rust core; the extension needs this code today to read the server's model and to use its plans.",
+   "geometry": {
+    "h": 256,
+    "w": 476,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "SharedModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "TypeScript code that the host and the web pages share: the diagram file format, the reading side of the element model and the plan data with small checks for the edit commands. It is not a copy of the Rust planners, which run in the Rust core; the extension needs this code today to read the server's model and to use its plans.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SharedModel",
+    "qualifiedName": "ExtensionHostStructure::SharedModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 193,
+    "x": 30,
+    "y": 200
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "sharedFormat : SharedFormat",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "sharedFormat",
+    "qualifiedName": "ExtensionHostStructure::SharedModel::sharedFormat",
+    "type": "SharedFormat"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 183,
+    "x": 263,
+    "y": 200
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "modelReader : ModelReader",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "modelReader",
+    "qualifiedName": "ExtensionHostStructure::SharedModel::modelReader",
+    "type": "ModelReader"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 167,
+    "x": 71,
+    "y": 106
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "editSupport : EditSupport",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "editSupport",
+    "qualifiedName": "ExtensionHostStructure::SharedModel::editSupport",
+    "type": "EditSupport"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "ExtensionHostStructure::SharedModel"
+}

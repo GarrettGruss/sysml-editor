@@ -1,0 +1,405 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "typeAllocate"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "typedAllocate : CommandArguments",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "typeAllocate"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "allocateElement : AllocatePhysicalCommand"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "askAllocation : PhysicalRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "allocateElement : AllocatePhysicalCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readAllocationFile : ReadAllocations"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession flow",
+  "name": "askIds : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readAllocationFile : ReadAllocations"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "findElementIds : ReconcileElementIds"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession flow",
+  "name": "idsFound : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "findElementIds : ReconcileElementIds"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "recordAllocation : AllocateLogicalElement"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "recordAllocation : AllocateLogicalElement"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "writeAllocationFile : WriteAllocations"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession flow",
+  "name": "allocationReport : PhysicalReport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "writeAllocationFile : WriteAllocations"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "printOutcome : WrapInEnvelope"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession flow",
+  "name": "printedOutcome : Envelope",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "printOutcome : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readOutcome"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readOutcome"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "sysml physical allocate finds the logical element by name or ID and the code by path and symbol, adds the link to the allocation file and writes the file back in a stable order; repeating it changes nothing.",
+  "kind": "action def",
+  "name": "RecordAllocationToCodeFlow",
+  "owner": "FlowCiAndPhysical",
+  "qualifiedName": "FlowCiAndPhysical::RecordAllocationToCodeFlow"
+ },
+ "n10": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "typeAllocate"
+   }
+  ]
+ },
+ "n11": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readOutcome"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The modeler types sysml physical allocate with an element and its code, or with a batch file.",
+  "kind": "perform",
+  "name": "typeAllocate",
+  "owner": "FlowCiAndPhysical::RecordAllocationToCodeFlow::modeler",
+  "qualifiedName": "FlowCiAndPhysical::RecordAllocationToCodeFlow::modeler::typeAllocate",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "allocateElement : AllocatePhysicalCommand"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler reads what was allocated, unallocated or already there.",
+  "kind": "perform",
+  "name": "readOutcome",
+  "owner": "FlowCiAndPhysical::RecordAllocationToCodeFlow::modeler",
+  "qualifiedName": "FlowCiAndPhysical::RecordAllocationToCodeFlow::modeler::readOutcome",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "printOutcome : WrapInEnvelope"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The command starts the allocation with one element and one target, or with a batch file.",
+  "kind": "perform",
+  "name": "allocateElement",
+  "owner": "FlowCiAndPhysical::RecordAllocationToCodeFlow::cli",
+  "qualifiedName": "FlowCiAndPhysical::RecordAllocationToCodeFlow::cli::allocateElement",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readAllocationFile : ReadAllocations"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "typeAllocate"
+   }
+  ],
+  "type": "FnCli::Physical::AllocatePhysicalCommand"
+ },
+ "n5": {
+  "documentation": "The command prints what was allocated, unallocated or already there.",
+  "kind": "perform",
+  "name": "printOutcome",
+  "owner": "FlowCiAndPhysical::RecordAllocationToCodeFlow::cli",
+  "qualifiedName": "FlowCiAndPhysical::RecordAllocationToCodeFlow::cli::printOutcome",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readOutcome"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "writeAllocationFile : WriteAllocations"
+   }
+  ],
+  "type": "FnCli::Commands::WrapInEnvelope"
+ },
+ "n6": {
+  "documentation": "The tool reads the allocations that the file holds now.",
+  "kind": "perform",
+  "name": "readAllocationFile",
+  "owner": "FlowCiAndPhysical::RecordAllocationToCodeFlow::sysmlPhysical",
+  "qualifiedName": "FlowCiAndPhysical::RecordAllocationToCodeFlow::sysmlPhysical::readAllocationFile",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "allocateElement : AllocatePhysicalCommand"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "findElementIds : ReconcileElementIds"
+   }
+  ],
+  "type": "FnSysmlPhysical::Allocation::ReadAllocations"
+ },
+ "n7": {
+  "documentation": "The tool finds the element and the code and adds the allocation, or removes it when asked.",
+  "kind": "perform",
+  "name": "recordAllocation",
+  "owner": "FlowCiAndPhysical::RecordAllocationToCodeFlow::sysmlPhysical",
+  "qualifiedName": "FlowCiAndPhysical::RecordAllocationToCodeFlow::sysmlPhysical::recordAllocation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "writeAllocationFile : WriteAllocations"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "findElementIds : ReconcileElementIds"
+   }
+  ],
+  "type": "FnSysmlPhysical::Allocation::AllocateLogicalElement"
+ },
+ "n8": {
+  "documentation": "The tool writes the allocation file back in a stable order, one record for each element.",
+  "kind": "perform",
+  "name": "writeAllocationFile",
+  "owner": "FlowCiAndPhysical::RecordAllocationToCodeFlow::sysmlPhysical",
+  "qualifiedName": "FlowCiAndPhysical::RecordAllocationToCodeFlow::sysmlPhysical::writeAllocationFile",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "recordAllocation : AllocateLogicalElement"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "printOutcome : WrapInEnvelope"
+   }
+  ],
+  "type": "FnSysmlPhysical::Allocation::WriteAllocations"
+ },
+ "n9": {
+  "documentation": "The core gives each element of the logical and the physical model its ID, so that the allocation survives renames and moves.",
+  "kind": "perform",
+  "name": "findElementIds",
+  "owner": "FlowCiAndPhysical::RecordAllocationToCodeFlow::rustCore",
+  "qualifiedName": "FlowCiAndPhysical::RecordAllocationToCodeFlow::rustCore::findElementIds",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "readAllocationFile : ReadAllocations"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "recordAllocation : AllocateLogicalElement"
+   }
+  ],
+  "type": "FnRustCore::Identity::ReconcileElementIds"
+ },
+ "pin:n4:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Physical::AllocatePhysicalCommand",
+  "qualifiedName": "FnCli::Physical::AllocatePhysicalCommand::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n4:commandArguments": {
+  "kind": "item",
+  "name": "commandArguments",
+  "owner": "FnCli::Physical::AllocatePhysicalCommand",
+  "qualifiedName": "FnCli::Physical::AllocatePhysicalCommand::commandArguments",
+  "type": "CommandArguments"
+ },
+ "pin:n5:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n5:envelope": {
+  "kind": "item",
+  "name": "envelope",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+  "type": "Envelope"
+ },
+ "pin:n6:physicalAllocationList": {
+  "kind": "item",
+  "name": "physicalAllocationList",
+  "owner": "FnSysmlPhysical::Allocation::ReadAllocations",
+  "qualifiedName": "FnSysmlPhysical::Allocation::ReadAllocations::physicalAllocationList",
+  "type": "PhysicalAllocationList"
+ },
+ "pin:n7:physicalReport": {
+  "kind": "item",
+  "name": "physicalReport",
+  "owner": "FnSysmlPhysical::Allocation::AllocateLogicalElement",
+  "qualifiedName": "FnSysmlPhysical::Allocation::AllocateLogicalElement::physicalReport",
+  "type": "PhysicalReport"
+ },
+ "pin:n7:physicalRequest": {
+  "kind": "item",
+  "name": "physicalRequest",
+  "owner": "FnSysmlPhysical::Allocation::AllocateLogicalElement",
+  "qualifiedName": "FnSysmlPhysical::Allocation::AllocateLogicalElement::physicalRequest",
+  "type": "PhysicalRequest"
+ },
+ "pin:n8:physicalAllocationList": {
+  "kind": "item",
+  "name": "physicalAllocationList",
+  "owner": "FnSysmlPhysical::Allocation::WriteAllocations",
+  "qualifiedName": "FnSysmlPhysical::Allocation::WriteAllocations::physicalAllocationList",
+  "type": "PhysicalAllocationList"
+ },
+ "pin:n9:elementTree": {
+  "kind": "item",
+  "name": "elementTree",
+  "owner": "FnRustCore::Identity::ReconcileElementIds",
+  "qualifiedName": "FnRustCore::Identity::ReconcileElementIds::elementTree",
+  "type": "ElementTree"
+ },
+ "pin:n9:idAssignment": {
+  "kind": "item",
+  "name": "idAssignment",
+  "owner": "FnRustCore::Identity::ReconcileElementIds",
+  "qualifiedName": "FnRustCore::Identity::ReconcileElementIds::idAssignment",
+  "type": "IdAssignment"
+ },
+ "pin:n9:idFile": {
+  "kind": "item",
+  "name": "idFile",
+  "owner": "FnRustCore::Identity::ReconcileElementIds",
+  "qualifiedName": "FnRustCore::Identity::ReconcileElementIds::idFile",
+  "type": "IdFile"
+ }
+}

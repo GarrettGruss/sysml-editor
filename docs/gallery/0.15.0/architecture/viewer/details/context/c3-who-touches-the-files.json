@@ -1,0 +1,324 @@
+{
+ "e1": {
+  "kind": "bind",
+  "name": "=",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "fileAccessExtensionHost : WorkspaceFileAccessPort"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "extensionHost : ExtensionHost"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "bind",
+  "name": "=",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "fileAccessLanguageServer : WorkspaceFileAccessPort"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "languageServer : LanguageServer"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "bind",
+  "name": "=",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "fileAccessCli : WorkspaceFileAccessPort"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "cli : Cli"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "bind",
+  "name": "=",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "fileAccessRustCore : WorkspaceFileAccessPort"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "rustCore : RustCore"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "bind",
+  "name": "=",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "fileAccessSysmlPhysical : WorkspaceFileAccessPort"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sysmlPhysical : SysmlPhysical"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "bind",
+  "name": "=",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "fileAccessMcpServer : WorkspaceFileAccessPort"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "mcpServer : McpServer"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "bind",
+  "name": "=",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "fileReadingMarkdownPreview : WorkspaceFileReadingPort"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "markdownPreview : MarkdownPreview"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The SysML Editor lets people and AI agents write, check and draw SysML v2 models in VS Code or from a command line. SysML v2 is the modelling language of systems engineering; a model is shown as text, diagrams and requirements tables. One principle governs every change to a model: the server plans it as text edits, the editor applies them (without an editor, the server, the command line or the bridge write the files themselves) and the text is saved at once, so the text and the graphical editors never disagree; only the layout and style of a diagram stay in memory until the diagram is saved. It is made of eleven subsystems that run in a few programs. Five parts are one program, the binary sysml: the core library, the language server, the command line, the physical tool and the Rust bridge of the agent server. VS Code's extension starts it as the language server, once for each VS Code window; a person, script, pipeline or agent starts it for one command, or an agent starts it as the bridge (sysml mcp). The extension host and most of the agent server are one Node.js program in each VS Code window. The pages run in sandboxed windows: the host opens four (the diagram and requirements pages, which are subsystems, and the Properties and Search views, which belong to the host), VS Code itself opens the Markdown preview and loads the plugin and script that the extension adds, and the gallery viewer is a page in a browser. The Node bridge (dist/mcp-bridge.js) is a small separate program that an agent starts. Building and releasing run on GitHub and on a developer's computer.",
+  "kind": "part def",
+  "name": "SysMLEditor",
+  "owner": "SystemStructure",
+  "qualifiedName": "SystemStructure::SysMLEditor"
+ },
+ "n10": {
+  "kind": "port",
+  "name": "fileAccessLanguageServer",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::fileAccessLanguageServer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "bind",
+    "other": "languageServer : LanguageServer"
+   }
+  ],
+  "type": "WorkspaceFileAccessPort"
+ },
+ "n11": {
+  "kind": "port",
+  "name": "fileAccessCli",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::fileAccessCli",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "bind",
+    "other": "cli : Cli"
+   }
+  ],
+  "type": "WorkspaceFileAccessPort"
+ },
+ "n12": {
+  "kind": "port",
+  "name": "fileAccessRustCore",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::fileAccessRustCore",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "bind",
+    "other": "rustCore : RustCore"
+   }
+  ],
+  "type": "WorkspaceFileAccessPort"
+ },
+ "n13": {
+  "kind": "port",
+  "name": "fileAccessSysmlPhysical",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::fileAccessSysmlPhysical",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "bind",
+    "other": "sysmlPhysical : SysmlPhysical"
+   }
+  ],
+  "type": "WorkspaceFileAccessPort"
+ },
+ "n14": {
+  "kind": "port",
+  "name": "fileAccessMcpServer",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::fileAccessMcpServer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "bind",
+    "other": "mcpServer : McpServer"
+   }
+  ],
+  "type": "WorkspaceFileAccessPort"
+ },
+ "n15": {
+  "kind": "port",
+  "name": "fileReadingMarkdownPreview",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::fileReadingMarkdownPreview",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "bind",
+    "other": "markdownPreview : MarkdownPreview"
+   }
+  ],
+  "type": "WorkspaceFileReadingPort"
+ },
+ "n2": {
+  "documentation": "The core: the Rust library that reads SysML text, holds the model, checks it, plans edits and runs the agent tools. It has no user interface.",
+  "kind": "part",
+  "name": "rustCore",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::rustCore",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "bind",
+    "other": "fileAccessRustCore : WorkspaceFileAccessPort"
+   }
+  ],
+  "type": "RustCore"
+ },
+ "n3": {
+  "documentation": "The language server: one program for each VS Code window (several can serve one folder), which the extension host starts and which answers the editor about the files that are open, including text not yet saved. It is the binary sysml run as sysml server.",
+  "kind": "part",
+  "name": "languageServer",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::languageServer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "bind",
+    "other": "fileAccessLanguageServer : WorkspaceFileAccessPort"
+   }
+  ],
+  "type": "LanguageServer"
+ },
+ "n4": {
+  "documentation": "The command line: the same model operations as the editor, as the program sysml, for people, scripts, pipelines and agents.",
+  "kind": "part",
+  "name": "cli",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::cli",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "bind",
+    "other": "fileAccessCli : WorkspaceFileAccessPort"
+   }
+  ],
+  "type": "Cli"
+ },
+ "n5": {
+  "documentation": "The physical tool: it reads the source code into a physical model, that is a model of the code as modules and dependencies, and links the logical model to it.",
+  "kind": "part",
+  "name": "sysmlPhysical",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::sysmlPhysical",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "bind",
+    "other": "fileAccessSysmlPhysical : WorkspaceFileAccessPort"
+   }
+  ],
+  "type": "SysmlPhysical"
+ },
+ "n6": {
+  "documentation": "The extension host: the part of the VS Code extension that runs as a Node.js program inside VS Code. It owns the commands, the model tree and the editors, and it opens the pages. It also creates the agent server when it activates, and every command of the extension registers through src/command-events.ts, which the agent server's UI driver owns.",
+  "kind": "part",
+  "name": "extensionHost",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::extensionHost",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "bind",
+    "other": "fileAccessExtensionHost : WorkspaceFileAccessPort"
+   }
+  ],
+  "type": "ExtensionHost"
+ },
+ "n7": {
+  "documentation": "The Markdown preview support: it draws diagrams that a Markdown file links, inside the Markdown preview of VS Code.",
+  "kind": "part",
+  "name": "markdownPreview",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::markdownPreview",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "bind",
+    "other": "fileReadingMarkdownPreview : WorkspaceFileReadingPort"
+   }
+  ],
+  "type": "MarkdownPreview"
+ },
+ "n8": {
+  "documentation": "The agent server: it offers the model tools to AI agents over MCP, through a bridge or over HTTP (see AgentToolBridge and AgentToolHttp in Context), registers its tools with VS Code's own agent features, and also holds the tools that drive the editor's own pages for tests and the tutor. The extension host creates this server, and the commands of the whole extension register through its file src/command-events.ts.",
+  "kind": "part",
+  "name": "mcpServer",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::mcpServer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "bind",
+    "other": "fileAccessMcpServer : WorkspaceFileAccessPort"
+   }
+  ],
+  "type": "McpServer"
+ },
+ "n9": {
+  "kind": "port",
+  "name": "fileAccessExtensionHost",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::fileAccessExtensionHost",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "bind",
+    "other": "extensionHost : ExtensionHost"
+   }
+  ],
+  "type": "WorkspaceFileAccessPort"
+ }
+}

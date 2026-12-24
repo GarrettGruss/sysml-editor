@@ -1,0 +1,906 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 227
+    },
+    {
+     "x": 150,
+     "y": 227
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "exportChoice : UserAction",
+   "points": [
+    {
+     "x": 281,
+     "y": 966
+    },
+    {
+     "x": 281,
+     "y": 950
+    },
+    {
+     "x": 1128,
+     "y": 950
+    },
+    {
+     "x": 1128,
+     "y": 969
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "exportRequest : RequirementsIntent",
+   "points": [
+    {
+     "x": 1011,
+     "y": 1016
+    },
+    {
+     "x": 816,
+     "y": 1016
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e12",
+   "label": "exportedFile : ScreenUpdate",
+   "points": [
+    {
+     "x": 693,
+     "y": 1066
+    },
+    {
+     "x": 693,
+     "y": 1148
+    },
+    {
+     "x": 387,
+     "y": 1148
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e13",
+   "points": [
+    {
+     "x": 174,
+     "y": 1148
+    },
+    {
+     "x": 66,
+     "y": 1148
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "matrixCommand : UserAction",
+   "points": [
+    {
+     "x": 410,
+     "y": 227
+    },
+    {
+     "x": 564,
+     "y": 227
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 693,
+     "y": 282
+    },
+    {
+     "x": 693,
+     "y": 322
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 693,
+     "y": 422
+    },
+    {
+     "x": 693,
+     "y": 462
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "points": [
+    {
+     "x": 693,
+     "y": 588
+    },
+    {
+     "x": 693,
+     "y": 647
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e6",
+   "label": "matrix : RequirementsViewModel",
+   "points": [
+    {
+     "x": 821,
+     "y": 702
+    },
+    {
+     "x": 999,
+     "y": 702
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e7",
+   "label": "matrixView : ScreenUpdate",
+   "points": [
+    {
+     "x": 1128,
+     "y": 776
+    },
+    {
+     "x": 1128,
+     "y": 802.5
+    },
+    {
+     "x": 281,
+     "y": 802.5
+    },
+    {
+     "x": 281,
+     "y": 829
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e8",
+   "label": "filterChoice : UserAction",
+   "points": [
+    {
+     "x": 399,
+     "y": 871
+    },
+    {
+     "x": 998,
+     "y": 871
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "filteredRows : ScreenUpdate",
+   "points": [
+    {
+     "x": 1128,
+     "y": 926
+    },
+    {
+     "x": 1128,
+     "y": 942
+    },
+    {
+     "x": 135,
+     "y": 942
+    },
+    {
+     "x": 135,
+     "y": 1016
+    },
+    {
+     "x": 151,
+     "y": 1016
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n4"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler opens the verification matrix of a package, sees which requirements are satisfied and verified, filters to the gaps and exports the table as CSV or Markdown.",
+  "title": "Flow: Read verification matrix"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension derives one row for each requirement from the trace relations and sends it to the page, which draws it and filters it; the extension writes the export to the file the modeler chose.",
+   "geometry": {
+    "h": 1214,
+    "w": 1332,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "ReadVerificationMatrixFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension derives one row for each requirement from the trace relations and sends it to the page, which draws it and filters it; the extension writes the export to the file the modeler chose.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "ReadVerificationMatrixFlow",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension reads which requirements are satisfied, verified or derived, by what and with which method.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 545,
+    "y": 302
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "readLinks : ReadRequirementLinks",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension reads which requirements are satisfied, verified or derived, by what and with which method.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readLinks",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host::readLinks",
+    "type": "FnExtensionHost::Derivation::ReadRequirementLinks"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension computes a row for each requirement: satisfied by, method, verified by, status and the attribute columns. The status is open (not counted as a gap), not satisfied, partly satisfied, no verification, no method (a case names no method) or covered; a usage counts the verification of its definition unless it claims something of its own.",
+   "geometry": {
+    "h": 126,
+    "w": 242,
+    "x": 552,
+    "y": 442
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "buildMatrix : BuildVerificationMatrix",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension computes a row for each requirement: satisfied by, method, verified by, status and the attribute columns. The status is open (not counted as a gap), not satisfied, partly satisfied, no verification, no method (a case names no method) or covered; a usage counts the verification of its definition unless it claims something of its own.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "buildMatrix",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host::buildMatrix",
+    "type": "FnExtensionHost::Derivation::BuildVerificationMatrix"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension sends the matrix to the page, and again when the model changes.",
+   "geometry": {
+    "h": 110,
+    "w": 256,
+    "x": 545,
+    "y": 627
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "publishState : PublishRequirementsState",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension sends the matrix to the page, and again when the model changes.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "publishState",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host::publishState",
+    "type": "FnExtensionHost::Editor::PublishRequirementsState"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension asks for the file when it was not picked and writes the matrix to it; the page does not wait for the write.",
+   "geometry": {
+    "h": 100,
+    "w": 246,
+    "x": 550,
+    "y": 946
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "exportMatrix : ExportVerificationMatrix",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension asks for the file when it was not picked and writes the matrix to it; the page does not wait for the write.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "exportMatrix",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host::exportMatrix",
+    "type": "FnExtensionHost::Editor::ExportVerificationMatrix"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 197
+   },
+   "id": "n14",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 1115
+   },
+   "id": "n15",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler runs Open Requirements Editor on a package and chooses the Matrix view.",
+   "geometry": {
+    "h": 84,
+    "w": 260,
+    "x": 130,
+    "y": 165
+   },
+   "id": "n2",
+   "keyword": "«perform»",
+   "label": "openMatrix",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler runs Open Requirements Editor on a package and chooses the Matrix view.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "openMatrix",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler::openMatrix"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler shows only the gaps or one status, for example no method or open.",
+   "geometry": {
+    "h": 84,
+    "w": 237,
+    "x": 142,
+    "y": 809
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "chooseFilter",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler shows only the gaps or one status, for example no method or open.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "chooseFilter",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler::chooseFilter"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler asks for CSV or Markdown with the chosen attribute columns and picks the file.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 131,
+    "y": 946
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "chooseExport",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler asks for CSV or Markdown with the chosen attribute columns and picks the file.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "chooseExport",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler::chooseExport"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the matrix with its summary line, and the exported file.",
+   "geometry": {
+    "h": 84,
+    "w": 213,
+    "x": 154,
+    "y": 1086
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "seeMatrix",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the matrix with its summary line, and the exported file.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeMatrix",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler::seeMatrix"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page draws a row for each requirement, with cells that link to the declarations that satisfy and verify it.",
+   "geometry": {
+    "h": 148,
+    "w": 257,
+    "x": 979,
+    "y": 608
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "drawMatrix : DrawVerificationMatrix",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::page",
+    "path": "page",
+    "type": "RequirementsWebview"
+   },
+   "props": {
+    "documentation": "The page draws a row for each requirement, with cells that link to the declarations that satisfy and verify it.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "drawMatrix",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::page::drawMatrix",
+    "type": "FnRequirementsWebview::Tables::DrawVerificationMatrix"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page keeps the matching rows and says how many requirements are left, with the count of each status in the summary line.",
+   "geometry": {
+    "h": 110,
+    "w": 259,
+    "x": 978,
+    "y": 796
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "filterGaps : FilterVerificationMatrix",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::page",
+    "path": "page",
+    "type": "RequirementsWebview"
+   },
+   "props": {
+    "documentation": "The page keeps the matching rows and says how many requirements are left, with the count of each status in the summary line.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "filterGaps",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::page::filterGaps",
+    "type": "FnRequirementsWebview::Tables::FilterVerificationMatrix"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page posts the export request.",
+   "geometry": {
+    "h": 94,
+    "w": 233,
+    "x": 991,
+    "y": 949
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "sendExport : SendRequirementIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::page",
+    "path": "page",
+    "type": "RequirementsWebview"
+   },
+   "props": {
+    "documentation": "The page posts the export request.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendExport",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::page::sendExport",
+    "type": "FnRequirementsWebview::Page::SendRequirementIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension opens the requirements editor on the package, with the Matrix view.",
+   "geometry": {
+    "h": 110,
+    "w": 259,
+    "x": 544,
+    "y": 152
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "openEditor : OpenRequirementsEditor",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension opens the requirements editor on the package, with the Matrix view.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "openEditor",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host::openEditor",
+    "type": "FnExtensionHost::Editor::OpenRequirementsEditor"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:elementFacts",
+   "inherited": {
+    "from": "FnExtensionHost::Derivation::BuildVerificationMatrix"
+   },
+   "label": "elementFacts",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Derivation::BuildVerificationMatrix::elementFacts",
+    "type": "ElementFacts"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "elementFacts",
+    "qualifiedName": "FnExtensionHost::Derivation::BuildVerificationMatrix::elementFacts",
+    "type": "ElementFacts"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in elementFacts : ElementFacts (inherited from BuildVerificationMatrix)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:requirementsViewModel",
+   "inherited": {
+    "from": "FnExtensionHost::Editor::PublishRequirementsState"
+   },
+   "label": "requirementsViewModel",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Editor::PublishRequirementsState::requirementsViewModel",
+    "type": "RequirementsViewModel"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "requirementsViewModel",
+    "qualifiedName": "FnExtensionHost::Editor::PublishRequirementsState::requirementsViewModel",
+    "type": "RequirementsViewModel"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out requirementsViewModel : RequirementsViewModel (inherited from PublishRequirementsState)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:tableViewModel",
+   "inherited": {
+    "from": "FnRequirementsWebview::Tables::DrawVerificationMatrix"
+   },
+   "label": "tableViewModel",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRequirementsWebview::Tables::DrawVerificationMatrix::tableViewModel",
+    "type": "RequirementsViewModel"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "tableViewModel",
+    "qualifiedName": "FnRequirementsWebview::Tables::DrawVerificationMatrix::tableViewModel",
+    "type": "RequirementsViewModel"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in tableViewModel : RequirementsViewModel (inherited from DrawVerificationMatrix)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:drawnTable",
+   "inherited": {
+    "from": "FnRequirementsWebview::Tables::DrawVerificationMatrix"
+   },
+   "label": "drawnTable",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRequirementsWebview::Tables::DrawVerificationMatrix::drawnTable",
+    "type": "DrawnTable"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "drawnTable",
+    "qualifiedName": "FnRequirementsWebview::Tables::DrawVerificationMatrix::drawnTable",
+    "type": "DrawnTable"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out drawnTable : DrawnTable (inherited from DrawVerificationMatrix)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:tableViewModel",
+   "inherited": {
+    "from": "FnRequirementsWebview::Tables::FilterVerificationMatrix"
+   },
+   "label": "tableViewModel",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRequirementsWebview::Tables::FilterVerificationMatrix::tableViewModel",
+    "type": "RequirementsViewModel"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "tableViewModel",
+    "qualifiedName": "FnRequirementsWebview::Tables::FilterVerificationMatrix::tableViewModel",
+    "type": "RequirementsViewModel"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in tableViewModel : RequirementsViewModel (inherited from FilterVerificationMatrix)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:requirementsIntent",
+   "inherited": {
+    "from": "FnRequirementsWebview::Page::SendRequirementIntent"
+   },
+   "label": "requirementsIntent",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRequirementsWebview::Page::SendRequirementIntent::requirementsIntent",
+    "type": "RequirementsIntent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "requirementsIntent",
+    "qualifiedName": "FnRequirementsWebview::Page::SendRequirementIntent::requirementsIntent",
+    "type": "RequirementsIntent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out requirementsIntent : RequirementsIntent (inherited from SendRequirementIntent)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:requirementsScope",
+   "inherited": {
+    "from": "FnExtensionHost::Editor::OpenRequirementsEditor"
+   },
+   "label": "requirementsScope",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Editor::OpenRequirementsEditor::requirementsScope",
+    "type": "RequirementsScope"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "requirementsScope",
+    "qualifiedName": "FnExtensionHost::Editor::OpenRequirementsEditor::requirementsScope",
+    "type": "RequirementsScope"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in requirementsScope : RequirementsScope (inherited from OpenRequirementsEditor)"
+  }
+ ],
+ "root": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow",
+ "swimlanes": true
+}

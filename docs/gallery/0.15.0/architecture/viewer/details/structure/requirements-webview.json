@@ -1,0 +1,16 @@
+{
+ "n1": {
+  "documentation": "The browser page of the requirements editor: a Document view of a package, the verification matrix, the configurations table of a usage and an older table. It posts intents to the extension host and draws what the host sends.",
+  "kind": "part def",
+  "name": "RequirementsWebview",
+  "owner": "RequirementsWebviewStructure",
+  "qualifiedName": "RequirementsWebviewStructure::RequirementsWebview"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "requirementsUi",
+  "owner": "RequirementsWebviewStructure::RequirementsWebview",
+  "qualifiedName": "RequirementsWebviewStructure::RequirementsWebview::requirementsUi",
+  "type": "RequirementsUi"
+ }
+}

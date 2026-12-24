@@ -1,0 +1,462 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e20",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 467
+    },
+    {
+     "x": 470,
+     "y": 467
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e21",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 500
+    },
+    {
+     "x": 410,
+     "y": 500
+    },
+    {
+     "x": 410,
+     "y": 590
+    },
+    {
+     "x": 470,
+     "y": 590
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e22",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 623
+    },
+    {
+     "x": 470,
+     "y": 623
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e23",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 639,
+     "y": 347
+    },
+    {
+     "x": 831,
+     "y": 347
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e24",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 639,
+     "y": 313
+    },
+    {
+     "x": 655,
+     "y": 313
+    },
+    {
+     "x": 655,
+     "y": 223
+    },
+    {
+     "x": 831,
+     "y": 223
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e25",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 639,
+     "y": 190
+    },
+    {
+     "x": 831,
+     "y": 190
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about other outputs and tests (accessibility), and which parts do it?\nACC: The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.\nACC-43 Automated accessibility checks: not satisfied by a part (out of scope: Test requirement: the accessibility checker runs in the integration suite, which is outside this model.).\nACC-44 Names and announcements are tested directly: not satisfied by a part (out of scope: Test requirement: names and announcements have their own tests; tests are outside this model.).\nACC-45 Keyboard only scenario: not satisfied by a part (out of scope: Test requirement: a keyboard-only scenario in the integration suite; tests are outside this model.).\nACC-46 Screen reader record: not satisfied by a part (out of scope: Process requirement: docs/accessibility.md records screen reader sessions; it is a document, not shipped code.).",
+  "title": "Accessibility: other outputs and tests"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 28,
+    "y": 433
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "Renderer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Renderer",
+    "qualifiedName": "DiagramWebviewStructure::Renderer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Draws each placeholder read-only, one pass at a time, with the diagram page's layout and drawing code, and adds a text summary under each drawing.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 20,
+    "y": 573
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "PreviewScript",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Draws each placeholder read-only, one pass at a time, with the diagram page's layout and drawing code, and adds a text summary under each drawing.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PreviewScript",
+    "qualifiedName": "MarkdownPreviewStructure::PreviewScript"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The verification matrix and the configurations table: the code that draws their rows and cells in the page.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 380,
+    "y": 280
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "MatrixTables",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The verification matrix and the configurations table: the code that draws their rows and cells in the page.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "MatrixTables",
+    "qualifiedName": "RequirementsWebviewStructure::MatrixTables"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 387,
+    "y": 140
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "RequirementsPage",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsPage",
+    "qualifiedName": "RequirementsWebviewStructure::RequirementsPage"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "An exported SVG SHALL have an image role, a title that names the diagram and a description that gives its kind and its number of nodes and lines (1.1.1).",
+   "geometry": {
+    "h": 100,
+    "w": 274,
+    "x": 470,
+    "y": 417
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<ACC-39> TextAlternativeOfAnExportedSVG",
+   "props": {
+    "documentation": "An exported SVG SHALL have an image role, a title that names the diagram and a description that gives its kind and its number of nodes and lines (1.1.1).",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TextAlternativeOfAnExportedSVG",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::TextAlternativeOfAnExportedSVG",
+    "shortName": "ACC-39"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A diagram in the Markdown preview SHALL have an accessible name with the diagram's name and kind, and a text summary with the content of the diagram outline.",
+   "geometry": {
+    "h": 100,
+    "w": 296,
+    "x": 470,
+    "y": 557
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<ACC-40> TextSummaryInTheMarkdownPreview",
+   "props": {
+    "documentation": "A diagram in the Markdown preview SHALL have an accessible name with the diagram's name and kind, and a text summary with the content of the diagram outline.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TextSummaryInTheMarkdownPreview",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::TextSummaryInTheMarkdownPreview",
+    "shortName": "ACC-40"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The current row of the Matrix view SHALL be marked with a state that is valid for a table row, not with `aria-selected`.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 831,
+    "y": 297
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<ACC-41> RowsOfTheMatrixView",
+   "props": {
+    "documentation": "The current row of the Matrix view SHALL be marked with a state that is valid for a table row, not with `aria-selected`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RowsOfTheMatrixView",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::RowsOfTheMatrixView",
+    "shortName": "ACC-41"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "When the filter of the Matrix view changes, the number of requirements shown SHALL be announced.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 831,
+    "y": 157
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<ACC-42> AnnounceTheMatrixFilter",
+   "props": {
+    "documentation": "When the filter of the Matrix view changes, the number of requirements shown SHALL be announced.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AnnounceTheMatrixFilter",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::AnnounceTheMatrixFilter",
+    "shortName": "ACC-42"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The integration suite SHALL check the diagram editor, the requirements editor (Document and Matrix), the Properties view and the Markdown preview with an accessibility checker in the four theme kinds, and SHALL fail on a serious or critical violation that `docs/accessibility.md` does not list.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 553,
+    "y": 20
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<ACC-43> AutomatedAccessibilityChecks",
+   "props": {
+    "documentation": "The integration suite SHALL check the diagram editor, the requirements editor (Document and Matrix), the Properties view and the Markdown preview with an accessibility checker in the four theme kinds, and SHALL fail on a serious or critical violation that `docs/accessibility.md` does not list.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AutomatedAccessibilityChecks",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::AutomatedAccessibilityChecks",
+    "shortName": "ACC-43"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Names of nodes and lines, and the announcements, SHALL have their own tests, because a checker cannot judge a drawn canvas.",
+   "geometry": {
+    "h": 100,
+    "w": 340,
+    "x": 20,
+    "y": 140
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<ACC-44> NamesAndAnnouncementsAreTestedDirectly",
+   "props": {
+    "documentation": "Names of nodes and lines, and the announcements, SHALL have their own tests, because a checker cannot judge a drawn canvas.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "NamesAndAnnouncementsAreTestedDirectly",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::NamesAndAnnouncementsAreTestedDirectly",
+    "shortName": "ACC-44"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The integration suite SHALL include a scenario that opens a diagram, selects a node and a line, places an element, connects two nodes, opens an inside and goes up, without a pointer event.",
+   "geometry": {
+    "h": 100,
+    "w": 236,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<ACC-45> KeyboardOnlyScenario",
+   "props": {
+    "documentation": "The integration suite SHALL include a scenario that opens a diagram, selects a node and a line, places an element, connects two nodes, opens an inside and goes up, without a pointer event.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "KeyboardOnlyScenario",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::KeyboardOnlyScenario",
+    "shortName": "ACC-45"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`docs/accessibility.md` SHALL record how the editors behave with NVDA on Windows and Orca on Linux, with the versions and the date. A statement about a screen reader that nobody has tested SHALL be marked TBR.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 276,
+    "y": 20
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<ACC-46> ScreenReaderRecord",
+   "props": {
+    "documentation": "`docs/accessibility.md` SHALL record how the editors behave with NVDA on Windows and Orca on Linux, with the versions and the date. A statement about a screen reader that nobody has tested SHALL be marked TBR.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ScreenReaderRecord",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::ScreenReaderRecord",
+    "shortName": "ACC-46"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqAccessibility::AccessibilityCapability"
+}

@@ -1,0 +1,60 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "channelRouting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "agentChannelHost : AgentChannelHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "toolCallRouter : ToolCallRouter"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The VS Code side of the agent tools: the channels and the hosted server, the routing of each tool call, and the driver of the editor's UI.",
+  "kind": "part def",
+  "name": "Integration",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::Integration"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "agentChannelHost",
+  "owner": "McpServerStructure::Integration",
+  "qualifiedName": "McpServerStructure::Integration::agentChannelHost",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "toolCallRouter : ToolCallRouter"
+   }
+  ],
+  "type": "AgentChannelHost"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "toolCallRouter",
+  "owner": "McpServerStructure::Integration",
+  "qualifiedName": "McpServerStructure::Integration::toolCallRouter",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "agentChannelHost : AgentChannelHost"
+   }
+  ],
+  "type": "ToolCallRouter"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "editorUiDriver",
+  "owner": "McpServerStructure::Integration",
+  "qualifiedName": "McpServerStructure::Integration::editorUiDriver",
+  "type": "EditorUiDriver"
+ }
+}

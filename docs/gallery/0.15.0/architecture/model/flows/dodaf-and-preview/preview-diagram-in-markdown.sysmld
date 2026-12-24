@@ -1,0 +1,423 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow",
+  "sources": [
+    "logical/flows/dodaf-and-preview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1571,
+      "h": 1210
+    },
+    {
+      "id": "n10",
+      "ref": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::host::buildView",
+      "x": 928,
+      "y": 668,
+      "w": 244,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::page::layOutNodes",
+      "x": 1268,
+      "y": 851,
+      "w": 247,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::page::drawNodes",
+      "x": 1262,
+      "y": 1034,
+      "w": 259,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "locator": {
+        "owner": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 216,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "locator": {
+        "owner": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 1087,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::linkResolves",
+      "x": 633,
+      "y": 714,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::modeler::openPreview",
+      "x": 134,
+      "y": 184,
+      "w": 247,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::modeler::seePreview",
+      "x": 135,
+      "y": 1050,
+      "w": 245,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::preview::markLink",
+      "x": 526,
+      "y": 152,
+      "w": 255,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::preview::resolveLink",
+      "x": 530,
+      "y": 480,
+      "w": 246,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::preview::keepResolved",
+      "x": 528,
+      "y": 340,
+      "w": 250,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::preview::drawPreview",
+      "x": 528,
+      "y": 840,
+      "w": 251,
+      "h": 154,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::preview::listAsText",
+      "x": 526,
+      "y": 1058,
+      "w": 255,
+      "h": 84,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.openPreview"
+        ]
+      },
+      "source": "n13",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 246
+        },
+        {
+          "x": 154,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::resolvedDiagram",
+      "source": "n10",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1070,
+          "y": 820
+        },
+        {
+          "x": 1070,
+          "y": 876
+        },
+        {
+          "x": 799,
+          "y": 876
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::viewModel",
+      "source": "n8",
+      "target": "n11",
+      "points": [
+        {
+          "x": 799,
+          "y": 937
+        },
+        {
+          "x": 1288,
+          "y": 937
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow",
+        "kind": "succession",
+        "ends": [
+          "page.layOutNodes",
+          "page.drawNodes"
+        ]
+      },
+      "source": "n11",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1411.5,
+          "y": 1003
+        },
+        {
+          "x": 1411.5,
+          "y": 1054
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::drawnDiagram",
+      "source": "n12",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1282,
+          "y": 1120
+        },
+        {
+          "x": 801,
+          "y": 1120
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::picture",
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 546,
+          "y": 1120
+        },
+        {
+          "x": 400,
+          "y": 1120
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seePreview",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n14",
+      "points": [
+        {
+          "x": 155,
+          "y": 1120
+        },
+        {
+          "x": 66,
+          "y": 1120
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::previewCommand",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 401,
+          "y": 246
+        },
+        {
+          "x": 546,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow",
+        "kind": "succession",
+        "ends": [
+          "preview.markLink",
+          "preview.keepResolved"
+        ]
+      },
+      "source": "n5",
+      "target": "n7",
+      "points": [
+        {
+          "x": 673,
+          "y": 320
+        },
+        {
+          "x": 673,
+          "y": 360
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow",
+        "kind": "succession",
+        "ends": [
+          "preview.keepResolved",
+          "preview.resolveLink"
+        ]
+      },
+      "source": "n7",
+      "target": "n6",
+      "points": [
+        {
+          "x": 673,
+          "y": 460
+        },
+        {
+          "x": 673,
+          "y": 500
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow",
+        "kind": "succession",
+        "ends": [
+          "preview.resolveLink",
+          "linkResolves"
+        ]
+      },
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 673,
+          "y": 648
+        },
+        {
+          "x": 673,
+          "y": 734
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow",
+        "kind": "succession",
+        "ends": [
+          "host.buildView"
+        ]
+      },
+      "source": "n2",
+      "target": "n10",
+      "points": [
+        {
+          "x": 693,
+          "y": 754
+        },
+        {
+          "x": 948,
+          "y": 754
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seePreview"
+        ]
+      },
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 653,
+          "y": 754
+        },
+        {
+          "x": 278,
+          "y": 754
+        },
+        {
+          "x": 278,
+          "y": 1070
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler writes a link to a .sysmld file in a Markdown file and sees the diagram, read-only and drawn from the current model, in the Markdown preview.  A link that cannot be resolved shows its reason in place of the drawing.",
+    "title": "Flow: Preview diagram in markdown"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

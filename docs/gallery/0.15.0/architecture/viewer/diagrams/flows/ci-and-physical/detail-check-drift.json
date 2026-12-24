@@ -1,0 +1,396 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 262
+    },
+    {
+     "x": 155,
+     "y": 262
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "fileTexts : PhysicalFileTexts",
+   "points": [
+    {
+     "x": 418,
+     "y": 262
+    },
+    {
+     "x": 535,
+     "y": 262
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession-flow",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 687.5,
+     "y": 336
+    },
+    {
+     "x": 687.5,
+     "y": 376
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 539,
+     "y": 442
+    },
+    {
+     "x": 66,
+     "y": 442
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "title": "Detail of a step: Check drift"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The drift check of the physical tool, in its two parts: the run reads the files of the project folder, and the drift check compares the logical model, the allocations and the physical model, then the code dependencies and the interfaces.",
+   "geometry": {
+    "h": 532,
+    "w": 899,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "CheckDriftDetail",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The drift check of the physical tool, in its two parts: the run reads the files of the project folder, and the drift check compares the logical model, the allocations and the physical model, then the code dependencies and the interfaces.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "CheckDriftDetail",
+    "qualifiedName": "FnCompositeCiAndPhysical::CheckDriftDetail"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tool reads the files of the project folder for the drift check.",
+   "geometry": {
+    "h": 132,
+    "w": 263,
+    "x": 135,
+    "y": 176
+   },
+   "id": "n2",
+   "keyword": "«perform»",
+   "label": "readFilesOfProject : CheckPhysicalProject",
+   "parent": "n1",
+   "performer": {
+    "id": "FnCompositeCiAndPhysical::CheckDriftDetail::physicalRun",
+    "path": "physicalRun",
+    "type": "PhysicalRun"
+   },
+   "props": {
+    "documentation": "The tool reads the files of the project folder for the drift check.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readFilesOfProject",
+    "qualifiedName": "FnCompositeCiAndPhysical::CheckDriftDetail::physicalRun::readFilesOfProject",
+    "type": "FnSysmlPhysical::Running::CheckPhysicalProject"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tool lists functions without allocation, except planned ones (status open), warns about a planned function that already has code, and lists code that traces to no function and allocations to symbols that are gone.",
+   "geometry": {
+    "h": 148,
+    "w": 306,
+    "x": 515,
+    "y": 168
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "findUnallocatedAndUntraced : CheckPhysicalDrift",
+   "parent": "n1",
+   "performer": {
+    "id": "FnCompositeCiAndPhysical::CheckDriftDetail::driftCheck",
+    "path": "driftCheck",
+    "type": "DriftCheck"
+   },
+   "props": {
+    "documentation": "The tool lists functions without allocation, except planned ones (status open), warns about a planned function that already has code, and lists code that traces to no function and allocations to symbols that are gone.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "findUnallocatedAndUntraced",
+    "qualifiedName": "FnCompositeCiAndPhysical::CheckDriftDetail::driftCheck::findUnallocatedAndUntraced",
+    "type": "FnSysmlPhysical::Drift::CheckPhysicalDrift"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tool lists code dependencies that no interface covers and interfaces that no dependency realises.",
+   "geometry": {
+    "h": 132,
+    "w": 297,
+    "x": 519,
+    "y": 356
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "findInterfaceGaps : CheckArchitectureInterfaces",
+   "parent": "n1",
+   "performer": {
+    "id": "FnCompositeCiAndPhysical::CheckDriftDetail::driftCheck",
+    "path": "driftCheck",
+    "type": "DriftCheck"
+   },
+   "props": {
+    "documentation": "The tool lists code dependencies that no interface covers and interfaces that no dependency realises.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "findInterfaceGaps",
+    "qualifiedName": "FnCompositeCiAndPhysical::CheckDriftDetail::driftCheck::findInterfaceGaps",
+    "type": "FnSysmlPhysical::Drift::CheckArchitectureInterfaces"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 232
+   },
+   "id": "n5",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 409
+   },
+   "id": "n6",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "attachedTo": "n2",
+   "id": "pin:n2:physicalRequest",
+   "inherited": {
+    "from": "FnSysmlPhysical::Running::CheckPhysicalProject"
+   },
+   "label": "physicalRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnSysmlPhysical::Running::CheckPhysicalProject::physicalRequest",
+    "type": "PhysicalRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "physicalRequest",
+    "qualifiedName": "FnSysmlPhysical::Running::CheckPhysicalProject::physicalRequest",
+    "type": "PhysicalRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in physicalRequest : PhysicalRequest (inherited from CheckPhysicalProject)"
+  },
+  {
+   "attachedTo": "n2",
+   "id": "pin:n2:physicalReport",
+   "inherited": {
+    "from": "FnSysmlPhysical::Running::CheckPhysicalProject"
+   },
+   "label": "physicalReport",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnSysmlPhysical::Running::CheckPhysicalProject::physicalReport",
+    "type": "PhysicalReport"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "physicalReport",
+    "qualifiedName": "FnSysmlPhysical::Running::CheckPhysicalProject::physicalReport",
+    "type": "PhysicalReport"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out physicalReport : PhysicalReport (inherited from CheckPhysicalProject)"
+  },
+  {
+   "attachedTo": "n3",
+   "id": "pin:n3:physicalFileTexts",
+   "inherited": {
+    "from": "FnSysmlPhysical::Drift::CheckPhysicalDrift"
+   },
+   "label": "physicalFileTexts",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnSysmlPhysical::Drift::CheckPhysicalDrift::physicalFileTexts",
+    "type": "PhysicalFileTexts"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "physicalFileTexts",
+    "qualifiedName": "FnSysmlPhysical::Drift::CheckPhysicalDrift::physicalFileTexts",
+    "type": "PhysicalFileTexts"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in physicalFileTexts : PhysicalFileTexts (inherited from CheckPhysicalDrift)"
+  },
+  {
+   "attachedTo": "n3",
+   "id": "pin:n3:physicalFindingList",
+   "inherited": {
+    "from": "FnSysmlPhysical::Drift::CheckPhysicalDrift"
+   },
+   "label": "physicalFindingList",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnSysmlPhysical::Drift::CheckPhysicalDrift::physicalFindingList",
+    "type": "PhysicalFindingList"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "physicalFindingList",
+    "qualifiedName": "FnSysmlPhysical::Drift::CheckPhysicalDrift::physicalFindingList",
+    "type": "PhysicalFindingList"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out physicalFindingList : PhysicalFindingList (inherited from CheckPhysicalDrift)"
+  },
+  {
+   "attachedTo": "n4",
+   "id": "pin:n4:physicalFileTexts",
+   "inherited": {
+    "from": "FnSysmlPhysical::Drift::CheckArchitectureInterfaces"
+   },
+   "label": "physicalFileTexts",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnSysmlPhysical::Drift::CheckArchitectureInterfaces::physicalFileTexts",
+    "type": "PhysicalFileTexts"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "physicalFileTexts",
+    "qualifiedName": "FnSysmlPhysical::Drift::CheckArchitectureInterfaces::physicalFileTexts",
+    "type": "PhysicalFileTexts"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in physicalFileTexts : PhysicalFileTexts (inherited from CheckArchitectureInterfaces)"
+  },
+  {
+   "attachedTo": "n4",
+   "id": "pin:n4:physicalFindingList",
+   "inherited": {
+    "from": "FnSysmlPhysical::Drift::CheckArchitectureInterfaces"
+   },
+   "label": "physicalFindingList",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnSysmlPhysical::Drift::CheckArchitectureInterfaces::physicalFindingList",
+    "type": "PhysicalFindingList"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "physicalFindingList",
+    "qualifiedName": "FnSysmlPhysical::Drift::CheckArchitectureInterfaces::physicalFindingList",
+    "type": "PhysicalFindingList"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out physicalFindingList : PhysicalFindingList (inherited from CheckArchitectureInterfaces)"
+  }
+ ],
+ "root": "FnCompositeCiAndPhysical::CheckDriftDetail",
+ "swimlanes": true
+}

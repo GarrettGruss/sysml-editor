@@ -1,0 +1,53 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "diagramPlaceholders",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "extensionSide : PreviewExtensionSide"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "previewScript : PreviewScript"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The Markdown preview support: a markdown-it plugin turns links to .sysmld diagrams into read-only drawings in the VS Code Markdown preview, laid out and drawn with the same code as the diagram page.",
+  "kind": "part def",
+  "name": "MarkdownPreview",
+  "owner": "MarkdownPreviewStructure",
+  "qualifiedName": "MarkdownPreviewStructure::MarkdownPreview"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "extensionSide",
+  "owner": "MarkdownPreviewStructure::MarkdownPreview",
+  "qualifiedName": "MarkdownPreviewStructure::MarkdownPreview::extensionSide",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "previewScript : PreviewScript"
+   }
+  ],
+  "type": "PreviewExtensionSide"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "previewScript",
+  "owner": "MarkdownPreviewStructure::MarkdownPreview",
+  "qualifiedName": "MarkdownPreviewStructure::MarkdownPreview::previewScript",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "extensionSide : PreviewExtensionSide"
+   }
+  ],
+  "type": "PreviewScript"
+ }
+}

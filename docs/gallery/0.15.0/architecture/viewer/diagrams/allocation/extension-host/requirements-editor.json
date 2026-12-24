@@ -1,0 +1,350 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n10",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 280,
+     "y": 367
+    },
+    {
+     "x": 478,
+     "y": 367
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n10"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n4",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 150,
+     "y": 417
+    },
+    {
+     "x": 150,
+     "y": 453
+    },
+    {
+     "x": 478,
+     "y": 453
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n4"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 150,
+     "y": 317
+    },
+    {
+     "x": 150,
+     "y": 281
+    },
+    {
+     "x": 478,
+     "y": 281
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n11",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 79
+    },
+    {
+     "x": 149,
+     "y": 43
+    },
+    {
+     "x": 475,
+     "y": 43
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n11"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 129
+    },
+    {
+     "x": 475,
+     "y": 129
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 179
+    },
+    {
+     "x": 149,
+     "y": 215
+    },
+    {
+     "x": 475,
+     "y": 215
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n8"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Requirements editor own?\nRequirements host owns 7 modules; the 3 with most entry points are shown, 4 more are in src/requirements (4).\nRequirements model owns 9 modules; the 3 with most entry points are shown, 6 more are in src/requirements (5), src/shared (1).",
+  "title": "Code ownership: Requirements editor"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 200,
+    "x": 478,
+    "y": 344
+   },
+   "id": "n10",
+   "keyword": "«part»",
+   "label": "src_requirements_artifact_path",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_requirements_artifact_path",
+    "qualifiedName": "PhysicalModel::src_requirements_artifact_path"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 178,
+    "x": 475,
+    "y": 20
+   },
+   "id": "n11",
+   "keyword": "«part»",
+   "label": "src_requirements_planning",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_requirements_planning",
+    "qualifiedName": "PhysicalModel::src_requirements_planning"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The editor panel: opens the Table, Document and Configurations views, checks and runs every request of the page through the model service, exports the document and the matrix and copies the document annotations library.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 317
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "RequirementsHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The editor panel: opens the Table, Document and Configurations views, checks and runs every request of the page through the model service, exports the document and the matrix and copies the document annotations library.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsHost",
+    "qualifiedName": "ExtensionHostStructure::RequirementsHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 79
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "RequirementsModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsModel",
+    "qualifiedName": "ExtensionHostStructure::RequirementsModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 191,
+    "x": 478,
+    "y": 430
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "src_requirements_commands",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_requirements_commands",
+    "qualifiedName": "PhysicalModel::src_requirements_commands"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 183,
+    "x": 478,
+    "y": 258
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "src_requirements_controller",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_requirements_controller",
+    "qualifiedName": "PhysicalModel::src_requirements_controller"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 164,
+    "x": 475,
+    "y": 106
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "src_requirements_matrix",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_requirements_matrix",
+    "qualifiedName": "PhysicalModel::src_requirements_matrix"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 178,
+    "x": 475,
+    "y": 192
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "src_requirements_relations",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_requirements_relations",
+    "qualifiedName": "PhysicalModel::src_requirements_relations"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "ExtensionHostStructure::RequirementsEditor"
+}

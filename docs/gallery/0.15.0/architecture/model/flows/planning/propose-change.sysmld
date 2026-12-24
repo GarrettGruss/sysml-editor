@@ -1,0 +1,557 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowPlanning::ProposeChangeFlow",
+  "sources": [
+    "logical/flows/planning.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowPlanning::ProposeChangeFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1724,
+      "h": 1140
+    },
+    {
+      "id": "n10",
+      "ref": "FlowPlanning::ProposeChangeFlow::buildRelease::checkPlannedWork",
+      "x": 764,
+      "y": 356,
+      "w": 258,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowPlanning::ProposeChangeFlow::buildRelease::runPlanningCheckInCi",
+      "x": 746,
+      "y": 544,
+      "w": 293,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowPlanning::ProposeChangeFlow::gitHub::showDifference",
+      "x": 1420,
+      "y": 568,
+      "w": 252,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowPlanning::ProposeChangeFlow::gitHub::acceptProposal",
+      "x": 1418,
+      "y": 872,
+      "w": 256,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowPlanning::ProposeChangeFlow::gitHub::closeProposal",
+      "x": 1421,
+      "y": 1012,
+      "w": 251,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "FlowPlanning::ProposeChangeFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 232,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "locator": {
+        "owner": "FlowPlanning::ProposeChangeFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 1041,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowPlanning::ProposeChangeFlow::approval",
+      "x": 216,
+      "y": 902,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowPlanning::ProposeChangeFlow::maintainer::askForChange",
+      "x": 110,
+      "y": 200,
+      "w": 252,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowPlanning::ProposeChangeFlow::maintainer::decideOnProposal",
+      "x": 113,
+      "y": 732,
+      "w": 247,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowPlanning::ProposeChangeFlow::aiAgent::chooseWay",
+      "x": 431,
+      "y": 192,
+      "w": 250,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowPlanning::ProposeChangeFlow::aiAgent::writeProposal",
+      "x": 428,
+      "y": 380,
+      "w": 257,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowPlanning::ProposeChangeFlow::aiAgent::openDraftPullRequest",
+      "x": 426,
+      "y": 568,
+      "w": 260,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowPlanning::ProposeChangeFlow::cli::checkModel",
+      "x": 1099,
+      "y": 356,
+      "w": 259,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowPlanning::ProposeChangeFlow::buildRelease::listOpenWork",
+      "x": 764,
+      "y": 168,
+      "w": 257,
+      "h": 148,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowPlanning::ProposeChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "maintainer.askForChange"
+        ]
+      },
+      "source": "n15",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 262
+        },
+        {
+          "x": 130,
+          "y": 262
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowPlanning::ProposeChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "gitHub.showDifference",
+          "buildRelease.runPlanningCheckInCi"
+        ]
+      },
+      "source": "n12",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1440,
+          "y": 638
+        },
+        {
+          "x": 1059,
+          "y": 638
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowPlanning::ProposeChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "buildRelease.runPlanningCheckInCi",
+          "maintainer.decideOnProposal"
+        ]
+      },
+      "source": "n11",
+      "target": "n4",
+      "points": [
+        {
+          "x": 913,
+          "y": 712
+        },
+        {
+          "x": 913,
+          "y": 802
+        },
+        {
+          "x": 380,
+          "y": 802
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowPlanning::ProposeChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "maintainer.decideOnProposal",
+          "approval"
+        ]
+      },
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 256,
+          "y": 852
+        },
+        {
+          "x": 256,
+          "y": 922
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "FlowPlanning::ProposeChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "approval",
+          "gitHub.acceptProposal"
+        ]
+      },
+      "source": "n2",
+      "target": "n13",
+      "points": [
+        {
+          "x": 276,
+          "y": 942
+        },
+        {
+          "x": 1438,
+          "y": 942
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "FlowPlanning::ProposeChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "approval",
+          "gitHub.closeProposal"
+        ]
+      },
+      "source": "n2",
+      "target": "n14",
+      "points": [
+        {
+          "x": 236,
+          "y": 942
+        },
+        {
+          "x": 220,
+          "y": 942
+        },
+        {
+          "x": 220,
+          "y": 1048
+        },
+        {
+          "x": 1441,
+          "y": 1048
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowPlanning::ProposeChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "gitHub.acceptProposal",
+          "done"
+        ]
+      },
+      "source": "n13",
+      "target": "n16",
+      "points": [
+        {
+          "x": 1438,
+          "y": 972
+        },
+        {
+          "x": 53,
+          "y": 972
+        },
+        {
+          "x": 53,
+          "y": 1061
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "FlowPlanning::ProposeChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "gitHub.closeProposal",
+          "done"
+        ]
+      },
+      "source": "n14",
+      "target": "n16",
+      "points": [
+        {
+          "x": 1441,
+          "y": 1074
+        },
+        {
+          "x": 66,
+          "y": 1074
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "FlowPlanning::ProposeChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "maintainer.askForChange",
+          "aiAgent.chooseWay"
+        ]
+      },
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 382,
+          "y": 262
+        },
+        {
+          "x": 451,
+          "y": 262
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowPlanning::ProposeChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "aiAgent.chooseWay",
+          "buildRelease.listOpenWork"
+        ]
+      },
+      "source": "n5",
+      "target": "n9",
+      "points": [
+        {
+          "x": 701,
+          "y": 262
+        },
+        {
+          "x": 784,
+          "y": 262
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowPlanning::ProposeChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "buildRelease.listOpenWork",
+          "aiAgent.writeProposal"
+        ]
+      },
+      "source": "n9",
+      "target": "n6",
+      "points": [
+        {
+          "x": 784,
+          "y": 320
+        },
+        {
+          "x": 577,
+          "y": 320
+        },
+        {
+          "x": 577,
+          "y": 400
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "FlowPlanning::ProposeChangeFlow::runModelCheck",
+      "source": "n6",
+      "target": "n8",
+      "points": [
+        {
+          "x": 689,
+          "y": 400
+        },
+        {
+          "x": 689,
+          "y": 360
+        },
+        {
+          "x": 1249,
+          "y": 360
+        },
+        {
+          "x": 1249,
+          "y": 376
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowPlanning::ProposeChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "cli.checkModel",
+          "buildRelease.checkPlannedWork"
+        ]
+      },
+      "source": "n8",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1119,
+          "y": 450
+        },
+        {
+          "x": 1042,
+          "y": 450
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowPlanning::ProposeChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "buildRelease.checkPlannedWork",
+          "aiAgent.openDraftPullRequest"
+        ]
+      },
+      "source": "n10",
+      "target": "n7",
+      "points": [
+        {
+          "x": 784,
+          "y": 508
+        },
+        {
+          "x": 576,
+          "y": 508
+        },
+        {
+          "x": 576,
+          "y": 588
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowPlanning::ProposeChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "aiAgent.openDraftPullRequest",
+          "gitHub.showDifference"
+        ]
+      },
+      "source": "n7",
+      "target": "n12",
+      "points": [
+        {
+          "x": 706,
+          "y": 620
+        },
+        {
+          "x": 748,
+          "y": 620
+        },
+        {
+          "x": 748,
+          "y": 548
+        },
+        {
+          "x": 1420,
+          "y": 548
+        },
+        {
+          "x": 1420,
+          "y": 604
+        },
+        {
+          "x": 1440,
+          "y": 604
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The maintainer asks an agent for a change of a requirement.  The agent proposes it in the model itself, as a pull request that holds only the SysML (and a decision record when a choice was made), and the maintainer approves or declines it before any code is written.",
+    "title": "Flow: Propose change"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

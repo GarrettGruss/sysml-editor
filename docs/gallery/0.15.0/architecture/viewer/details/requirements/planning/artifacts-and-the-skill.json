@@ -1,0 +1,237 @@
+{
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanningScript"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-15> ArtifactsThatAreNotSysML"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-15> ArtifactsThatAreNotSysML"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanningScript"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-16> ArtifactsStandBesideTheSysMLThatUsesThem"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanningScript"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-17> ErrorsInArtifacts"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SkillsInstall"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-18> PlanningInitInstallsTheSkill"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ManifestCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-18> PlanningInitInstallsTheSkill"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The planning script plan.py and the library of planned work. The script lists the open requirements and scenarios by issue and the decision records that are proposed, and checks the rules of planned work on a temporary copy of the model with the released sysml. CI runs the check; a person or an agent runs the list.",
+  "kind": "part def",
+  "name": "PlanningScript",
+  "owner": "BuildReleaseStructure",
+  "qualifiedName": "BuildReleaseStructure::PlanningScript",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-15> ArtifactsThatAreNotSysML"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-16> ArtifactsStandBesideTheSysMLThatUsesThem"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-17> ErrorsInArtifacts"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+  "kind": "part def",
+  "name": "RequirementsModel",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::RequirementsModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-15> ArtifactsThatAreNotSysML"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The repository SHALL have one skill that tells an agent how to change a requirement in the model: choose the way, read what exists, write the proposal, build it, finish it and drop it. For a capability that is kept in the model, `CLAUDE.md` and `CONTRIBUTING.md` SHALL name this skill and not the OpenSpec skills.",
+  "kind": "requirement",
+  "name": "OneSkillForChangesInTheModel",
+  "owner": "ReqPlanning::PlanningCapability",
+  "qualifiedName": "ReqPlanning::PlanningCapability::OneSkillForChangesInTheModel"
+ },
+ "n3": {
+  "documentation": "A file that is not SysML and that a requirement or item definition relies on SHALL have one element of the type `Artifact` with its path, its role (`contract` or `design`) and, while it is planned or waits for approval, its status. The elements that rely on it SHALL be linked to it by a `dependency`.",
+  "kind": "requirement",
+  "name": "ArtifactsThatAreNotSysML",
+  "owner": "ReqPlanning::PlanningCapability",
+  "qualifiedName": "ReqPlanning::PlanningCapability::ArtifactsThatAreNotSysML",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanningScript"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsModel"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The `Artifact` element SHALL stand in the SysML file of an element that relies on it, and its file in a folder beside that SysML file with the same name. Only a file that a tool or a published address needs elsewhere SHALL stand elsewhere, with the reason in the text of its element. A contract SHALL exist once, and code SHALL read that file.",
+  "kind": "requirement",
+  "name": "ArtifactsStandBesideTheSysMLThatUsesThem",
+  "owner": "ReqPlanning::PlanningCapability",
+  "qualifiedName": "ReqPlanning::PlanningCapability::ArtifactsStandBesideTheSysMLThatUsesThem",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanningScript"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The planning check SHALL report as errors: an `Artifact` whose file does not exist or lies outside the repository, two artifacts for one file, a file in the folder of a SysML file that no `Artifact` names, and a contract that is not valid in the format that it names (JSON and JSON Schema). With a base revision it SHALL also report a design with the status `done` whose file changed since then without a new approval.",
+  "kind": "requirement",
+  "name": "ErrorsInArtifacts",
+  "owner": "ReqPlanning::PlanningCapability",
+  "qualifiedName": "ReqPlanning::PlanningCapability::ErrorsInArtifacts",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanningScript"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "`sysml planning init` SHALL write the skill `sysml-planning` to `.claude/skills/` at the root of the git repository that holds the project, or in the project folder when there is none, and `sysml init` SHALL run it for every project. A skill file that differs is kept and reported unless `--force` is given.",
+  "kind": "requirement",
+  "name": "PlanningInitInstallsTheSkill",
+  "owner": "ReqPlanning::PlanningCapability",
+  "qualifiedName": "ReqPlanning::PlanningCapability::PlanningInitInstallsTheSkill",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ManifestCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SkillsInstall"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "init (of a project and of an extension), add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project.",
+  "kind": "part def",
+  "name": "ManifestCommands",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::ManifestCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-18> PlanningInitInstallsTheSkill"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Installs the agent skills embedded in the binary into the user or project skills folder (sysml skills), and plans the write of the skill sysml-planning to the repository of the project, which is the init of the extension planning (crate sysml-planning).",
+  "kind": "part def",
+  "name": "SkillsInstall",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::SkillsInstall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-18> PlanningInitInstallsTheSkill"
+   }
+  ]
+ }
+}
