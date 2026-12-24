@@ -59,11 +59,11 @@ A change that fits one pull request SHALL have text, code and test in the same p
 - **THEN** the code is added to it, and after the merge the deploy branch never had an open requirement of this change
 
 ### Requirement: Change in several pull requests
-Work that needs more than one pull request SHALL start with one that contains only the proposal: the changed SysML, its artifacts and the ADR. The maintainer SHALL approve it, and its merge accepts it. The issue SHALL hold the plan: the need, what is not part of it, and the steps as a checklist, each with the way it is verified. The repository SHALL NOT hold a list of steps.
+Work that needs more than one pull request SHALL start with one that contains only the proposal: the changed SysML, its artifacts and the ADR if there is one. The maintainer SHALL approve it, and its merge accepts it. The issue SHALL hold the plan: the need, what is not part of it, and the steps as a checklist, each with the way it is verified. The repository SHALL NOT hold a list of steps.
 
 #### Scenario: Accepted proposal
 - **WHEN** the maintainer has approved the proposal and it is merged
-- **THEN** the changed SysML and the ADR are in the deploy branch, and everything that is not true yet has the status `open`
+- **THEN** the changed SysML and its ADR, if there is one, are in the deploy branch, and everything that is not true yet has the status `open`
 
 #### Scenario: Not wanted
 - **WHEN** the maintainer declines a proposal
@@ -93,7 +93,7 @@ A requirement with the status `open` in a deploy branch SHALL name its GitHub is
 - **THEN** the deploy pull request lists them by issue, and the maintainer decides whether the work goes on or they leave the model
 
 ### Requirement: Architecture decision records
-A change in which an alternative was rejected, or which the maintainer approves first, SHALL have an ADR: one Markdown file in `docs/adr`, named by its issue, with status, context, decisions with their number, reason and what was rejected, and consequences. After the merge only its status SHALL change, except for corrections while the work of the same issue runs. A requirement that follows from a decision SHALL name its number in its `Rationale`.
+A change in which an alternative was rejected SHALL have an ADR: one Markdown file in `docs/adr`, named by its issue, with status, context, decisions with their number, reason and what was rejected, and consequences. After the merge only its status SHALL change, except for corrections while the work of the same issue runs. A requirement that follows from a decision SHALL name its number in its `Rationale`.
 
 #### Scenario: Original intent of a change
 - **WHEN** an agent looks for the reason of a behaviour
@@ -242,4 +242,4 @@ The planning check SHALL report as errors: an `Artifact` whose file does not exi
 
 #### Scenario: Personal copy of the skill
 - **WHEN** `~/.claude/skills/sysml-planning/SKILL.md` differs from the skill of this version
-- **THEN** the skill of the project is written, the personal copy is not changed, and the answer says that the personal copy is read first
+- **THEN** the skill of the project is written, the personal copy is not changed, and the answer says that the personal copy is used instead

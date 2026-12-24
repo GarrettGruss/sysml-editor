@@ -65,11 +65,11 @@ package ReqPlanning {
             }
         }
         requirement <'PLN-05'> ChangeInSeveralPullRequests {
-            doc /* Work that needs more than one pull request SHALL start with one that contains only the proposal: the changed SysML, its artifacts and the ADR. The maintainer SHALL approve it, and its merge accepts it. The issue SHALL hold the plan: the need, what is not part of it, and the steps as a checklist, each with the way it is verified. The repository SHALL NOT hold a list of steps. */
+            doc /* Work that needs more than one pull request SHALL start with one that contains only the proposal: the changed SysML, its artifacts and the ADR if there is one. The maintainer SHALL approve it, and its merge accepts it. The issue SHALL hold the plan: the need, what is not part of it, and the steps as a checklist, each with the way it is verified. The repository SHALL NOT hold a list of steps. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Change in several pull requests"; }
             @Status { value = "proposed"; change = "add-sysml-planning"; }
             requirement <'PLN-05.1'> AcceptedProposal {
-                doc /* WHEN the maintainer has approved the proposal and it is merged THEN the changed SysML and the ADR are in the deploy branch, and everything that is not true yet has the status `open` */
+                doc /* WHEN the maintainer has approved the proposal and it is merged THEN the changed SysML and its ADR, if there is one, are in the deploy branch, and everything that is not true yet has the status `open` */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Change in several pull requests: Accepted proposal"; }
             }
             requirement <'PLN-05.2'> NotWanted {
@@ -103,7 +103,7 @@ package ReqPlanning {
             }
         }
         requirement <'PLN-07'> ArchitectureDecisionRecords {
-            doc /* A change in which an alternative was rejected, or which the maintainer approves first, SHALL have an ADR: one Markdown file in `docs/adr`, named by its issue, with status, context, decisions with their number, reason and what was rejected, and consequences. After the merge only its status SHALL change, except for corrections while the work of the same issue runs. A requirement that follows from a decision SHALL name its number in its `Rationale`. */
+            doc /* A change in which an alternative was rejected SHALL have an ADR: one Markdown file in `docs/adr`, named by its issue, with status, context, decisions with their number, reason and what was rejected, and consequences. After the merge only its status SHALL change, except for corrections while the work of the same issue runs. A requirement that follows from a decision SHALL name its number in its `Rationale`. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Architecture decision records"; }
             @Status { value = "proposed"; change = "add-sysml-planning"; }
             requirement <'PLN-07.1'> OriginalIntentOfAChange {
@@ -274,15 +274,11 @@ package ReqPlanning {
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Planning init installs the skill: Project in a folder of a repository"; }
             }
             requirement <'PLN-18.4'> PersonalCopyOfTheSkill {
-                doc /* WHEN `~/.claude/skills/sysml-planning/SKILL.md` differs from the skill of this version THEN the skill of the project is written, the personal copy is not changed, and the answer says that the personal copy is read first */
+                doc /* WHEN `~/.claude/skills/sysml-planning/SKILL.md` differs from the skill of this version THEN the skill of the project is written, the personal copy is not changed, and the answer says that the personal copy is used instead */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Planning init installs the skill: Personal copy of the skill"; }
             }
         }
     }
-    satisfy PlanningCapability::PlanningInitInstallsTheSkill by CliStructure::SkillsInstall;
-    satisfy PlanningCapability::PlanningInitInstallsTheSkill by CliStructure::ManifestCommands;
-    // derived from 1 of 1 requirements (leaves of Cli satisfy them); not a judgement of its own
-    satisfy PlanningCapability by CliStructure::Cli;
     satisfy PlanningCapability::OpenRequirementsNameTheirIssue by BuildReleaseStructure::Workflows;
     satisfy PlanningCapability::ErrorsInDecisionRecords by BuildReleaseStructure::Workflows;
     satisfy PlanningCapability::EvidenceForDone by BuildReleaseStructure::Workflows;
@@ -290,6 +286,8 @@ package ReqPlanning {
     satisfy PlanningCapability::OpenWork by BuildReleaseStructure::Workflows;
     satisfy PlanningCapability::ReleasedToolForPlanning by BuildReleaseStructure::Workflows;
     satisfy PlanningCapability::ErrorsInArtifacts by BuildReleaseStructure::Workflows;
-    // derived from 7 of 7 requirements (leaves of BuildRelease satisfy them); not a judgement of its own
+    satisfy PlanningCapability::PlanningInitInstallsTheSkill by CliStructure::SkillsInstall;
+    satisfy PlanningCapability::PlanningInitInstallsTheSkill by CliStructure::ManifestCommands;
+    // derived from 7 of 8 requirements (leaves of BuildRelease satisfy them); not a judgement of its own
     satisfy PlanningCapability by BuildReleaseStructure::BuildRelease;
 }

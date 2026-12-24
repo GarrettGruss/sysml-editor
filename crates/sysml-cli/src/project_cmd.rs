@@ -268,7 +268,15 @@ pub fn init(
     };
     let resolved = match resolve_init(&ctx, &plans, false) {
         Ok(r) => r,
-        Err(e) => return usage(format!("{e}. Nothing was written.")),
+        Err(e) => {
+            // An extension must not keep somebody from creating a project: name the way round.
+            let hint = plans
+                .iter()
+                .find(|p| e.0.starts_with(&format!("{}: ", p.extension)))
+                .map(|p| format!(" `sysml init --without {}` leaves it out.", p.extension))
+                .unwrap_or_default();
+            return usage(format!("{e}. Nothing was written.{hint}"));
+        }
     };
     let mut created = vec![MANIFEST_FILE.to_string()];
     let mut files = Vec::new();

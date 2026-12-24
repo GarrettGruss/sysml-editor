@@ -1,23 +1,82 @@
 ---
 name: sysml-planning
-description: Plan, build, finish and drop a change to requirements kept in SysML: a new, changed or removed requirement with scenarios, a decision record, a schema or mockup. Use to plan, add, change, remove or finish a requirement in a SysML model.
+description: Plan, build, finish or drop a change to requirements kept in SysML (scenarios, decision records, mockups). Use to propose, add, change, remove or finish a SysML requirement.
 ---
 
 # Planning a change in the model
 
-First read the conventions: a README or conventions file beside the model, `docs/adr/`, `CLAUDE.md`, `CONTRIBUTING.md`. They win over this skill.
+First read the project's conventions: README or conventions file beside the model, `docs/adr/`, `CLAUDE.md`, `CONTRIBUTING.md`. They win.
 
-Git keeps versions, differences and undo: write no earlier text or plan into the model. Status (`StatusInfo`): none is in force; `open` is not true yet (new, or its text is); `done` is built, with evidence; `tbc` is a design that waits for approval.
+The proposal is the edited SysML in a pull request; without a remote, a branch, with the text of the pull request in your answer. Git keeps versions and undo: never keep an old text or a plan in the model.
 
-Header of the examples:
+Status (`StatusInfo`): none is in force; `open` not true yet; `done` built, with evidence; `tbc` a design that waits for approval.
+
+## 1. Choose
+- Approval before the code? Yes, unless the user said no.
+- One pull request (usual) or several? With several, the first holds only the proposal, its merge accepts it, and the issue lists the steps, each with its test.
+- A decision record? Only for a real choice, with a rejected alternative.
+
+In doubt, ask.
+
+## 2. Read
+Read the related requirements in all files, open work (`grep -rn "StatusKind::open" --include=*.sysml .`) and the decision records. Never write a second requirement for the same behaviour. Ask when an ambiguity changes the scope.
+
+## 3. Write
+Edit the SysML at its final place. Take the next number that no file uses, not even as retired. One behaviour per requirement, with SHALL, at most 500 characters.
+
+Scenarios: WHEN/THEN, testable, numbered `<requirement>.<n>`. At least one, usually two: the normal case, and a failure or limit. More than four: split the requirement.
+
+`Rationale`: one sentence, naming the decision if any. `Issue`: the issue; without a tracker, the branch.
+
+**New:**
 ```sysml
 package Reqs {
-    private import Planning::*;
     private import ModelingMetadata::*;
     private import VerificationCases::*;
-    private import Physical::*;
+
+    requirement <'R-1'> Speed {
+        doc /* The tool SHALL answer within 1 s. */
+        @StatusInfo { status = StatusKind::open; }
+        @Issue { text = "#12"; }
+        @Rationale { text = "Scripts time out after 2 s."; }
+        verification <'R-1.1'> Normal {
+            doc /* WHEN the model has 100 elements THEN the answer comes within 1 s */
+            objective {
+                verify Speed;
+            }
+        }
+    }
+}
 ```
-`Physical` (for `CodeRef`) exists after `sysml physical init` (`sysml init` runs it when code is found) and `sysml physical extract`. `Planning` is not bundled: add `planning.sysml` once, unless the project has it:
+**Changed:** put the new text in `doc`, add `open` and `@Issue`; name, number, links and valid scenarios stay as they are. If it has no scenarios, add them now. If only a scenario is new or changes, mark that one alone.
+
+**Removed:** delete the lines that name it (`satisfy`), run `sysml delete --qualified-name Reqs::Old` (never `--force`), and retire the number:
+```sysml
+    comment retired /* R-2 Old: dropped, #14 */
+```
+**Decision record** `docs/adr/<issue or branch>-<name>.md`, `proposed` until the user confirms it:
+```markdown
+# Title (#12)
+Status: proposed
+## Context
+## Decisions
+### D1: Choice
+Reason. *Rejected:* alternative, why.
+## Consequences
+```
+**Artifact:** a file that SysML should not hold, for `reqs.sysml` in the folder `reqs/` beside it. `contract` is exact data, `open` until code follows it; `design` is a mockup, `tbc` until approved; the requirement wins over it.
+```sysml
+    private import Planning::*;
+    item answerSchema : Artifact {
+        attribute :>> path = "reqs/answer.schema.json";
+        attribute :>> role = ArtifactRole::contract;
+        attribute :>> format = "json-schema";
+        @StatusInfo { status = StatusKind::open; }
+        @Issue { text = "#12"; }
+    }
+    dependency from Speed to answerSchema;
+```
+If no file has `package Planning`, create `planning.sysml` beside the requirements:
 ```sysml
 package Planning {
     private import ScalarValues::*;
@@ -26,78 +85,27 @@ package Planning {
 }
 ```
 
-## 1. Choose
-One pull request (usual) or several? Approval before the code? A decision record, when something was rejected? These are not yours to settle: in doubt, ask.
-
-## 2. Read
-Read the SysML file of the capability, and `grep -rn "StatusKind::open" --include=*.sysml .` for work in progress. Search the decision records for earlier intent. Ask when an ambiguity changes the scope; never write a second requirement for the same behaviour.
-
-## 3. Write
-Edit the SysML at its final place, inside the requirement that groups it if there is one; take the next free number by hand. One behaviour per requirement, SHALL, at most 500 characters. Two scenarios, WHEN/THEN, testable: the normal case, and a failure or a limit. `Rationale` is one sentence, naming the decision. `Issue` names the issue; without a tracker, the pull request or plan file.
-
-New requirement, scenarios inside it, no method yet:
-```sysml
-    requirement <'R-1'> Speed {
-        doc /* The tool SHALL answer within 1 s. */
-        @StatusInfo { status = StatusKind::open; }
-        @Issue { text = "#12"; }
-        @Rationale { text = "Scripts time out after 2 s."; }
-        verification <'R-1.1'> Normal {
-            doc /* WHEN the model has 100 elements THEN the answer comes within 1 s */
-            objective { verify Speed; }
-        }
-        verification <'R-1.2'> Huge {
-            doc /* WHEN the model has 1 million elements THEN the tool reports it is too big */
-            objective { verify Speed; }
-        }
-    }
-```
-Changed requirement: new text in `doc`, `open`, `@Issue`. If only a scenario changes or is added, put `open` and `@Issue` on that scenario alone.
-```sysml
-    requirement <'R-3'> Exit {
-        doc /* The exit code SHALL be 2 for a wrong option and 3 for a missing file. */
-        @StatusInfo { status = StatusKind::open; }
-        @Issue { text = "#13"; }
-    }
-```
-Removed requirement: delete the `satisfy` lines that name it (`grep -rn Old .`), run `sysml delete --qualified-name Reqs::Old` (not `--force`: it leaves dangling lines), and keep the number from reuse:
-```sysml
-    comment retired /* R-2 Old: dropped, #14 */
-```
-Decision record `docs/adr/<issue>-<name>.md`, `proposed` until confirmed:
-```markdown
-# Title (#12)
-Status: proposed
-## Context
-Need.
-## Decisions
-### D1: Choice, reason. *Rejected:* alternative, why.
-## Consequences
-```
-A file that SysML should not hold (JSON Schema, mockup) is an `Artifact` in the SysML file that needs it; the file stands in a folder beside it with the same name, the path starts at that folder. `contract` is exact data; `design` loses against the requirement and is `tbc` until approved.
-```sysml
-    item answerSchema : Artifact {
-        attribute :>> path = "req/answer.schema.json";
-        attribute :>> role = ArtifactRole::contract;
-        attribute :>> format = "json-schema";
-    }
-    dependency from Speed to answerSchema;
-}
-```
-
 ## 4. Check and show
-Run `sysml fmt`, `sysml check --strict` (0 errors, 0 warnings), then the planning check if the conventions name one. Commit and open a pull request, as a draft when approval comes first; list the open requirements in it. On a conflict in `.sysml/ids.json` keep either side and run `sysml check`. Stop and wait for the approval. Write no code.
+1. Run `sysml fmt`, `sysml check --strict` (no warnings) and the project's planning check, if any.
+2. Commit, with the generated `.sysml/ids.json` (do not read it). On a conflict in it, keep either side and run `sysml check`.
+3. Open a draft pull request: questions for the owner first, then the open requirements. The conventions or the owner say who merges.
+4. **Stop. Write no code or tests before the approval** (step 1). Approved: a `design` becomes `done`, the record `accepted <date>`.
 
 ## 5. Build
-Write code and tests, in this pull request or one per step. If the proposal proves wrong, change the SysML and the record first and ask again; never narrow a requirement in silence.
+Write code and tests, in the same pull request or by step. If the proposal proves wrong or the work grows, first change SysML and record, and ask again; a new behaviour from an answer is a new requirement. Never narrow a requirement in silence.
 
 ## 6. Finish
-Built in full: `done`, no `@Issue`; a `satisfy` by a part of the project (`sysml query --name Speed` gives the qualified names; `sysml relate satisfy --from Reqs::cli --to Reqs::Speed` writes it into the file of the part); for each scenario a method, and for `test` an existing test:
+In the pull request that makes a requirement true:
+- Status `done`, `@Issue` removed; also on its scenarios and contracts.
+- A part satisfies it (write one if missing): `sysml relate satisfy --from Demo::tool --to Reqs::Speed` (qualified names: `sysml query --name Speed`).
+- Each scenario names its method: `test`, or `inspect`, `analyze`, `demo`. A `test` names an existing test:
 ```sysml
             @VerificationMethod { kind = VerificationMethodKind::test; }
             @CodeRef { path = "tests/speed.rs"; symbol = "answers_in_1s"; 'language' = "rust"; }
 ```
-Other methods (`inspect`, `analyze`, `demo`) need no `CodeRef`. One that lacks only its test stays `open`. Tick the step; close the issue when none of its requirements is open; leftover work is a new issue.
+`CodeRef` needs `private import Physical::*;`. If no file has that package, run `sysml physical init` first (any language) and commit `physical/`.
+
+Partly built or untested: it stays `open`. Close the issue when none of its requirements is open; leftover work is a new issue.
 
 ## 7. Drop
-Before the merge, close the pull request. After it, `git revert -m 1` the merge, or restore the earlier text from `git log -p`. Mark the record `dropped`, with the reason.
+Not merged: close the pull request. Merged: `git revert -m 1 <merge>` (after a squash `git revert <commit>`), or restore the earlier text from `git log -p`. Keep the record, `dropped`, with the reason; without one, the commit message says it. Retire new numbers.

@@ -712,6 +712,12 @@ fn init_writes_physical_for_rust_and_extract_works_unedited() {
     let (code, v, _) = run(&t.0, &["physical", "extract"]);
     assert_eq!(code, 0, "{v}");
     assert!(t.join("physical/model.sysml").exists());
+    // `extract` writes the same library as `init`.
+    let (_, v, _) = run(&t.0, &["physical", "init"]);
+    assert_eq!(
+        v["data"]["extensions"][0]["steps"][1]["action"],
+        "unchanged"
+    );
 }
 
 #[test]
@@ -756,7 +762,8 @@ fn init_with_and_without_and_dry_run() {
     assert_eq!(code, 0, "{v}");
     let steps = &v["data"]["extensions"][0]["steps"];
     assert_eq!(steps[0]["action"], "update");
-    assert_eq!(steps[1]["kind"], "note");
+    assert_eq!(steps[1]["target"], "physical/Physical.sysml");
+    assert_eq!(steps[2]["kind"], "note");
     let text = fs::read_to_string(n.join("sysml.toml")).unwrap();
     assert!(
         text.contains("# No source code was found") && text.contains("languages = []"),
@@ -770,7 +777,15 @@ fn init_with_and_without_and_dry_run() {
     let (code, v, _) = run(&n.0, &["physical", "extract"]);
     assert_eq!(code, 2, "{v}");
     assert!(v["error"].as_str().unwrap().contains("`languages`"), "{v}");
-    assert!(!n.join("physical").exists());
+    assert!(!n.join("physical/model.sysml").exists());
+    // `@CodeRef` works without `extract`, in any language.
+    fs::write(
+        n.join("reqs.sysml"),
+        "package Reqs {\n    private import Physical::*;\n    part p {\n        @CodeRef { path = \"a.c\"; symbol = \"f\"; 'language' = \"c\"; }\n    }\n}\n",
+    )
+    .unwrap();
+    let (code, v, _) = run(&n.0, &["check", "--strict"]);
+    assert_eq!(code, 0, "{v}");
     // Code comes later: --force writes the table again, and extract works.
     fs::create_dir_all(n.join("src")).unwrap();
     fs::write(n.join("src/lib.rs"), "pub fn run() {}\n").unwrap();
@@ -884,6 +899,21 @@ fn init_in_an_empty_git_repository_writes_the_skill_at_its_root() {
     assert!(!d.join(".claude").exists());
     let step = &v["data"]["extensions"][0]["steps"][0];
     assert_eq!(step["action"], "unchanged", "{v}");
+}
+
+#[test]
+fn init_that_cannot_write_the_skill_names_the_way_round() {
+    let t = git_repo("skill-inway", &[(".claude", "a file\n")]);
+    let (code, v, _) = run(&t.0, &["init"]);
+    assert_eq!(code, 2, "{v}");
+    let e = v["error"].as_str().unwrap();
+    assert!(
+        e.contains("not a folder") && e.contains("sysml init --without planning"),
+        "{e}"
+    );
+    assert!(!t.join("sysml.toml").exists());
+    let (code, _, _) = run(&t.0, &["init", "--without", "planning"]);
+    assert_eq!(code, 0);
 }
 
 #[test]

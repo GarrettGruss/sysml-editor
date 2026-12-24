@@ -122,7 +122,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__extension_init {
-        // hash: e17abc90c9813189
+        // hash: 4b7512341f623c2b
         @CodeRef { path = "crates/sysml-cli/src/extension_init.rs"; symbol = "crates::sysml-cli::extension_init"; 'language' = "rust"; }
         action commands {
             // hash: 29e573b370e7816c
@@ -141,7 +141,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-cli/src/extension_init.rs"; symbol = "crates::sysml-cli::extension_init::plan_all"; 'language' = "rust"; }
         }
         action registry {
-            // hash: f05e3e32289dfd30
+            // hash: 80f38009153c2c6a
             @CodeRef { path = "crates/sysml-cli/src/extension_init.rs"; symbol = "crates::sysml-cli::extension_init::registry"; 'language' = "rust"; }
         }
         action run_extension {
@@ -354,7 +354,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__project_cmd {
-        // hash: 64e8c000e46fbaa3
+        // hash: d8d7d684c0888575
         @CodeRef { path = "crates/sysml-cli/src/project_cmd.rs"; symbol = "crates::sysml-cli::project_cmd"; 'language' = "rust"; }
         action add {
             // hash: 37d9d0ca501e5967
@@ -377,7 +377,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-cli/src/project_cmd.rs"; symbol = "crates::sysml-cli::project_cmd::import"; 'language' = "rust"; }
         }
         action init {
-            // hash: a5010515b651ece0
+            // hash: c160230ca3db68c0
             @CodeRef { path = "crates/sysml-cli/src/project_cmd.rs"; symbol = "crates::sysml-cli::project_cmd::init"; 'language' = "rust"; }
         }
         action lock {
@@ -418,7 +418,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__skills_cmd {
-        // hash: 64b011bb394fdd91
+        // hash: 5d8e2ea6ceb6688c
         @CodeRef { path = "crates/sysml-cli/src/skills_cmd.rs"; symbol = "crates::sysml-cli::skills_cmd"; 'language' = "rust"; }
         action install {
             // hash: caacdbb73745ef4d
@@ -2743,7 +2743,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__guide_tool {
-        // hash: 93954d6618a85672
+        // hash: 67cf72f4bae5c0f1
         @CodeRef { path = "crates/sysml-core/src/tools/guide_tool.rs"; symbol = "crates::sysml-core::tools::guide_tool"; 'language' = "rust"; }
         action call {
             // hash: a92165da44a95e76
@@ -3183,7 +3183,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_physical__init {
-        // hash: ad15c947791b86da
+        // hash: c9efce84dd0b862c
         @CodeRef { path = "crates/sysml-physical/src/init.rs"; symbol = "crates::sysml-physical::init"; 'language' = "rust"; }
         action find {
             // hash: f83ac8aac69e6d61
@@ -3261,6 +3261,14 @@ package PhysicalModel {
             // hash: 47a70adf0e816b98
             @CodeRef { path = "crates/sysml-physical/src/tools.rs"; symbol = "crates::sysml-physical::tools::is_physical_tool"; 'language' = "rust"; }
         }
+    }
+    part crates__sysml_planning__init {
+        // hash: c386dbfd5f573d81
+        @CodeRef { path = "crates/sysml-planning/src/init.rs"; symbol = "crates::sysml-planning::init"; 'language' = "rust"; }
+    }
+    part crates__sysml_planning {
+        // hash: 
+        @CodeRef { path = "crates/sysml-planning/src/lib.rs"; symbol = "crates::sysml-planning"; 'language' = "rust"; }
     }
     part esbuild_mjs {
         // hash: f23c984913033d0c
@@ -6923,7 +6931,7 @@ package PhysicalModel {
         }
     }
     part src_skills_bundle_generated {
-        // hash: 52ca79ac157c2203
+        // hash: a2b00e2da7040984
         @CodeRef { path = "src/skills/bundle.generated.ts"; symbol = "src/skills/bundle.generated"; 'language' = "typescript"; }
     }
     part src_skills_instructions {
@@ -10803,6 +10811,8 @@ package PhysicalModel {
     /* import edge */
     dependency import_crates__sysml_physical__init_to_crates__sysml_physical__config from crates__sysml_physical__init to crates__sysml_physical__config;
     /* import edge */
+    dependency import_crates__sysml_physical__init_to_crates__sysml_physical__library from crates__sysml_physical__init to crates__sysml_physical__library;
+    /* import edge */
     dependency import_crates__sysml_physical__init_to_crates__sysml_physical__model from crates__sysml_physical__init to crates__sysml_physical__model;
     /* import edge */
     dependency import_crates__sysml_physical__model_to_crates__sysml_core__model__names from crates__sysml_physical__model to crates__sysml_core__model__names;
@@ -10838,6 +10848,8 @@ package PhysicalModel {
     dependency import_crates__sysml_physical__tools_to_crates__sysml_physical__run from crates__sysml_physical__tools to crates__sysml_physical__run;
     /* import edge */
     dependency import_crates__sysml_physical_to_crates__sysml_core__glob from crates__sysml_physical to crates__sysml_core__glob;
+    /* import edge */
+    dependency import_crates__sysml_planning__init_to_crates__sysml_core__init from crates__sysml_planning__init to crates__sysml_core__init;
     /* import edge */
     dependency import_scripts_gallery_add_to_scripts_gallery_lib from scripts_gallery_add to scripts_gallery_lib;
     /* import edge */

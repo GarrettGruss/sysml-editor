@@ -28,6 +28,10 @@ describe("skill sysml-planning in this repository", () => {
     const copy = join(root, "..", "..", ".claude", "skills", "sysml-planning", "SKILL.md");
     expect(readFileSync(copy, "utf8")).toBe(readFileSync(join(root, "sysml-planning", "SKILL.md"), "utf8"));
   });
+  it("has a header that a strict YAML reader takes (no `: ` in the description)", () => {
+    const line = /^description: (.*)$/m.exec(readFileSync(join(root, "sysml-planning", "SKILL.md"), "utf8"))![1]!;
+    expect(line).not.toMatch(/: | #|^["'\[{]/);
+  });
   it("has at most 900 words", () => {
     expect(readFileSync(join(root, "sysml-planning", "SKILL.md"), "utf8").split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(900);
   });

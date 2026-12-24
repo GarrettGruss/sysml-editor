@@ -5,7 +5,7 @@
 //!
 //! The core decides what happens to a file that is there: equal is skipped, different is kept and
 //! reported, `--force` replaces it. A copy that the user keeps in `~/.claude/skills` is never
-//! touched; when it differs, the answer says that it is read before the one of the project.
+//! touched; when it differs, the answer says that Claude Code uses it instead of the one of the project.
 
 use sysml_core::init::{home, InitError, InitStep, ProjectContext, ProjectInit};
 
@@ -47,27 +47,26 @@ impl ProjectInit for PlanningInit {
 }
 
 fn steps(project: &ProjectContext, home: Option<std::path::PathBuf>) -> Vec<InitStep> {
-    {
-        let mut steps = vec![InitStep::WriteFile {
-            path: path_in(project),
-            text: SKILL.to_string(),
-        }];
-        if let Some(h) = home {
-            let personal = h.join(SKILL_PATH);
-            // The folder of the project is the home folder: the same file.
-            if personal != project.boundary.join(SKILL_PATH) {
-                if let Ok(t) = std::fs::read_to_string(&personal) {
-                    if t.replace("\r\n", "\n") != SKILL.replace("\r\n", "\n") {
-                        steps.push(InitStep::Note(format!(
-                            "{} differs from this version and is read before the skill of the project; update it with `sysml skills -f` or remove it",
-                            personal.display()
-                        )));
-                    }
-                }
-            }
-        }
-        steps
+    let mut steps = vec![InitStep::WriteFile {
+        path: path_in(project),
+        text: SKILL.to_string(),
+    }];
+    let Some(personal) = home.map(|h| h.join(SKILL_PATH)) else {
+        return steps;
+    };
+    // The folder of the project is the home folder: the same file.
+    if personal == project.boundary.join(SKILL_PATH) {
+        return steps;
     }
+    let differs = std::fs::read_to_string(&personal)
+        .is_ok_and(|t| t.replace("\r\n", "\n") != SKILL.replace("\r\n", "\n"));
+    if differs {
+        steps.push(InitStep::Note(format!(
+            "{} differs from this version and is used instead of the skill of the project; remove it, or replace all skills there with `sysml skills -f`",
+            personal.display()
+        )));
+    }
+    steps
 }
 
 #[cfg(test)]
@@ -94,7 +93,7 @@ mod tests {
     #[test]
     fn the_skill_has_name_and_is_not_long() {
         assert!(SKILL.starts_with("---\nname: sysml-planning\n"));
-        assert!(SKILL.split_whitespace().count() <= 900 + 40); // 900 words of text, plus the header
+        assert!(SKILL.split_whitespace().count() <= 900);
     }
 
     #[test]
@@ -123,7 +122,7 @@ mod tests {
         fs::write(&mine, "mine").unwrap();
         let s = steps(&c, Some(h.path().to_path_buf()));
         assert!(
-            matches!(&s[1], InitStep::Note(n) if n.contains("read before")),
+            matches!(&s[1], InitStep::Note(n) if n.contains("used instead")),
             "{s:?}"
         );
         fs::write(&mine, SKILL).unwrap();
