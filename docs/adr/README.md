@@ -21,7 +21,7 @@ Status: accepted 2026-12-23
 Decisions keep the shared sequence `D<n>`: the code and the model cite it. Take the next free number; a number is used once. A later change that replaces a decision writes its own ADR and names the old decision.
 
 ## When to write one
-When something was rejected, or the maintainer approves the design before the work starts. A small change has none: its reason is the `Rationale` on the requirement and the issue.
+When there was a real choice and an alternative was rejected. An approval before the work alone needs none. A small change has none: its reason is the `Rationale` on the requirement and the issue.
 
 ## After the merge
 It is a record, not a manual. Only the status line changes, and errors are corrected while the work of the same issue runs. Designs before #1042 are in `openspec/changes/archive`; search both folders for the intent of a change.

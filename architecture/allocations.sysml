@@ -3323,6 +3323,9 @@ package Allocations {
     allocation a_e_qwa7dnjjs5zd_96de415a {
         @Allocation { source = "e_qwa7dnjjs5zd"; target = "e_9wvfxewnp39j"; targetPath = "src/dodaf/commands.ts"; targetSymbol = "src/dodaf/commands"; }
     }
+    allocation a_e_hx6kmmpbr3js_631fbbd7 {
+        @Allocation { source = "e_hx6kmmpbr3js"; targetGlob = "crates/sysml-planning/src/**"; }
+    }
     allocation a_e_qy6v8me53r2m_7da495e0 {
         @Allocation { source = "e_qy6v8me53r2m"; target = "e_51he6b7k019p"; targetPath = "src/client/format-commands.ts"; targetSymbol = "src/client/format-commands"; }
     }

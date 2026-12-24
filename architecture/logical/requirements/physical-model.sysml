@@ -100,7 +100,7 @@ package ReqPhysicalModel {
             }
         }
         requirement <'PHM-08'> PhysicalInit {
-            doc /* `sysml physical init` SHALL write `[physical]` with the languages (Rust, TypeScript, Python) and the source folders found in the git repository of the project, leaving out what `.gitignore` ignores, tests, `node_modules`, `target`, hidden folders and virtual environments. When the project folder is below the repository root, `source` SHALL point to the root. `sysml physical extract` SHALL then work without editing the table. */
+            doc /* `sysml physical init` SHALL write `[physical]` with the languages (Rust, TypeScript, Python) and the source folders found in the git repository of the project, leaving out what `.gitignore` ignores, tests, `node_modules`, `target`, hidden folders and virtual environments. When the project folder is below the repository root, `source` SHALL point to the root. It SHALL also write the library `physical/Physical.sysml`, so that `CodeRef` can be used before the first `sysml physical extract` and with languages that it does not read. `sysml physical extract` SHALL then work without editing the table. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Physical init"; }
             @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PHM-08.1'> ProjectInASubfolder {
@@ -108,7 +108,7 @@ package ReqPhysicalModel {
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Physical init: Project in a subfolder"; }
             }
             requirement <'PHM-08.2'> NoCode {
-                doc /* WHEN the repository has no Rust, TypeScript or Python source THEN the exit code is 0 and the answer says that no source code was found */
+                doc /* WHEN the repository has no Rust, TypeScript or Python source THEN the exit code is 0, the answer says that no source code was found, and `physical/Physical.sysml` exists */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Physical init: No code"; }
             }
         }
