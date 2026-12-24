@@ -2,7 +2,7 @@
 export type VerificationMethod = "inspect" | "analyze" | "demo" | "test";
 export const VERIFICATION_METHODS: readonly VerificationMethod[] = ["inspect", "analyze", "demo", "test"];
 
-export type MatrixStatus = "not satisfied" | "partly satisfied" | "no verification" | "covered";
+export type MatrixStatus = "not satisfied" | "partly satisfied" | "no verification" | "no method" | "covered";
 
 /** An element named in a cell. `qn` navigates to its declaration; `statementKey` removes the statement that links it. */
 export interface MatrixLink {
@@ -40,6 +40,8 @@ export interface MatrixSummary {
   total: number;
   covered: number;
   noVerification: number;
+  /** Satisfied and verified by cases that name no `VerificationMethod`: a gap. */
+  noMethod: number;
   notSatisfied: number;
   partlySatisfied: number;
   /** Whole percent of requirements that are covered (0 when there are none). */

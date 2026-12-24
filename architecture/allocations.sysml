@@ -2258,6 +2258,9 @@ package Allocations {
     allocation a_e_gcqv9qyfp8s8_3d9f753b {
         @Allocation { source = "e_gcqv9qyfp8s8"; targetGlob = "src/requirements/{document-model,queries,relations,view-model,matrix,matrix-attributes,configurations}.ts"; }
     }
+    allocation a_e_gcqv9qyfp8s8_2643ca38 {
+        @Allocation { source = "e_gcqv9qyfp8s8"; target = "e_2ctt68v6tmr9"; targetPath = "src/shared/code-ref.ts"; targetSymbol = "src/shared/code-ref"; }
+    }
     allocation a_e_gdb47nwpqca0_89a4038f {
         @Allocation { source = "e_gdb47nwpqca0"; targetGlob = "crates/sysml-ls/src/{socket,winpipe}.rs"; }
     }

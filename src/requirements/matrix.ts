@@ -188,7 +188,7 @@ export function buildMatrix(index: ModelReader, scope: Element | string, editabl
       ...(sat.usages ? { usages: sat.usages } : {}),
       methods: VERIFICATION_METHODS.filter((m) => methods.has(m)),
       verifiedBy: ver.links,
-      status: !sat.links.length ? "not satisfied" : !full ? "partly satisfied" : ver.links.length === 0 ? "no verification" : "covered",
+      status: !sat.links.length ? "not satisfied" : !full ? "partly satisfied" : ver.links.length === 0 ? "no verification" : methods.size === 0 ? "no method" : "covered",
       editable: editable(e.uri),
     };
     rows.push(row);
@@ -232,7 +232,7 @@ export function summarize(rows: readonly MatrixRow[]): MatrixSummary {
   const reqs = rows.filter((r) => r.kind === "requirement");
   const count = (s: MatrixStatus) => reqs.filter((r) => r.status === s).length;
   const covered = count("covered");
-  return { total: reqs.length, covered, noVerification: count("no verification"), notSatisfied: count("not satisfied"), partlySatisfied: count("partly satisfied"), percentCovered: reqs.length === 0 ? 0 : Math.round((covered / reqs.length) * 100) };
+  return { total: reqs.length, covered, noVerification: count("no verification"), noMethod: count("no method"), notSatisfied: count("not satisfied"), partlySatisfied: count("partly satisfied"), percentCovered: reqs.length === 0 ? 0 : Math.round((covered / reqs.length) * 100) };
 }
 
 // ------------------------------------------------------------------ export and the trace line
@@ -272,6 +272,6 @@ export function traceLine(r: MatrixRow): string {
   const partly = r.usages && r.usages.satisfied < r.usages.total && r.satisfiedBy.length > 0;
   const list = (l: readonly MatrixLink[]) => names(l).replace(/; /g, ", ");
   const sat = !r.satisfiedBy.length ? "Not satisfied yet" : partly ? `Partly satisfied (${usagesText(r.usages!, r.satisfiedBy)}) by ${list(r.satisfiedBy)}` : `Satisfied by: ${list(r.satisfiedBy)}`;
-  const ver = r.verifiedBy.length ? `Verified by: ${list(r.verifiedBy)}` : "Not verified yet";
+  const ver = r.verifiedBy.length ? `Verified by: ${list(r.verifiedBy)}${r.status === "no method" ? " (no verification method named)" : ""}` : "Not verified yet";
   return `${sat} · ${ver}`;
 }

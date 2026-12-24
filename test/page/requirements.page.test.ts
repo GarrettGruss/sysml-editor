@@ -32,7 +32,49 @@ describe("Document view", () => {
     const w = await open("document");
     const items = await w.page.locator(".item > .req-block").evaluateAll((l) => l.map((b) => ({ status: (b as HTMLElement).dataset.status, text: b.textContent ?? "" })));
     expect(items.some((i) => i.status && i.status !== "covered")).toBe(true);
-    for (const i of items) if (i.status && i.status !== "covered") expect(i.text, i.status).toMatch(/not (yet )?(satisfied|verified)|partly/i);
+    for (const i of items) if (i.status && i.status !== "covered") expect(i.text, i.status).toMatch(/not (yet )?(satisfied|verified)|partly|no verification method/i);
+  });
+});
+
+describe("Scenarios inside a requirement (D274)", () => {
+  const ALPHA = "Spec::Calls::Alpha", SC = "Spec::Calls::Alpha::OnlyAlpha";
+  const row = (w: Webview) => w.page.locator(`.scenario[data-qn="${SC}"]`);
+  it("a scenario is named as one to a screen reader, shows method and test, and its text is edited as documentation", async () => {
+    const w = await open("document");
+    expect(await row(w).getAttribute("aria-label")).toBe("Scenario C1.1 OnlyAlpha");
+    expect(await row(w).getAttribute("role")).toBe("listitem");
+    expect(await w.page.locator(`.scenario[data-qn="Spec::Units::TrackUnits::TracksTwo"] [data-testid=scenario-evidence]`).textContent()).toBe("Method: test · Test: crates/sysml-cli/tests/track.rs tracks_two");
+    expect(await row(w).locator("[data-testid=scenario-evidence]").textContent()).toBe("Method: none");
+    const text = row(w).locator("textarea");
+    await text.fill("WHEN alpha is asked for THEN the answer is Alpha"); await text.blur();
+    expect((await w.sent("intent")).map((m) => m.intent)).toEqual([{ type: "setCell", qn: SC, field: "text", value: "WHEN alpha is asked for THEN the answer is Alpha", expected: "WHEN alpha is asked for THEN the answer is alpha" }]);
+    expect(w.errors).toEqual([]);
+  });
+  it("moving a scenario by keyboard or palette is refused with the reason, and nothing is sent", async () => {
+    const w = await open("document");
+    await row(w).focus(); await w.press("Alt+ArrowDown");
+    expect(await w.said()).toContain("A scenario cannot be moved or nested");
+    expect((await w.sent("intent")).length).toBe(0);
+    for (const open of [() => row(w).click({ button: "right", position: { x: 6, y: 6 } }), async () => { await row(w).focus(); await w.press("Shift+F10"); }]) {
+      await open();
+      const menu = w.page.locator("[data-testid=item-menu]");
+      await menu.waitFor();
+      expect(await menu.getAttribute("aria-label")).toBe("Actions of the scenario");
+      expect(await w.page.locator("[data-testid=menu-move-up]").getAttribute("aria-description")).toContain("stays inside its requirement");
+      await w.page.locator("[data-testid=menu-move-up]").focus(); await w.press("Enter");
+      expect(await w.said()).toContain("A scenario cannot be moved or nested");
+      expect((await w.sent("intent")).length).toBe(0);
+    }
+    expect(ALPHA).toBeTruthy();
+    expect(w.errors).toEqual([]);
+  });
+  it.runIf(process.env.SCEN_PICTURES)("pictures of the page, light and dark", async () => {
+    const w = await open("document");
+    for (const theme of ["dark", "light"]) {
+      await w.page.evaluate((t) => { document.body.className = `vscode-${t}`; }, theme);
+      await w.page.locator(`.item[data-qn="Spec::Units::TrackUnits"]`).scrollIntoViewIfNeeded();
+      await w.page.screenshot({ path: `${process.env.SCEN_PICTURES}/document-${theme}.png`, fullPage: true });
+    }
   });
 });
 

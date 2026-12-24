@@ -82,11 +82,17 @@ pub fn record_in(text: &str) -> Option<AllocRecord> {
     })
 }
 
-/// The `path` of the first `@CodeRef { ... }` in `text` (a physical part's declaration).
-pub fn code_ref_path(text: &str) -> Option<String> {
+/// The string field `name` of the first `@CodeRef { ... }` in `text` (the declaration of a
+/// physical part or of a verification case). Read as text: the core does not know the library.
+pub fn code_ref_field(text: &str, name: &str) -> Option<String> {
     let at = text.find("@CodeRef")? + "@CodeRef".len();
     let (o, e) = block_end(text, at)?;
-    field(&text[o..e], "path")
+    field(&text[o..e], name)
+}
+
+/// The `path` of the first `@CodeRef { ... }` in `text` (a physical part's declaration).
+pub fn code_ref_path(text: &str) -> Option<String> {
+    code_ref_field(text, "path")
 }
 
 #[cfg(test)]
@@ -106,6 +112,10 @@ mod tests {
         assert_eq!(
             code_ref_path("part x { @CodeRef { path = \"a/b.rs\"; } }").as_deref(),
             Some("a/b.rs")
+        );
+        assert_eq!(
+            code_ref_field("@CodeRef { path = \"a.rs\"; symbol = \"t_1\"; }", "symbol").as_deref(),
+            Some("t_1")
         );
     }
 }

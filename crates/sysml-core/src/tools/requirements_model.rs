@@ -669,8 +669,53 @@ fn numbered(cx: &Cx, members: &[Eid], prefix: &str, root: bool) -> HashMap<Eid, 
     nums
 }
 
+/// A verification case that stands inside a requirement (D274): shown below it, not under
+/// "Verified by".
+struct Scenario {
+    qualified_name: String,
+    id: Option<String>,
+    name: Option<String>,
+    text: String,
+    methods: Vec<&'static str>,
+    /// `path` and `symbol` of the `@CodeRef` the case names (read as text; the core does not know
+    /// the physical library).
+    test: Option<(String, Option<String>)>,
+}
+
+fn scenarios_of(cx: &Cx, req: Eid) -> Vec<Scenario> {
+    cx.members(req)
+        .into_iter()
+        .filter(|&m| cx.el(m).kind == "verification")
+        .map(|m| {
+            let el = cx.el(m);
+            let test = cx
+                .members(m)
+                .into_iter()
+                .filter(|&x| cx.el(x).kind == "metadata")
+                .find_map(|x| {
+                    let t = cx.text(x);
+                    crate::alloc_record::code_ref_field(t, "path")
+                        .map(|p| (p, crate::alloc_record::code_ref_field(t, "symbol")))
+                });
+            Scenario {
+                qualified_name: el
+                    .qualified_name
+                    .clone()
+                    .or_else(|| el.name.clone())
+                    .unwrap_or_default(),
+                id: el.short_name.clone(),
+                name: el.name.clone(),
+                text: unescape_terminator(&cx.documentation(m).unwrap_or_default()),
+                methods: verification_methods_of(cx, m),
+                test,
+            }
+        })
+        .collect()
+}
+
 struct Item {
     info: RequirementInfo,
+    scenarios: Vec<Scenario>,
     number: String,
     children: Vec<Item>,
     satisfied_by: Vec<String>,
@@ -733,9 +778,12 @@ fn items_of(cx: &Cx, owner: Eid, rel: &Relations, nums: &HashMap<Eid, String>) -
                 .iter()
                 .map(|(by, el)| label(cx, *el, by))
                 .collect(),
+            scenarios: scenarios_of(cx, m),
             verified_by: info
                 .verified_by
                 .iter()
+                // A case inside the requirement is shown as a scenario, not named again.
+                .filter(|v| cx.owner(**v) != Some(m))
                 .map(|v| {
                     cx.el(*v)
                         .name
@@ -876,6 +924,41 @@ fn block_lines(b: &Block, out: &mut Vec<String>) {
 }
 
 /// A requirement, then the requirements it owns, depth first; the number carries the nesting.
+fn scenario_lines(sc: &Scenario, out: &mut Vec<String>) {
+    let head = [sc.id.as_deref(), sc.name.as_deref()]
+        .iter()
+        .flatten()
+        .copied()
+        .collect::<Vec<_>>()
+        .join(" ");
+    let head = if head.is_empty() {
+        "(unnamed scenario)".to_string()
+    } else {
+        head
+    };
+    out.push(format!(
+        "- **{}** {}",
+        one_line(&head),
+        marker(&sc.qualified_name)
+    ));
+    for l in safe(&sc.text).lines().filter(|l| !l.trim().is_empty()) {
+        out.push(format!("  {}", l.trim()));
+    }
+    let method = if sc.methods.is_empty() {
+        "none".to_string()
+    } else {
+        sc.methods.join(", ")
+    };
+    let mut ev = format!("  Method: {method}");
+    if let Some((path, symbol)) = &sc.test {
+        ev.push_str(&format!("; test: {}", one_line(path)));
+        if let Some(s) = symbol {
+            ev.push_str(&format!(" {}", one_line(s)));
+        }
+    }
+    out.push(ev);
+}
+
 fn item_lines(it: &Item, out: &mut Vec<String>) {
     {
         {
@@ -930,6 +1013,14 @@ fn item_lines(it: &Item, out: &mut Vec<String>) {
                 }
             }
             if rel.iter().any(|(_, n)| !n.is_empty()) {
+                out.push(String::new());
+            }
+            if !it.scenarios.is_empty() {
+                out.push("Scenarios:".into());
+                out.push(String::new());
+                for sc in &it.scenarios {
+                    scenario_lines(sc, out);
+                }
                 out.push(String::new());
             }
             for c in &it.children {
@@ -1926,6 +2017,8 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
                     "partly satisfied"
                 } else if vlinks.is_empty() {
                     "no verification"
+                } else if methods.is_empty() {
+                    "no method"
                 } else {
                     "covered"
                 };
@@ -2029,6 +2122,7 @@ fn summarize(rows: &[Row]) -> Value {
         "total": reqs.len(),
         "covered": covered,
         "noVerification": count("no verification"),
+        "noMethod": count("no method"),
         "notSatisfied": count("not satisfied"),
         "partlySatisfied": count("partly satisfied"),
         "percentCovered": pct,

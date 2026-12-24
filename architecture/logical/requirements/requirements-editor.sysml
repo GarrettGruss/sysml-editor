@@ -254,7 +254,7 @@ package ReqRequirementsEditor {
         requirement <'RQE-24'> MatrixStatusAndCoverage {
             doc /* Status SHALL be one of "open", "not satisfied", "partly satisfied", "no verification", "no method", or "covered". "No method" SHALL be a satisfied requirement whose verification cases name no `VerificationMethod`, on themselves or on their definition; it SHALL count as a gap. A requirement whose `StatusInfo` says `open`, on itself or on the nearest owner with a status, SHALL be "open" and SHALL count neither as covered nor as a gap. A child SHALL count its parent's `satisfy` and `verify`, and a requirement definition (with the requirements it owns) SHALL count as satisfied only when every usage of it is satisfied. A coverage summary and filters for the gaps SHALL be shown. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Matrix status and coverage"; }
-            @Status { value = "implemented with deviation"; reason = "the statuses \"open\" and \"no method\" are planned in the change add-sysml-planning and not built; the other statuses, the summary and the filters are"; change = "add-sysml-planning"; }
+            @Status { value = "implemented with deviation"; reason = "the status \"open\" is planned in the change add-sysml-planning and not built; the other statuses (with \"no method\"), the summary and the filters are"; change = "add-sysml-planning"; }
             requirement <'RQE-24.1'> InheritedSatisfy {
                 doc /* WHEN a parent requirement is satisfied and its child has no own `satisfy` THEN the child is not shown as "not satisfied" */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Matrix status and coverage: Inherited satisfy"; }
@@ -381,7 +381,7 @@ package ReqRequirementsEditor {
         requirement <'RQE-35'> ScenariosInTheDocument {
             doc /* The document view and its Markdown export SHALL show each verification case that stands inside a requirement below that requirement, with its number, name, text, method and the test that it names. In the editor its text SHALL be editable. A verification case that stands elsewhere SHALL be named under "Verified by", as before. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Scenarios in the document"; }
-            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'RQE-35.1'> ReadAScenario {
                 doc /* WHEN a requirement owns a verification case with the text "WHEN an unknown option is given THEN the exit code is 2" THEN the page and the exported file show this text below the requirement, with the method and the name of the test */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Scenarios in the document: Read a scenario"; }
@@ -450,6 +450,7 @@ package ReqRequirementsEditor {
     satisfy RequirementsEditorCapability::MatrixCells by RequirementsWebviewStructure::MatrixTables;
     satisfy RequirementsEditorCapability::MatrixStatusAndCoverage by ExtensionHostStructure::RequirementsModel;
     satisfy RequirementsEditorCapability::MatrixStatusAndCoverage by RequirementsWebviewStructure::MatrixTables;
+    satisfy RequirementsEditorCapability::MatrixStatusAndCoverage by RustCoreEditStructure::RequirementsTools;
     satisfy RequirementsEditorCapability::MatrixExport by ExtensionHostStructure::RequirementsHost;
     satisfy RequirementsEditorCapability::MatrixExport by ExtensionHostStructure::RequirementsModel;
     satisfy RequirementsEditorCapability::TraceLine by ExtensionHostStructure::RequirementsModel;
@@ -470,10 +471,14 @@ package ReqRequirementsEditor {
     satisfy RequirementsEditorCapability::TreeLinesAndSpacing by RequirementsWebviewStructure::RequirementsPage;
     satisfy RequirementsEditorCapability::StatusTintAndLegend by RequirementsWebviewStructure::RequirementsPage;
     satisfy RequirementsEditorCapability::StatusTintAndLegend by ExtensionHostStructure::RequirementsModel;
-    // derived from 26 of 34 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy RequirementsEditorCapability::ScenariosInTheDocument by ExtensionHostStructure::RequirementsModel;
+    satisfy RequirementsEditorCapability::ScenariosInTheDocument by ExtensionHostStructure::RequirementsHost;
+    satisfy RequirementsEditorCapability::ScenariosInTheDocument by RequirementsWebviewStructure::RequirementsPage;
+    satisfy RequirementsEditorCapability::ScenariosInTheDocument by RustCoreEditStructure::RequirementsTools;
+    // derived from 27 of 35 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
     satisfy RequirementsEditorCapability by ExtensionHostStructure::ExtensionHost;
-    // derived from 22 of 34 requirements (leaves of RequirementsWebview satisfy them); not a judgement of its own
+    // derived from 23 of 35 requirements (leaves of RequirementsWebview satisfy them); not a judgement of its own
     satisfy RequirementsEditorCapability by RequirementsWebviewStructure::RequirementsWebview;
-    // derived from 11 of 34 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    // derived from 13 of 35 requirements (leaves of RustCore satisfy them); not a judgement of its own
     satisfy RequirementsEditorCapability by RustCoreStructure::RustCore;
 }

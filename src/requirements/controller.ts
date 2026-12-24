@@ -86,6 +86,11 @@ export class RequirementsController {
     return this.index.findByQualifiedName(qn).find(isRequirement);
   }
 
+  /** A verification case that stands inside a requirement (a scenario). */
+  private scenario(qn: string): Element | undefined {
+    return this.index.findByQualifiedName(qn).find((e) => e.kind === "verification" && e.owner !== undefined && isRequirement(e.owner));
+  }
+
   /** A statement (satisfy, verify, derivation connection, doc, comment) by its key. */
   private byKey(key: string, pred: (e: Element) => boolean): Element | undefined {
     const hash = key.lastIndexOf("#");
@@ -181,7 +186,7 @@ export class RequirementsController {
     const gone = (what: string): ControllerResult => ({ ok: false, message: `${what} no longer exists; the view was refreshed.` });
     switch (intent.type) {
       case "setCell": {
-        const el = this.requirement(intent.qn);
+        const el = this.requirement(intent.qn) ?? (intent.field === "text" ? this.scenario(intent.qn) : undefined);
         if (!el) return gone("The requirement");
         const props = intent.field === "id" ? { shortName: intent.value.trim() === "" ? null : intent.value.trim() } : intent.field === "name" ? { name: intent.value.trim() } : { documentation: intent.value.trim() === "" ? null : intent.value };
         const current = intent.field === "id" ? (el.shortName ?? "") : intent.field === "name" ? (el.name ?? "") : unescapeTerminator(el.documentation ?? "");

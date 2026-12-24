@@ -3,6 +3,7 @@ import { modelOf } from "../../test/support/model.js";
 import { buildDocumentModel, sectionLabel } from "./document-model.js";
 import { listRequirements } from "./queries.js";
 import { parseMarkdown, inlineText } from "./markdown.js";
+import { documentToMarkdown } from "./document-markdown.js";
 
 const URI = "file:///w/spec.sysml";
 async function model(text: string, root: string) {
@@ -166,5 +167,75 @@ describe("requirement hierarchy and numbering", () => {
     const after = (await model(text.replace("  package S", "  requirement <'N'> n;\n  package S"), "P")).doc.toc.map((t) => `${t.number} ${t.heading}`);
     expect(before).toEqual(expect.arrayContaining(["1 A : a", "2 S", "2.1 B : b", "3 C : c"]));
     expect(after).toEqual(expect.arrayContaining(["1 A : a", "2 N : n", "3 S", "3.1 B : b", "4 C : c"]));
+  });
+});
+
+const SCENARIOS = `package Cli {
+  part def Impl;
+  part impl : Impl;
+  requirement <'CLI-04'> ExitCodes {
+    doc /* The exit code SHALL tell a script what went wrong. */
+    verification <'CLI-04.1'> UnknownOption {
+        doc /* WHEN an unknown option is given THEN the exit code is 2 */
+        @VerificationMethod { kind = VerificationMethodKind::test; }
+        @CodeRef { path = "crates/sysml-cli/tests/exit.rs"; symbol = "unknown_option_exits_2"; 'language' = "rust"; }
+        objective { verify ExitCodes; }
+    }
+  }
+  requirement <'CLI-05'> Quiet {
+    doc /* Quiet SHALL print nothing. */
+    verification <'CLI-05.1'> NoMethod {
+      doc /* WHEN quiet is given THEN nothing is printed */
+      objective { verify Quiet; }
+    }
+  }
+  verification <'V1'> Elsewhere { objective { verify ExitCodes; } }
+  satisfy ExitCodes by impl;
+  satisfy Quiet by impl;
+}`;
+
+describe("scenarios (D274)", () => {
+  test("a case inside a requirement is a scenario below it; a case elsewhere is only named", async () => {
+    const { doc } = await model(SCENARIOS, "Cli");
+    const item = doc.blocks.find((b) => b.kind === "item")!;
+    if (item.kind !== "item") throw new Error("item");
+    expect(item.scenarios.map((s) => [s.shortName, s.name, s.text, s.methods, s.test])).toEqual([
+      ["CLI-04.1", "UnknownOption", "WHEN an unknown option is given THEN the exit code is 2", ["test"], { path: "crates/sysml-cli/tests/exit.rs", symbol: "unknown_option_exits_2" }],
+    ]);
+    // not named a second time under "Verified by"; the case that stands elsewhere is
+    expect(item.summary.verifiedBy).toEqual(["Elsewhere"]);
+  });
+
+  test("the exported Markdown is the one of the Rust tool (parity)", async () => {
+    const { doc } = await model(SCENARIOS, "Cli");
+    expect(documentToMarkdown(doc).text).toBe(`# Cli <!-- qn: Cli -->
+
+1 **CLI-04 ExitCodes** (requirement) <!-- qn: Cli::ExitCodes -->
+
+The exit code SHALL tell a script what went wrong.
+
+- Satisfied by: impl
+- Verified by: Elsewhere
+
+Scenarios:
+
+- **CLI-04.1 UnknownOption** <!-- qn: Cli::ExitCodes::UnknownOption -->
+  WHEN an unknown option is given THEN the exit code is 2
+  Method: test; test: crates/sysml-cli/tests/exit.rs unknown_option_exits_2
+
+2 **CLI-05 Quiet** (requirement) <!-- qn: Cli::Quiet -->
+
+Quiet SHALL print nothing.
+
+- Satisfied by: impl
+
+Scenarios:
+
+- **CLI-05.1 NoMethod** <!-- qn: Cli::Quiet::NoMethod -->
+  WHEN quiet is given THEN nothing is printed
+  Method: none
+
+Model elements: part def Impl, part impl, verification Elsewhere
+`);
   });
 });

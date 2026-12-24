@@ -23,9 +23,9 @@ const MODEL = `package VehicleSpec {
 }
 `;
 
-async function setup(script: Partial<{ confirm: boolean; one: string; many: string[]; verification: { existing: string } | { create: string }; name: string }> = {}) {
+async function setup(script: Partial<{ confirm: boolean; one: string; many: string[]; verification: { existing: string } | { create: string }; name: string }> = {}, model = MODEL) {
   const host = new FakeHost();
-  await host.addDocument(URI, MODEL);
+  await host.addDocument(URI, model);
   const service = new ModelService(host);
   const reports: string[] = [];
   const nav: string[] = [];
@@ -306,5 +306,17 @@ describe("requirements authoring: add and move", () => {
     const t = host.buffers.get(URI)!;
     expect(t).toContain("requirement def Boss");
     expect(t).toContain("x : Boss");
+  });
+});
+
+describe("scenarios", () => {
+  const SC = `package VehicleSpec { requirement <'R1'> r { doc /* Shall. */ verification <'R1.1'> v { doc /* WHEN a THEN b */ objective { verify r; } } } }`;
+  test("the text of a scenario is edited as documentation; its name is not", async () => {
+    const { host, ctl, state } = await setup({}, SC);
+    const item = () => (state().document!.blocks[0] as { scenarios: { text: string; qn: string }[] });
+    expect(item().scenarios.map((x) => [x.qn, x.text])).toEqual([["VehicleSpec::r::v", "WHEN a THEN b"]]);
+    expect((await ctl.handle({ type: "setCell", qn: "VehicleSpec::r::v", field: "text", value: "WHEN a THEN c", expected: "WHEN a THEN b" })).ok).toBe(true);
+    expect(host.buffers.get(URI)).toContain("doc /* WHEN a THEN c */");
+    expect((await ctl.handle({ type: "setCell", qn: "VehicleSpec::r::v", field: "name", value: "w", expected: "v" })).ok).toBe(false);
   });
 });

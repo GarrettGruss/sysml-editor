@@ -951,3 +951,87 @@ fn live_ov5b_and_sv4_links_carry_the_view_caption_without_images() {
         );
     }
 }
+
+const SCENARIOS: &str = r#"package Cli {
+  part def Impl;
+  part impl : Impl;
+  requirement <'CLI-04'> ExitCodes {
+    doc /* The exit code SHALL tell a script what went wrong. */
+    verification <'CLI-04.1'> UnknownOption {
+      doc /* WHEN an unknown option is given THEN the exit code is 2 */
+      @VerificationMethod { kind = VerificationMethodKind::test; }
+      @CodeRef { path = "crates/sysml-cli/tests/exit.rs"; symbol = "unknown_option_exits_2"; 'language' = "rust"; }
+      objective { verify ExitCodes; }
+    }
+  }
+  requirement <'CLI-05'> Quiet {
+    doc /* Quiet SHALL print nothing. */
+    verification <'CLI-05.1'> NoMethod {
+      doc /* WHEN quiet is given THEN nothing is printed */
+      objective { verify Quiet; }
+    }
+  }
+  requirement <'CLI-06'> Help;
+  verification def MethodDef { @VerificationMethod { kind = VerificationMethodKind::inspect; } }
+  verification <'V1'> Elsewhere : MethodDef { objective { verify Help; } }
+  satisfy ExitCodes by impl;
+  satisfy Quiet by impl;
+  satisfy Help by impl;
+}
+"#;
+
+#[test]
+fn document_shows_a_case_inside_a_requirement_as_a_scenario() {
+    let p = project(SCENARIOS);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_read_requirements_document",
+        &json!({"package": "Cli"}),
+    );
+    assert!(!out.result.is_error, "{}", out.result.text);
+    let t = out.result.text;
+    assert!(
+        t.contains("- **CLI-04.1 UnknownOption** <!-- qn: Cli::ExitCodes::UnknownOption -->"),
+        "{t}"
+    );
+    assert!(
+        t.contains("  WHEN an unknown option is given THEN the exit code is 2"),
+        "{t}"
+    );
+    assert!(
+        t.contains("  Method: test; test: crates/sysml-cli/tests/exit.rs unknown_option_exits_2"),
+        "{t}"
+    );
+    assert!(t.contains("  Method: none"), "{t}");
+    // Not named a second time; a case that stands elsewhere is only named.
+    assert!(!t.contains("Verified by: UnknownOption"), "{t}");
+    assert!(t.contains("- Verified by: Elsewhere"), "{t}");
+}
+
+#[test]
+fn matrix_says_no_method_when_no_case_names_one() {
+    let p = project(SCENARIOS);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_read_verification_matrix",
+        &json!({"package": "Cli"}),
+    );
+    assert!(!out.result.is_error, "{}", out.result.text);
+    let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
+    let rows = v["rows"].as_array().unwrap();
+    let row = |id: &str| rows.iter().find(|r| r["id"] == id).unwrap();
+    assert_eq!(row("CLI-04")["status"], "covered", "{v}");
+    assert_eq!(row("CLI-05")["status"], "no method", "{v}");
+    // The method of the definition of the case counts.
+    assert_eq!(row("CLI-06")["status"], "covered", "{v}");
+    assert_eq!(v["summary"]["noMethod"], 1, "{v}");
+    assert_eq!(v["summary"]["covered"], 2, "{v}");
+}
