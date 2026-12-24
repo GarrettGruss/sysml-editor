@@ -1563,6 +1563,7 @@ fn entries_of_a_folder_that_is_not_open_stay_unchanged() {
         kind: "package".into(),
         ordinal: 0,
         content_hash: "h".into(),
+        place: Default::default(),
     };
     old.elements.insert("e_zzzzzzzzzzzz".into(), closed.clone());
     old.save(&a.join(".sysml/ids.json")).unwrap();

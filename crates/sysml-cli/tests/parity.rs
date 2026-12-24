@@ -42,8 +42,9 @@ fn snapshot(root: &Path) -> BTreeMap<String, String> {
                     .unwrap()
                     .to_string_lossy()
                     .replace('\\', "/");
-                // Minted IDs are random and the CLI mints on read; compare model files only.
-                if rel == ".sysml/ids.json" {
+                // Minted IDs are random and the CLI mints on read (with the local hashes and the
+                // ignore file); compare model files only.
+                if rel.starts_with(".sysml/") {
                     continue;
                 }
                 out.insert(rel, std::fs::read_to_string(&p).unwrap_or_default());

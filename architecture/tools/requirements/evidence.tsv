@@ -170,7 +170,7 @@ AGI-44	DiagramWebviewStructure::WebviewSupport	src/ui-gestures.ts	DiagramGesture
 AGI-45	CliStructure::SkillsInstall	crates/sysml-cli/src/skills_cmd.rs	SKILLS	9	installs the skills that teach the CLI-first way (text is infrastructure)
 AGI-45	McpServerStructure::AgentGuides	src/skills/sysml-modeling/SKILL.md	sysml check	3	the CLI-first way
 AGI-45	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/guide_tool.rs	SKILLS	8	sysml_guide topics
-AGI-46	CliStructure::HeadlessAccess	crates/sysml-cli/src/discovery.rs	select	311	select by pid, prefer-dev or SYSML_SERVER_PID
+AGI-46	CliStructure::HeadlessAccess	crates/sysml-cli/src/discovery.rs	select	303	select by pid, prefer-dev or SYSML_SERVER_PID
 AGI-46	McpServerStructure::SysmlMcpCommand	crates/sysml-cli/src/mcp.rs	call_server	449	reports the clash of several live servers
 AGI-47	McpServerStructure::AgentGuides	src/skills/instructions.ts	SERVER_INSTRUCTIONS	2	the text of the server instructions
 AGI-47	McpServerStructure::HttpServer	src/mcp/server.ts	SERVER_INSTRUCTIONS	55	SERVER_INSTRUCTIONS in the server's answer
@@ -227,12 +227,12 @@ CLI-04	CliStructure::Dispatch	crates/sysml-cli/src/commands.rs	validate	562	fail
 CLI-04	CliStructure::Dispatch	crates/sysml-cli/src/envelope.rs	EXIT_FINDINGS	6	EXIT_OK EXIT_FINDINGS EXIT_IO EXIT_SERVER
 CLI-05	CliStructure::SkillsInstall	crates/sysml-cli/src/skills_cmd.rs	SKILLS	9	sysml skills (-p, -d, -f)
 CLI-05	McpServerStructure::SysmlMcpCommand	crates/sysml-cli/src/mcp.rs	install	844	install and status of sysml mcp
-CLI-06	CliStructure::HeadlessAccess	crates/sysml-cli/src/headless.rs	load	286	load and apply on disk without a server
+CLI-06	CliStructure::HeadlessAccess	crates/sysml-cli/src/headless.rs	load	283	load and apply on disk without a server
 CLI-06	CliStructure::ModelVerbs	crates/sysml-cli/src/verbs.rs	server_root	47	named verbs and the tool command (live server or headless)
 CLI-07	CliStructure::ModelVerbs	crates/sysml-cli/src/verbs.rs	tool	688	verbs compose the same tool and print its output
 CLI-07	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/mod.rs	call	205	the tool that the verbs compose
 CLI-08	CliStructure::Dispatch	crates/sysml-cli/src/args.rs	ServerSel	52	--pid with SYSML_SERVER_PID, --prefer-dev
-CLI-08	CliStructure::HeadlessAccess	crates/sysml-cli/src/discovery.rs	live_records	255	select (pid, prefer_dev, listing) and live_records
+CLI-08	CliStructure::HeadlessAccess	crates/sysml-cli/src/discovery.rs	live_records	247	select (pid, prefer_dev, listing) and live_records
 CLI-09	CliStructure::ServerCommands	crates/sysml-cli/src/server_cmd.rs	status	38	status
 CLI-09	McpServerStructure::SysmlMcpCommand	crates/sysml-cli/src/mcp.rs	install	844	mcp status
 CLI-10	CliStructure::Dispatch	crates/sysml-cli/src/help.rs	examples	41	Examples section from HelpExamples
@@ -639,14 +639,14 @@ LSP-03	RustCoreEditStructure::ModelApi	crates/sysml-core/src/model_api.rs	tree	1
 LSP-04	LanguageServerStructure::PlanService	crates/sysml-ls/src/plan.rs	ts_plan	15	model/plan answers a plan or a refusal
 LSP-04	RustCoreEditStructure::PlanCore	crates/sysml-core/src/edit/mod.rs	validate	1551	Plan, validation of the edited text
 LSP-05	LanguageServerStructure::ProjectState	crates/sysml-ls/src/projects.rs	adopt_other_projects_ids	951	IDs kept per project
-LSP-05	RustCoreStructure::ElementIds	crates/sysml-core/src/ids/mod.rs	mint_id	31	stable IDs and the ids file
+LSP-05	RustCoreStructure::ElementIds	crates/sysml-core/src/ids/mod.rs	mint_id	32	stable IDs and the ids file
 LSP-06	BuildReleaseStructure::ParserGate	tools/parser-reference/gate.ts	rustParseMs	115	gate:parser:rust comparison with the ANTLR reference
 LSP-06	RustCoreStructure::Parser	crates/sysml-core/src/parser/mod.rs	parse	135	Rust parser of the full grammar
 LSP-07	RustCoreStructure::LibrarySnapshot	crates/sysml-core/src/snapshot.rs	LIBRARY_URI_SCHEME	12	library parsed at build time and parse cache
 LSP-07	RustCoreStructure::WorkspaceIndex	crates/sysml-core/src/workspace.rs	update_document	173	incremental refresh of only what changed
 LSP-08	BuildReleaseStructure::Bundling	scripts/package-targets.ts	TARGETS	10	the six platform targets
 LSP-08	ExtensionHostStructure::ServerLink	src/client/restart-policy.ts	versionMatches	28	versionMatches refuses a server of another version
-LSP-09	CliStructure::HeadlessAccess	crates/sysml-cli/src/discovery.rs	write_record	174	write_record, live_records (dead records ignored and deleted), mode 0600
+LSP-09	CliStructure::HeadlessAccess	crates/sysml-cli/src/discovery.rs	write_record	166	write_record, live_records (dead records ignored and deleted), mode 0600
 LSP-09	CliStructure::ServerCommands	crates/sysml-cli/src/server_cmd.rs	serve_stdio	12	the server process writes its record
 MDP-01	MarkdownPreviewStructure::PreviewPlugin	src/markdown/plugin.ts	LinkedDiagram	7	markdown-it plugin keeps the link and adds a placeholder
 MDP-01	MarkdownPreviewStructure::PreviewResolve	src/markdown/resolve.ts	resolveLinkedDiagram	47	reads the diagram file and resolves it against the model
@@ -793,7 +793,7 @@ PMF-10	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	projec
 PMF-11	ExtensionHostStructure::Activation	src/extension.ts	manifests	120	manifest watcher reloads the projects without reloading the window
 PMF-11	ExtensionHostStructure::ServerLink	src/client/project-commands.ts	registerProjectCommands	10	SysML: Initialise Project runs sysml init
 PMF-12	LanguageServerStructure::ProjectState	crates/sysml-ls/src/projects.rs	named_files	607	ID file of the project's own files only
-PMF-12	RustCoreStructure::ElementIds	crates/sysml-core/src/ids/sidecar.rs	path_for	75	ID file at the project root with relative paths
+PMF-12	RustCoreStructure::ElementIds	crates/sysml-core/src/ids/sidecar.rs	path_for	125	ID file at the project root with relative paths
 PMF-13	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	export	687	sysml export --kpar
 PMF-13	RustCoreStructure::Kpar	crates/sysml-core/src/kpar.rs	PROJECT_JSON	18	export: .project.json, .meta.json, checksum, with_diagrams
 PMF-14	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	import	812	sysml import
@@ -822,7 +822,7 @@ PSV-06	LanguageServerStructure::ProjectState	crates/sysml-ls/src/projects.rs	Pro
 PSV-07	LanguageServerStructure::ProjectState	crates/sysml-ls/src/projects.rs	ProjectModel	26	listing tool run in every project, each result tagged
 PSV-08	CliStructure::HeadlessAccess	crates/sysml-cli/src/headless.rs	check_project	37	the CLI acts on the project of its folder (load, ws root)
 PSV-09	LanguageServerStructure::ProjectState	crates/sysml-ls/src/projects.rs	ProjectModel	26	ID file kept per project
-PSV-09	RustCoreStructure::ElementIds	crates/sysml-core/src/ids/sidecar.rs	path_for	75	the ID file per project root with relative paths
+PSV-09	RustCoreStructure::ElementIds	crates/sysml-core/src/ids/sidecar.rs	path_for	125	the ID file per project root with relative paths
 PSV-10	LanguageServerStructure::ProjectState	crates/sysml-ls/src/projects.rs	name_other_projects	578	takes over entries of other projects when loading
 PSV-10	RustCoreStructure::ElementIds	crates/sysml-core/src/ids/migrate.rs	file_of	154	division of a shared ID file after a backup
 PSV-11	RustCoreStructure::ElementIds	crates/sysml-core/src/ids/migrate.rs	file_of	154	entries removed from the old file only after the new write
@@ -941,7 +941,7 @@ TFA-01	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/guide_too
 TFA-02	CliStructure::ModelVerbs	crates/sysml-cli/src/apply_cmd.rs	run	86	sysml apply --ops
 TFA-02	RustCoreEditStructure::BatchApply	crates/sysml-core/src/apply.rs	run_ops	233	all-or-nothing transaction over one snapshot
 TFA-03	RustCoreStructure::CheckReport	crates/sysml-core/src/check.rs	rename_problems	625	probable renames in text, hint to use sysml rename
-TFA-03	RustCoreStructure::ElementIds	crates/sysml-core/src/ids/reconcile.rs	reconcile	96	IDs follow only when the match is unambiguous
+TFA-03	RustCoreStructure::ElementIds	crates/sysml-core/src/ids/reconcile.rs	reconcile	153	IDs follow only when the match is unambiguous
 TFA-04	ExtensionHostStructure::Activation	src/extension.ts	DiskChangeNotice	241	the picker with Compare, Keep Mine, Use the File on Disk
 TFA-04	ExtensionHostStructure::EditRequests	src/client/disk-change-notice.ts	DiskChangeNotice	55	DiskChangeNotice (Compare, Keep Mine, Use the File on Disk)
 TFA-04	ExtensionHostStructure::EditRequests	src/client/sync-open-documents.ts	OpenDocumentSync	87	OpenDocumentSync reloads a file changed on disk

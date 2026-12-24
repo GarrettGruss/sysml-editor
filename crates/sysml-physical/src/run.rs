@@ -339,7 +339,11 @@ pub fn extract_to_disk(root: &Path, o: &ExtractOptions) -> Result<ExtractReport,
             structural.push(format!(
                 ".sysml/ids.json does not match {out_rel}: {n} element IDs are missing or left over"
             ));
-            changed.push((sc_path, String::new(), ".sysml/ids.json".to_string()));
+            changed.push((
+                sc_path.clone(),
+                String::new(),
+                ".sysml/ids.json".to_string(),
+            ));
         }
     }
     let allocations = if a.reused.is_empty() && a.removed.is_empty() {
@@ -357,6 +361,8 @@ pub fn extract_to_disk(root: &Path, o: &ExtractOptions) -> Result<ExtractReport,
         for (p, t, _) in &changed {
             write(p, t)?;
         }
+        // The local hash file: the hashes follow the generated text also when no ID changed.
+        let _ = merged.save(&sc_path);
     }
     let reused = a
         .reused

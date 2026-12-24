@@ -161,14 +161,6 @@ fn write_atomic(path: &Path, text: &str) -> std::io::Result<()> {
     fs::rename(&tmp, path)
 }
 
-/// Create `.sysml/.gitignore` listing the discovery files, unless it exists.
-fn ensure_gitignore(dir: &Path) {
-    let p = dir.join(".gitignore");
-    if !p.exists() {
-        let _ = fs::write(p, "server.json\nserver.*.json\n");
-    }
-}
-
 /// Write this process's record. Returns the path written (server.json, or server.PID.json when
 /// another live server already owns server.json).
 pub fn write_record(
@@ -178,7 +170,7 @@ pub fn write_record(
 ) -> std::io::Result<PathBuf> {
     let dir = workspace.join(".sysml");
     fs::create_dir_all(&dir)?;
-    ensure_gitignore(&dir);
+    sysml_core::ids::ignore::ensure_ignored(&dir, "server.json");
     let pid = std::process::id();
     let ms = now_ms();
     let mut v = json!({
