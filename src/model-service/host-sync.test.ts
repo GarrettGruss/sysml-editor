@@ -18,7 +18,7 @@ vi.mock("vscode", () => ({
   Uri: { parse: (s: string) => ({ path: s.slice("file://".length), toString: () => s }) },
 }));
 vi.mock("../uri-key.js", () => ({ uriKey: (u: unknown) => String(u) }));
-vi.mock("../diagram/write-uri.js", () => ({ writeDiagramFile: async (u: unknown, b: Uint8Array) => void disk.set(String(u), b) }));
+vi.mock("../diagram/write-uri.js", () => ({ writeExistingDiagramFile: async (u: unknown, b: Uint8Array) => { disk.set(String(u), b); return true; } }));
 
 import type { ModelReader } from "../shared/model/reader.js";
 import { VsCodeModelHost } from "./vscode-host.js";

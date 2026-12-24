@@ -567,7 +567,7 @@ export class Tools {
       let disabled = reason !== undefined;
       let why = reason;
       if (!disabled && p && !p.isUsage && (f.field === "type" || f.field === "multiplicity")) { disabled = true; why = "Only usages have a " + f.label.toLowerCase() + "."; }
-      if (!disabled && p && p.name === undefined && f.field === "name") { disabled = true; why = "This element has no name."; }
+      if (!disabled && p && p.name === undefined && f.field !== "documentation") { disabled = true; why = "This element has no name."; }
       input.disabled = disabled;
       if (why) input.title = why;
       if (input instanceof HTMLInputElement) {

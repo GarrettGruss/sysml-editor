@@ -224,6 +224,9 @@ package Allocations {
     allocation a_e_2avt1hnxt7md_37add285 {
         @Allocation { source = "e_2avt1hnxt7md"; targetGlob = "src/diagram/{view-model,type-names,protocol,lane-plan,spoken,palette,outline,route-fit,authoring}.ts"; }
     }
+    allocation a_e_2avt1hnxt7md_8668198c {
+        @Allocation { source = "e_2avt1hnxt7md"; target = "e_p8wej4bkrg4w"; targetPath = "src/diagram/row-address.ts"; targetSymbol = "src/diagram/row-address"; }
+    }
     allocation a_e_2bxdnvxcdqpx_77b0ed7c {
         @Allocation { source = "e_2bxdnvxcdqpx"; targetGlob = "crates/sysml-core/src/edit/{diagrams,list_names}.rs"; }
     }

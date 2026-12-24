@@ -9,6 +9,36 @@ beforeEach(() => { dir = mkdtempSync(path.join(tmpdir(), "sysmld-write-")); });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 const enc = (s: string) => new TextEncoder().encode(s);
 
+describe("writeFileAtomic after a deletion (#1040)", () => {
+  it("makes the file again without mustExist, which is what a late write of a model edit did", async () => {
+    const f = path.join(dir, "gone.sysmld");
+    writeFileSync(f, "old");
+    rmSync(f);
+    await writeFileAtomic(f, enc("late"));
+    expect(readdirSync(dir)).toEqual(["gone.sysmld"]);
+  });
+  it("does not make a deleted file again with mustExist, and leaves no temp file", async () => {
+    const f = path.join(dir, "gone.sysmld");
+    writeFileSync(f, "old");
+    rmSync(f);
+    expect(await writeFileAtomic(f, enc("late"), { mustExist: true })).toBe(false);
+    expect(readdirSync(dir)).toEqual([]);
+  });
+  it("says so too when the whole folder is gone", async () => {
+    expect(await writeFileAtomic(path.join(dir, "no", "gone.sysmld"), enc("late"), { mustExist: true })).toBe(false);
+    expect(readdirSync(dir)).toEqual([]);
+  });
+  it("still replaces a file that exists, and a file made again on purpose is written", async () => {
+    const f = path.join(dir, "a.sysmld");
+    writeFileSync(f, "old");
+    expect(await writeFileAtomic(f, enc("new"), { mustExist: true })).toBe(true);
+    expect(readFileSync(f, "utf8")).toBe("new");
+    rmSync(f);
+    await writeFileAtomic(f, enc("again")); // a save by the user
+    expect(readFileSync(f, "utf8")).toBe("again");
+  });
+});
+
 describe("writeFileAtomic", () => {
   it("writes complete content and leaves no temp files", async () => {
     const f = path.join(dir, "a.sysmld");
