@@ -9,7 +9,7 @@ import { buildMatrix } from "./matrix.js";
 import { buildState } from "./view-model.js";
 import type { BlockVM } from "./protocol.js";
 import { annotations, artifactsOf, effectiveStatus, ownAttributeValues, planned } from "./planning.js";
-import { leavesByLink, resolveArtifactPath } from "./artifact-path.js";
+import { leavesByLink, readInside, resolveArtifactPath } from "./artifact-path.js";
 
 const URI = "file:///w/pl.sysml";
 // The same model as `PLANNED` in crates/sysml-core/tests/tools_service.rs: both sides give the same text.
@@ -166,6 +166,9 @@ describe("where an artifact is opened from", () => {
     expect(await leavesByLink(join(dir, "ws/..name"), roots)).toBe(false);
     expect(await leavesByLink(join(dir, "ws/link.html"), roots)).toBe(true);
     expect(await leavesByLink(join(dir, "ws/sub/secret.html"), roots)).toBe(true);
+    expect(Buffer.from((await readInside(join(dir, "ws/in.html"), roots))!).toString()).toBe("x");
+    expect(await readInside(join(dir, "ws/link.html"), roots)).toBeUndefined();
+    expect(await readInside(join(dir, "ws/sub/secret.html"), roots)).toBeUndefined();
     await rm(dir, { recursive: true });
   });
 });
