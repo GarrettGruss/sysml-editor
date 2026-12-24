@@ -1308,6 +1308,54 @@ fn matrix_definition_with_only_open_usages_is_open() {
 }
 
 #[test]
+fn an_open_definition_is_open_in_matrix_document_and_element() {
+    // The same model as "an open definition is open everywhere" in src/requirements/planning.test.ts.
+    let open = "{ @StatusInfo { status = StatusKind::open; } }";
+    let p = project(&format!(
+        "package M {{ requirement def All {{ requirement part1; }} requirement def Outer {{ requirement inner : All; }} requirement a : All {open} requirement b : Outer {open} requirement def Built {{ @StatusInfo {{ status = StatusKind::done; }} }} requirement c : Built {open} requirement def Loop {{ requirement l : Loop; }} }}"
+    ));
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let read = |tool: &str| call(&ctx, tool, &json!({"package": "M"})).result.text;
+    let v: serde_json::Value =
+        serde_json::from_str(&read("sysml_read_verification_matrix")).unwrap();
+    let document = read("sysml_read_requirements_document");
+    for (qn, status) in [
+        ("M::All", "open"),
+        ("M::All::part1", "open"),
+        ("M::Outer", "open"),
+        ("M::Outer::inner", "open"),
+        ("M::Built", "not satisfied"),
+        ("M::Loop", "not satisfied"),
+        ("M::Loop::l", "not satisfied"),
+    ] {
+        let rows = v["rows"].as_array().unwrap();
+        let row = rows.iter().find(|r| r["qn"] == qn).unwrap();
+        assert_eq!(row["status"], status, "{qn} {v}");
+        let name = qn.rsplit("::").next().unwrap();
+        let head = document
+            .lines()
+            .find(|l| l.contains(&format!("**{name}**")))
+            .unwrap();
+        assert_eq!(head.contains("open"), status == "open", "{head}");
+    }
+    let reason = "every usage of the definition is open";
+    assert_eq!(
+        element(&p, "M::All::part1")["inheritedStatus"],
+        json!({"status": "open", "from": "M::All", "reason": reason})
+    );
+    assert_eq!(
+        element(&p, "M::Outer")["inheritedStatus"],
+        json!({"status": "open", "from": "M::Outer", "reason": reason})
+    );
+    for qn in ["M::Built", "M::Loop", "M::a"] {
+        assert!(element(&p, qn).get("inheritedStatus").is_none(), "{qn}");
+    }
+}
+
+#[test]
 fn matrix_open_comes_from_the_nearest_owner_with_a_status() {
     let p = project(
         "package M { package Planned { @StatusInfo { status = StatusKind::open; } requirement <'M-1'> A; requirement <'M-2'> B { @StatusInfo { status = StatusKind::done; } } } }",

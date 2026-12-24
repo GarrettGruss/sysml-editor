@@ -140,6 +140,9 @@ describe("Planned work (D260, D267)", () => {
     expect(await word(w, `${ALPHA}::Child`)).toEqual(["open"]);
     expect(await word(w, `${ALPHA}::Built`)).toEqual(["done"]);
     expect(await word(w, "Spec::Calls::Delta")).toEqual([]);
+    // A definition of which every usage is open says so too, and its trace line names no gap.
+    expect(await word(w, "Spec::Planned")).toEqual(["open"]);
+    expect(await w.page.locator('.item[data-qn="Spec::Planned"] > .req-block [data-testid=trace]').textContent()).toBe("Open: not counted as a gap");
     expect(await w.page.locator(".scenario [data-testid=plan-status]").count()).toBe(0);
   });
   it("the open mark is quiet: no outline, and the matrix counts the open ones by themselves", async () => {
@@ -148,7 +151,7 @@ describe("Planned work (D260, D267)", () => {
     expect(css).toEqual({ outline: "none", border: "none" });
     const m = await planned("matrix");
     expect(await m.page.locator(`tr[data-qn="${ALPHA}"]`).textContent()).toContain("open");
-    expect(await m.page.locator("body").textContent()).toContain("2 open (not counted)");
+    expect(await m.page.locator("body").textContent()).toContain("3 open (not counted)");
   });
   it("text, reasons, values, files and trace start at one edge, and the reason of a scenario stands below its text", async () => {
     const w = await planned();
@@ -177,7 +180,7 @@ describe("Planned work (D260, D267)", () => {
     const w = await planned();
     expect(await w.page.locator(".item:visible").count()).toBeGreaterThan(1);
     await w.page.locator("[data-testid=filter-open-only]").click();
-    expect(await w.page.locator(".item:visible").evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset.qn))).toEqual([ALPHA, `${ALPHA}::Child`]);
+    expect(await w.page.locator(".item:visible").evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset.qn))).toEqual(["Spec::Planned", ALPHA, `${ALPHA}::Child`]);
     expect(await w.page.locator("[data-testid=filter-open-only]").getAttribute("aria-pressed")).toBe("true");
     expect(await w.said()).toContain("Only open requirements are shown");
   });

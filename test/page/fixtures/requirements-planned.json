@@ -387,6 +387,9 @@
      "derivedFrom": [],
      "derives": []
     },
+    "planning": {
+     "status": "open"
+    },
     "editable": true,
     "number": "1",
     "ownerQn": "Spec",
@@ -394,7 +397,7 @@
     "canMoveUp": false,
     "canMoveDown": true,
     "hasSubject": false,
-    "trace": "Not satisfied yet · Not verified yet",
+    "trace": "Open: not counted as a gap",
     "status": "open",
     "parts": []
    },
