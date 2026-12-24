@@ -44,14 +44,14 @@ class T(unittest.TestCase):
         self.assertIn('verify XCapability::One;', to_model.convert(GEN.replace('> Case {', '> One {')))
 
     def test_evidence_and_retired_numbers_stay(self):
-        ev = [['X-01', 'P::Q', 'a.rs', 'run', '3', 'the note'], ['X-01', 'P::Q', 'b.rs', 'go', '4', '']]
+        ev = [['X-01', 'P::Q', 'a.rs', 'run', 'the note'], ['X-01', 'P::Q', 'b.rs', 'go', '']]
         out = to_model.convert(GEN, ev, [('X-02', 'Two')])
         self.assertIn('    // evidence when moved: a.rs `run` (the note); b.rs `go`\n    satisfy XCapability::One by P::Q;', out)
         self.assertIn('comment retired /* X-02 Two: retired before the move, not used again */', out)
 
     def test_evidence_without_its_link_stops(self):
         with self.assertRaises(SystemExit):
-            to_model.convert(GEN, [['X-01', 'P::Gone', 'a.rs', 'run', '3', '']])
+            to_model.convert(GEN, [['X-01', 'P::Gone', 'a.rs', 'run', '']])
 
 
 class Folder(unittest.TestCase):
@@ -62,7 +62,7 @@ class Folder(unittest.TestCase):
         self.req = self.w + '/architecture/logical/requirements/x.sysml'
         for f, text in {self.req: GEN, self.w + '/openspec/specs/x/spec.md': 'spec', self.w + '/architecture/.sysml/ids.json': '{"elements": {}}',
                         self.tools + '/map/x.txt': 'map', self.tools + '/ids.tsv': '# head\nX-01\tx\tOne\t\nY-01\ty\tOther\t\n',
-                        self.tools + '/evidence.tsv': 'requirement\tleaf\nX-01\tP::Q\ta.rs\trun\t1\t\nY-01\tP::Q\n'}.items(): self.put(f, text)
+                        self.tools + '/evidence.tsv': 'requirement\tleaf\nX-01\tP::Q\ta.rs\trun\t\nY-01\tP::Q\n'}.items(): self.put(f, text)
         for m, k, v in ((h_spec, 'W', self.w), (h_spec, 'REQ', os.path.dirname(self.req)), (h_spec, 'PREFIX', {'x': 'X'}), (to_model, 'W', self.w),
                         (to_model, 'PREFIX', {'x': 'X'}), (to_model, 'A', self.w + '/architecture'), (to_model, 'REQ', os.path.dirname(self.req)), (to_model, 'HERE', self.tools)):
             p = mock.patch.object(m, k, v); p.start(); self.addCleanup(p.stop)
