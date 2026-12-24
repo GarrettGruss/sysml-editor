@@ -100,7 +100,7 @@ AGI-10	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_t
 AGI-11	ExtensionHostDiagramStructure::DiagramState	src/diagram/session.ts	DiagramState	27	open diagrams reconcile with the model
 AGI-11	ExtensionHostStructure::ModelMirror	src/client/server-index.ts	changedOnDisk	112	views refresh from model/changed on either channel
 AGI-11	ExtensionHostStructure::ModelTreeView	src/tree/tree-provider.ts	ModelTreeProvider	80	the tree refreshes
-AGI-11	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	RequirementsEditor	77	the requirements editor follows the model
+AGI-11	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	RequirementsEditor	78	the requirements editor follows the model
 AGI-12	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	getEditorContext	789	active diagram, pointer element and selection
 AGI-12	McpServerStructure::AgentTools	src/agent-tools/editor-surfaces.ts	SurfaceTracker	25	SurfaceTracker: the surface selections for sysml_get_editor_context
 AGI-13	McpServerStructure::ToolCallRouter	src/client/tool-routing.ts	refusePlan	124	applies the plan through the same host as GUI edits
@@ -847,7 +847,7 @@ PSV-26	LanguageServerStructure::ServerLoop	crates/sysml-ls/src/lib.rs	stable_dep
 PSV-26	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_model.rs	source_file	912	sources of a diagram written with the name of the project
 PSV-27	ExtensionHostStructure::ServerLink	src/client/index.ts	reloadIfChanged	261	the folders, manifest and setting changes that start the check
 PSV-27	ExtensionHostStructure::ServerLink	src/client/project-options.ts	layoutNotice	78	asks once to reload; not at start; keeps the layout until then
-RQE-01	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	REQUIREMENTS_VIEW_TYPE	21	the editor panel with Table and Document views
+RQE-01	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	REQUIREMENTS_VIEW_TYPE	22	the editor panel with Table and Document views
 RQE-01	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	view	53	tabs between the two views
 RQE-02	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	RequirementsController	63	RequirementsController: id, name and doc edits through the model service
 RQE-02	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	names	69	in-place editing of id, name and text
@@ -876,7 +876,7 @@ RQE-13	RustCoreEditStructure::PlanCore	crates/sysml-core/src/edit/comment.rs	esc
 RQE-14	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	beforeSection	350	reorder and confirmed delete of a section
 RQE-14	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/move_member.rs	plan_move_member	137	moves the package declaration
 RQE-15	RequirementsWebviewStructure::RequirementsPage	src/requirements/markdown.ts	parseMarkdown	78	limited Markdown subset for paragraphs
-RQE-16	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	open	26	opens the document opened for a package or requirement definition
+RQE-16	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	open	27	opens the document opened for a package or requirement definition
 RQE-16	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	head	432	document layout with sub-headings, tint and trace line
 RQE-17	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	RequirementsController	63	adds the requirement
 RQE-17	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	renderInline	91	inline + requirement control per section
@@ -897,7 +897,7 @@ RQE-24	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	effe
 RQE-24	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	FILTERS	27	coverage summary and gap filters
 RQE-24	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	effective_status	6	the same status "open" in the tool, the summary count and the percentage
 RQE-24	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	summarize	2305	the status "no method" and its count
-RQE-25	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	exportMatrix	38	matrixToCsv and matrixToMarkdown export
+RQE-25	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	exportMatrix	39	matrixToCsv and matrixToMarkdown export
 RQE-25	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	matrixToCsv	298	matrixToCsv, matrixToMarkdown
 RQE-26	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	traceLine	314	traceLine of satisfying elements and verification cases
 RQE-26	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	trace	656	draws the trace line
@@ -923,7 +923,7 @@ RQE-35	ExtensionHostStructure::RequirementsHost	src/requirements/document-markdo
 RQE-35	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	scenariosOf	147	reads the verification cases inside a requirement with method and test
 RQE-35	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	scenariosView	924	draws the scenario rows, edits the text, refuses moves with a reason
 RQE-35	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	scenarios_of	697	the same scenarios in the Markdown of the tool and the export
-RQE-36	ExtensionHostStructure::RequirementsHost	src/requirements/artifact-path.ts	resolveArtifactPath	43	a file opens in the editor or the browser; paths outside the workspace are refused
+RQE-36	ExtensionHostStructure::RequirementsHost	src/requirements/artifact-path.ts	resolveArtifactPath	59	a file opens in the editor or the browser; paths outside the workspace are refused
 RQE-36	ExtensionHostStructure::RequirementsHost	src/requirements/document-markdown.ts	itemHead	26	status word in the heading, reasons, attributes and artifacts below the text
 RQE-36	ExtensionHostStructure::RequirementsModel	src/requirements/planning.ts	planned	308	reads StatusInfo, Rationale and Issue (also the about form) and the artifacts of a dependency
 RQE-36	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	statusMark	689	the mark "open" in words, reason below the text, filter for open ones, files that open
