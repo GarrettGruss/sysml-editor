@@ -912,7 +912,7 @@ TFA-01	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/guide_too
 TFA-02	CliStructure::ModelVerbs	crates/sysml-cli/src/apply_cmd.rs	run	86	sysml apply --ops
 TFA-02	RustCoreEditStructure::BatchApply	crates/sysml-core/src/apply.rs	run_ops	233	all-or-nothing transaction over one snapshot
 TFA-03	RustCoreStructure::CheckReport	crates/sysml-core/src/check.rs	rename_problems	625	probable renames in text, hint to use sysml rename
-TFA-03	RustCoreStructure::ElementIds	crates/sysml-core/src/ids/reconcile.rs	reconcile	147	IDs follow only when the match is unambiguous
+TFA-03	RustCoreStructure::ElementIds	crates/sysml-core/src/ids/reconcile.rs	reconcile	153	IDs follow only when the match is unambiguous
 TFA-04	ExtensionHostStructure::Activation	src/extension.ts	DiskChangeNotice	241	the picker with Compare, Keep Mine, Use the File on Disk
 TFA-04	ExtensionHostStructure::EditRequests	src/client/disk-change-notice.ts	DiskChangeNotice	55	DiskChangeNotice (Compare, Keep Mine, Use the File on Disk)
 TFA-04	ExtensionHostStructure::EditRequests	src/client/sync-open-documents.ts	OpenDocumentSync	87	OpenDocumentSync reloads a file changed on disk

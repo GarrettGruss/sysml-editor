@@ -279,24 +279,24 @@ impl Sidecar {
     /// Text of the local hash file: `{"version": 1, "hashes": {ID: [fingerprint, hash]}}`, for
     /// elements and tombstones with a known hash. `None` when there is none.
     pub fn local_text(&self) -> Option<String> {
-        let mut m = serde_json::Map::new();
+        let mut m: BTreeMap<&String, String> = BTreeMap::new();
         let all = self
             .tombstones
             .iter()
             .map(|(id, t)| (id, &t.entry))
             .chain(self.elements.iter());
-        for (id, e) in all {
-            if !e.content_hash.is_empty() {
-                m.insert(id.clone(), json!([e.fingerprint(id), e.content_hash]));
-            }
+        for (id, e) in all.filter(|(_, e)| !e.content_hash.is_empty()) {
+            let line = format!(
+                "    \"{id}\": [\"{}\",\"{}\"]",
+                e.fingerprint(id),
+                e.content_hash
+            );
+            m.insert(id, line);
         }
         if m.is_empty() {
             return None;
         }
-        let lines: Vec<String> = m
-            .iter()
-            .map(|(id, v)| format!("    {}: {}", json!(id), v))
-            .collect();
+        let lines: Vec<String> = m.into_values().collect();
         Some(format!(
             "{{\n  \"version\": 1,\n  \"hashes\": {{\n{}\n  }}\n}}\n",
             lines.join(",\n")
@@ -311,23 +311,32 @@ impl Sidecar {
         let Ok(text) = std::fs::read_to_string(local_path(ids_path)) else {
             return;
         };
-        let Ok(v) = serde_json::from_str::<Value>(&text) else {
-            return;
-        };
-        if v.get("version").and_then(Value::as_u64) != Some(1) {
+        // Read line by line, which is much faster than as JSON: "ID": ["fingerprint","hash"].
+        let mut lines = text.lines();
+        if lines.nth(1).map(str::trim) != Some("\"version\": 1,") {
             return;
         }
-        let Some(m) = v.get("hashes").and_then(Value::as_object) else {
-            return;
-        };
+        let known: HashMap<&str, (&str, &str)> = lines
+            .filter_map(|l| {
+                let mut parts = l.trim_start().strip_prefix('"')?.split('"');
+                let (id, _, print, _, hash) = (
+                    parts.next()?,
+                    parts.next()?,
+                    parts.next()?,
+                    parts.next()?,
+                    parts.next()?,
+                );
+                parts.next()?;
+                Some((id, (print, hash)))
+            })
+            .collect();
         let fill = |id: &String, e: &mut Entry| {
             if !e.content_hash.is_empty() {
                 return;
             }
-            let rec = m.get(id).and_then(Value::as_array);
-            if let Some([fp, h]) = rec.map(Vec::as_slice) {
-                if fp.as_str() == Some(e.fingerprint(id).as_str()) {
-                    e.content_hash = h.as_str().unwrap_or("").to_string();
+            if let Some((print, hash)) = known.get(id.as_str()) {
+                if *print == e.fingerprint(id) {
+                    e.content_hash = hash.to_string();
                 }
             }
         };
