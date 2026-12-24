@@ -1688,7 +1688,7 @@ lines = ["satisfy"]
 path = "requirements/planning/decision-records-and-evidence.sysmld"
 kind = "requirements"
 root = "ReqPlanning::PlanningCapability"
-elements = ["ReqPlanning::PlanningCapability::ArchitectureDecisionRecords", "ReqPlanning::PlanningCapability::ErrorsInDecisionRecords", "ReqPlanning::PlanningCapability::ScenariosAreVerificationCases", "ReqPlanning::PlanningCapability::EvidenceForDone", "ReqPlanning::PlanningCapability::ErrorsInTheWordsOfPlanning", "BuildReleaseStructure::PlanningScript", "ExtensionHostStructure::RequirementsModel", "RustCoreEditStructure::RequirementsTools"]
+elements = ["ReqPlanning::PlanningCapability::ArchitectureDecisionRecords", "ReqPlanning::PlanningCapability::ErrorsInDecisionRecords", "ReqPlanning::PlanningCapability::ScenariosAreVerificationCases", "ReqPlanning::PlanningCapability::EvidenceForDone", "ReqPlanning::PlanningCapability::ErrorsInTheWordsOfPlanning", "BuildReleaseStructure::PlanningScript", "ExtensionHostStructure::RequirementsModel", "McpServerStructure::AgentGuides", "RustCoreEditStructure::RequirementsTools"]
 lines = ["satisfy"]
 
 [[diagram]]

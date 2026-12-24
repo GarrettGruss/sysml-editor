@@ -762,6 +762,7 @@ PLN-04	McpServerStructure::AgentGuides	src/skills/sysml-planning/SKILL.md	One pu
 PLN-05	McpServerStructure::AgentGuides	src/skills/sysml-planning/SKILL.md	the first holds only the proposal, its merge accepts it	the skill sysml-planning, section 1: the first pull request holds only the proposal, its merge accepts it, the issue lists the steps, each with its test
 PLN-06	BuildReleaseStructure::PlanningScript	architecture/tools/plan.py	ISSUE	plan.py check: an open requirement or scenario without @Issue, or with one that is no issue number
 PLN-07	BuildReleaseStructure::PlanningScript	architecture/tools/plan.py	adrs	plan.py list prints the decision records that are proposed; docs/adr holds the records
+PLN-07	McpServerStructure::AgentGuides	src/skills/sysml-planning/SKILL.md	Decision record	the skill sysml-planning: a decision record only for a real choice, written as docs/adr/<issue or branch>-<name>.md and proposed until the user confirms it
 PLN-08	BuildReleaseStructure::PlanningScript	architecture/tools/plan.py	adrs	plan.py check: ADR without status or issue in its name, a decision number twice, a Rationale that names an unknown decision
 PLN-09	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	scenariosOf	the document reads the verification cases inside a requirement with method and test
 PLN-09	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	noMethod	the matrix counts a case without a method as no method

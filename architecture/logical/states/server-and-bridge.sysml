@@ -3,8 +3,9 @@ package StateServerAndBridge {
     doc /* The state machines of the language server as the extension supervises it, and of the connection of the MCP bridge to the server that the editor hosts. */
 
     state def LanguageServerLifecycle {
-        doc /* The life of the language server in a window: the extension looks for the program and checks its version, starts the server, the server loads the workspace and answers, a crash starts it again with growing delays up to three times in 60 seconds, and the fourth crash leaves plain text editing until the user chooses Restart. A change of a setting that the server reads once restarts it from every state and forgets the counted crashes, as Restart does. */
+        doc /* The life of the language server in a window: the extension looks for the program and checks its version, starts the server, the server loads the workspace and answers, a crash starts it again with growing delays up to three times in 60 seconds, and the fourth crash leaves plain text editing until the user chooses Restart. A change of a setting that the server reads once restarts it, without the version check, and forgets the counted crashes, as Restart does; this holds in every state except stopping and stopped, and except the failed state after no program was found, where the extension has stopped its start-up and nothing listens for settings. */
         attribute crashesInWindow : Integer;
+        attribute programWasFound : Boolean;
         entry action activateExtension : FnExtensionHost::Lifecycle::ActivateExtension;
         then checkingProgram;
         state checkingProgram {
@@ -51,7 +52,8 @@ package StateServerAndBridge {
         transition settingChangedWhileStarting first starting accept serverOptionChanged then starting;
         transition settingChangedWhileRunning first running accept serverOptionChanged then starting;
         transition settingChangedWhileRestarting first restarting accept serverOptionChanged then starting;
-        transition settingChangedWhileFailed first failed accept serverOptionChanged then starting;
+        transition settingChangedWhileChecking first checkingProgram accept serverOptionChanged then starting;
+        transition settingChangedWhileFailed first failed accept serverOptionChanged if programWasFound then starting;
         transition closeWhileChecking first checkingProgram accept windowClosed then stopped;
         transition closeWhileStarting first starting accept windowClosed then stopped;
         transition closeWhileRunning first running accept windowClosed then stopping;

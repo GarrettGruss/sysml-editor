@@ -12,10 +12,11 @@ L PLN-05 | AgentGuides | src/skills/sysml-planning/SKILL.md | the first holds on
 S PLN-06 | implemented @@ Open requirements name their issue
 L PLN-06 | PlanningScript | architecture/tools/plan.py | ISSUE | plan.py check: an open requirement or scenario without @Issue, or with one that is no issue number @@ Open requirements name their issue
 S PLN-07 | implemented @@ Architecture decision records
+L PLN-07 | AgentGuides | src/skills/sysml-planning/SKILL.md | Decision record | the skill sysml-planning: a decision record only for a real choice, written as docs/adr/<issue or branch>-<name>.md and proposed until the user confirms it @@ Architecture decision records
 L PLN-07 | PlanningScript | architecture/tools/plan.py | adrs | plan.py list prints the decision records that are proposed; docs/adr holds the records @@ Architecture decision records
 S PLN-08 | implemented @@ Errors in decision records
 L PLN-08 | PlanningScript | architecture/tools/plan.py | adrs | plan.py check: ADR without status or issue in its name, a decision number twice, a Rationale that names an unknown decision @@ Errors in decision records
-S PLN-09 | implemented @@ Scenarios are verification cases
+S PLN-09 | implemented with deviation | only the scenarios of cli are verification cases with a method and a test (39); the scenarios of the other capabilities are generated as plain nested requirements without a method @@ Scenarios are verification cases
 L PLN-09 | RequirementsModel | src/requirements/document-model.ts | scenariosOf | the document reads the verification cases inside a requirement with method and test @@ Scenarios are verification cases
 L PLN-09 | RequirementsTools | crates/sysml-core/src/tools/requirements_model.rs | noMethod | the matrix counts a case without a method as no method @@ Scenarios are verification cases
 S PLN-10 | implemented @@ Evidence for done

@@ -6,22 +6,31 @@
     "logical/requirements/planning.sysml",
     "logical/structure/build-release.sysml",
     "logical/structure/extension-host.sysml",
+    "logical/structure/mcp-server.sysml",
     "logical/structure/rust-core-edit.sysml"
   ],
   "nodes": [
     {
+      "id": "n10",
+      "ref": "McpServerStructure::AgentGuides",
+      "x": 20,
+      "y": 280,
+      "w": 259,
+      "h": 100
+    },
+    {
       "id": "n2",
       "ref": "ReqPlanning::PlanningCapability::ArchitectureDecisionRecords",
-      "x": 470,
-      "y": 560,
+      "x": 471,
+      "y": 297,
       "w": 251,
       "h": 100
     },
     {
       "id": "n3",
       "ref": "ReqPlanning::PlanningCapability::ErrorsInDecisionRecords",
-      "x": 470,
-      "y": 700,
+      "x": 471,
+      "y": 437,
       "w": 257,
       "h": 100
     },
@@ -36,24 +45,24 @@
     {
       "id": "n5",
       "ref": "ReqPlanning::PlanningCapability::EvidenceForDone",
-      "x": 470,
-      "y": 280,
+      "x": 471,
+      "y": 577,
       "w": 257,
       "h": 100
     },
     {
       "id": "n6",
       "ref": "ReqPlanning::PlanningCapability::ErrorsInTheWordsOfPlanning",
-      "x": 470,
-      "y": 420,
+      "x": 471,
+      "y": 717,
       "w": 258,
       "h": 100
     },
     {
       "id": "n7",
       "ref": "BuildReleaseStructure::PlanningScript",
-      "x": 20,
-      "y": 310,
+      "x": 21,
+      "y": 420,
       "w": 258,
       "h": 100
     },
@@ -89,16 +98,20 @@
       "target": "n2",
       "points": [
         {
-          "x": 262,
-          "y": 410
+          "x": 279,
+          "y": 446
         },
         {
-          "x": 262,
-          "y": 610
+          "x": 417,
+          "y": 446
         },
         {
-          "x": 470,
-          "y": 610
+          "x": 417,
+          "y": 363
+        },
+        {
+          "x": 471,
+          "y": 363
         }
       ]
     },
@@ -116,16 +129,12 @@
       "target": "n3",
       "points": [
         {
-          "x": 149,
-          "y": 410
+          "x": 279,
+          "y": 470
         },
         {
-          "x": 149,
-          "y": 750
-        },
-        {
-          "x": 470,
-          "y": 750
+          "x": 471,
+          "y": 470
         }
       ]
     },
@@ -193,12 +202,16 @@
       "target": "n5",
       "points": [
         {
-          "x": 278,
-          "y": 330
+          "x": 263,
+          "y": 520
         },
         {
-          "x": 470,
-          "y": 330
+          "x": 263,
+          "y": 627
+        },
+        {
+          "x": 471,
+          "y": 627
         }
       ]
     },
@@ -216,16 +229,39 @@
       "target": "n6",
       "points": [
         {
-          "x": 278,
-          "y": 394
+          "x": 150,
+          "y": 520
         },
         {
-          "x": 599,
-          "y": 394
+          "x": 150,
+          "y": 767
         },
         {
-          "x": 599,
-          "y": 420
+          "x": 471,
+          "y": 767
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::ArchitectureDecisionRecords",
+          "McpServerStructure::AgentGuides"
+        ]
+      },
+      "source": "n10",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 330
+        },
+        {
+          "x": 471,
+          "y": 330
         }
       ]
     }

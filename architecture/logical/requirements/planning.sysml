@@ -139,7 +139,7 @@ package ReqPlanning {
         requirement <'PLN-09'> ScenariosAreVerificationCases {
             doc /* Each scenario of a requirement SHALL be a verification case inside the requirement, with a number, the text WHEN ... THEN ... in `doc` and an objective that verifies the requirement. When it is built it SHALL name its method in `VerificationMethod`, and with the method `test` also the file and the test in `CodeRef`. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Scenarios are verification cases"; }
-            @Status { value = "implemented"; change = "add-sysml-planning"; }
+            @Status { value = "implemented with deviation"; reason = "only the scenarios of cli are verification cases with a method and a test (39); the scenarios of the other capabilities are generated as plain nested requirements without a method"; change = "add-sysml-planning"; }
             requirement <'PLN-09.1'> PlannedScenario {
                 doc /* WHEN a requirement is planned THEN its scenarios can be read below it, and none names a method or a test */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Scenarios are verification cases: Planned scenario"; }
@@ -290,6 +290,7 @@ package ReqPlanning {
     satisfy PlanningCapability::ChangeInOnePullRequest by McpServerStructure::AgentGuides;
     satisfy PlanningCapability::ChangeInSeveralPullRequests by McpServerStructure::AgentGuides;
     satisfy PlanningCapability::OpenRequirementsNameTheirIssue by BuildReleaseStructure::PlanningScript;
+    satisfy PlanningCapability::ArchitectureDecisionRecords by McpServerStructure::AgentGuides;
     satisfy PlanningCapability::ArchitectureDecisionRecords by BuildReleaseStructure::PlanningScript;
     satisfy PlanningCapability::ErrorsInDecisionRecords by BuildReleaseStructure::PlanningScript;
     satisfy PlanningCapability::ScenariosAreVerificationCases by ExtensionHostStructure::RequirementsModel;
@@ -307,6 +308,6 @@ package ReqPlanning {
     satisfy PlanningCapability::PlanningInitInstallsTheSkill by CliStructure::ManifestCommands;
     // derived from 13 of 17 requirements (leaves of BuildRelease satisfy them); not a judgement of its own
     satisfy PlanningCapability by BuildReleaseStructure::BuildRelease;
-    // derived from 3 of 17 requirements (leaves of McpServer satisfy them); not a judgement of its own
+    // derived from 4 of 17 requirements (leaves of McpServer satisfy them); not a judgement of its own
     satisfy PlanningCapability by McpServerStructure::McpServer;
 }

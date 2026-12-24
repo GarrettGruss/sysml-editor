@@ -886,7 +886,7 @@ package FlowDiagramAuthoring {
         perform action steps : EditByKeyboardAloneFlow;
     }
     #UserFlow action def EditByKeyboardAloneFlow {
-        doc /* The page turns keys into actions through one key map, enters a mode that replaces dragging and says what is selected; the edit it ends in is the same one a drag sends. A model edit is put in words by the host, a layout edit by the page itself. */
+        doc /* The page turns keys into actions through one key map and says what Tab reached; a letter then enters a mode that replaces dragging, and the edit it ends in is the same one a drag sends. A model edit is put in words by the host, a layout edit by the page itself. */
         part modeler : Context::Modeler {
             perform action pressKey {
                 doc /* The modeler presses a key: Tab to reach a node, a letter for a mode, the arrow keys, Enter to finish. */
@@ -928,9 +928,9 @@ package FlowDiagramAuthoring {
         succession flow key of ContextInterfaces::UserAction from modeler.pressKey to page.resolveKey {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        first page.resolveKey then page.enterMode;
-        first page.enterMode then page.sayFocus;
-        first page.sayFocus then page.sendEdit;
+        first page.resolveKey then page.sayFocus;
+        first page.sayFocus then page.enterMode;
+        first page.enterMode then page.sendEdit;
         first page.sendEdit then changesModel;
         decide changesModel;
         if editChangesTheModel then host.editModel;
