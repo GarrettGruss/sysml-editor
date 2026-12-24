@@ -30,80 +30,93 @@ export function selectionForOpenDiagrams(
   return out;
 }
 
-/**
- * A tree selection that a diagram selection itself caused must not bounce back into the diagram. Each reveal the diagram asks
- * for is remembered until its echo arrives (or `windowMs` passes); any other tree selection (a click, a reveal from elsewhere)
- * follows at once. Several reveals can be in flight: Tab, Shift+Tab and Ctrl+A in quick succession each reveal a node, and the
- * echo of an earlier one can arrive after a later one was asked for. Remembering only the newest let that late echo through,
- * which re-selected one node in the diagram after Ctrl+A had selected all, or after Escape had cleared it.
- */
-export class DiagramDrivenGuard {
-  /**
-   * Per tree node: the echoes still expected and the reveals still in flight. The same node can be revealed twice before
-   * either echo arrives (Tab, Tab, Shift+Tab come back to it), and each reveal that changes the selection has its own echo:
-   * one entry per id let the second echo through, which re-selected that one node after Ctrl+A had selected all.
-   */
-  private readonly pending = new Map<string, { echoes: number; inflight: number; until: number }>();
-  constructor(private readonly now: () => number = Date.now, private readonly windowMs = 1500) {}
+/** Why the extension reveals a tree node: a diagram (or the requirements editor) selected it, a refresh dropped it, or anything else (a command, the text cursor, an agent). */
+export type RevealBy = "diagram" | "restore" | "other";
 
-  /** The diagram is revealing the tree node `id` (undefined: the element has no tree node, nothing to expect). */
-  mark(id: string | undefined): void {
-    if (id === undefined) return;
-    this.expire();
-    const e = this.pending.get(id) ?? { echoes: 0, inflight: 0, until: 0 };
-    e.echoes++;
-    e.inflight++;
-    e.until = this.now() + this.windowMs;
-    this.pending.set(id, e);
-  }
+interface Shown<N> {
+  nodes: readonly N[];
+  /** Its place in the order of selections. */
+  at: number;
+  by: "user" | "diagram" | "other";
+  /** The open diagrams selected it. */
+  followed: boolean;
+}
 
-  /**
-   * One reveal of `id` finished (resolved or failed). VS Code delivers the selection event before the reveal's answer, so its
-   * echo has arrived by now. While another reveal of the same node is still in flight its echo is still expected, so the
-   * entry stays. When the last one settles: if the tree shows `id` selected, every echo was delivered (and used up) or will
-   * never come, so nothing is left to ignore; otherwise keep the entry only for a short grace. A slow reveal (longer than the
-   * window) no longer lets its echo through, and a reveal whose echo never comes does not swallow a later user selection.
-   */
-  settled(id: string | undefined, graceMs = 200, selectedNow = false): void {
-    this.expire();
-    const e = id === undefined ? undefined : this.pending.get(id);
-    if (!e) return;
-    e.inflight = Math.max(0, e.inflight - 1);
-    if (e.inflight > 0) return;
-    if (selectedNow) this.pending.delete(id!);
-    else e.until = this.now() + graceMs;
-  }
+export interface Reveal {
+  readonly id: string;
+  readonly at: number;
+}
 
-  /** True when the tree selection is exactly one node the diagram asked to reveal and whose echo has not arrived yet. */
-  isEcho(selection: readonly { id: string }[]): boolean {
-    this.expire();
-    return selection.length === 1 && (this.pending.get(selection[0]!.id)?.echoes ?? 0) > 0;
-  }
-
-  /** Like isEcho, and one echo is used up: once all are, a later selection of the same node is the user's. */
-  consume(selection: readonly { id: string }[]): boolean {
-    if (!this.isEcho(selection)) return false;
-    const id = selection[0]!.id;
-    const e = this.pending.get(id)!;
-    e.echoes--;
-    if (e.echoes === 0 && e.inflight === 0) this.pending.delete(id);
-    return true;
-  }
-
-  private expire(): void {
-    const t = this.now();
-    for (const [id, e] of this.pending) if (t >= e.until) this.pending.delete(id);
-  }
+interface Pending<N> extends Reveal {
+  by: "diagram" | "other";
+  /** For a restore: the selection it brings back. */
+  of?: Shown<N>;
+  seen: boolean;
 }
 
 /**
- * A tree selection the tree itself restored after a refresh dropped it is ignored only when the open diagrams were already
- * following that node: then following it again could only undo a diagram selection made since. A node they never followed
- * (its selection was swallowed, found nothing yet, or came while a restore of it was in flight) follows, otherwise the user's
- * selection never reaches the open diagram and a reveal of the now selected node is a no-op that cannot repair it.
+ * The order of the selections in the Model tree and in the diagrams (#1075): the newest one wins, whatever order the events arrive in.
+ *
+ * VS Code reports a tree selection without saying who made it. It delivers the event of a reveal before the reveal's answer, so an event for a
+ * node whose reveal is still running is that reveal's echo, however long it takes, and any other event is the user's. An echo stands for the
+ * moment its reveal was asked for, not for the moment it arrives: a diagram selection made since is newer and stays.
  */
-export function ignoreRestoredSelection(o: { restoredEcho: boolean; selection: readonly { id: string }[]; followedId: string | undefined }): boolean {
-  return o.restoredEcho && o.selection.length === 1 && o.selection[0]!.id === o.followedId;
+export class SelectionOrder<N extends { id: string }> {
+  private clock = 0;
+  private diagramAt = 0;
+  private shown: Shown<N> | undefined;
+  private user: Shown<N> | undefined;
+  private readonly pending = new Set<Pending<N>>();
+
+  /** Something was selected in a diagram: by the user, in its outline, or by a command. Not when it only follows the tree. */
+  diagramSelected(): void {
+    this.diagramAt = ++this.clock;
+  }
+
+  /** A reveal starts; `at` for one that is tried again. Give the result to `settled` when it has been answered. */
+  reveal(id: string, by: RevealBy, at = this.clock): Reveal {
+    const of = by === "restore" && this.shown?.nodes.some((n) => n.id === id) ? this.shown : undefined;
+    const p: Pending<N> = { id, at: of?.at ?? at, by: of ? (of.by === "diagram" ? "diagram" : "other") : by === "diagram" ? "diagram" : "other", ...(of ? { of } : {}), seen: false };
+    this.pending.add(p);
+    return p;
+  }
+
+  settled(r: Reveal): void {
+    const p = r as Pending<N>;
+    this.pending.delete(p);
+    // Two reveals of one node: the event came for this one, so the other's is still to come.
+    if (!p.seen) for (const o of this.pending) if (o.id === p.id && o.seen) { o.seen = false; break; }
+  }
+
+  /** The node the tree shows once the running reveals are done; `now`: the one it shows. */
+  target(now: string | undefined): string | undefined {
+    return [...this.pending].filter((p) => !p.seen).at(-1)?.id ?? now;
+  }
+
+  /**
+   * The tree reports a selection. `follow`: the open diagrams select it too. `putBack`: the reveal was asked for before the user selected this
+   * node in the tree, so the tree goes back to it.
+   */
+  treeSelected(nodes: readonly N[]): { follow: boolean; putBack?: N } {
+    if (!nodes.length) return { follow: false };
+    const r = nodes.length === 1 ? [...this.pending].find((p) => p.id === nodes[0]!.id && !p.seen) : undefined;
+    if (!r) {
+      this.shown = this.user = { nodes, at: ++this.clock, by: "user", followed: false };
+      return { follow: true };
+    }
+    r.seen = true;
+    if (this.user && this.user.at > r.at) {
+      const last = this.user.nodes[this.user.nodes.length - 1]!;
+      return last.id === r.id ? { follow: false } : { follow: false, putBack: last };
+    }
+    this.shown = r.of ?? { nodes, at: r.at, by: r.by, followed: false };
+    return { follow: this.shown.by !== "diagram" && !this.shown.followed && r.at >= this.diagramAt };
+  }
+
+  /** The open diagrams found the tree's selection: bringing it back after a refresh is no reason to select it there again. */
+  followed(): void {
+    if (this.shown) this.shown.followed = true;
+  }
 }
 
 /**

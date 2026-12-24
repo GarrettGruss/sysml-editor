@@ -1,4 +1,5 @@
 /** VS Code adapter for the model tree: renders what tree-model.ts computes. */
+import { type RevealBy, SelectionOrder } from "../diagram/selection-follow.js";
 import * as vscode from "vscode";
 import { holdSelection } from "./hold-selection.js";
 import { readTreeOptions, TREE_OPTION_KEYS, type TreeOptions } from "./options.js";
@@ -787,10 +788,12 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     for (const [id, at] of this.revealTargets) if (now - at > 2000) this.revealTargets.delete(id);
     return nodes.length === 1 && this.revealTargets.delete(nodes[0]!.id);
   }
+  /** Which selection is the newest, here or in the diagrams (#1075); every reveal is entered in it. */
+  readonly order = new SelectionOrder<ModelNode>();
   /** Debug log of reveals and opens; set by the extension. */
   logger: Logger = noopLogger;
 
-  async revealNode(view: vscode.TreeView<ModelNode>, node: ModelNode, log?: (m: string) => void, follow = false, cause = "reveal", corr?: string, file?: string): Promise<void> {
+  async revealNode(view: vscode.TreeView<ModelNode>, node: ModelNode, log?: (m: string) => void, follow = false, cause = "reveal", corr?: string, file?: string, by: RevealBy = "other"): Promise<void> {
     logEvent(this.logger, "debug", "tree.reveal", { cause, node: node.id, file: file ?? (node.uri ? node.uri.split("/").pop() : undefined) }, corr);
     if (!follow) this.lastExplicitReveal = Date.now();
     // While a new entry is being named its placeholder holds the selection: automatic reveals (cursor sync, selection
@@ -802,14 +805,17 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
       return;
     }
     this.revealTargets.set(node.id, Date.now());
+    const turn = this.order.reveal(node.id, by);
     try {
       await view.reveal(revealTarget(this.handed, node), { select: true, focus: false, expand: false });
       setTimeout(() => this.revealTargets.delete(node.id), 300);
     } catch (e) {
       this.revealTargets.delete(node.id);
       say(`SysML tree: reveal of ${node.id} failed: ${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      this.order.settled(turn);
     }
-    if (!follow) this.settleReveal(view, node, say);
+    if (!follow) this.settleReveal(view, node, say, by, turn.at);
   }
 
   /** When the tree last asked VS Code to refresh; a reveal is applied once it has been quiet (#776). */
@@ -820,7 +826,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   selectionsOutsideTree: () => number = () => 0;
 
   /** A refresh around an explicit reveal drops its selection without an event; poll and reveal again until it holds (see holdSelection). Only the latest reveal is held. */
-  private settleReveal(view: vscode.TreeView<ModelNode>, node: ModelNode, say: (m: string) => void): void {
+  private settleReveal(view: vscode.TreeView<ModelNode>, node: ModelNode, say: (m: string) => void, by: RevealBy, at: number): void {
     this.settling?.dispose();
     let moved = false;
     let cancelled = false;
@@ -839,7 +845,8 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
       reveal: () => {
         // The selection this reveal makes is the extension's, not the user's (lastSurface, follow).
         this.revealTargets.set(node.id, Date.now());
-        return Promise.resolve(view.reveal(revealTarget(this.handed, node), { select: true, focus: false, expand: false })).then(undefined, (e: unknown) => say(`SysML tree: reveal of ${node.id} failed: ${e instanceof Error ? e.message : String(e)}`));
+        const turn = this.order.reveal(node.id, by, at);
+        return Promise.resolve(view.reveal(revealTarget(this.handed, node), { select: true, focus: false, expand: false })).then(undefined, (e: unknown) => say(`SysML tree: reveal of ${node.id} failed: ${e instanceof Error ? e.message : String(e)}`)).finally(() => this.order.settled(turn));
       },
       recover: () => { say(`SysML tree: reveal of ${node.id} resolved without a selection; refreshing the tree once`); this.fullRefresh(); },
       now: () => Date.now(),
@@ -1132,7 +1139,7 @@ export function registerCursorSync(index: ModelReader, view: vscode.TreeView<Mod
  * A refresh replaces tree items, and VS Code then drops a selection on them although the elements still
  * exist (a re-index of an unchanged file, #77). Select them again when a refresh, not the user, cleared it.
  */
-export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.TreeView<ModelNode>, provider: ModelTreeProvider, log: (m: string) => void, onRestore?: (node: ModelNode) => void, onRestored?: (node: ModelNode) => void): vscode.Disposable {
+export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.TreeView<ModelNode>, provider: ModelTreeProvider, log: (m: string) => void): vscode.Disposable {
   let last: readonly ModelNode[] = [];
   let lost: readonly ModelNode[] = [];
   let lostAt = 0;
@@ -1145,13 +1152,12 @@ export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.Tree
       timer = undefined;
       const again = lost.filter((n) => isFolderNode(n) || isFileNode(n) || isDiagramNode(n) || resolveNode(index, n));
       // A reveal made since the selection was lost (a navigation, a new entry's placeholder) wins over the old selection.
-      if (!again.length || view.selection.length || provider.lastExplicitReveal > lostAt) { lost = []; return; }
+      // So does one still running: a diagram selection just asked for it.
+      if (!again.length || view.selection.length || provider.order.target(undefined) !== undefined || provider.lastExplicitReveal > lostAt) { lost = []; return; }
       if (!view.visible) { lost = []; return; }
       void (async () => {
         for (const n of again) {
-          onRestore?.(n);
-          await provider.revealNode(view, n, log, true, "selection restore after refresh");
-          onRestored?.(n);
+          await provider.revealNode(view, n, log, true, "selection restore after refresh", undefined, undefined, "restore");
         }
         if (!view.selection.length && Date.now() - refreshedAt < 1000) schedule();
         else lost = [];

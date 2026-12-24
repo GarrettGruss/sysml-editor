@@ -222,7 +222,7 @@ package Allocations {
         @Allocation { source = "e_27tyz01nard7"; target = "e_xnk0vbbgfrh7"; targetPath = "src/webview/requirements/main.ts"; targetSymbol = "src/webview/requirements/main"; }
     }
     allocation a_e_2avt1hnxt7md_37add285 {
-        @Allocation { source = "e_2avt1hnxt7md"; targetGlob = "src/diagram/{view-model,type-names,protocol,lane-plan,spoken,palette,outline,route-fit,authoring}.ts"; }
+        @Allocation { source = "e_2avt1hnxt7md"; targetGlob = "src/diagram/{view-model,type-names,protocol,selection-turns,lane-plan,spoken,palette,outline,route-fit,authoring}.ts"; }
     }
     allocation a_e_2avt1hnxt7md_8668198c {
         @Allocation { source = "e_2avt1hnxt7md"; target = "e_p8wej4bkrg4w"; targetPath = "src/diagram/row-address.ts"; targetSymbol = "src/diagram/row-address"; }

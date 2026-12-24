@@ -12,7 +12,7 @@ import { registerBuildCommand } from "./diagram/build-command.js";
 import * as vscode from "vscode";
 import { logEvent, relPath, type Logger, type LogLevel } from "./logger.js";
 import { registerCommand } from "./command-events.js";
-import { DiagramDrivenGuard, ignoreRestoredSelection, PendingFollow, selectionForOpenDiagrams, shouldFollowInTree } from "./diagram/selection-follow.js";
+import { PendingFollow, selectionForOpenDiagrams, shouldFollowInTree } from "./diagram/selection-follow.js";
 import { treeRoots } from "./tree/project-roots.js";
 import { ModelTreeDragAndDrop, ModelTreeProvider, workspaceFolderEnv, type TreeFilter, VIEW_ID, goToDefinition, goToTarget, registerCursorSync, keepSelectionAcrossRefresh } from "./tree/tree-provider.js";
 import { NewEntryFlow, type NewEntryTestApi } from "./tree/new-entry-flow.js";
@@ -351,8 +351,8 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     const roots = (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.toString());
     const file = relPath(el.uri, roots);
     if (!node) logEvent(logger, "debug", "tree.reveal.skipped", { reason: "no tree node", cause, qn: el.qualifiedName, file }, corr);
-    else if (view.selection[0]?.id === node.id) logEvent(logger, "debug", "tree.reveal.skipped", { reason: "already selected", cause, node: node.id, file }, corr);
-    else return provider.revealNode(view, node, (m) => log.warn(m), false, cause, corr, file);
+    else if (provider.order.target(view.selection[0]?.id) === node.id) logEvent(logger, "debug", "tree.reveal.skipped", { reason: "already selected", cause, node: node.id, file }, corr);
+    else return provider.revealNode(view, node, (m) => log.warn(m), false, cause, corr, file, "diagram");
   };
 
   // A diagram selection follows only into a tree that is showing; it must not open the view (#170).
@@ -362,47 +362,34 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     const skip = (reason: string) => logEvent(logger, "debug", "tree.reveal.skipped", { reason, cause, qn: el.qualifiedName, file: relPath(el.uri, roots) }, corr);
     if (!node) skip("no tree node");
     else if (!view.visible) skip("tree not visible");
-    else if (!shouldFollowInTree({ enabled: true, treeVisible: true, selectedNodeId: view.selection[0]?.id, nodeId: node.id })) skip("already selected");
-    else return provider.revealNode(view, node, (m) => log.warn(m), true, cause, corr, relPath(el.uri, roots));
+    else if (!shouldFollowInTree({ enabled: true, treeVisible: true, selectedNodeId: provider.order.target(view.selection[0]?.id), nodeId: node.id })) skip("already selected");
+    else return provider.revealNode(view, node, (m) => log.warn(m), true, cause, corr, relPath(el.uri, roots), "diagram");
   };
-  // The tree selection follows into the open diagrams that show it (D118). A tree selection that a diagram selection itself caused is
-  // ignored: only that one node, and only briefly. Any other tree selection (a click, a reveal from elsewhere) follows at once.
-  const diagramDriven = new DiagramDrivenGuard();
-  // A selection the tree restores after a refresh dropped it is not a user selection either: following it would undo a diagram
-  // selection made since (Escape, a click elsewhere).
-  const restored = new DiagramDrivenGuard();
-  // The tree node the open diagrams last followed (a followed tree selection, or a node the diagram selected itself).
-  let followedId: string | undefined;
-  const selectedIs = (id: string | undefined): boolean => id !== undefined && view.selection.length === 1 && view.selection[0]!.id === id;
+  // The tree selection follows into the open diagrams that show it (D118), unless something was selected in a diagram since it was asked
+  // for: a tree event that a diagram selection, a restore after a refresh or a slow reveal caused can arrive late (SelectionOrder, #1075).
   const diagramRevealOf = diagrams.revealInTree;
   const diagramFollowOf = diagrams.followInTree;
-  // The echo window restarts when the reveal settles: a slow reveal (a loaded machine, a parent chain still being fetched)
-  // must not let its own echo through as a user selection.
-  const markDriven = (el: Parameters<NonNullable<typeof diagrams.revealInTree>>[0], reveal: void | Promise<void>): Promise<void> => {
-    // Only a reveal that was made has an echo: a skipped one (already selected, tree hidden) must not swallow the next selection.
-    const id = nodeForElement(treeIndex, el)?.id;
-    // The diagram selected this element itself, so the diagrams are following its node.
-    followedId = id;
-    if (!reveal) return Promise.resolve();
-    diagramDriven.mark(id);
-    const done = (): void => diagramDriven.settled(id, undefined, selectedIs(id));
-    return Promise.resolve(reveal).then(done, done);
-  };
   // A tree selection that found nothing to select yet (the diagrams' model has not caught up with the tree's, as
   // just after a file is written): it follows when that model changes, and a restore of it after a refresh
   // is not ignored, as it was never followed. Only briefly and a few times (PendingFollow), and a selection made in a
   // diagram ends it.
   const unfollowed = new PendingFollow();
   let unfollowedTimer: ReturnType<typeof setTimeout> | undefined;
-  diagrams.revealInTree = (...a) => { unfollowed.clear(); return markDriven(a[0], diagramRevealOf?.(...a)); };
-  diagrams.followInTree = (...a) => { unfollowed.clear(); return markDriven(a[0], diagramFollowOf?.(...a)); };
+  diagrams.revealInTree = (...a) => { unfollowed.clear(); return diagramRevealOf?.(...a); };
+  diagrams.followInTree = (...a) => { unfollowed.clear(); return diagramFollowOf?.(...a); };
+  diagrams.onSelected = () => { unfollowed.clear(); provider.order.diagramSelected(); };
+  const treeSelected = (nodes: readonly ModelNode[]): void => {
+    const r = provider.order.treeSelected(nodes);
+    if (r.putBack) void provider.revealNode(view, r.putBack, (m) => log.warn(m), true, "newer tree selection", undefined, undefined, "diagram");
+    if (r.follow) followTreeSelection(nodes);
+    else if (!nodes.length) unfollowed.clear();
+  };
   const followTreeSelection = (nodes: readonly ModelNode[]): void => {
     const pending = nodes.length === 1 && nodes[0]!.id === unfollowed.pending;
     if (!pending) unfollowed.clear();
-    const restoredEcho = restored.consume(nodes);
-    if (diagramDriven.consume(nodes) || (ignoreRestoredSelection({ restoredEcho, selection: nodes, followedId }) && !pending) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
+    if (!vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
     // Nothing to select in: do not read (and, with a lazy model, build) the index the diagrams use.
-    if (diagrams.openDocuments().size === 0) { followedId = undefined; return; }
+    if (diagrams.openDocuments().size === 0) return;
     const hits: { uri: string; itemId: string }[] = [];
     for (const n of nodes) {
       const el = resolveNode(diagramReader.index, n);
@@ -416,7 +403,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       if (unfollowedTimer) clearTimeout(unfollowedTimer);
       unfollowedTimer = setTimeout(followUnfollowed, 300);
     } else unfollowed.clear();
-    followedId = nodes.length === 1 && hits.length ? nodes[0]!.id : undefined;
+    if (hits.length) provider.order.followed();
     for (const [uri, ids] of selectionForOpenDiagrams(hits, diagrams.openSelections())) diagrams.selectIfOpen(uri, ids);
   };
   const followUnfollowed = (): void => {
@@ -484,8 +471,8 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     uiDriver,
     provider,
     view,
-    keepSelectionAcrossRefresh(treeIndex, view, provider, (m) => log.warn(m), (n) => restored.mark(n.id), (n) => restored.settled(n.id, undefined, selectedIs(n.id))),
-    view.onDidChangeSelection((e) => followTreeSelection(e.selection)),
+    keepSelectionAcrossRefresh(treeIndex, view, provider, (m) => log.warn(m)),
+    view.onDidChangeSelection((e) => treeSelected(e.selection)),
     { dispose: () => { if (unfollowedTimer) clearTimeout(unfollowedTimer); unfollowed.clear(); } },
     (diagramReader.index).onDidChange(followUnfollowed),
     view.onDidChangeSelection((e) => noteTreeSelection(e.selection, provider.takeProgrammatic(e.selection))),

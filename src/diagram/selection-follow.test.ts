@@ -1,5 +1,6 @@
 import { describe, expect, it, test } from "vitest";
-import { DiagramDrivenGuard, ignoreRestoredSelection, PendingFollow, selectionForOpenDiagrams, shouldFollowInTree } from "./selection-follow.js";
+import { PendingFollow, type RevealBy, SelectionOrder, selectionForOpenDiagrams, shouldFollowInTree } from "./selection-follow.js";
+import { HostTurns, PageTurns, type Turns } from "./selection-turns.js";
 
 describe("PendingFollow", () => {
   it("ends after its window from the first miss; a later miss of the same node does not extend it", () => {
@@ -62,110 +63,203 @@ describe("selectionForOpenDiagrams", () => {
   });
 });
 
-describe("DiagramDrivenGuard", () => {
-  it("ignores only the node the diagram just revealed, and only within the window", () => {
-    let t = 1000;
-    const g = new DiagramDrivenGuard(() => t, 1500);
-    expect(g.isEcho([{ id: "a" }])).toBe(false);
-    g.mark("engine");
-    expect(g.isEcho([{ id: "engine" }])).toBe(true);
-    expect(g.isEcho([{ id: "vehicle" }])).toBe(false); // another node follows at once
-    expect(g.isEcho([{ id: "engine" }, { id: "vehicle" }])).toBe(false);
-    expect(g.isEcho([])).toBe(false);
-    t += 1501;
-    expect(g.isEcho([{ id: "engine" }])).toBe(false);
+/**
+ * The tree, the extension and one page per diagram, joined as `extension.ts`, `diagram-editor.ts` and the page's `main.ts` join them. Nothing
+ * arrives by itself: each test says in which order the messages and the answers of the tree come. Node "x" of the tree is item "x" of every diagram.
+ */
+class Bench {
+  readonly order = new SelectionOrder<{ id: string }>();
+  tree: string[] = [];
+  readonly pages: { turns: PageTurns; host: HostTurns; shown: string[]; up: { ids: string[]; t: Turns }[]; down: { ids: string[]; t: Turns }[] }[];
+  /** Reveals VS Code has not carried out yet, oldest first. */
+  readonly reveals: (() => void)[] = [];
+
+  constructor(n = 1) {
+    this.pages = Array.from({ length: n }, () => ({ turns: new PageTurns(), host: new HostTurns(), shown: [], up: [], down: [] }));
+  }
+  /** The user selects in page `i`; the message waits. */
+  click(ids: string[], i = 0): void {
+    const p = this.pages[i]!;
+    p.shown = ids;
+    p.up.push({ ids, t: p.turns.report() });
+  }
+  shift(id: string, i = 0): void { this.click([...this.pages[i]!.shown, id], i); }
+  /** The extension reads the oldest waiting message of page `i`. */
+  read(i = 0): void {
+    const p = this.pages[i]!, m = p.up.shift()!;
+    if (p.host.receive(m.t) !== "user") return;
+    this.order.diagramSelected();
+    const id = m.ids.at(-1);
+    if (id !== undefined && this.order.target(this.tree[0]) !== id) this.reveal(id, "diagram");
+  }
+  reveal(id: string, by: RevealBy): void {
+    const r = this.order.reveal(id, by);
+    this.reveals.push(() => {
+      if (this.tree.length !== 1 || this.tree[0] !== id) this.event([id]);
+      this.order.settled(r);
+    });
+  }
+  /** The user selects in the tree. */
+  choose(...ids: string[]): void { this.event(ids); }
+  /** A refresh drops the tree's selection. */
+  drop(): void { this.event([]); }
+  private event(ids: string[]): void {
+    this.tree = ids;
+    const r = this.order.treeSelected(ids.map((id) => ({ id })));
+    if (r.putBack) this.reveal(r.putBack.id, "diagram");
+    if (!r.follow) return;
+    this.order.followed();
+    for (const p of this.pages) p.down.push({ ids, t: p.host.ask() });
+  }
+  /** Page `i` handles the oldest `select` sent to it. */
+  obey(i = 0): void {
+    const p = this.pages[i]!, m = p.down.shift()!;
+    if (p.turns.accept(m.t)) p.shown = m.ids;
+  }
+  /** Everything still waiting arrives. */
+  settle(): void {
+    for (let n = 0; n < 100; n++) {
+      this.reveals.shift()?.();
+      this.pages.forEach((p, i) => { if (p.up.length) this.read(i); if (p.down.length) this.obey(i); });
+    }
+  }
+}
+
+describe("a selection is never replaced by an older one (#1075)", () => {
+  it("click, Shift+click, Shift+click: all three stay, whenever the tree answers", () => {
+    // `a` = the next click and its message, `t` = the tree carries out the next reveal: every order of the two.
+    const orders = (a: number, t: number): string[] => (a === 0 && t === 0 ? [""] : [...(a ? orders(a - 1, t).map((o) => `a${o}`) : []), ...(t ? orders(a, t - 1).map((o) => `t${o}`) : [])]);
+    for (const o of orders(3, 3)) {
+      const b = new Bench(), clicks = ["n1", "n2", "n3"];
+      for (const c of o) {
+        if (c === "a") { b.shift(clicks.shift()!); b.read(); } else b.reveals.shift()?.();
+        while (b.pages[0]!.down.length) b.obey();
+      }
+      b.settle();
+      expect(b.pages[0]!.shown, o).toEqual(["n1", "n2", "n3"]);
+      expect(b.tree, o).toEqual(["n3"]);
+    }
   });
-  it("several reveals in flight: each echo is ignored once, in any order, and a later selection of the node follows", () => {
-    const g = new DiagramDrivenGuard(() => 0, 1500);
-    g.mark("a"); // Shift+Tab
-    g.mark("b"); // Ctrl+A, last node
-    expect(g.consume([{ id: "b" }])).toBe(true);
-    expect(g.consume([{ id: "a" }])).toBe(true); // the late echo of the earlier reveal
-    expect(g.consume([{ id: "a" }])).toBe(false);
-    g.mark(undefined);
-    expect(g.isEcho([{ id: "b" }])).toBe(false);
+
+  it("the restore of an older tree selection after a refresh does not reach the diagram, at any moment between the clicks", () => {
+    for (let at = 0; at <= 3; at++) for (const user of [true, false]) for (const early of [true, false]) {
+      const b = new Bench();
+      // Selected before, by the user in the tree or through a diagram; a refresh drops it.
+      if (user) b.choose("n2"); else { b.click(["n2"]); b.read(); }
+      b.settle();
+      b.drop();
+      b.pages[0]!.shown = [];
+      ["n1", "n2", "n3"].forEach((id, i) => {
+        if (i === at) { b.reveal("n2", "restore"); if (early) b.reveals.pop()!(); }
+        b.shift(id);
+        b.read();
+      });
+      if (at === 3) b.reveal("n2", "restore");
+      b.settle();
+      expect(b.pages[0]!.shown, `restore before click ${at + 1}, by ${user ? "user" : "diagram"}`).toEqual(["n1", "n2", "n3"]);
+    }
   });
-  it("a slow reveal: its echo is still ignored while it runs; after it settles only a short grace remains", () => {
-    let t = 0;
-    const g = new DiagramDrivenGuard(() => t, 1500);
-    g.mark("a");
-    t = 1400;
-    expect(g.isEcho([{ id: "a" }])).toBe(true);
-    g.settled("a");
-    t = 1500;
-    expect(g.consume([{ id: "a" }])).toBe(true);
-    g.mark("b");
-    t = 1600;
-    g.settled("b"); // no echo came (already selected)
-    t = 1900;
-    expect(g.consume([{ id: "b" }])).toBe(false); // the user's later selection of the same node follows
+
+  it("a restored tree selection the diagrams never followed still reaches them", () => {
+    const o = new SelectionOrder<{ id: string }>();
+    expect(o.treeSelected([{ id: "vehicle" }]).follow).toBe(true); // found nothing: the model of the diagrams lags
+    o.treeSelected([]);
+    const r = o.reveal("vehicle", "restore");
+    expect(o.treeSelected([{ id: "vehicle" }]).follow).toBe(true);
+    o.settled(r);
+    o.followed();
+    o.treeSelected([]);
+    o.reveal("vehicle", "restore");
+    expect(o.treeSelected([{ id: "vehicle" }]).follow).toBe(false);
   });
-  it("a different tree selection inside the window still follows", () => {
-    const g = new DiagramDrivenGuard(() => 0, 1500);
-    g.mark("a");
-    expect(g.consume([{ id: "vehicle" }])).toBe(false);
-    expect(g.isEcho([{ id: "a" }])).toBe(true);
+
+  it("a slow reveal of the text cursor or a command does not replace what was selected in a diagram since; asked for after it, it does", () => {
+    const b = new Bench();
+    b.reveal("old", "other");
+    b.click(["n1"]);
+    b.read();
+    b.settle();
+    expect(b.pages[0]!.shown).toEqual(["n1"]);
+    b.reveal("new", "other");
+    b.settle();
+    expect(b.pages[0]!.shown).toEqual(["new"]);
+  });
+
+  it("a click in the tree directly after a click in the diagram wins at once, there and in the tree", () => {
+    const b = new Bench();
+    b.click(["n1"]);
+    b.read();
+    b.choose("n2"); // the reveal of n1 is still running
+    b.obey();
+    expect(b.pages[0]!.shown).toEqual(["n2"]);
+    b.settle(); // n1 is revealed now: the tree goes back to n2
+    expect(b.tree).toEqual(["n2"]);
+    expect(b.pages[0]!.shown).toEqual(["n2"]);
+  });
+
+  it("the same node again in the tree, after its reveal was answered, is the user's", () => {
+    const b = new Bench();
+    b.shift("n1");
+    b.shift("n2");
+    b.read();
+    b.read();
+    b.settle();
+    b.choose("n1");
+    b.choose("n2");
+    b.settle();
+    expect(b.pages[0]!.shown).toEqual(["n2"]);
+  });
+
+  it("going back to the node the tree still shows, while another is being revealed, leaves the tree at the newest", () => {
+    const b = new Bench();
+    for (const id of ["n1", "n2", "n1"]) { b.click([id]); b.read(); if (id === "n1" && b.reveals.length === 1) b.reveals.shift()!(); }
+    b.settle();
+    expect(b.tree).toEqual(["n1"]);
+  });
+
+  it("a click the extension has not read yet stays when a tree selection crosses it", () => {
+    const b = new Bench();
+    b.choose("n9");
+    b.click(["n1"]);
+    b.settle();
+    expect(b.pages[0]!.shown).toEqual(["n1"]);
+    expect(b.tree).toEqual(["n1"]);
+  });
+
+  it("two pages (two diagrams, or a split editor): the tree reaches both, except the one where the user selected since", () => {
+    const b = new Bench(2);
+    b.choose("n9");
+    b.shift("n1", 1);
+    b.obey(0);
+    b.obey(1);
+    expect(b.pages.map((p) => p.shown)).toEqual([["n9"], ["n1"]]);
+    b.settle();
+    b.choose("n2");
+    b.settle();
+    expect(b.pages.map((p) => p.shown)).toEqual([["n2"], ["n2"]]);
   });
 });
 
-describe("tree selection races (regression from #843)", () => {
-  it("a restore echo is ignored only for a node the open diagrams were already following", () => {
-    const vehicle = [{ id: "vehicle" }];
-    // The user (or a reveal) selected Vehicle, it found nothing to follow yet, a refresh dropped it and the restore re-selected it.
-    expect(ignoreRestoredSelection({ restoredEcho: true, selection: vehicle, followedId: undefined })).toBe(false);
-    // The diagrams followed another node since: Vehicle was never shown in them, so it follows.
-    expect(ignoreRestoredSelection({ restoredEcho: true, selection: vehicle, followedId: "engine" })).toBe(false);
-    // The diagrams already follow Vehicle: re-following it could only undo a diagram selection made since.
-    expect(ignoreRestoredSelection({ restoredEcho: true, selection: vehicle, followedId: "vehicle" })).toBe(true);
-    expect(ignoreRestoredSelection({ restoredEcho: false, selection: vehicle, followedId: "vehicle" })).toBe(false);
+describe("the numbers of a page and the extension", () => {
+  it("what a redraw leaves is not the user's choice, and is stale when the page did not have the newest select", () => {
+    const page = new PageTurns(), host = new HostTurns();
+    expect(host.receive(page.report())).toBe("user");
+    expect(host.receive(page.notByUser(() => page.report()))).toBe("page");
+    const select = host.ask();
+    const crossed = page.notByUser(() => page.report());
+    expect(page.accept(select)).toBe(true);
+    expect(host.receive(crossed)).toBe("stale");
+    expect(host.receive(page.notByUser(() => page.report()))).toBe("page");
+    expect(host.receive(page.report())).toBe("user");
   });
-  it("a tree selection made while a restore of the same node is in flight still follows when that node was never followed", () => {
-    let t = 0;
-    const restored = new DiagramDrivenGuard(() => t, 1500);
-    restored.mark("vehicle"); // the restore's reveal starts, VS Code drops it (#776)
-    t = 100;
-    const sel = [{ id: "vehicle" }]; // the user's selection arrives within the window
-    expect(ignoreRestoredSelection({ restoredEcho: restored.consume(sel), selection: sel, followedId: undefined })).toBe(false);
-  });
-  it("a reveal that settles with its node already selected leaves no entry behind", () => {
-    let t = 0;
-    const g = new DiagramDrivenGuard(() => t, 1500);
-    g.mark("a");
-    g.settled("a", 200, true); // the echo was delivered with the selection, or never comes
-    expect(g.consume([{ id: "a" }])).toBe(false); // a later selection of the node is the user's
-    g.mark("b");
-    t = 100;
-    g.settled("b", 200, false); // not selected yet: the echo may still be on its way
-    expect(g.consume([{ id: "b" }])).toBe(true);
-  });
-});
-
-describe("DiagramDrivenGuard: the same node revealed twice (Tab, Tab, Shift+Tab, then Ctrl+A)", () => {
-  it("both echoes are ignored even when the first reveal settles with the node selected before the second echo arrives", () => {
-    const g = new DiagramDrivenGuard(() => 0, 1500);
-    g.mark("drivetrain"); // Tab
-    g.mark("power"); // Tab
-    g.mark("drivetrain"); // Shift+Tab, before either echo
-    g.mark("battery"); // Ctrl+A follows the last selected node
-    // The echoes and answers arrive late, in this order (CI trace, run 50553236676):
-    expect(g.consume([{ id: "drivetrain" }])).toBe(true);
-    g.settled("drivetrain", 200, true);
-    expect(g.consume([{ id: "power" }])).toBe(true);
-    g.settled("power", 200, true);
-    expect(g.consume([{ id: "drivetrain" }])).toBe(true); // the second reveal's echo: must not re-select one node
-    g.settled("drivetrain", 200, true);
-    expect(g.consume([{ id: "battery" }])).toBe(true);
-    g.settled("battery", 200, true);
-    // Nothing left: the user's next selection of any of them follows.
-    expect(g.consume([{ id: "drivetrain" }])).toBe(false);
-    expect(g.consume([{ id: "battery" }])).toBe(false);
-  });
-  it("an entry ends with the window even when a reveal never settles", () => {
-    let t = 0;
-    const g = new DiagramDrivenGuard(() => t, 1500);
-    g.mark("a");
-    g.mark("a");
-    t = 1500;
-    expect(g.consume([{ id: "a" }])).toBe(false);
+  it("a page loaded again counts from the start", () => {
+    const host = new HostTurns();
+    const old = new PageTurns();
+    old.report();
+    host.receive(old.report());
+    host.reset();
+    const page = new PageTurns();
+    expect(page.accept(host.ask())).toBe(true);
+    expect(host.receive(page.report())).toBe("user");
   });
 });

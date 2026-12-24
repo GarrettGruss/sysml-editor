@@ -159,7 +159,7 @@ package FnExtensionHostDiagram {
         }
         #SystemFunction action def FollowSelectionIntoTree {
             doc /* Let a selection in a diagram select the same element in the Model tree only when the tree is showing, and the other way into open diagrams. */
-            @Code { glob = "src/diagram/selection-follow.ts"; }
+            @Code { glob = "src/diagram/{selection-follow,selection-turns}.ts"; }
         }
         #SystemFunction action def SaveDiagramAsImage {
             doc /* Save the diagram as a PNG or SVG file, or copy it as an image, in the light export theme or the editor look. */

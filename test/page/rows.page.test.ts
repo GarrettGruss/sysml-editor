@@ -37,7 +37,8 @@ const textAt = (w: Webview, s: string) => w.page.evaluate((t) => { const e = [..
 const click = async (w: Webview, p: { x: number; y: number }): Promise<void> => { await w.page.mouse.move(p.x, p.y); await w.page.mouse.click(p.x, p.y); await w.page.waitForTimeout(80); };
 const sel = (w: Webview) => w.page.locator("[data-row-sel]").getAttribute("data-row-sel");
 const prop = (w: Webview, f: string) => w.page.locator(`#prop-${f}`).inputValue();
-const selections = async (w: Webview): Promise<Message[]> => (await w.sent("selection"));
+/** Without the numbers that order them (selection-order.page.test.ts). */
+const selections = async (w: Webview): Promise<Message[]> => (await w.sent("selection")).map(({ chosen: _c, asked: _a, ...m }) => m as Message);
 
 describe("rows and the description are selectable (#1034)", () => {
   it("a click on an attribute row outlines it and shows that element in Properties", async () => {
