@@ -88,12 +88,25 @@ package ReqDiagramLayout {
             }
         }
         requirement <'DLY-08'> LayoutAnswer {
-            doc /* The answer to a layout request SHALL say whether the diagram meets the bar, list its problems, and name the layout used. It SHALL NOT include the lists of nodes and lines unless asked for. */
+            doc /* The answer to a layout request SHALL say whether the diagram meets the bar, list its problems, give the number of turns of the lines, and name the layout used. It SHALL NOT include the lists of nodes and lines unless asked for. */
             @SpecRef { spec = "openspec/specs/diagram-layout/spec.md"; title = "Layout answer"; }
             @Status { value = "implemented"; }
             requirement <'DLY-08.1'> DiagramMeetsTheBar {
                 doc /* WHEN a diagram with 25 nodes is laid out and meets the bar THEN the answer says so without listing the nodes */
                 @SpecRef { spec = "openspec/specs/diagram-layout/spec.md"; title = "Layout answer: Diagram meets the bar"; }
+            }
+        }
+        requirement <'DLY-21'> FewerTurnsInLaidOutLines {
+            doc /* After a layout, each line that the user has not routed SHALL be compared with routes of fewer turns, with every side of its two nodes and several places along each side. The route with fewer turns SHALL replace it when it is no worse in the router's first six goals, adds no crossing, runs no nearer than 8 px beside another line (16 px beside a line between the same two nodes, TBR), keeps its 16 px at both ends, and leaves room for the label of the line. A line that the user routed, a tree of lines that share a stem, a self loop and an end that is fixed (a port, a pin, a lifeline, a row of the parts compartment) SHALL stay as they are. Of two layouts that meet the bar with about the same crossings, the one with clearly fewer turns SHALL win. The router SHALL also compare a first route that has no fault with routes of fewer bends. */
+            @SpecRef { spec = "openspec/specs/diagram-layout/spec.md"; title = "Fewer turns in laid-out lines"; }
+            @Status { value = "implemented"; }
+            requirement <'DLY-21.1'> ALineWithNeedlessTurns {
+                doc /* WHEN a diagram is laid out and a line between two boxes that face each other runs with two turns where a straight line fits and meets all the rules above THEN the line is drawn straight, and the number of turns of the diagram is lower than the layout engine's routes had */
+                @SpecRef { spec = "openspec/specs/diagram-layout/spec.md"; title = "Fewer turns in laid-out lines: A line with needless turns"; }
+            }
+            requirement <'DLY-21.2'> TheSimplerRouteWouldCrossAnotherLine {
+                doc /* WHEN the only route with fewer turns for a line crosses a line that the first route does not cross THEN the line keeps its route */
+                @SpecRef { spec = "openspec/specs/diagram-layout/spec.md"; title = "Fewer turns in laid-out lines: The simpler route would cross another line"; }
             }
         }
         requirement <'DLY-09'> DiagramList {
@@ -277,6 +290,8 @@ package ReqDiagramLayout {
     satisfy DiagramLayoutCapability::PositionsPlacedByHandAreKept by DiagramWebviewStructure::AutoLayout;
     satisfy DiagramLayoutCapability::PositionsPlacedByHandAreKept by ExtensionHostDiagramStructure::DiagramAgentService;
     satisfy DiagramLayoutCapability::LayoutAnswer by ExtensionHostDiagramStructure::DiagramAgentService;
+    satisfy DiagramLayoutCapability::FewerTurnsInLaidOutLines by DiagramWebviewStructure::AutoLayout;
+    satisfy DiagramLayoutCapability::FewerTurnsInLaidOutLines by DiagramWebviewStructure::EdgeRouting;
     satisfy DiagramLayoutCapability::DiagramList by RustCoreStructure::DiagramList;
     satisfy DiagramLayoutCapability::BuildAllListedDiagrams by ExtensionHostDiagramStructure::DiagramAgentService;
     satisfy DiagramLayoutCapability::BuildAllListedDiagrams by CliStructure::DiagramListCommands;
@@ -298,12 +313,12 @@ package ReqDiagramLayout {
     satisfy DiagramLayoutCapability::SizeLimit by RustCoreStructure::DiagramList;
     satisfy DiagramLayoutCapability::SizeLimit by ExtensionHostDiagramStructure::DiagramAgentService;
     satisfy DiagramLayoutCapability::NodeSizeFollowsItsLines by DiagramWebviewStructure::AutoLayout;
-    // derived from 11 of 19 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    // derived from 11 of 20 requirements (leaves of RustCore satisfy them); not a judgement of its own
     satisfy DiagramLayoutCapability by RustCoreStructure::RustCore;
-    // derived from 10 of 19 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
-    satisfy DiagramLayoutCapability by ExtensionHostStructure::ExtensionHost;
-    // derived from 9 of 19 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
+    // derived from 10 of 20 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
     satisfy DiagramLayoutCapability by DiagramWebviewStructure::DiagramWebview;
-    // derived from 3 of 19 requirements (leaves of Cli satisfy them); not a judgement of its own
+    // derived from 10 of 20 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy DiagramLayoutCapability by ExtensionHostStructure::ExtensionHost;
+    // derived from 3 of 20 requirements (leaves of Cli satisfy them); not a judgement of its own
     satisfy DiagramLayoutCapability by CliStructure::Cli;
 }

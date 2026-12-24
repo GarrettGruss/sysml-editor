@@ -560,8 +560,8 @@ package Allocations {
     allocation a_e_4cbwg5f0xqfb_0cad20bf {
         @Allocation { source = "e_4cbwg5f0xqfb"; target = "e_8jznp7etqyqk"; targetPath = "crates/sysml-cli/src/commands.rs"; targetSymbol = "crates::sysml-cli::commands"; }
     }
-    allocation a_e_4cf5bajer2rg_6c585e56 {
-        @Allocation { source = "e_4cf5bajer2rg"; targetGlob = "src/webview/diagram/{layout,layout-groups,layout-lines,layout-score,layout-size,layout-strategies,auto-layout,sequence-layout,selection-layout,group-placement}.ts"; }
+    allocation a_e_4cf5bajer2rg_8a8fc7d3 {
+        @Allocation { source = "e_4cf5bajer2rg"; targetGlob = "src/webview/diagram/{layout,layout-groups,layout-lines,layout-score,layout-size,layout-strategies,auto-layout,route-simplify,sequence-layout,selection-layout,group-placement}.ts"; }
     }
     allocation a_e_4d68m9yfq3n7_7aa43682 {
         @Allocation { source = "e_4d68m9yfq3n7"; target = "e_npbgpwrn8v8d"; targetPath = "crates/sysml-core/src/tools/edit_tools.rs"; targetSymbol = "crates::sysml-core::tools::edit_tools"; }

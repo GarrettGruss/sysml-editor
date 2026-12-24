@@ -71,6 +71,8 @@ export interface SvgResult {
   hitRoutes: Map<string, Pt[]>;
   /** The routing intents each automatically routed line fails (issue 682); none for a line that meets them all and for a line the user routed. */
   intentFailures: { edge: string; failed: IntentFailure[] }[];
+  /** What each automatically routed line keeps off (the nodes and frames round it): the input of the pass that looks for fewer turns (issue 1037). */
+  routeContext: ReadonlyMap<string, { obstacles: readonly Box[]; frames: readonly Box[] }>;
   /** For the hit test only, not drawn: the rectangle of the diagram frame, when there is one (#1029). */
   frameBox?: Box;
   /** For the hit test only: the outlines drawn, outer first, with the box of the title when one is drawn (#1029). */
@@ -1101,7 +1103,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     shapes.push(...framed.boxes);
     frameBox = framed.frame;
   }
-  return { content: out, bounds: boundsOf(shapes, 0), routes, labels, labelLines, laidOut, hitRoutes, intentFailures, hulls: hullHits, ...(frameBox ? { frameBox } : {}) };
+  return { content: out, bounds: boundsOf(shapes, 0), routes, labels, labelLines, laidOut, hitRoutes, intentFailures, routeContext: autoRouted, hulls: hullHits, ...(frameBox ? { frameBox } : {}) };
 }
 
 const FRAME_PAD = 16;

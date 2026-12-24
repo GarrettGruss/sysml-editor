@@ -4,6 +4,7 @@ import { barProblems, type BarResult } from "./bar.js";
 import { absoluteBoxes, type Box, type Measure } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
 import { buildSvg, mergeCandidates } from "./svg.js";
+import { simplifyRoutes } from "./route-simplify.js";
 import { jointLines, namedCandidate, strategyCandidates } from "./layout-strategies.js";
 
 export interface WholeLayout {
@@ -29,7 +30,7 @@ export const maxCandidates = (vm: ViewModel): number => { const n = vm.nodes.len
 /** A layout that meets the bar with at most this many crossings ends the search (TBR). */
 const GOOD_ENOUGH = 2;
 /** When both meet the bar and the crossings differ by this much or less, only a much smaller layout replaces an earlier one: a person keeps the look they know (D216, TBR). */
-const SAME_CROSSINGS = 3, MUCH_SMALLER = 0.65;
+const SAME_CROSSINGS = 3, MUCH_SMALLER = 0.65, MANY_TURNS = 4;
 
 const otherProblems = (b: BarResult): number => b.problems.filter((p) => p.code !== "crossings").reduce((t, p) => t + p.count, 0);
 /** Whether the layout measured `x` is better than `y` by the order of D216 step 4, with a margin so that a layout that meets the bar changes only for a clearly better one. */
@@ -40,6 +41,8 @@ export function isBetter(x: BarResult, y: BarResult): boolean {
   if (x.meetsBar) {
     const d = y.crossings - x.crossings;
     if (Math.abs(d) > SAME_CROSSINGS) return d > 0;
+    // Clearly fewer turns win over a smaller drawing (issue 1037, TBR): at least MANY_TURNS fewer, and a fifth of the turns of the other.
+    if (Math.abs(x.turns - y.turns) >= MANY_TURNS && Math.abs(x.turns - y.turns) >= 0.2 * Math.max(x.turns, y.turns) && d * (y.turns - x.turns) >= 0) return x.turns < y.turns;
     return x.width * x.height < MUCH_SMALLER * y.width * y.height;
   }
   return x.crossings !== y.crossings ? x.crossings < y.crossings : x.width * x.height < y.width * y.height;
@@ -50,7 +53,7 @@ export function isBetter(x: BarResult, y: BarResult): boolean {
  * the boxes as drawn now, relative to the parent. A kept container never grows over its neighbours: when its contents, laid out anew,
  * would no longer fit in it, they stay as they are too. `turn`: a stored direction may be changed when nothing meets the bar in it.
  */
-export async function wholeLayout(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: ReadonlySet<string>, elk: ElkLike, measure: Measure, opts: { max?: number; turn?: boolean } = {}): Promise<WholeLayout> {
+export async function wholeLayout(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: ReadonlySet<string>, elk: ElkLike, measure: Measure, opts: { max?: number; turn?: boolean; /** Look for routes of fewer turns after the layout (issue 1037); on unless false. */ fewerTurns?: boolean } = {}): Promise<WholeLayout> {
   const max = opts.max ?? maxCandidates(vm);
   const tried: Omit<WholeLayout, "candidates">[] = [];
   // The search ends with a layout that has hardly a crossing, or an arrangement that meets the bar and beats the first layout.
@@ -60,7 +63,7 @@ export async function wholeLayout(vm: ViewModel, rel: ReadonlyMap<string, Box>, 
     if (tried.length && (tried.length >= max || tried.some(good))) return;
     // Between two layouts the view answers the user.
     if (tried.length) await new Promise((r) => setTimeout(r, 0));
-    const l = await layoutOne(direction ? { ...v, layoutDirection: direction } : v, rel, keep, elk, measure);
+    const l = await layoutOne(direction ? { ...v, layoutDirection: direction } : v, rel, keep, elk, measure, opts.fewerTurns !== false);
     tried.push({ ...l, strategy, ...(direction ? { direction } : {}) });
   };
   const named = keep.size === 0 ? namedCandidate(vm, vm.layoutStrategy) : undefined;
@@ -89,7 +92,7 @@ export async function wholeLayout(vm: ViewModel, rel: ReadonlyMap<string, Box>, 
 }
 
 /** One layout of the whole diagram, measured. */
-async function layoutOne(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: ReadonlySet<string>, elk: ElkLike, measure: Measure): Promise<Omit<WholeLayout, "strategy" | "candidates">> {
+async function layoutOne(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: ReadonlySet<string>, elk: ElkLike, measure: Measure, fewerTurns = true): Promise<Omit<WholeLayout, "strategy" | "candidates">> {
   const run = async (kept: ReadonlySet<string>) => {
     const stripped: ViewModel = {
       ...vm,
@@ -117,7 +120,7 @@ async function layoutOne(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: Rea
   const merged = mergeCandidates(stripped);
   const boxes = vm.nodes.flatMap((n) => { const now = layout.boxes.get(n.id), was = keep.has(n.id) ? rel.get(n.id) : undefined; const b = now && was && Math.abs(now.w - was.w) <= 1 && Math.abs(now.h - was.h) <= 1 ? { ...now, w: was.w, h: was.h } : now; return b ? [{ id: n.id, x: b.x, y: b.y, w: b.w, h: b.h }] : []; });
   const toStore = (routes: ReadonlyMap<string, readonly { x: number; y: number }[]>): EdgePoints[] => vm.edges.flatMap((e) => { const p = merged.has(e.id) ? undefined : routes.get(e.id); return p && p.length >= 2 ? [{ id: e.id, points: p.map((q) => ({ x: q.x, y: q.y })) }] : []; });
-  let edges = toStore(svg.routes);
+  const edges = toStore(svg.routes);
   if (sequence) return { boxes, edges, bar: barProblems(stripped, absoluteBoxes(stripped, layout.boxes), svg.routes, svg.labels, { sequence }) };
   // Measured as the saved file is drawn again, from its boxes and routes and without the groups of a strategy, which are not stored.
   const { groups, autoGroups, ...plain } = stripped;
@@ -131,15 +134,31 @@ async function layoutOne(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: Rea
       edges: plain.edges.map((e) => { const p = byRoute.get(e.id); return p ? { ...e, points: p } : e; }),
     };
   };
-  let again = saved(edges);
-  const drawn = await layoutDiagram(again, elk, measure);
-  // The passes of the drawing may still move a line of the file: the routes stored are those that are drawn the same again.
-  for (let i = 0; i < 4; i++) {
-    const next = toStore(buildSvg(again, drawn.boxes, measure, {}, { routes: drawn.routes, routesOnly: true }).routes);
-    if (JSON.stringify(next) === JSON.stringify(edges)) break;
-    edges = next;
-    again = saved(edges);
-  }
-  const svg2 = buildSvg(again, drawn.boxes, measure, {}, { routes: drawn.routes });
-  return { boxes, edges, bar: barProblems(again, absoluteBoxes(again, drawn.boxes), svg2.routes, svg2.labels, { sequence }) };
+  // The routes are stored as they are drawn again (the passes of the drawing may still move a line of the file), until they stay.
+  const settle = async (start: EdgePoints[]): Promise<{ edges: EdgePoints[]; again: ViewModel; drawn: Awaited<ReturnType<typeof layoutDiagram>> }> => {
+    let es = start, vmAgain = saved(es);
+    const lay = await layoutDiagram(vmAgain, elk, measure);
+    for (let i = 0; i < 4; i++) {
+      const next = toStore(buildSvg(vmAgain, lay.boxes, measure, {}, { routes: lay.routes, routesOnly: true }).routes);
+      if (JSON.stringify(next) === JSON.stringify(es)) break;
+      es = next;
+      vmAgain = saved(es);
+    }
+    return { edges: es, again: vmAgain, drawn: lay };
+  };
+  const measureOf = (r: { again: ViewModel; drawn: Awaited<ReturnType<typeof layoutDiagram>> }) => {
+    const s = buildSvg(r.again, r.drawn.boxes, measure, {}, { routes: r.drawn.routes });
+    return { svg: s, bar: barProblems(r.again, absoluteBoxes(r.again, r.drawn.boxes), s.routes, s.labels, { sequence }) };
+  };
+  const base = await settle(edges);
+  if (!fewerTurns) return { boxes, edges: base.edges, bar: measureOf(base).bar };
+  const baseM = measureOf(base);
+  // Each line that the layout engine drew is compared with routes of fewer turns (issue 1037); the result stands when it is no worse in anything else.
+  const abs2 = absoluteBoxes(base.again, base.drawn.boxes);
+  const fewer = simplifyRoutes({ vm: base.again, abs: abs2, routes: baseM.svg.routes, labels: baseM.svg.labels, context: svg.routeContext, merged, measure });
+  if (fewer.size === 0) return { boxes, edges: base.edges, bar: baseM.bar };
+  const trial = await settle(toStore(new Map([...baseM.svg.routes, ...fewer])));
+  const trialM = measureOf(trial);
+  const noWorse = trialM.bar.turns < baseM.bar.turns && trialM.bar.crossings <= baseM.bar.crossings && otherProblems(trialM.bar) <= otherProblems(baseM.bar) && (trialM.bar.meetsBar || !baseM.bar.meetsBar);
+  return noWorse ? { boxes, edges: trial.edges, bar: trialM.bar } : { boxes, edges: base.edges, bar: baseM.bar };
 }

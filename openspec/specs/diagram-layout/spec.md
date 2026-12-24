@@ -75,11 +75,22 @@ A layout request from an agent and a build SHALL keep the position and size of e
 - **THEN** all nodes that are not pinned are laid out
 
 ### Requirement: Layout answer
-The answer to a layout request SHALL say whether the diagram meets the bar, list its problems, and name the layout used. It SHALL NOT include the lists of nodes and lines unless asked for.
+The answer to a layout request SHALL say whether the diagram meets the bar, list its problems, give the number of turns of the lines, and name the layout used. It SHALL NOT include the lists of nodes and lines unless asked for.
 
 #### Scenario: Diagram meets the bar
 - **WHEN** a diagram with 25 nodes is laid out and meets the bar
 - **THEN** the answer says so without listing the nodes
+
+### Requirement: Fewer turns in laid-out lines
+After a layout, each line that the user has not routed SHALL be compared with routes of fewer turns, with every side of its two nodes and several places along each side. The route with fewer turns SHALL replace it when it is no worse in the router's first six goals, adds no crossing, runs no nearer than 8 px beside another line (16 px beside a line between the same two nodes, TBR), keeps its 16 px at both ends, and leaves room for the label of the line. A line that the user routed, a tree of lines that share a stem, a self loop and an end that is fixed (a port, a pin, a lifeline, a row of the parts compartment) SHALL stay as they are. Of two layouts that meet the bar with about the same crossings, the one with clearly fewer turns SHALL win. The router SHALL also compare a first route that has no fault with routes of fewer bends.
+
+#### Scenario: A line with needless turns
+- **WHEN** a diagram is laid out and a line between two boxes that face each other runs with two turns where a straight line fits and meets all the rules above
+- **THEN** the line is drawn straight, and the number of turns of the diagram is lower than the layout engine's routes had
+
+#### Scenario: The simpler route would cross another line
+- **WHEN** the only route with fewer turns for a line crosses a line that the first route does not cross
+- **THEN** the line keeps its route
 
 ### Requirement: Diagram list
 A project SHALL be able to keep a list of its diagrams in `diagrams.toml` at the project root, giving for each the file, kind, root, elements and, optionally, the kinds of line to draw. Elements SHALL be given by qualified name or pattern.

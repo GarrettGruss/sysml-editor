@@ -85,7 +85,7 @@ describe("crossings of a diagram the editor has not measured (#896)", () => {
   it("is 0 without lines, not measured without routes, and partly measured with routes for some", async () => {
     const { diagrams, call } = await setup("package P { part def A; part def B :> A; part def C :> A; }");
     await call("sysml_create_diagram", { root: "P", kind: "general", path: "a.sysmld", elements: ["P::A"] });
-    expect((await call("sysml_read_diagram", { path: "a.sysmld" })).crossings).toEqual({ count: 0, lines: [], measuredWhileOpen: false, source: "saved routes" });
+    expect((await call("sysml_read_diagram", { path: "a.sysmld" })).crossings).toEqual({ count: 0, turns: 0, lines: [], measuredWhileOpen: false, source: "saved routes" });
     await call("sysml_add_to_diagram", { path: "a.sysmld", elements: ["P::B", "P::C"] });
     const r = await call("sysml_read_diagram", { path: "a.sysmld" });
     expect(r.crossings).toMatchObject({ count: null, measured: false });
