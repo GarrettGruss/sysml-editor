@@ -1918,6 +1918,21 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
             }
         }
     });
+    // A definition of which every usage is open is open too (a cycle of usages is not).
+    loop {
+        let more: Vec<Eid> = usages_of
+            .of
+            .iter()
+            .filter(|(d, us)| {
+                !usages_of.open.contains(d) && us.iter().all(|u| usages_of.open.contains(u))
+            })
+            .map(|(d, _)| *d)
+            .collect();
+        if more.is_empty() {
+            break;
+        }
+        usages_of.open.extend(more);
+    }
     let own_satisfy = |e: Eid| -> Vec<Link> {
         rel.satisfy
             .get(&e)

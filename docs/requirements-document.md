@@ -104,7 +104,7 @@ inside it or as `metadata Rationale about R { text = "..."; }`. The core reads t
   its text opens). A path that is not relative to the SysML file, leaves the workspace folders (also through a link), names no file, or belongs to an
   untrusted workspace is refused with the reason.
 - **Filter:** "Show open requirements only" (shown when the document has one) keeps open requirements and the ones that own them.
-- **Matrix:** the status **open** (the requirement's own `StatusInfo`, else the nearest owner's) is counted neither as covered nor as a gap, and its owner and definition
+- **Matrix:** the status **open** (the requirement's own `StatusInfo`, else the nearest owner's) is counted neither as covered nor as a gap (so is a definition of which every usage is open; with some usages open, the open ones do not count; a definition without usages is unchanged), and its owner and definition
   are not "partly satisfied" because of it; the summary
   counts it as `open`, and `percentCovered` leaves it out. It has its own filter and legend entry, and "Gaps" does not include it.
 - **Agents:** `sysml_get_element` returns `annotations` (name and values, `about: true` for the `about` form) and `attributes`; values are text without

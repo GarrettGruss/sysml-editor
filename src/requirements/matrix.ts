@@ -99,10 +99,15 @@ export function buildMatrix(index: ModelReader, scope: Element | string, editabl
   for (const u of index.uris()) if (!index.isReadOnly(u)) index.getDocument(u)?.model.roots.forEach(collect);
 
   const openMemo = new Map<Element, boolean>();
-  /** `open` by its own status, else the nearest owner's: not true yet, so neither covered nor a gap (D267). */
+  /** `open` by its own status, else the nearest owner's; also a definition of which every usage is open: not true yet, so neither covered nor a gap (D267). */
   const isOpen = (e: Element): boolean => {
     let o = openMemo.get(e);
-    if (o === undefined) openMemo.set(e, (o = effectiveStatus(index, e, plan) === "open"));
+    if (o === undefined) {
+      openMemo.set(e, false); // a cycle of usages is not open
+      const us = usagesOf.get(e) ?? [];
+      o = effectiveStatus(index, e, plan) === "open" || (us.length > 0 && us.every(isOpen));
+      openMemo.set(e, o);
+    }
     return o;
   };
   /** Of the usages or children that are not open: how many are satisfied. The total counts all of them when every one is open (0 of n). */

@@ -1276,6 +1276,38 @@ fn matrix_counts_an_open_requirement_neither_covered_nor_a_gap() {
 }
 
 #[test]
+fn matrix_definition_with_only_open_usages_is_open() {
+    let open = "{ @StatusInfo { status = StatusKind::open; } }";
+    let p = project(&format!(
+        "package M {{ requirement def <'M-1'> All; requirement def <'M-2'> Some; requirement def <'M-3'> None; requirement a : All {open} requirement b : All {open} requirement c : Some {open} requirement d : Some; }}"
+    ));
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_read_verification_matrix",
+        &json!({"package": "M"}),
+    );
+    let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
+    let status = |id: &str| {
+        v["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["id"] == id)
+            .unwrap()["status"]
+            .clone()
+    };
+    assert_eq!(status("M-1"), "open", "{v}");
+    assert_eq!(status("M-2"), "not satisfied", "{v}");
+    assert_eq!(status("M-3"), "not satisfied", "{v}");
+    assert_eq!(v["summary"]["open"], 4, "{v}");
+    assert_eq!(v["summary"]["notSatisfied"], 3, "{v}");
+}
+
+#[test]
 fn matrix_open_comes_from_the_nearest_owner_with_a_status() {
     let p = project(
         "package M { package Planned { @StatusInfo { status = StatusKind::open; } requirement <'M-1'> A; requirement <'M-2'> B { @StatusInfo { status = StatusKind::done; } } } }",
