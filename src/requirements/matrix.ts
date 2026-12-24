@@ -78,6 +78,18 @@ export function verificationMethodsOf(index: ModelReader, verifier: Element): Ve
   return VERIFICATION_METHODS.filter((m) => out.has(m));
 }
 
+const CLAIM_KINDS = new Set(["doc", "constraint", "require constraint", "require", "assume constraint", "assume", "frame concern", "frame"]);
+
+/**
+ * Whether a requirement usage claims more or something else than its definition: it redefines or subsets another
+ * requirement, or adds a constraint, a concern, a nested requirement, an attribute value or text of its own. Its
+ * verification is then not that of its definition.
+ */
+const hasOwnClaim = (e: Element): boolean =>
+  e.redefines.length > 0 ||
+  e.subsets.length > 0 ||
+  e.members.some((m) => CLAIM_KINDS.has(m.kind) || isRequirement(m) || (m.kind === "attribute" && m.name !== undefined) || (m.kind === "ref" && m.name !== undefined && m.redefines.length > 0));
+
 /** Build the matrix of a scope: a package (and everything nested in it) or the documents of a file. */
 export function buildMatrix(index: ModelReader, scope: Element | string, editable: (uri: string) => boolean, rel: Relations = buildRelations(index)): MatrixVM {
   const plan = planIndex(index);
@@ -165,6 +177,15 @@ export function buildMatrix(index: ModelReader, scope: Element | string, editabl
   const verifyOf = (e: Element, depth = 0): { links: MatrixLink[]; verifiers: Element[]; from: Element } => {
     const own = rel.verify.get(e) ?? [];
     if (own.length) return { links: verifyOwn(e), verifiers: [...new Set(own.map((v) => v.verifier))], from: e };
+    // A usage counts the verification of its definition, like `satisfy`, unless it says something of its own: then it is a different claim (#1054).
+    if (e.kind === "requirement" && depth < 20 && !hasOwnClaim(e)) {
+      for (const n of e.typeNames) {
+        const def = index.resolve(n, e.owner ?? e);
+        if (!def || !isRequirement(def)) continue;
+        const p = verifyOf(def, depth + 1);
+        if (p.verifiers.length) return { links: via(p.links, def), verifiers: p.verifiers, from: p.from };
+      }
+    }
     if (e.owner && isRequirement(e.owner) && depth < 20) {
       const p = verifyOf(e.owner, depth + 1);
       return { links: via(p.links, e.owner), verifiers: p.verifiers, from: p.from };
