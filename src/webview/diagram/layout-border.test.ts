@@ -60,7 +60,10 @@ describe("real diagrams: lines on borders", () => {
       const vm0 = buildViewModel(r.doc, resolveDiagram(r.doc, ix), ix, undefined, ids);
       const vm: ViewModel = { ...vm0, nodes: vm0.nodes.map(({ geometry: _g, ...n }) => n), edges: vm0.edges.map(({ points: _p, ...e }) => e) };
       if (!vm.edges.length) continue;
-      const l = await wholeLayout(vm, new Map(), new Set(), elk, arialMeasure);
+      const saved = !!process.env.SAVED;
+      const l = saved
+        ? { bar: { turns: 0, crossings: 0 }, boxes: vm0.nodes.flatMap((n) => (n.geometry?.x !== undefined ? [{ id: n.id, x: n.geometry.x, y: n.geometry.y ?? 0, w: n.geometry.w ?? 0, h: n.geometry.h ?? 0 }] : [])), edges: vm0.edges.flatMap((e) => (e.points?.length ? [{ id: e.id, points: e.points }] : [])) }
+        : await wholeLayout(vm, new Map(), new Set(), elk, arialMeasure);
       turns += l.bar.turns; crossings += l.bar.crossings;
       const abs = absoluteBoxes(vm, new Map(l.boxes.map((b) => [b.id, b])));
       const parents = new Set(vm.nodes.map((n) => n.parent));
