@@ -15,7 +15,7 @@ import { defaultDiagramFileName, uniqueFileName } from "./new-diagram.js";
 import { makeIndexFilter } from "../util/exclude.js";
 import { sourceMatches } from "../shared/edit/hash.js";
 import { writeIfUnchanged } from "./agent-guards.js";
-import { createDiagramFile, writeDiagramFile } from "./write-uri.js";
+import { createDiagramFile, writeExistingDiagramFile } from "./write-uri.js";
 import type { SourceMapper } from "./resolve.js";
 import { workspaceSourceMapper } from "./source-mapper.js";
 
@@ -258,7 +258,7 @@ export class VsCodeDiagramService implements DiagramService {
   private async write(uri: vscode.Uri, before: string, doc: DiagramDocument): Promise<boolean> {
     const text = serializeDiagram(doc);
     const r = await writeIfUnchanged(
-      { read: async () => decoder.decode(await vscode.workspace.fs.readFile(uri)), write: (t) => writeDiagramFile(uri, encoder.encode(t)) },
+      { read: async () => decoder.decode(await vscode.workspace.fs.readFile(uri)), write: async (t) => { if (!(await writeExistingDiagramFile(uri, encoder.encode(t)))) throw new ToolError("the diagram file was deleted in the meantime; nothing was written"); } },
       before,
       text,
       () => this.provider.openDocument(uri) !== undefined,
@@ -298,7 +298,7 @@ export class VsCodeDiagramService implements DiagramService {
       } else {
         const now = await Promise.resolve(vscode.workspace.fs.readFile(uri)).then((b) => decoder.decode(b), () => undefined);
         if (now === undefined || (source && !sourceMatches({ uri: uri.toString(), ...source }, now))) throw new ToolError("the file changed on disk during the build; it was not overwritten, build again");
-        await writeDiagramFile(uri, encoder.encode(text));
+        if (!(await writeExistingDiagramFile(uri, encoder.encode(text)))) throw new ToolError("the file was deleted during the build; it was not made again, build again");
       }
       this.files.index.set(uri.toString(), text);
     });

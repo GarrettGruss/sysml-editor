@@ -636,8 +636,6 @@ export function uiAgentTests(c: Ctx): Test[] {
       const step = async (path: string, gesture: object) => await g(path, gesture) as unknown as Drill;
       const a = "tmp-ui-a.sysmld";
       // The path has a title level when its element has several diagrams (#1032): the diagrams of the tests before this one must be gone first.
-      // The "Model edits" test ends with a delete from the model; the write that takes the node out of its diagram can land after its cleanup and make the file again.
-      rmSync(abs("tmp-ui-ed.sysmld"), { force: true });
       const others = async () => ({
         listed: ((ok(await call("sysml_list_diagrams", {}), "list").json.diagrams ?? []) as { path: string; root?: string }[]).filter((d) => d.root === "UiFleet").map((d) => d.path),
         onDisk: readdirSync(abs(".")).filter((f) => f.endsWith(".sysmld") && /"root": *"UiFleet"/.test(readFileSync(abs(f), "utf8"))),
