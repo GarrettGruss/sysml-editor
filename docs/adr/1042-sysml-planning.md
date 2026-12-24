@@ -315,7 +315,7 @@ Decided by the maintainer on 2026-12-24. A project that starts with `sysml init`
 - **Only this skill.** The others teach the tool and not a way of working; they stay with `sysml skills`.
 - **It never overwrites:** a skill that is there and differs is left as it is, and the answer says so. This is the rule of `sysml skills` today.
 - **Leaving it out:** `sysml init --no-skills`.
-- **A project that exists** already has a manifest, and `sysml init` refuses to run there. Its message names `sysml skills --local`.
+- **A project that exists** already has a manifest, and `sysml init` refuses to run there. Its message names the command that installs only this skill in the same place. Today `sysml skills --local` installs all skills into the current folder, so it gets a way to name one skill and to find the root of the repository.
 - **The hook:** the command line calls the crate `sysml-planning` after the manifest is written. The core does not know about it (D271).
 - **When:** with the product version of the skill, after the pilot. `sysml init` gives it to every new project, so the rules have to be proven first, and names of this repository have to be out of it.
 
