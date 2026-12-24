@@ -86,6 +86,7 @@ package FnSysmlPhysical {
         #SystemFunction action def PlanPhysicalInit {
             doc /* Find the languages and source folders of the repository and plan the physical table of sysml.toml; without source code a table with comments that a person completes (sysml physical init, sysml init). */
             @Code { glob = "crates/sysml-physical/src/init.rs"; symbol = "find"; }
+            @Code { glob = "crates/sysml-physical/src/init.rs"; symbol = "table_text"; }
         }
         #SystemFunction action def CheckPhysicalProject {
             doc /* Read the files of a project folder and report the drift of the logical model, the allocations and the physical model as a list of findings. */

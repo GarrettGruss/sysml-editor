@@ -99,9 +99,15 @@ package FnExtensionHostDiagram {
             @Code { glob = "src/diagram/naming.ts"; }
         }
         #SystemFunction action def KeepOpenFieldDraft {
-            doc /* Keep the rename or property edit of a field that is still open in the page, so that the edit is made when its tab closes, another field opens or its node goes, and is not lost. */
+            doc /* Keep the edit that an open name or description field of the page would make, as the page reports it at every change, and make it when the tab is closed, so that the typed text is not lost; an edit that is no longer possible is refused with a warning. */
             @Code { glob = "src/diagram/diagram-editor.ts"; place = "private async saveDraft("; }
             @Code { glob = "src/diagram/diagram-editor.ts"; place = "p.draft = m.intent"; }
+        }
+        #SystemFunction action def WriteModelEditToDiagramFile {
+            doc /* Write what a model edit changes in an open diagram to its file at once, without the unsaved layout. When the file was moved or renamed the edit follows it; when it was deleted the file is not made again, and the edit is kept and written if the file comes back as it was. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; place = "async forceOpen("; }
+            @Code { glob = "src/diagram/diagram-editor.ts"; place = "private async followMove("; }
+            @Code { glob = "src/diagram/diagram-editor.ts"; place = "private async writeOwed("; }
         }
         #SystemFunction action def SaveDiagram {
             doc /* Save the layout and style of a diagram on request: read the file on disk, refuse a diagram that does not parse, write the file in one piece when it is as the editor last saw it, and leave a changed file to the question of what to do. */
@@ -340,6 +346,11 @@ package FnExtensionHostDiagram {
             @Code { glob = "src/diagram/type-names.ts"; }
             in item viewModelRequest : ViewModelRequest;
             out item diagramViewModel : InterfacesL1::DiagramToDraw;
+        }
+        #SystemFunction action def AddressUnnamedRows {
+            doc /* Give a compartment row whose element has no name (the entry, do and exit actions of a state, and its transitions) an address by which it can be selected, and find its element again; the address of a statement that changed leads to nothing, never to another statement. */
+            @Code { glob = "src/diagram/row-address.ts"; symbol = "rowAddress"; }
+            @Code { glob = "src/diagram/row-address.ts"; symbol = "elementOfRowAddress"; }
         }
         #SystemFunction action def OrderPageAndHostSelections {
             doc /* Decide who selected last, the diagram page or the extension (the tree, the outline, a command): each side counts its own selections and says with every message how many of the other's it had seen, so that a select of the extension sent before it knew of the newest click of the user does not replace that click. */

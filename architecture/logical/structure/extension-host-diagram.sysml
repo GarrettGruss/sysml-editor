@@ -149,6 +149,7 @@ package ExtensionHostDiagramStructure {
         perform action relinkUnresolvedEntry : DiagramEditing::RelinkUnresolvedEntry;
         perform action nameNewElement : DiagramEditing::NameNewElement;
         perform action keepOpenFieldDraft : DiagramEditing::KeepOpenFieldDraft;
+        perform action writeModelEditToDiagramFile : DiagramEditing::WriteModelEditToDiagramFile;
         perform action saveDiagram : DiagramEditing::SaveDiagram;
         perform action chooseOnSaveConflict : DiagramEditing::ChooseOnSaveConflict;
         perform action saveNewDiagram : DiagramEditing::SaveNewDiagram;
@@ -289,6 +290,7 @@ package ExtensionHostDiagramStructure {
         perform action buildViewModel : ViewModel::BuildViewModel;
         perform action planSwimlanes : ViewModel::PlanSwimlanes;
         perform action orderPageAndHostSelections : ViewModel::OrderPageAndHostSelections;
+        perform action addressUnnamedRows : ViewModel::AddressUnnamedRows;
         perform action sayWhatLayoutDidToHandRoutes : ViewModel::SayWhatLayoutDidToHandRoutes;
         perform action buildDiagramOutline : ViewModel::BuildDiagramOutline;
         perform action listPaletteKinds : ViewModel::ListPaletteKinds;

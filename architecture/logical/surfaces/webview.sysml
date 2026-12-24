@@ -51,7 +51,7 @@ package SurfaceWebview {
             doc /* The select message of the diagram page (host to page). */
             :>> page = "diagram";
             :>> direction = "hostToPage";
-            :>> payload = "ids, reveal?, focus?, Partial (reveal = scroll the selection into view; focus = put the keyboard focus on it)";
+            :>> payload = "ids, reveal?, focus?, Turns: chosen?, asked? (how many selections of the page and of the extension the sender has counted or seen, so that the newest wins) (reveal = scroll the selection into view; focus = put the keyboard focus on it)";
         }
         item 'diagram inside' : WebviewMessage {
             doc /* The inside message of the diagram page (host to page). */
@@ -240,7 +240,7 @@ package SurfaceWebview {
             doc /* The selection message of the diagram page (page to host). */
             :>> page = "diagram";
             :>> direction = "pageToHost";
-            :>> payload = "ids, row?, doc?, Partial";
+            :>> payload = "ids, row?, doc?, Turns: chosen?, asked? (how many selections of the page and of the extension the sender has counted or seen, so that the newest wins)";
         }
         item 'diagram announced' : WebviewMessage {
             doc /* The announced message of the diagram page (page to host). */

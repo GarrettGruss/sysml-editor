@@ -75,6 +75,7 @@ package DiagramWebviewStructure {
         perform action shapeLinesAcrossGroups : Placement::ShapeLinesAcrossGroups;
         perform action layoutSequenceView : Placement::LayoutSequenceView;
         perform action keepHandRoutes : Placement::KeepHandRoutes;
+        perform action takeTurnsOutOfLines : Placement::TakeTurnsOutOfLines;
     }
 
     #Leaf part def EdgeRouting {
@@ -121,6 +122,7 @@ package DiagramWebviewStructure {
         perform action showLegend : Drawing::ShowLegend;
         perform action markNodesWithDiagrams : Drawing::MarkNodesWithDiagrams;
         perform action editDiagramFrame : Drawing::EditDiagramFrame;
+        perform action resetHandRoute : Drawing::ResetHandRoute;
         perform action exportDiagramImage : Drawing::ExportDiagramImage;
         perform action zoomAndPan : Drawing::ZoomAndPan;
         perform action focusOnSelection : Drawing::FocusOnSelection;

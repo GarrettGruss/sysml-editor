@@ -544,6 +544,7 @@ package ExtensionHostStructure {
         port requirementsPageMessages : RequirementsPageMessagesPort;
         port userQuestions : UserQuestionsPort;
         perform action buildRequirementsDocument : Derivation::BuildRequirementsDocument;
+        perform action readPlannedWork : Derivation::ReadPlannedWork;
         perform action buildVerificationMatrix : Derivation::BuildVerificationMatrix;
         perform action buildConfigurationsTable : Derivation::BuildConfigurationsTable;
         perform action readRequirementLinks : Derivation::ReadRequirementLinks;
